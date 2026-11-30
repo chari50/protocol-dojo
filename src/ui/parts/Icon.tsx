@@ -1,7 +1,9 @@
 // Material Symbols Rounded (Apache-2.0), imported one SVG at a time so only used icons ship.
 // To add an icon: import its file here and add it to ICONS.
 import arrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg?raw";
+import check from "@material-symbols/svg-400/rounded/check.svg?raw";
 import close from "@material-symbols/svg-400/rounded/close.svg?raw";
+import contentCopy from "@material-symbols/svg-400/rounded/content_copy.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
@@ -10,12 +12,15 @@ import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
 import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
 import menuBookFill from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
+import share from "@material-symbols/svg-400/rounded/share.svg?raw";
 import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
 
 const ICONS = {
   arrow_forward: arrowForward,
+  check,
   close,
   contrast,
+  content_copy: contentCopy,
   devices,
   download,
   home,
@@ -23,6 +28,7 @@ const ICONS = {
   menu_book: menuBook,
   "menu_book-fill": menuBookFill,
   schedule,
+  share,
   upload_file: uploadFile,
 } as const;
 

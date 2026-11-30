@@ -1,0 +1,15 @@
+{
+  "id": "T4-WORDORDER-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "ワード順",
+    "en": "word order",
+    "spec_id": "32bit値の2レジスタの並び(ABCD・CDAB・BADC・DCBA)"
+  },
+  "definition": "2つの16bitレジスタを1つの32bit値にまとめるときの並べ方。Modbus規格が決めているのはレジスタ1個の中のバイト順だけで、2個の並べ方は機器ごとに違う。",
+  "field_example": "0x41BC 0x0000 は23.5℃。前後を入れ替えて読むと約2.36e-41になる。",
+  "ai_mistake": "「Modbusはビッグエンディアンなので、そのまま結合すればよい」と断言する。",
+  "ai_rule": "32bit値を読むときは、ワード順を機器の仕様書で確認し、既知の値(銘板のレンジ、盤の表示、携帯温度計)と照合してから採用すること。仕様が不明なら推測せず、確かめ方を示して質問すること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.2(データのエンコード)"
+}

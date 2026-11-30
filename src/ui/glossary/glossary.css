@@ -1,0 +1,342 @@
+/* 用語集・「AIに渡す」・TermPicker. Colours only via tokens.css. */
+.gl {
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.gl-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gl-count {
+  font-size: 13px;
+  color: var(--muted);
+}
+.gl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* card */
+.gl-card {
+  padding: 14px 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gl-word {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gl-word h2 {
+  font-size: 19px;
+}
+.gl-word span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.gl-mistake,
+.gl-rule {
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.gl-mistake {
+  background: var(--warn-soft);
+  border-left: 3px solid var(--warn-bar);
+}
+.gl-rule {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent-line);
+}
+.gl-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.gl-more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+.gl-more summary::-webkit-details-marker {
+  display: none;
+}
+.gl-more summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--t) var(--ease);
+}
+.gl-more[open] summary::before {
+  transform: rotate(45deg);
+}
+.gl-more dl {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.gl-more dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.gl-more dd {
+  margin: 0;
+}
+.gl-id {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* empty state */
+.gl-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 20px 16px;
+  border-radius: var(--r-m);
+  background: var(--surface-2);
+  border: 1.5px dashed var(--line-strong);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.gl-empty p:first-child {
+  font-weight: 700;
+  color: var(--ink);
+}
+.gl-empty .btn {
+  text-decoration: none;
+  margin-top: 4px;
+}
+
+/* chips (scope + TermPicker) */
+.gl-chips,
+.tp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.gl-chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--ink-2);
+  transition:
+    border-color var(--t),
+    background var(--t),
+    transform var(--t) var(--ease);
+}
+.gl-chip .icon {
+  font-size: 18px;
+  color: var(--accent);
+}
+.gl-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 700;
+}
+.gl-chip:active {
+  transform: scale(0.97);
+}
+.gl-chip.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.gl-chip-n {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* export panel */
+.gl-export {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--shadow-1);
+}
+.gl-export h2 {
+  font-size: 16px;
+}
+.gl-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.gl-preview {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.gl-preview-3 {
+  white-space: normal;
+}
+.gl-pl {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gl-preview-full {
+  max-height: 50dvh;
+  overflow: auto;
+}
+.gl-full-toggle {
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: 14px;
+}
+.gl-send {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gl-status {
+  min-height: 1.5em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.gl-status .icon {
+  font-size: 20px;
+}
+.gl-status.is-failed {
+  color: var(--danger);
+  font-weight: 400;
+}
+
+/* TermPicker */
+.tp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tp-card {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+}
+.tp-card.is-done {
+  border-color: var(--accent-line);
+}
+.tp-q {
+  font-weight: 700;
+  font-size: 14px;
+}
+.tp-word b {
+  font-family: var(--f-display);
+  font-size: 18px;
+}
+.tp-word span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tp-def {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+.tp-added {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 9px 3px 6px;
+  border-radius: 999px;
+}
+.tp-added .icon {
+  font-size: 15px;
+}
+.tp-type-btn {
+  align-self: flex-start;
+  font-size: 14px;
+}
+.tp-type label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tp-type-row {
+  display: flex;
+  gap: 8px;
+}
+.tp-type input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.tp-hint {
+  font-size: 14px;
+  color: var(--danger);
+}
+.tp-ghost {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  pointer-events: none;
+  transform-origin: center;
+}

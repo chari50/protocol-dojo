@@ -1,0 +1,15 @@
+{
+  "id": "T3-NODEID-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "NodeId",
+    "en": "OPC UA NodeId",
+    "spec_id": "名前空間の番号と識別子の組(ns=2;s=… など)"
+  },
+  "definition": "OPC UAサーバーの中で、値1つを指す名前。名前空間の番号と識別子の組でできている。",
+  "field_example": "同じ点でも、サーバーの設定を変えたあとは ns=2 が ns=3 に変わることがある。",
+  "ai_mistake": "「ns=2は固定」として番号を書き込む。名前空間の番号はサーバーごと・設定ごとに変わりうる。",
+  "ai_rule": "NodeIdを書くときは、名前空間をURIで確認し、番号はつなぐたびにNamespaceArrayから引くこと。サーバーを見て(Browse)確かめていない識別子は推測で書かず、質問すること。",
+  "source": "OPC 10000-3 §8.2(NodeId)・OPC 10000-5 §6.3.1(NamespaceArray)"
+}
