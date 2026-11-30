@@ -31,6 +31,6 @@ export const WALKERS: Record<string, Walker> = {
       await expect(page.getByTestId("verdict")).toHaveText("実測と合う");
     },
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
-    4: (page) => tapUntil(page, ".wo-chip", ".wo-end"),
+    4: (page) => tapUntil(page, ".tp-chips button", ".tp-added"),
   },
 };
