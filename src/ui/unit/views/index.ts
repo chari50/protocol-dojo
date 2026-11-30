@@ -13,6 +13,8 @@ import "./bits";
 import "./register";
 import "./subnet";
 import "./roles";
+import "./mbtable";
+import "./mbaddress";
 import "./incident";
 import "./sort";
 import "./quality";

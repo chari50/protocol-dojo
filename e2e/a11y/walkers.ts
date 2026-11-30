@@ -135,6 +135,43 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- テーマ3: Modbus の表と機能コード（3-2）、資料の番号と要求のアドレス（3-3）
+  mbtable: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // Try the function codes in turn until every card is read.
+      for (let guard = 0; guard < 20 && (await page.locator(".pr-done").count()) === 0; guard++) {
+        const card = await page.getByTestId("mt-card").textContent();
+        const fcs = page.locator(".mb-fc");
+        for (let i = 0; i < (await fcs.count()); i++) {
+          await fcs.nth(i).click();
+          if ((await page.locator(".pr-done").count()) > 0) break;
+          if ((await page.getByTestId("mt-card").textContent()) !== card) break;
+        }
+      }
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  mbaddress: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // Work out the request's address from the document line, as the learner would.
+      for (let guard = 0; guard < 5 && (await page.locator(".pr-done").count()) === 0; guard++) {
+        const line = (await page.getByTestId("ma-doc").textContent()) ?? "";
+        const zero = /アドレス (\d+)$/.exec(line);
+        const written = /(\d{5,6})$/.exec(line);
+        const address = zero ? Number(zero[1]) : Number(written?.[1]?.slice(1)) - 1;
+        await page.getByLabel("要求のアドレス").fill(String(address));
+        await page.getByRole("button", { name: "読む", exact: true }).click();
+        await expect(page.getByTestId("ma-fb")).toContainText("そうです。");
+      }
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
   // ---- theme 8: 8-1 (scenes → cause → stop) and 8-3 (services → read / write)
   incident: {
     1: (page) => predictFirst(page),
