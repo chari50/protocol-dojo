@@ -2,6 +2,8 @@ import type { LogStore } from "../../core/log";
 import { GlossaryScreen } from "../glossary/GlossaryScreen";
 import { HomeScreen } from "../home/HomeScreen";
 import { ImportScreen } from "../import/ImportScreen";
+import { INTRO_UNIT, IntroScreen } from "../onboarding/IntroScreen";
+import { StartScreen } from "../onboarding/StartScreen";
 import { UnitScreen } from "../unit/UnitScreen";
 import { BottomTabs } from "./BottomTabs";
 import { LogProvider } from "./log-context";
@@ -12,13 +14,18 @@ export function App({ store }: { store: LogStore }) {
   const route = useRoute();
   return (
     <LogProvider store={store}>
-      {route.name === "unit" ? (
+      {route.name === "unit" && route.id !== INTRO_UNIT ? (
         <UnitScreen id={route.id} />
       ) : (
         <div class="app">
           <TopBar />
           <main class="main">
-            {route.name === "home" && <HomeScreen />}
+            {route.name === "home" && (
+              <StartScreen>
+                <HomeScreen />
+              </StartScreen>
+            )}
+            {route.name === "unit" && <IntroScreen />}
             {route.name === "glossary" && <GlossaryScreen />}
             {route.name === "import" && <ImportScreen key={route.payload} payload={route.payload} />}
             {route.name === "notfound" && (

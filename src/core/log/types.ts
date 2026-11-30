@@ -17,7 +17,8 @@ export type EventType =
   | "unit_completed" // payload: {}
   | "review_answer" // payload: { correct: boolean; sure?: boolean }
   | "quick_done" // payload: {}
-  | "trigger_set"; // payload: { cue: string }
+  | "trigger_set" // payload: { cue: string; label: string } (see src/ui/onboarding/cue.ts)
+  | "trigger_skipped"; // payload: {} — 「あとで決める」 on the cue picker after 1-1
 
 /*
  * Optional payload fields read by the home (src/core/progress/next-step.ts):
