@@ -1,6 +1,6 @@
 import type { ComponentType } from "preact";
 import type { Unit } from "../../content";
-import type { NewEvent } from "../../core/log";
+import type { LearnerEvent, NewEvent } from "../../core/log";
 import type { Step } from "../../core/progress/unit-step";
 
 /**
@@ -22,6 +22,11 @@ export interface UnitView {
   Stage: ComponentType<UnitViewProps>;
   /** The drawer content for steps 1 to 4 (予想・触る・確認・用語と完了). */
   Step: ComponentType<UnitViewProps>;
+  /**
+   * The unit's 問い as the learner saw it in the current attempt ({placeholders}
+   * filled in). The おかえり screen and the home show it as 「さっきの問い」. Optional.
+   */
+  question?: (unit: Unit, events: readonly LearnerEvent[]) => string | null;
 }
 
 const views = new Map<string, UnitView>();

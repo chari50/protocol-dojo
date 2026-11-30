@@ -83,6 +83,11 @@ test.describe("home at 320px", () => {
       );
     });
     await page.goto("./");
+    // おかえり comes first (#12), then the home; neither shows a day count.
+    await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
+    expect(await page.evaluate(() => document.body.innerText)).not.toMatch(FORBIDDEN);
+    await page.getByRole("link", { name: /次：1-1/ }).click();
+    await page.goto("./#/");
     await expect(page.locator(".bld .vh")).toBeAttached();
     const text = await page.evaluate(() => document.body.innerText);
     expect(text).not.toMatch(FORBIDDEN);

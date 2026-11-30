@@ -467,4 +467,11 @@ function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
   );
 }
 
-registerUnitView("wordorder", { Stage, Step });
+registerUnitView("wordorder", {
+  Stage,
+  Step,
+  question: (unit, events) => {
+    const v = wordorderState(events, unit.id).variant;
+    return fill(contentOf(unit).predict.question, { value: v.cloud, measured: String(v.measured) });
+  },
+});

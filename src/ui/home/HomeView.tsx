@@ -41,12 +41,15 @@ interface Props {
   now: Date;
   /** Shown below the theme list (e.g. 「別の端末で続ける」). */
   extra?: ComponentChildren;
+  /** Shown above the totals (ふりかえり日, the answer of a forecast). */
+  cards?: ComponentChildren;
+  /** 「さっきの問い」 of the unit to resume, in one line. */
+  recap?: string | null;
 }
 
 /** Home of prototype C. Everything shown is computed from `events` each render. */
-export function HomeView({ units, events, now, extra }: Props) {
+export function HomeView({ units, events, now, extra, cards, recap }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const [quickMsg, setQuickMsg] = useState(false);
 
   const step = nextStep(events, units, now);
   const inner = step.kind === "welcome_back" ? step.then : step;
@@ -89,6 +92,12 @@ export function HomeView({ units, events, now, extra }: Props) {
                 <Icon name="military_tech" />
                 <span>到達の目安：{unit.can_do}</span>
               </p>
+              {inner.kind === "resume" && recap ? (
+                <p class="goal-lv home-recap">
+                  <Icon name="history" />
+                  <span>さっきの問い：{recap}</span>
+                </p>
+              ) : null}
             </div>
           </div>
         ) : allDone ? (
@@ -116,6 +125,8 @@ export function HomeView({ units, events, now, extra }: Props) {
             </p>
           </div>
         )}
+
+        {cards}
 
         <ul class="totals" aria-label="これまでの合計">
           <li>
@@ -221,9 +232,6 @@ export function HomeView({ units, events, now, extra }: Props) {
         {extra}
 
         <div class="home-dock">
-          <p class="quick-msg" aria-live="polite">
-            {quickMsg ? "準備中です" : ""}
-          </p>
           <div class="home-dock-row">
             {unit ? (
               <a class="primary" href={href.unit(unit.id)}>
@@ -236,13 +244,13 @@ export function HomeView({ units, events, now, extra }: Props) {
                 <span class="min">約{unit.minutes}分</span>
               </a>
             ) : allDone ? (
-              <button class="primary" type="button" onClick={() => setQuickMsg(true)}>
+              <a class="primary" href={href.reflect()}>
                 <span class="txt">
                   <span class="k">ふりかえり</span>
                   <span class="ttl">今週のAIの誤り</span>
                 </span>
                 <span class="min">約5分</span>
-              </button>
+              </a>
             ) : null}
             <a class="quick" href={href.quick()}>
               <Icon name="timer" />

@@ -108,7 +108,14 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
     );
   }
 
-  registerUnitView(spec.sim, { Stage, Step });
+  registerUnitView(spec.sim, {
+    Stage,
+    Step,
+    question: (unit, events) => {
+      const s = drillState(events, unit.id, spec.variants, unit.term_id);
+      return fill(contentOf(unit).predict.question, spec.vars(s.variant));
+    },
+  });
 }
 
 /** Tell the frame whether 「次へ」 is allowed, whenever that changes. */

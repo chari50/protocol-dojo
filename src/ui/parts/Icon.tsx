@@ -15,15 +15,18 @@ import cloud from "@material-symbols/svg-400/rounded/cloud.svg?raw";
 import cloudUpload from "@material-symbols/svg-400/rounded/cloud_upload.svg?raw";
 import coffee from "@material-symbols/svg-400/rounded/coffee.svg?raw";
 import contentCopy from "@material-symbols/svg-400/rounded/content_copy.svg?raw";
+import contentPaste from "@material-symbols/svg-400/rounded/content_paste.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
 import deviceThermostat from "@material-symbols/svg-400/rounded/device_thermostat.svg?raw";
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
 import edit from "@material-symbols/svg-400/rounded/edit.svg?raw";
 import editOff from "@material-symbols/svg-400/rounded/edit_off.svg?raw";
+import eventRepeat from "@material-symbols/svg-400/rounded/event_repeat.svg?raw";
 import firstPage from "@material-symbols/svg-400/rounded/first_page.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
+import history from "@material-symbols/svg-400/rounded/history.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
 import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
 import howToVoteFill from "@material-symbols/svg-400/rounded/how_to_vote-fill.svg?raw";
@@ -31,6 +34,7 @@ import info from "@material-symbols/svg-400/rounded/info.svg?raw";
 import iosShare from "@material-symbols/svg-400/rounded/ios_share.svg?raw";
 import lightbulb from "@material-symbols/svg-400/rounded/lightbulb.svg?raw";
 import locationOnFill from "@material-symbols/svg-400/rounded/location_on-fill.svg?raw";
+import lock from "@material-symbols/svg-400/rounded/lock.svg?raw";
 import lunchDining from "@material-symbols/svg-400/rounded/lunch_dining.svg?raw";
 import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
 import menuBookFill from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
@@ -59,6 +63,7 @@ import trendingFlat from "@material-symbols/svg-400/rounded/trending_flat.svg?ra
 import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
 import verifiedUser from "@material-symbols/svg-400/rounded/verified_user.svg?raw";
 import visibility from "@material-symbols/svg-400/rounded/visibility.svg?raw";
+import wavingHand from "@material-symbols/svg-400/rounded/waving_hand.svg?raw";
 import wbTwilight from "@material-symbols/svg-400/rounded/wb_twilight.svg?raw";
 
 const ICONS = {
@@ -123,6 +128,12 @@ const ICONS = {
   lightbulb,
   skip_next: skipNext,
   visibility,
+  // おかえり・ふりかえり
+  content_paste: contentPaste,
+  event_repeat: eventRepeat,
+  history,
+  lock,
+  waving_hand: wavingHand,
 } as const;
 
 export type IconName = keyof typeof ICONS;
