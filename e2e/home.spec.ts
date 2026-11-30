@@ -93,14 +93,41 @@ test.describe("home at 320px", () => {
     expect(text).not.toMatch(FORBIDDEN);
   });
 
-  test("the theme list expands", async ({ page }) => {
+  test("全体の地図 shows every theme in order with states, and does not scroll sideways", async ({
+    page,
+  }) => {
     await afterU0(page);
     await page.goto("./");
-    const more = page.getByRole("button", { name: /残り\d+テーマを見る/ });
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await more.click();
-    await expect(page.getByRole("button", { name: "閉じる" })).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("#th-rest")).toBeVisible();
+    await expect(page.getByText("現場の温度1つを、クラウドに届くまで順に追いかけます。")).toBeVisible();
+    const map = page.getByRole("region", { name: "全体の地図" });
+    await map.getByRole("heading", { name: "全体の地図" }).scrollIntoViewIfNeeded();
+    await expect(map.getByRole("heading", { level: 3 })).toHaveCount(8);
+    await expect(map.locator(".map-theme h3 .nm")).toHaveText([
+      "全体像",
+      "読み方",
+      "発見",
+      "型と単位",
+      "品質と時刻",
+      "送信",
+      "活用",
+      "安全",
+    ]);
+    // Exactly one unit is いま: the one the dock button opens.
+    const now = map.locator('.map-unit[aria-current="step"]');
+    await expect(now).toHaveCount(1);
+    await expect(now.locator(".map-chip")).toHaveText("いま");
+    const target = await page.locator(".home-dock .primary").getAttribute("href");
+    await expect(now).toHaveAttribute("href", target ?? "");
+    await expect(map.getByText("準備中です").first()).toBeVisible();
+    // The primary action stays in the first viewport and nothing scrolls sideways.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator(".home-dock .primary")).toBeInViewport({ ratio: 1 });
+    expect(await noHorizontalScroll(page)).toBe(true);
+    await now.scrollIntoViewIfNeeded();
+    expect(await noHorizontalScroll(page)).toBe(true);
+    // A unit row opens that unit.
+    await now.click();
+    await expect.poll(() => new URL(page.url()).hash).toBe(target);
   });
 });
 

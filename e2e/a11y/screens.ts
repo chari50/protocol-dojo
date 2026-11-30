@@ -51,6 +51,14 @@ function courseOrder(id: string): number {
  */
 const [FIRST, SECOND] = UNITS.filter((u) => u.required) as [Unit, Unit];
 
+/** Recommended order of unit ids ("1-2" before "1-10"), as src/content/load.ts sorts them. */
+export const byOrder = (a: Unit, b: Unit) => {
+  const n = (id: string) => id.split("-").map(Number);
+  const [at = 0, au = 0] = n(a.id);
+  const [bt = 0, bu = 0] = n(b.id);
+  return at * 100 + au - (bt * 100 + bu);
+};
+
 const STEP_NAMES = ["予想", "触る", "確認", "用語と完了"];
 
 function unitScreens(u: Unit): Screen[] {
@@ -309,15 +317,40 @@ export const SCREENS: Screen[] = [
     },
   },
   {
-    name: "home (in progress, theme list open)",
+    name: "home (in progress, 全体の地図)",
     path: "#/",
     seed: () => progressLog(),
     ready: async (page) => {
       await expect(page.locator(".home-dock .primary").first()).toContainText("続き");
     },
     act: async (page) => {
-      await page.getByRole("button", { name: /残り\d+テーマを見る/ }).click();
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.getByRole("heading", { name: "全体の地図" }).scrollIntoViewIfNeeded();
+      await expect(page.locator('.map-unit[aria-current="step"]')).toHaveCount(1);
+    },
+    primary: ".home-dock .primary",
+  },
+  {
+    name: "home (全体の地図, first unit 済み)",
+    path: "#/",
+    // The first unit in recommended order completed (whatever its number is).
+    seed: () => {
+      const first = UNITS.filter((u) => u.theme >= 1).sort(byOrder)[0];
+      return makeEvents([
+        ...U0_DONE,
+        ...(first
+          ? [
+              { type: "unit_started" as const, unit_id: first.id },
+              { type: "unit_completed" as const, unit_id: first.id },
+              { type: "trigger_skipped" as const },
+            ]
+          : []),
+      ]);
+    },
+    ready: async (page) => {
+      await expect(page.locator(".map-chip[data-state='done']").first()).toBeAttached();
+    },
+    act: async (page) => {
+      await page.locator(".map-chip[data-state='done']").first().scrollIntoViewIfNeeded();
     },
     primary: ".home-dock .primary",
   },
