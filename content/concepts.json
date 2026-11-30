@@ -824,6 +824,8 @@
       ],
       "it": "データの種類ごとの読み出しコマンド"
     },
+    "term_id": "T3-FUNCCODE-01",
+    "primer": "concept-primers/ADDR-MBTABLE.md",
     "match": [
       "機能コード"
     ]

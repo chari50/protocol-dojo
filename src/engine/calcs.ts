@@ -24,6 +24,16 @@ import {
 } from "./address";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
+import {
+  DOC_FORMS,
+  type DocForm,
+  exceptionFunctionCode,
+  formatDocAddress,
+  hexByte,
+  MODBUS_TABLES,
+  readDocAddress,
+  readFunctionCode,
+} from "./modbus-table";
 import { isoWithOffset } from "./payload";
 import {
   FAULTS,
@@ -54,6 +64,19 @@ function str(input: CalcInput, key: string): string {
   return v;
 }
 
+function table(input: CalcInput) {
+  const t = str(input, "table");
+  if (!(MODBUS_TABLES as readonly string[]).includes(t))
+    throw new TypeError(`table は ${MODBUS_TABLES.join("・")} のどれかです`);
+  return t as (typeof MODBUS_TABLES)[number];
+}
+function form(input: CalcInput): DocForm {
+  const f = str(input, "form");
+  if (!(DOC_FORMS as readonly string[]).includes(f))
+    throw new TypeError(`form は ${DOC_FORMS.join("・")} のどれかです`);
+  return f as DocForm;
+}
+
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
   wordorder: (input) => {
@@ -66,6 +89,15 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
     return combineWords(r as unknown as Registers, o as WordOrder);
   },
   modbus_wire: (input) => modbusWireAddress(num(input, "address")).offset,
+  modbus_fc: (input) => modbusWireAddress(num(input, "address")).functionCode,
+  modbus_table_fc: (input) => readFunctionCode(table(input)),
+  modbus_doc: (input) => formatDocAddress(table(input), num(input, "address"), form(input)),
+  modbus_doc_wire: (input) => {
+    const f = form(input);
+    return readDocAddress(str(input, "written"), f, f === "zero" ? table(input) : undefined).address;
+  },
+  modbus_number: (input) => readDocAddress(String(num(input, "address")), "zero", "holding_register").number,
+  modbus_exception: (input) => hexByte(exceptionFunctionCode(num(input, "fc"))),
   nodeid: (input) => {
     const id = input.id;
     if (typeof id !== "string" && typeof id !== "number") throw new TypeError("id は文字列か数値です");

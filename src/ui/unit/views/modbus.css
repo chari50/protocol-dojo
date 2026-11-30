@@ -1,0 +1,119 @@
+/* ---- 3-2・3-3: Modbus tables, function codes and the document's numbers */
+.mb-scene {
+  height: 100%;
+}
+.mb-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+.mb-fcs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.mb-fc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 1.3;
+}
+.mb-fcno {
+  font-family: var(--f-mono);
+  font-size: 16px;
+}
+.mb-fc small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.mb-io {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 13px;
+}
+.mb-io p {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+}
+.mb-io .lab {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.mb-io span:last-child {
+  font-family: var(--f-mono);
+  color: var(--ink);
+}
+.mb-io.is-exc,
+.mb-io.is-off {
+  border-color: var(--warn);
+}
+.mb-io.is-ok {
+  border-color: var(--accent);
+}
+
+.ma-doc {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.ma-dlab {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.ma-dline {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ma-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ma-lab {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ma-in {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--muted);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 18px;
+}
+.ma-read {
+  min-height: 48px;
+  min-width: 88px;
+}
+
+/* The drawer overlaps the stage by 20px: keep the last row of the 触る stage clear of it. */
+.dr-stage[data-step="2"] .mb-scene {
+  padding-bottom: 24px;
+}
+.mb-ai {
+  flex-direction: row;
+  gap: 6px;
+  width: 100%;
+}

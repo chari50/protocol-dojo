@@ -1,0 +1,15 @@
+{
+  "id": "T3-FUNCCODE-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "機能コード",
+    "en": "function code",
+    "spec_id": "01 Read Coils・02 Read Discrete Inputs・03 Read Holding Registers・04 Read Input Registers"
+  },
+  "definition": "Modbus の要求の中で、何をしてほしいか（どの表を読むか、など）を表す番号。読むときは表ごとに決まっていて、コイルは 01、入力ビットは 02、保持レジスタは 03、入力レジスタは 04。",
+  "field_example": "レジスタ表で「入力レジスタ 5番」の外気温度は、04 で読む。03 で読むと保持レジスタの5番（設定値など）を読み、例外も出ないまま別の値が返ることがある。",
+  "ai_mistake": "入力レジスタと書かれた点を 03（Read Holding Registers）で読む設定を書くなど、レジスタ表の表の列を見ずに機能コードを決める。",
+  "ai_rule": "Modbus の点を読む設定を書くときは、レジスタ表の表（コイル・入力ビット・入力レジスタ・保持レジスタ）を点ごとに確かめ、読む機能コード 01〜04 を表から決めること。書き込みの機能コードは使わないこと。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.3（4つの表）・§6.1〜§6.4（01〜04）・§7（例外 02 ILLEGAL DATA ADDRESS）"
+}
