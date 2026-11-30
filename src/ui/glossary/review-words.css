@@ -1,0 +1,114 @@
+/* 見直すとよい言葉の1枚. Colours come only from tokens.css. */
+.rw h1 {
+  font-family: var(--f-display);
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+.rw-lead {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin: 0 0 16px;
+}
+.rw-empty {
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.rw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.rw-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  break-inside: avoid;
+}
+.rw-item h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+/* 「見直すとよい」: a wavy line and the words (never colour alone). */
+.rw-name {
+  text-decoration: underline wavy var(--warn-bar);
+  text-underline-offset: 5px;
+}
+.rw-state {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--warn);
+}
+.rw-short,
+.rw-site,
+.rw-unit {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.rw-site {
+  color: var(--ink-2);
+}
+.rw-unit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* One printed page: no bars or buttons, smaller type, two columns of words. */
+@media print {
+  .topbar,
+  .tabs,
+  .rw-actions {
+    display: none !important;
+  }
+  body {
+    background: var(--surface);
+  }
+  .rw {
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+  }
+  .rw h1 {
+    font-size: 18px;
+  }
+  .rw-lead,
+  .rw-short,
+  .rw-site,
+  .rw-unit {
+    font-size: 11px;
+  }
+  .rw-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .rw-item {
+    padding: 6px 8px;
+  }
+  .rw-item h2 {
+    font-size: 13px;
+  }
+  .rw-unit .icon {
+    display: none;
+  }
+}
+@page {
+  size: A4;
+  margin: 12mm;
+}

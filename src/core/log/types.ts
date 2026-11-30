@@ -27,13 +27,21 @@ export type EventType =
   | "reflection_skipped" // payload: {} — 「今回は見送る」 on the home; the next ふりかえり日 comes a week later
   | "ai_check" // payload: { source: "own" | "sample"; ids: string[] } — never the pasted text
   | "forecast_made" // payload: { theme: number; q: string; choice: number; sure: boolean }
-  | "forecast_seen"; // payload: { theme: number } — the learner has read the answer of that forecast
+  | "forecast_seen" // payload: { theme: number } — the learner has read the answer of that forecast
+  // つまずきから戻る仕組み, 段階1 (curriculum 0-3). Recorded only: they never move a
+  // concept's state, a schedule, ◐● or a total (looking a word up must cost nothing).
+  | "primer_seen" // payload: { concept_id: string; from_unit: string; step: "predict" | "touch" | "check" | "term" } — a 前提カード opened from 「使う言葉」
+  | "term_peeked"; // payload: { term_id?: string; concept_id: string; step: … } — a dotted word in a unit's text tapped
 
 /*
  * Optional payload fields read by the home (src/core/progress/next-step.ts):
  * - check_answer.correct === true  → counts toward 「見抜いた誤り」.
  * - check_answer.fixed?: boolean   → true when the learner corrected the wrong claim;
  *                                    counts toward 「直した誤り」.
+ * - check_answer.choice_index?: number → the 確認 list item chosen (from 0, file order,
+ *                                    read with the event's content_ver). Older events only
+ *                                    have `answer` ("statement-<n>" or a whole answer id);
+ *                                    src/content/concepts.ts checkChoiceIndex reads both.
  * - term_added.term_id             → distinct ids count toward 「用語」.
  * - unit_completed / sim_action: next_preview_unit?: string — the unit id shown as
  *   tomorrow's question. The home reads it from the latest such event of the unit

@@ -345,3 +345,22 @@
   pointer-events: none;
   transform-origin: center;
 }
+
+/* Link to 見直すとよい言葉の1枚 (#/words). */
+.gl-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.gl-words .btn {
+  color: var(--ink);
+  text-decoration: none;
+}
+.gl-words-sub {
+  font-size: 12px;
+  color: var(--muted);
+}

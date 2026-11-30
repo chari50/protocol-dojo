@@ -24,6 +24,7 @@ import edit from "@material-symbols/svg-400/rounded/edit.svg?raw";
 import editOff from "@material-symbols/svg-400/rounded/edit_off.svg?raw";
 import eventRepeat from "@material-symbols/svg-400/rounded/event_repeat.svg?raw";
 import firstPage from "@material-symbols/svg-400/rounded/first_page.svg?raw";
+import flag from "@material-symbols/svg-400/rounded/flag.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
 import history from "@material-symbols/svg-400/rounded/history.svg?raw";
@@ -45,12 +46,14 @@ import pauseFill from "@material-symbols/svg-400/rounded/pause-fill.svg?raw";
 import playArrowFill from "@material-symbols/svg-400/rounded/play_arrow-fill.svg?raw";
 import playCircleFill from "@material-symbols/svg-400/rounded/play_circle-fill.svg?raw";
 import playlistAdd from "@material-symbols/svg-400/rounded/playlist_add.svg?raw";
+import print from "@material-symbols/svg-400/rounded/print.svg?raw";
 import priorityHigh from "@material-symbols/svg-400/rounded/priority_high.svg?raw";
 import radioButtonUnchecked from "@material-symbols/svg-400/rounded/radio_button_unchecked.svg?raw";
 import remove from "@material-symbols/svg-400/rounded/remove.svg?raw";
 import route from "@material-symbols/svg-400/rounded/route.svg?raw";
 import router from "@material-symbols/svg-400/rounded/router.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
+import school from "@material-symbols/svg-400/rounded/school.svg?raw";
 import sensors from "@material-symbols/svg-400/rounded/sensors.svg?raw";
 import share from "@material-symbols/svg-400/rounded/share.svg?raw";
 import skipNext from "@material-symbols/svg-400/rounded/skip_next.svg?raw";
@@ -139,6 +142,10 @@ const ICONS = {
   // 全体の地図
   hourglass_empty: hourglassEmpty,
   radio_button_unchecked: radioButtonUnchecked,
+  // 前提カード・教える人のための機能
+  flag,
+  print,
+  school,
 } as const;
 
 export type IconName = keyof typeof ICONS;

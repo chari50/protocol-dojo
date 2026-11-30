@@ -1,0 +1,78 @@
+/* 前提カード (PrimerCard). Colours come only from tokens.css. */
+.primer {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent-line);
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+  margin: 8px 0 12px;
+  font-size: 14px;
+  line-height: 1.7;
+  box-shadow: var(--shadow-1);
+}
+.primer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.primer-head h3 {
+  flex: 1;
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.primer-close {
+  flex: none;
+}
+.primer-short {
+  margin: 6px 0 0;
+}
+.primer-fig {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+  color: var(--ink-2);
+}
+.primer-note {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+}
+.primer-alias {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+}
+.primer-alias div {
+  display: flex;
+  gap: 8px;
+}
+.primer-alias dt {
+  flex: none;
+  min-width: 6em;
+  color: var(--muted);
+}
+.primer-alias dd {
+  margin: 0;
+}
+.primer-where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.primer.is-compact {
+  font-size: 13px;
+  margin: -4px 0 12px;
+}

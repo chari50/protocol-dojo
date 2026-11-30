@@ -8,6 +8,7 @@ import { KnobPanel } from "../../parts/knob-panel";
 import { useEvents, useLog } from "../../shell/log-context";
 import { href } from "../../shell/router";
 import { registerUnitView, type UnitViewProps } from "../registry";
+import { TermPara } from "../TermText";
 import { CheckPanel } from "./drill/check";
 import { parseReadingContent, type ReadingContent } from "./reading-content";
 import { type ReadingState, type ReadingVariant, readingState, stepKnob } from "./reading-state";
@@ -210,7 +211,7 @@ export function registerReadingView<V extends ReadingVariant, R>(def: ReadingSim
     const [ansHead, ...ansRest] = t(p.answer).split("。");
     return (
       <div class="wo-step">
-        <p class="wo-q">{t(p.question)}</p>
+        <TermPara class="wo-q" text={t(p.question)} unit={unit} step="predict" emit={emit} />
         {s.prediction === null ? (
           <>
             <fieldset class="wo-opts" aria-label="予想の選択肢">
@@ -329,7 +330,7 @@ export function registerReadingView<V extends ReadingVariant, R>(def: ReadingSim
             <span>{echo}</span>
           </p>
         )}
-        <p class="wo-q">{t(content.touch.instruction)}</p>
+        <TermPara class="wo-q" text={t(content.touch.instruction)} unit={unit} step="touch" emit={emit} />
         <GuessBox s={s} emit={emit} />
         <div class="wo-tried-h">
           <span>試した{def.knob.label}</span>

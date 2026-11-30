@@ -8,6 +8,8 @@
 - [ ] この単元が教える概念と、前提にする概念を書き出した。前提の概念を教える単元が、推奨順で前にある（L-002）。
 - [ ] 比べる・使うプロトコルや用語は、前の単元で紹介済み（L-003）。
 - [ ] 学ぶ順は「全体像 → 実務 → 細部」になっている。
+- [ ] 単元の frontmatter に level・teaches・requires・probes・choice_concepts・mentor_note を書いた。requires の概念を教える単元が前にあり、入門の単元が教える概念には content/concept-primers の前提カードがある（check:content が確かめる。L-019）。
+- [ ] ファイルの書き換えは Edit か、scratchpad のスクリプトで行う。ヒアドキュメントや && でつないだ sed は worktree のガードに止められる（L-211・L-227）。
 
 ## 書くとき
 

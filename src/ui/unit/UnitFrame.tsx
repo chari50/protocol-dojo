@@ -17,6 +17,8 @@ interface Props {
   onNext: () => void;
   /** Right side of the top bar (e.g. the glossary chip). */
   barSlot?: ComponentChildren;
+  /** Below 「この5分で学ぶこと」 on step 1 (the 「使う言葉」 chips). Same for every unit kind. */
+  entrance?: ComponentChildren;
 }
 
 /**
@@ -51,6 +53,7 @@ export function UnitFrame(p: Props) {
               <span>{p.goal}</span>
             </div>
           ) : null}
+          {p.step === 1 ? p.entrance : null}
           {p.children}
           <p class="saved" aria-live="polite">
             ここまで保存済み

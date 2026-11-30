@@ -11,6 +11,7 @@ import { Icon } from "../../parts/Icon";
 import { useEvents, useLog } from "../../shell/log-context";
 import { href } from "../../shell/router";
 import { registerUnitView, type UnitViewProps } from "../registry";
+import { TermPara } from "../TermText";
 import { CheckPanel } from "./drill/check";
 import { fill, parseWordorderContent, type WordorderContent } from "./wordorder-content";
 import { canLeaveTouch, nextOrder, type WordorderState, wordorderState } from "./wordorder-state";
@@ -176,7 +177,7 @@ function PredictStep({ unit, emit, setAdvance }: UnitViewProps) {
   const [ansHead, ...ansRest] = p.answer.split("。");
   return (
     <div class="wo-step">
-      <p class="wo-q">{t(p.question)}</p>
+      <TermPara class="wo-q" text={t(p.question)} unit={unit} step="predict" emit={emit} />
       {s.prediction === null ? (
         <>
           <fieldset class="wo-opts" aria-label="予想の選択肢">
@@ -222,7 +223,7 @@ function PredictStep({ unit, emit, setAdvance }: UnitViewProps) {
   );
 }
 
-function TouchStep({ unit, setAdvance }: UnitViewProps) {
+function TouchStep({ unit, emit, setAdvance }: UnitViewProps) {
   const { s, content, t } = useWordorder(unit);
   const v = s.variant;
   const opts = content.predict.options;
@@ -255,7 +256,7 @@ function TouchStep({ unit, setAdvance }: UnitViewProps) {
           <span>{echo}</span>
         </p>
       )}
-      <p class="wo-q">{t(content.touch.instruction)}</p>
+      <TermPara class="wo-q" text={t(content.touch.instruction)} unit={unit} step="touch" emit={emit} />
       <div class="wo-tried-h">
         <span>試した並べ方</span>
         <span>{s.seen.length} / 4</span>

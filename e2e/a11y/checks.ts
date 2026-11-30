@@ -6,7 +6,7 @@ import type { Page } from "@playwright/test";
  * test names every offending element at once.
  */
 
-/** Things a learner taps. Inline links inside running text are exempt (WCAG 2.5.8). */
+/** Things a learner taps. Inline links and word buttons inside running text are exempt (WCAG 2.5.8). */
 const TARGETS =
   "a[href], button, summary, select, textarea, input:not([type=hidden]), label.btn, [role=button], [role=tab]";
 /** The main action(s) of a screen: 48px tall, 8px clear of other targets. */
@@ -54,9 +54,13 @@ export async function tapTargets(page: Page): Promise<string[]> {
         const cs = getComputedStyle(el);
         return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !el.closest(".vh, [inert]");
       };
+      // A link, or a word button (the dotted words of a unit's text), inside a sentence.
       const inlineLink = (el: Element) =>
-        el.tagName === "A" &&
-        getComputedStyle(el).display === "inline" &&
+        // (a button set to display: inline is laid out, and reported, as inline-block)
+        ((el.tagName === "A" && getComputedStyle(el).display === "inline") ||
+          (el.tagName === "BUTTON" &&
+            el.parentElement?.tagName === "P" &&
+            /^inline(-block)?$/.test(getComputedStyle(el).display))) &&
         el.parentElement !== null &&
         [...el.parentElement.childNodes].some((n) => n !== el && n.nodeType === 3 && n.textContent?.trim());
       const label = (el: Element) =>
