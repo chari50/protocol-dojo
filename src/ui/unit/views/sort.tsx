@@ -13,6 +13,7 @@ import {
   type SortVariant,
   sortFeedback,
   sortProgress,
+  sortSheetStage,
   sortSheetTouch,
   sortVars,
 } from "./sort-variants";
@@ -20,9 +21,10 @@ import "./intro.css";
 import "./safety.css";
 
 /**
- * Unit 8-3 「書き込みを提案するAIを見抜く」: one card at a time (protocol, service name,
- * what the standard says it does), sorted into 「読む」 or 「書く・相手を動かす」.
- * Each pick is a sim_action `sort`.
+ * Unit 8-3 「書き込みを提案するAIを見抜く」: one card at a time, sorted into 「読む」 or
+ * 「書く・相手を動かす」 from the protocol and the service name only. What the standard
+ * says it does is shown after a pick: in the card after a wrong one, in the reply after a
+ * right one (L-056). Each pick is a sim_action `sort`.
  */
 
 type P = DrillProps<SortVariant>;
@@ -107,6 +109,8 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
     });
   };
   const fb = prog.last ? sortFeedback(prog.last) : "";
+  /** A wrong pick on this card shows what it does, so the second pick is made from it. */
+  const shown = card !== null && prog.last !== null && !prog.last.right && prog.last.card.key === card.key;
   return (
     <div class="wo-scene dr-pad pr-scene">
       <Tiles sorted={prog.sorted} now={card?.key} />
@@ -115,7 +119,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           <p class="pr-card sf-card" data-testid="sv-card">
             <small>{card.proto}</small>
             <b>{card.name}</b>
-            <span>何をするか: {card.does}</span>
+            {shown ? <span>何をするか: {card.does}</span> : <span>何をするか: 選ぶと出ます</span>}
           </p>
           <fieldset class="pr-picks" aria-label={`${card.name}の振り分け先`}>
             {SIDES.map((side) => (
@@ -189,6 +193,7 @@ defineDrill<SortVariant>({
   Touch,
   AfterTerm,
   sheetTouch: () => sortSheetTouch(),
+  sheetStage: sortSheetStage,
   touchGate: (s) =>
     sortProgress(s.actions).done
       ? { ok: true, hint: "全部のやりとりを振り分けました" }

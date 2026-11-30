@@ -47,6 +47,18 @@ describe("question sheet", () => {
     expect(questionSheet(plain)).not.toContain(SHEET_ORDER_NOTE);
   });
 
+  it("puts the 予想 and 確認 stage figures at the top of their sections", () => {
+    const s = questionSheet(unit, { value: "23.5" }, "", {
+      predict: "画面の図: 制御盤・1回 0.2秒",
+      check: "画面の図: 読む 4枚",
+    });
+    const predict = s.slice(s.indexOf("## 問い"), s.indexOf("## 触る"));
+    expect(predict).toContain("## 問い\n\n画面の図: 制御盤・1回 0.2秒\n\n23.5℃ は？");
+    const check = s.slice(s.indexOf("## 確認"), s.indexOf("## 用語"));
+    expect(check).toContain("## 確認\n\n画面の図: 読む 4枚\n\n誤っている説明");
+    expect(questionSheet(unit, { value: "23.5" }, "", {})).toBe(sheet);
+  });
+
   it("no repository unit leaks an answer field", () => {
     const dir = new URL("../../content/units/", import.meta.url);
     for (const n of readdirSync(dir).filter((x) => x.endsWith(".md"))) {

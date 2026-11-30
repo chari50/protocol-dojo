@@ -7,7 +7,7 @@ import { TermPicker } from "../../../glossary/TermPicker";
 import { Icon } from "../../../parts/Icon";
 import { useEvents } from "../../../shell/log-context";
 import { href } from "../../../shell/router";
-import { registerUnitView, type UnitViewProps } from "../../registry";
+import { registerUnitView, type SheetStageStep, type UnitViewProps } from "../../registry";
 import { TermPara } from "../../TermText";
 import { fill } from "../wordorder-content";
 import { CheckPanel } from "./check";
@@ -45,6 +45,8 @@ export interface DrillSpec<V extends DrillVariant> {
   AfterTerm?: ComponentType<DrillProps<V>>;
   /** The 触る screen as text (what the learner reads there), for `npm run sheet`. */
   sheetTouch?: (v: V) => string;
+  /** The 予想 / 確認 stage figure as text, for `npm run sheet` (L-107, L-053). */
+  sheetStage?: (v: V, step: SheetStageStep) => string;
 }
 
 export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
@@ -123,6 +125,12 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
       ? {
           sheetTouch: (unit: Unit, events: readonly LearnerEvent[]) =>
             spec.sheetTouch?.(drillState(events, unit.id, spec.variants, unit.term_id).variant) ?? "",
+        }
+      : {}),
+    ...(spec.sheetStage
+      ? {
+          sheetStage: (unit: Unit, events: readonly LearnerEvent[], step: SheetStageStep) =>
+            spec.sheetStage?.(drillState(events, unit.id, spec.variants, unit.term_id).variant, step) ?? "",
         }
       : {}),
   });

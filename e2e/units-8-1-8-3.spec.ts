@@ -57,26 +57,29 @@ test.describe("units 8-1 and 8-3", () => {
 
   test("8-1: the load share, three scenes joined to cause and stop, and the 確認", async ({ page }) => {
     await page.goto("./#/u/8-1");
-    await expect(page.getByText("1回0.2秒かかる問い合わせを2秒に5回。制御盤の時間の何割？")).toBeVisible();
+    await expect(page.getByText("1回0.2秒かかる問い合わせが2秒に5回。答える時間は何割？")).toBeVisible();
     await predict(page, "10割を超える", "5割です。");
 
     // Scene 1: a wrong cause is answered without giving the right one, then the right one.
     await expect(page.getByTestId("in-card")).toContainText("60秒から 2秒に縮めました");
     await page.getByRole("button", { name: "書き込みで、機器の設定が変わった", exact: true }).click();
     await expect(page.getByTestId("in-fb")).toContainText("合いません");
+    // A choice that fits no scene, so the last scene is not found by elimination.
+    await page.getByRole("button", { name: "ゲートウェイの時計がずれた", exact: true }).click();
+    await expect(page.getByTestId("in-fb")).toContainText("合いません");
     await expect(page.getByTestId("in-card")).toContainText("原因は？");
     for (const [scene, cause, stop, has] of [
       [
         "60秒から 2秒に縮めました",
-        "問い合わせの回数が、制御盤の答えられる量に近づいた",
+        "問い合わせの回数が、制御盤の答えられる量を使い切った",
         "読む間隔と点数を、管理者・監視メーカーと決める",
         "相手と決めた値を守ります",
       ],
       [
-        "Who-Is を5分ごとに送りました",
-        "放送が、同じサブネットの全部の機器に届いた",
+        "を5分ごとに送りました",
+        "放送が、ネットワークの全部の機器に届き、一度に返事が返った",
         "機器を探す放送は、試運転で、管理者と決めた時間に送る",
-        "決めた間隔で読みます",
+        "放送を送らずに読みます",
       ],
       [
         "AHU-1 の設定温度に書き込みました",
@@ -108,7 +111,7 @@ test.describe("units 8-1 and 8-3", () => {
     await term(
       page,
       "ゲートウェイの通信で、遅れたり止まったりするおそれのある機器や仕組みの広がりを、何と呼ぶでしょう？",
-      "サブネット",
+      "読む負荷",
       "影響範囲",
     );
     await page.getByRole("button", { name: "今日はここまで" }).click();
@@ -122,7 +125,7 @@ test.describe("units 8-1 and 8-3", () => {
     expect(done.map((e) => [e.unit_id, e.payload.next_preview_unit])).toEqual([["8-1", "8-2"]]);
   });
 
-  test("8-3: thirteen services sorted by what they do, then the function code 23 mistake", async ({
+  test("8-3: nine services sorted by name, what they do shown after a pick, then the function code 23 mistake", async ({
     page,
   }) => {
     await page.goto("./#/u/8-3");
@@ -132,35 +135,35 @@ test.describe("units 8-1 and 8-3", () => {
     const sides: [string, "読む" | "書く・相手を動かす"][] = [
       ["Read Holding Registers", "読む"],
       ["Read/Write Multiple registers", "書く・相手を動かす"],
-      ["GetRequest", "読む"],
       ["Call", "書く・相手を動かす"],
-      ["Write Multiple registers", "書く・相手を動かす"],
+      ["GetRequest", "読む"],
       ["Read", "読む"],
-      ["SetRequest", "書く・相手を動かす"],
       ["Mask Write Register", "書く・相手を動かす"],
+      ["SetRequest", "書く・相手を動かす"],
       ["ReadProperty", "読む"],
-      ["Write", "書く・相手を動かす"],
-      ["Write Single Coil", "書く・相手を動かす"],
       ["AddNodes", "書く・相手を動かす"],
-      ["WriteProperty", "書く・相手を動かす"],
     ];
     const card = page.getByTestId("sv-card");
     for (const [i, [name, side]] of sides.entries()) {
       await expect(next(page)).toBeDisabled();
       await expect(card.locator("b")).toContainText(name);
+      // The card shows the name only; what it does comes after a pick.
+      await expect(card).toContainText("選ぶと出ます");
       if (i === 1) {
-        // The name has Read in it, but it writes: 「読む」 is answered and the card stays.
-        await expect(card).toContainText("読み出しと書き込みを1つずつ");
+        // The name has Read in it, but it writes: 「読む」 is answered, the card stays and shows what it does.
+        await expect(card).not.toContainText("読み出しと書き込みを1つずつ");
         await page.getByRole("button", { name: "読む", exact: true }).click();
         await expect(page.getByTestId("sv-fb")).toContainText("選び直します");
         await expect(card.locator("b")).toContainText(name);
+        await expect(card).toContainText("読み出しと書き込みを1つずつ");
       }
       await page.getByRole("button", { name: side, exact: true }).click();
       await expect(page.getByTestId("sv-fb")).toContainText("そうです。");
+      await expect(page.getByTestId("sv-fb")).toContainText("何をするか:");
       if (i === 1) await expect(page.getByTestId("sv-fb")).toContainText("書き込みが先");
     }
     await expect(page.locator(".pr-done")).toContainText("書き込みサービス");
-    await expect(page.getByTestId("sort-count")).toContainText("13 / 13");
+    await expect(page.getByTestId("sort-count")).toContainText("9 / 9");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
@@ -192,7 +195,7 @@ test.describe("units 8-1 and 8-3", () => {
     await page.getByRole("button", { name: "書く・相手を動かす", exact: true }).click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
-    await expect(page.getByTestId("sort-count")).toContainText("2 / 13");
-    await expect(page.getByTestId("sv-card").locator("b")).toContainText("GetRequest");
+    await expect(page.getByTestId("sort-count")).toContainText("2 / 9");
+    await expect(page.getByTestId("sv-card").locator("b")).toContainText("Call");
   });
 });

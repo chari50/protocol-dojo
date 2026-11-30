@@ -5,14 +5,15 @@ import { drillState } from "./drill/state";
 import {
   CAUSE_ORDER,
   CAUSES,
+  type ChoiceKey,
   INCIDENT_DONE,
   INCIDENT_VARIANTS,
   INCIDENT_WORDS,
   INCIDENTS,
-  type IncidentKey,
   type IncidentVariant,
   incidentFeedback,
   incidentProgress,
+  incidentSheetStage,
   incidentSheetTouch,
   incidentVars,
   STOP_ORDER,
@@ -101,7 +102,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
   const log = useLog();
   const prog = incidentProgress(s.actions);
   const card = prog.current;
-  const pick = (value: IncidentKey) => {
+  const pick = (value: ChoiceKey) => {
     const now = incidentProgress(drillState(log.all(), unitId, INCIDENT_VARIANTS, "").actions);
     if (!now.current) return;
     emit({
@@ -209,6 +210,7 @@ defineDrill<IncidentVariant>({
   Touch,
   AfterTerm,
   sheetTouch: () => incidentSheetTouch(),
+  sheetStage: incidentSheetStage,
   touchGate: (s) =>
     incidentProgress(s.actions).done
       ? { ok: true, hint: "3つの場面をつなぎました" }

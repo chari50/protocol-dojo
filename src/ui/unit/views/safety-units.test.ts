@@ -15,6 +15,7 @@ import {
   INCIDENTS,
   incidentFeedback,
   incidentProgress,
+  incidentSheetStage,
   incidentSheetTouch,
   incidentVars,
   SCENE_POINTS,
@@ -28,6 +29,7 @@ import {
   SORT_VARIANTS,
   sortFeedback,
   sortProgress,
+  sortSheetStage,
   sortSheetTouch,
   sortVars,
 } from "./sort-variants";
@@ -101,6 +103,12 @@ describe.each(UNITS)("theme-8 unit $id", ({ id, sim, variants, vars }) => {
     expect(id === "8-1" ? INCIDENT_DONE : SORT_DONE).toContain(c.term.word);
   });
 
+  it("gives the sheet the 予想 and 確認 stage figures, with the premises of the question (L-053)", () => {
+    const view = getUnitView(sim);
+    expect(view?.sheetStage?.(unit, [], "predict")).toMatch(/^画面の図/);
+    expect(view?.sheetStage?.(unit, [], "check")).toMatch(/^画面の図/);
+  });
+
   it("fills every placeholder for every version", () => {
     for (const v of variants)
       for (const t of [c.predict.question, c.predict.answer, ...c.predict.options.map((o) => o.text)])
@@ -158,8 +166,10 @@ describe("8-1 incident", () => {
   it("does not put a scene's answer first in both lists", () => {
     expect(CAUSE_ORDER[0]).not.toBe(INCIDENTS[0]?.key);
     expect(STOP_ORDER[0]).not.toBe(INCIDENTS[0]?.key);
-    expect([...CAUSE_ORDER].sort()).toEqual(INCIDENTS.map((c) => c.key).sort());
-    expect([...STOP_ORDER].sort()).toEqual(INCIDENTS.map((c) => c.key).sort());
+    // Every scene's answer plus one choice that fits no scene, so the last card is not found by elimination.
+    const keys = [...INCIDENTS.map((c) => c.key), "other"].sort();
+    expect([...CAUSE_ORDER].sort()).toEqual(keys);
+    expect([...STOP_ORDER].sort()).toEqual(keys);
   });
 
   it("never answers with 必ず or 絶対", () => {
@@ -184,20 +194,16 @@ describe("8-1 incident", () => {
 describe("8-3 sort", () => {
   it("sorts by what the standard says, with the read/write function code 23 on the write side", () => {
     const side = Object.fromEntries(SERVICE_CARDS.map((c) => [c.key, c.side]));
-    expect(side).toMatchObject({
+    expect(side).toEqual({
       mb03: "read",
       snmpget: "read",
       uaread: "read",
       bacread: "read",
       mb23: "write",
       mb22: "write",
-      mb16: "write",
-      mb05: "write",
       snmpset: "write",
-      uawrite: "write",
       uacall: "write",
       uaadd: "write",
-      bacwrite: "write",
     });
     expect(cardOf("mb23").name).toContain("Read/Write");
     expect(cardOf("mb23").source).toContain("§6.17");
@@ -206,19 +212,7 @@ describe("8-3 sort", () => {
   });
 
   it("cites only the sections that were read, and no section for BACnet", () => {
-    const read = new Set([
-      "§6.3",
-      "§6.5",
-      "§6.12",
-      "§6.16",
-      "§6.17",
-      "§4.2.1",
-      "§4.2.5",
-      "§5.8",
-      "§5.11.2",
-      "§5.11.4",
-      "§5.12.2",
-    ]);
+    const read = new Set(["§6.3", "§6.16", "§6.17", "§4.2.1", "§4.2.5", "§5.8", "§5.11.2", "§5.12.2"]);
     for (const c of SERVICE_CARDS) {
       const sections = c.source.match(/§[\d.]+/g) ?? [];
       if (c.proto === "BACnet") expect(sections).toEqual([]);
@@ -229,9 +223,26 @@ describe("8-3 sort", () => {
     }
   });
 
-  it("asks the 予想 about a write-side service in every version", () => {
-    for (const v of SORT_VARIANTS) expect(cardOf(v.card).side).toBe("write");
+  it("asks the 予想 about a read service in one learning version, so the title does not give the answer", () => {
+    const learning = SORT_VARIANTS.filter((v) => !v.holdout);
+    expect(new Set(learning.map((v) => cardOf(v.card).side))).toEqual(new Set(["read", "write"]));
+    for (const v of SORT_VARIANTS) {
+      const vars = sortVars(v);
+      const changes = cardOf(v.card).side === "write";
+      expect(vars.right).toBe(changes ? "変えることがある" : "変えない（読むだけ）");
+      expect(vars.wrong).not.toBe(vars.right);
+      expect(vars.answer?.startsWith(changes ? "変えることがあります。" : "変えません。")).toBe(true);
+    }
     expect(sortVars(SORT_VARIANTS[0] as never).service).toBe("OPC UA の Call");
+  });
+
+  it("keeps 4 read cards and 8–9 cards in all, with function code 23 and Call among the writes", () => {
+    expect(SERVICE_CARDS.length).toBeGreaterThanOrEqual(8);
+    expect(SERVICE_CARDS.length).toBeLessThanOrEqual(9);
+    expect(SERVICE_CARDS.filter((c) => c.side === "read")).toHaveLength(4);
+    expect(SERVICE_CARDS.map((c) => c.key)).toEqual(
+      expect.arrayContaining(["mb23", "uacall", "mb22", "uaadd"]),
+    );
   });
 
   it("counts only a pick for the card being asked", () => {
@@ -250,11 +261,14 @@ describe("8-3 sort", () => {
     );
   });
 
-  it("does not tell the side in a wrong-pick reply", () => {
+  it("does not tell the side in a wrong-pick reply, and gives what the card does after a right one", () => {
+    const wrong = new Set(SERVICE_CARDS.map((card) => sortFeedback({ card, right: false })));
+    expect(wrong.size).toBe(1);
     for (const card of SERVICE_CARDS) {
       const fb = sortFeedback({ card, right: false });
       expect(fb).not.toContain(card.note);
       expect(fb).toContain("選び直し");
+      expect(sortFeedback({ card, right: true })).toContain(card.does);
     }
   });
 
@@ -263,8 +277,29 @@ describe("8-3 sort", () => {
     const cut = text.indexOf("選んだあとに出る文");
     expect(cut).toBeGreaterThan(0);
     for (const c of SERVICE_CARDS) {
-      expect(text.indexOf(`${c.proto} の ${c.name}: ${c.does}`)).toBeLessThan(cut);
+      expect(text.indexOf(`${c.proto} の ${c.name}`)).toBeLessThan(cut);
+      // What the card does is shown only after a pick (L-056).
+      expect(text.indexOf(c.does)).toBeGreaterThan(cut);
       expect(text.lastIndexOf(c.note)).toBeGreaterThan(cut);
     }
+  });
+});
+
+describe("stage figures as text", () => {
+  it("8-1 names the seconds per question, the interval and the count of the version", () => {
+    const v = INCIDENT_VARIANTS[0];
+    if (!v) throw new Error("no variant");
+    const t = incidentSheetStage(v, "predict");
+    expect(t).toContain(`1回 ${v.t}秒`);
+    expect(t).toContain(`${v.i}秒ごとに${v.n}回`);
+    for (const c of INCIDENTS) expect(incidentSheetStage(v, "check")).toContain(c.label);
+  });
+
+  it("8-3 names the asked service and the counts of each side", () => {
+    const v = SORT_VARIANTS[0];
+    if (!v) throw new Error("no variant");
+    expect(sortSheetStage(v, "predict")).toContain(`${cardOf(v.card).proto} の ${cardOf(v.card).name}`);
+    expect(sortSheetStage(v, "check")).toContain("読む: 4枚");
+    expect(sortSheetStage(v, "check")).toContain("書く・相手を動かす: 5枚");
   });
 });
