@@ -7,3 +7,18 @@
  * address.ts, polling.ts, cov.ts, trap.ts) and is re-exported here.
  */
 export { TEST_VECTORS, type TestVector } from "./vectors";
+export {
+  type ByteName,
+  combineWords,
+  encodeWords,
+  findOrder,
+  formatReading,
+  hex8,
+  hex16,
+  matchesReference,
+  orderedBytes,
+  type Registers,
+  registerBytes,
+  WORD_ORDERS,
+  type WordOrder,
+} from "./wordorder";

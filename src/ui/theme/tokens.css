@@ -43,6 +43,11 @@
   --r1-line: #4fae8e;
   --r2: #f8e1bc;
   --r2-line: #d08a22;
+  --ctl-hi: rgba(255, 255, 255, 0.55);
+  --ctl-inset: rgba(0, 0, 0, 0.3);
+  --ctl-sock: rgba(0, 0, 0, 0.1);
+  --ctl-drop: rgba(0, 0, 0, 0.14);
+  --il-shadow: #000000;
   /* illustration materials (t = top / f = front / s = side; light from upper-left) */
   --il-sky-1: #e6ecea;
   --il-sky-2: #d5dfdb;
@@ -171,6 +176,11 @@
     --r1-line: #3fb892;
     --r2: #3a2a10;
     --r2-line: #e0a040;
+    --ctl-hi: rgba(255, 255, 255, 0.08);
+    --ctl-inset: rgba(0, 0, 0, 0.4);
+    --ctl-sock: rgba(0, 0, 0, 0.25);
+    --ctl-drop: rgba(0, 0, 0, 0.3);
+    --il-shadow: #000000;
     --il-sky-1: #18212a;
     --il-sky-2: #0f151a;
     --il-edge: rgba(0, 0, 0, 0.45);
@@ -298,6 +308,11 @@
   --r1-line: #3fb892;
   --r2: #3a2a10;
   --r2-line: #e0a040;
+  --ctl-hi: rgba(255, 255, 255, 0.08);
+  --ctl-inset: rgba(0, 0, 0, 0.4);
+  --ctl-sock: rgba(0, 0, 0, 0.25);
+  --ctl-drop: rgba(0, 0, 0, 0.3);
+  --il-shadow: #000000;
   --il-sky-1: #18212a;
   --il-sky-2: #0f151a;
   --il-edge: rgba(0, 0, 0, 0.45);
