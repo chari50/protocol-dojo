@@ -6,9 +6,12 @@
  *   1. reach — IP traffic goes both ways (ping answers, or a TCP connection is made).
  *   2. port  — TCP port 502 accepts the connection (Modbus TCP Implementation Guide V1.0b
  *              §3.1.3: "All MODBUS/TCP ADU are sent via TCP to registered port 502").
- *   3. unit  — the device addressed by the unit identifier answers. A Modbus-TCP to serial
- *              converter answers exception 0B when "no response was obtained from the
- *              target device", and 0A when it has no path to it (V1.1b3 §7).
+ *   3. unit  — the device behind the connection (addressed by the unit identifier, at the
+ *              end of the serial line of a Modbus-TCP to serial converter) answers. A
+ *              converter may answer exception 0B when "no response was obtained from the
+ *              target device", or 0A when it has no path to it (V1.1b3 §7); some converters
+ *              send nothing back instead, so a connection with no reply at all also stops
+ *              here (`silent`).
  *   4. reply — the device answered, but with an exception (01 ILLEGAL FUNCTION, 02 ILLEGAL
  *              DATA ADDRESS, 04 SERVER DEVICE FAILURE ... V1.1b3 §7).
  *
@@ -23,9 +26,9 @@ export type DiagStage = (typeof DIAG_STAGES)[number];
 
 /** The stages as the learner reads them (buttons, 予想 options, sheet). */
 export const DIAG_STAGE_LABELS: Readonly<Record<DiagStage, string>> = {
-  reach: "ping（IP で行き来できるか）",
-  port: "ポート（502 番につながるか）",
-  unit: "相手の番号（ユニットID）",
+  reach: "IP で行き来できるか",
+  port: "ポート（Modbus の受け口が開いているか）",
+  unit: "変換器の先の機器（ユニットID・線）",
   reply: "返事の中身（例外）",
 };
 
@@ -38,6 +41,8 @@ export interface DiagScenario {
   connect: ConnectResult;
   /** The Modbus exception code in the reply to the failing point; null when values came back. */
   exception: number | null;
+  /** Connected and sent the request, but no reply came back before the time limit. */
+  silent?: boolean;
   /** Enabled points of the device, and how many failed on their latest read. */
   points: number;
   failing: number;
@@ -64,12 +69,15 @@ function checkScenario(s: DiagScenario): void {
     throw new RangeError(`exception: ${s.exception}`);
   if (s.connect !== "ok" && s.exception !== null)
     throw new RangeError("no reply can come back without a connection");
+  if (s.silent && (s.connect !== "ok" || s.exception !== null))
+    throw new RangeError("silent means connected and no reply");
 }
 
 /** The first stage that fails, or null when the values come back. */
 export function failingStage(s: DiagScenario): DiagStage | null {
   checkScenario(s);
   if (s.connect !== "ok") return s.ping ? "port" : "reach";
+  if (s.silent) return "unit";
   if (s.exception === null) return null;
   return GATEWAY_EXCEPTIONS.includes(s.exception) ? "unit" : "reply";
 }

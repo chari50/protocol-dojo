@@ -40,6 +40,19 @@ const ABSOLUTE = [
   ...ABSOLUTE_NEGATIVES,
 ];
 
+/** Runs of 3+ letters (no spaces or punctuation) of `b` that also appear in `a`. */
+function sharedWords(a: string, b: string, min = 3): string[] {
+  const strip = (t: string) => t.replace(/[\s、。・？！（）「」()?!,.]/g, "|");
+  const A = strip(a);
+  const out = new Set<string>();
+  for (const part of strip(b).split("|"))
+    for (let i = 0; i + min <= part.length; i++) {
+      const w = part.slice(i, i + min);
+      if (A.includes(w)) out.add(w);
+    }
+  return [...out];
+}
+
 describe("5-5 diag", () => {
   const unit = read("5-5");
   const c = parseDrillContent(unit.sections);
@@ -79,6 +92,14 @@ describe("5-5 diag", () => {
       expect(fill(c.predict.question, diagVars(v)).length).toBeLessThanOrEqual(40);
   });
 
+  it("does not let the 予想 question and its right option share a key word (judge 5-5 G)", () => {
+    for (const v of DIAG_VARIANTS) {
+      const q = fill(c.predict.question, diagVars(v));
+      const right = fill(c.predict.options.find((o) => o.correct)?.text ?? "", diagVars(v));
+      expect(sharedWords(q, right), v.id).toEqual([]);
+    }
+  });
+
   it("has a 確認 whose wrong 手順 has one error, no absolute words and no 「ので、」 cue", () => {
     const wrong = c.check.statements.find((s) => s.correct);
     for (const w of ABSOLUTE) expect(wrong?.text, w).not.toContain(w);
@@ -100,8 +121,12 @@ describe("5-5 diag", () => {
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
     expect(c.term.question).not.toContain(c.term.word);
-    expect(DIAG_DONE).toContain(c.term.word);
-    expect(DIAG_DONE).not.toContain(`${c.term.word}（`);
+    // Shown once after scene 1, not next to its definition (judge 5-5 F).
+    const first = DIAG_SCENES[0];
+    expect(first?.note).toContain(c.term.word);
+    expect(first?.note).not.toContain(`${c.term.word}（`);
+    expect(DIAG_DONE).not.toContain(c.term.word);
+    expect(c.term.choices).toContain("疎通確認");
   });
 
   it("fills every placeholder for every version", () => {
@@ -119,6 +144,14 @@ describe("5-5 diag", () => {
     expect(DIAG_SCENES.length).toBeGreaterThan(DIAG_STAGES.length);
     expect(new Set(stages)).toEqual(new Set(DIAG_STAGES));
     expect(new Set(DIAG_SCENES.map((s) => s.key)).size).toBe(DIAG_SCENES.length);
+    // The last scene's stage also comes earlier, so it cannot be found by elimination (L-043).
+    const last = stages.at(-1);
+    expect(stages.filter((x) => x === last).length).toBeGreaterThan(1);
+    // 返事の中身 is not last, and comes before the first converter scene (judge 5-5 E).
+    expect(stages.indexOf("reply")).toBeLessThan(stages.indexOf("unit"));
+    expect(stages.filter((x) => x === "reply").length).toBeGreaterThan(1);
+    // A connection that gets no reply at all is a stage-3 scene (judge 5-5 N).
+    expect(DIAG_SCENES.some((s) => s.scenario.silent && sceneStage(s) === "unit")).toBe(true);
   });
 
   it("writes the audit line as the product does (format_comm_error, could not connect)", () => {
@@ -140,6 +173,19 @@ describe("5-5 diag", () => {
         .replace("PM-7", "X")
         .replace(/192\.0\.2\.37/g, "H"),
     );
+  });
+
+  it("writes exception lines as pymodbus 3.13.0 prints them, through the gateway's code paths", () => {
+    const by = (k: string) => {
+      const s = DIAG_SCENES.find((x) => x.key === k);
+      if (!s) throw new Error(k);
+      return auditError(s);
+    };
+    expect(by("reply")).toBe("ExceptionResponse(dev_id=1, function_code=132, exception_code=2)");
+    expect(by("unit")).toBe(
+      "modbus device 'PM-22' at 192.0.2.50:502: all read attempts failed (ModbusException: Modbus Error: ExceptionResponse(dev_id=2, function_code=132, exception_code=11)); next step: …",
+    );
+    expect(by("silent")).toContain("(timeout after 5.0s)");
   });
 
   it("counts only the scene being asked, in order, and reads payloads defensively", () => {
@@ -169,7 +215,7 @@ describe("5-5 diag", () => {
       expect(sheet.indexOf(sceneTitle(s, i))).toBeLessThan(after);
       expect(sheet.indexOf(s.note)).toBeGreaterThan(after);
     });
-    expect(sheet.indexOf("どの段で止まっている？")).toBeLessThan(after);
+    expect(sheet.indexOf("どの段で止まっていそう？")).toBeLessThan(after);
     expect(sheet.indexOf(DIAG_DONE)).toBeGreaterThan(after);
     expect(sheet).toContain("問いの画面");
     expect(sheet).toContain("確認の画面");

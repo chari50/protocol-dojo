@@ -13,16 +13,16 @@ const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: t
 const kicker = (page: Page) => page.locator(".step-kicker");
 
 const STAGE = {
-  reach: "1. ping（IP で行き来できるか）",
-  port: "2. ポート（502 番につながるか）",
-  unit: "3. 相手の番号（ユニットID）",
+  reach: "1. IP で行き来できるか",
+  port: "2. ポート（Modbus の受け口が開いているか）",
+  unit: "3. 変換器の先の機器（ユニットID・線）",
   reply: "4. 返事の中身（例外）",
 } as const;
 
 test.describe("unit 5-5", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("finds the stage of five scenes and the wrong procedure", async ({ page }) => {
+  test("finds the stage of seven scenes and the wrong procedure", async ({ page }) => {
     await page.goto("./#/u/5-5");
 
     // ---- 予想: version a, ping answers and 502 refuses
@@ -31,35 +31,37 @@ test.describe("unit 5-5", () => {
       page.getByText("値が来ない。ping は返事あり、502 番は断られた。どこで止まった？"),
     ).toBeVisible();
     await expect(page.getByTestId("dg-predict")).toContainText("3/3 points failing — DOWN");
-    await page.getByRole("button", { name: "ping（IP で行き来できるか）", exact: true }).click();
+    await page.getByRole("button", { name: "IP で行き来できるか", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("ポート（502 番につながるか）です。");
+    await expect(page.locator(".wo-reveal")).toContainText("ポート（Modbus の受け口が開いているか）です。");
     await next(page).click();
 
-    // ---- 触る: five scenes, one wrong pick first
+    // ---- 触る: seven scenes, one wrong pick first
     await expect(kicker(page)).toContainText("2 / 4");
-    await expect(page.getByTestId("task-count")).toContainText("0 / 5");
+    await expect(page.getByTestId("task-count")).toContainText("0 / 7");
     const scene = page.getByTestId("dg-scene");
     await expect(scene).toContainText("電力量計 PM-6");
     await expect(scene).toContainText("could not connect to 192.0.2.36:502");
     await page.getByRole("button", { name: STAGE.reach, exact: true }).click();
     await expect(page.getByTestId("dg-fb")).toContainText("上から順に見直しましょう");
-    await expect(page.getByTestId("task-count")).toContainText("0 / 5");
+    await expect(page.getByTestId("task-count")).toContainText("0 / 7");
     for (const [device, stage, has] of [
-      ["電力量計 PM-6", STAGE.port, "2つ目の段"],
+      // The 用語's word is shown once here, after scene 1 (L-013, judge 5-5 F).
+      ["電力量計 PM-6", STAGE.port, "ポートの段まで切り分けられました"],
+      ["電力量計 PM-10", STAGE.reply, "例外 01"],
       ["電力量計 PM-22", STAGE.unit, "例外 0B"],
-      ["電力量計 PM-7", STAGE.reach, "1つ目の段"],
-      ["電力量計 PM-8", STAGE.port, "ファイアウォール"],
+      ["電力量計 PM-7", STAGE.reach, "1つ目の段から確かめます"],
       ["電力量計 PM-9", STAGE.reply, "例外 02"],
+      ["電力量計 PM-23", STAGE.unit, "時間切れ"],
+      ["電力量計 PM-8", STAGE.port, "ファイアウォール"],
     ] as const) {
       await expect(next(page)).toBeDisabled();
       await expect(scene).toContainText(device);
       await page.getByRole("button", { name: stage, exact: true }).click();
       await expect(page.getByTestId("dg-fb")).toContainText(has);
     }
-    await expect(page.getByTestId("task-count")).toContainText("5 / 5");
-    // The 用語's word is shown here first (L-013).
-    await expect(page.getByTestId("dg-done")).toContainText("切り分け");
+    await expect(page.getByTestId("task-count")).toContainText("7 / 7");
+    await expect(page.getByTestId("dg-done")).toContainText("comm_error");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
@@ -99,10 +101,10 @@ test.describe("unit 5-5", () => {
     await page.getByRole("button", { name: "たぶんで決定" }).click();
     await next(page).click();
     await page.getByRole("button", { name: STAGE.port, exact: true }).click();
-    await page.getByRole("button", { name: STAGE.unit, exact: true }).click();
+    await page.getByRole("button", { name: STAGE.reply, exact: true }).click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
-    await expect(page.getByTestId("task-count")).toContainText("2 / 5");
-    await expect(page.getByTestId("dg-scene")).toContainText("電力量計 PM-7");
+    await expect(page.getByTestId("task-count")).toContainText("2 / 7");
+    await expect(page.getByTestId("dg-scene")).toContainText("電力量計 PM-22");
   });
 });

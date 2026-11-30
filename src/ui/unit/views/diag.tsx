@@ -109,8 +109,8 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       {c ? (
         <div class="pr-ask">
           <Rows rows={sceneRows(c)} caption={sceneTitle(c, i)} testId="dg-scene" />
-          <p class="dg-ask">どの段で止まっている？</p>
-          <fieldset class="pr-picks dg-picks" aria-label={`${c.device}が止まっている段`}>
+          <p class="dg-ask">どの段で止まっていそう？</p>
+          <fieldset class="pr-picks dg-picks" aria-label={`${c.device}が止まっていそうな段`}>
             {DIAG_STAGES.map((st) => (
               <button key={st} type="button" class="pr-pick" onClick={() => pick(st)}>
                 {stageNumber(st)}. {DIAG_STAGE_LABELS[st]}
@@ -162,7 +162,9 @@ function Touch({ s }: P) {
                 <b>
                   場面{i + 1} {c.device}
                 </b>
-                <span class="tx">{on ? "止まっている段を見つけました。" : "上のカードで選びましょう。"}</span>
+                <span class="tx">
+                  {on ? "止まっていそうな段を見つけました。" : "上のカードで選びましょう。"}
+                </span>
               </span>
             </li>
           );
@@ -188,6 +190,6 @@ defineDrill<DiagVariant>({
   sheetTouch: diagSheetTouch,
   touchGate: (s) =>
     diagProgress(s.actions).done
-      ? { ok: true, hint: "5つの場面で、止まっている段を見つけました" }
-      : { ok: false, hint: "5つの場面で、止まっている段を選ぶと次へ進めます" },
+      ? { ok: true, hint: `${DIAG_SCENES.length}つの場面で、止まっていそうな段を見つけました` }
+      : { ok: false, hint: `${DIAG_SCENES.length}つの場面で、止まっていそうな段を選ぶと次へ進めます` },
 });

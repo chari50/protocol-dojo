@@ -91,6 +91,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
       ping: input.ping,
       connect: connect as ConnectResult,
       exception,
+      silent: input.silent === true,
       points: num(input, "points"),
       failing: num(input, "failing"),
     });

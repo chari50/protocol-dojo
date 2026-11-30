@@ -15,6 +15,12 @@ describe("failingStage (5-5)", () => {
     expect(failingStage(base)).toBeNull();
   });
 
+  it("puts a connection that gets no reply at all at stage 3", () => {
+    expect(failingStage({ ...base, silent: true, failing: 2 })).toBe("unit");
+    expect(() => failingStage({ ...base, connect: "timeout", silent: true })).toThrow();
+    expect(() => failingStage({ ...base, exception: 2, silent: true })).toThrow();
+  });
+
   it("lets a TCP connection pass stage 1 when the device ignores ping", () => {
     expect(failingStage({ ...base, ping: false })).toBeNull();
     expect(failingStage({ ...base, ping: false, exception: 2, failing: 1 })).toBe("reply");
