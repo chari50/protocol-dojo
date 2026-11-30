@@ -1,15 +1,15 @@
 {
   "id": "T8-SITE-01",
-  "version": 1,
+  "version": 2,
   "theme": 8,
   "word": {
-    "ja": "現場ネットにつなぐ前の3点",
-    "en": "pre-connection checklist",
-    "spec_id": "許可・書き込み禁止・ブロードキャスト"
+    "ja": "読み取り専用",
+    "en": "read-only",
+    "spec_id": "書き込み系のサービス(BACnetのWriteProperty・ModbusのFC05/06/15/16・SNMPのSET・OPC UAのWrite)を使わない"
   },
-  "definition": "ゲートウェイを設備のネットワークにつなぐ前に確かめる3つのこと。管理者の許可、書き込みをしない設定、ブロードキャストを出してよいか。",
-  "field_example": "BACnetのWho-Isは、同じネットワークの全機器に届く。許可なく出すと、古い機器が返事で忙しくなることがある。",
-  "ai_mistake": "許可を確かめずに「まずWho-Isで機器を探しましょう」「値を書き込んで動きを確かめましょう」と提案する。",
-  "ai_rule": "現場のネットワークにつなぐコードや手順を書く前に、管理者の許可・読むだけの設定・ブロードキャストを出してよいかの3点を確かめるよう求めること。WriteProperty・Modbusの書き込み・SNMPのSET・OPC UAのWriteは提案しないこと。",
-  "source": "ANSI/ASHRAE 135 BACnet §16.10(Who-Is・I-Am)"
+  "definition": "設備の値を読むだけで、値の書き込みや設定の変更をする機能を使わない作り。ゲートウェイを現場のネットワークにつなぐ前に、許可・運用中の放送とあわせて確かめる。",
+  "field_example": "ゲートウェイはBACnetのReadPropertyで値を読むが、WritePropertyは送らない。COV_Incrementのような機器の設定も、読んで確かめるだけで変えない。",
+  "ai_mistake": "許可を確かめずに「値を書き込んで動きを確かめましょう」と提案する。運用中の建物で、範囲を決めないWho-Isを数分ごとに送る手順を出す。",
+  "ai_rule": "現場のネットワークにつなぐコードや手順を書く前に、管理者の許可・読み取り専用の設定・運用中に放送を出してよいかの3点を確かめるよう求めること。WriteProperty・Modbusの書き込み・SNMPのSET・OPC UAのWriteは提案しないこと。Who-Isは試運転で、管理者と決めた時間に送ること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §6.5・§6.6・§6.11・§6.12(書き込みの機能コード)・RFC 3416 §4.2.5(SetRequest)"
 }

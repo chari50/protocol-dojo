@@ -19,6 +19,11 @@ export interface ReadingState<V extends ReadingVariant> {
   knob: number;
   /** Settings shown so far, in the order first seen (the start setting counts as seen). */
   seen: number[];
+  /**
+   * The learner's guess per knob setting, for sims that ask one before showing the
+   * result (2-2). Keyed by the setting; the first guess for a setting counts.
+   */
+  guesses: Record<number, string>;
   /** Indexes of statements tapped and judged right (i.e. not the wrong one). */
   checkedOk: number[];
   /** The wrong statement was found and the correct instruction is shown. */
@@ -65,6 +70,7 @@ export function readingState<V extends ReadingVariant>(
     prediction: null,
     knob: start,
     seen: [start],
+    guesses: {},
     checkedOk: [],
     fixed: false,
     wrongAnswers: 0,
@@ -78,6 +84,10 @@ export function readingState<V extends ReadingVariant>(
       const choice =
         typeof p.choice === "string" && /^\d+$/.test(p.choice) ? Number(p.choice) : num(p.choice);
       if (choice !== null) s.prediction = { choice, sure: p.sure === true };
+    } else if (e.type === "sim_action" && p.action === "guess") {
+      const k = num(p.knob);
+      if (k !== null && cfg.options.includes(k) && typeof p.guess === "string" && !(k in s.guesses))
+        s.guesses[k] = p.guess;
     } else if (e.type === "sim_action" && p.action === "knob") {
       const v = num(p.value);
       if (v !== null && cfg.options.includes(v)) {

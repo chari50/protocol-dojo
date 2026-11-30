@@ -22,11 +22,14 @@ export {
 export { ipv4Broadcast, ipv4HostCount, ipv4Network } from "./broadcast";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {
+  type CovCase,
   type CovInput,
   type CovResult,
   type CovSignalInput,
   cov,
+  covCases,
   covNotify,
+  covSends,
   covSignal,
 } from "./cov";
 export {
@@ -37,6 +40,7 @@ export {
   type PayloadField,
   type PointPayload,
   payloadJson,
+  productItemJson,
 } from "./payload";
 export {
   type PollingInput,
@@ -44,6 +48,7 @@ export {
   type PollingSignalInput,
   polling,
   pollingSignal,
+  questionInterval,
   type Reading,
   readsPerHour,
   readTimes,

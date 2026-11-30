@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { CalcFn } from "../engine/index";
 import {
   abbreviationsIn,
+  checkAnswerCues,
   checkTermSection,
   checkUnit,
   checkUnits,
@@ -10,6 +11,7 @@ import {
   isAllowedIpv4,
   unitOrder,
 } from "./checks";
+import { parseUnit } from "./parse";
 
 const FIXTURES = new URL("./__fixtures__/", import.meta.url);
 const calcs: Record<string, CalcFn> = { double: (i) => Number(i.x) * 2 };
@@ -54,6 +56,10 @@ describe("content checks: fixtures", () => {
     ["warn-no-holdout", /holdout: true の版がありません/],
     ["warn-one-variant", /問いの版（variants）が 1 個です/],
     ["warn-unknown-calc", /calc: notyet.*未確認/],
+    [
+      "warn-answer-cues",
+      /確認の答えに「すべて・不要」が入っています[\s\S]*goal に予想の答え「いつも検査に通る」/,
+    ],
   ];
   for (const [name, message] of warning) {
     it(`${name} warns but does not fail`, () => {
@@ -139,6 +145,21 @@ describe("content checks: details", () => {
       .map((n) => ({ path: n, source: readFileSync(new URL(n, dir), "utf8") }));
     expect(checkUnits(files).flatMap((r) => r.failures)).toEqual([]);
   });
+
+  it("the repository's units have no answer cues, and whole answers are real options", () => {
+    const dir = new URL("../../content/units/", import.meta.url);
+    const units = readdirSync(dir)
+      .filter((n) => n.endsWith(".md"))
+      .map((n) => parseUnit(n, readFileSync(new URL(n, dir), "utf8")));
+    for (const u of units) expect(checkAnswerCues(u), u.id).toEqual([]);
+    // Units with a graded 確認 (a "- [x]" item).
+    const graded = units.filter((u) => /^\s*- \[x\]/m.test(u.sections.確認));
+    const whole = /^\s*- (?:\[x\] )?(誤りはない|この情報では決められない|足りないものがある)\s*$/m;
+    const withWhole = graded.filter((u) => whole.test(u.sections.確認));
+    expect(withWhole.length * 2).toBeGreaterThanOrEqual(graded.length);
+    const wholeIsAnswer = /^\s*- \[x\] (誤りはない|この情報では決められない|足りないものがある)\s*$/m;
+    expect(graded.some((u) => wholeIsAnswer.test(u.sections.確認))).toBe(true);
+  });
 });
 
 describe("content checks: 用語 does not give the answer away", () => {
@@ -163,5 +184,32 @@ describe("content checks: 用語 does not give the answer away", () => {
 
   it("leaves sections without chips alone (u0, the sample)", () => {
     expect(checkTermSection("このアプリでは、この還気温度を運んでいきます。")).toEqual([]);
+  });
+});
+
+describe("content checks: answer cues", () => {
+  const unit = (check: string, goal = "値の取り出し方を確かめます。") => ({
+    goal,
+    sections: { 問い: "どうなる？\n\n- [x] 機器ごとに違う\n- 決まっている", 触る: "", 確認: check, 用語: "" },
+  });
+
+  it("accepts a concrete wrong statement", () => {
+    expect(
+      checkAnswerCues(unit("- 合っている説明\n- [x] 60秒間隔で読めば、20秒の山も記録できます。")),
+    ).toEqual([]);
+  });
+
+  it("warns when the answer of 確認 holds an absolute word", () => {
+    expect(checkAnswerCues(unit("- [x] 監視は十分です。")).join()).toMatch(/「十分」が入っています/);
+  });
+
+  it("does not look at the statements that are not the answer", () => {
+    expect(checkAnswerCues(unit("- すべての点を読みます。\n- [x] 誤りはない"))).toEqual([]);
+  });
+
+  it("warns when the goal holds the 予想 answer", () => {
+    expect(
+      checkAnswerCues(unit("- [x] 誤りはない", "並べ方は機器ごとに違うことを確かめます。")).join(),
+    ).toMatch(/goal に予想の答え「機器ごとに違う」/);
   });
 });

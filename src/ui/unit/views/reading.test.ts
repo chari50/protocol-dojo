@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
 import { findTerm } from "../../../core/glossary";
 import { createLogStore } from "../../../core/log";
-import { COV_INCREMENTS, COV_VARIANTS, runCov } from "./cov";
-import { POLLING_INTERVALS, POLLING_VARIANTS, runPolling } from "./polling";
+import { covSends, questionInterval } from "../../../engine";
+import { COV_CASES, COV_VARIANTS, runCov } from "./cov";
+import { POLLING_INTERVALS, POLLING_VARIANTS, runPolling, startInterval } from "./polling";
 import { parseReadingContent } from "./reading-content";
 import { readingState, stepKnob, variantForAttempt } from "./reading-state";
 import { runTrap, TRAP_POLLS, TRAP_VARIANTS } from "./trap";
@@ -42,17 +43,21 @@ describe.each(UNITS)("$id content", ({ id, sim, term, variants }) => {
     expect(unit.term_id).toBe(term);
     expect(unit.goal.length).toBeGreaterThan(0);
     expect(unit.can_do).toContain("誤りを指摘できます");
-    expect(unit.claim_noun).toBe("説明");
+    expect(["説明", "設計"]).toContain(unit.claim_noun);
     expect(unit.claims.length).toBeGreaterThanOrEqual(2);
   });
 
   it("has every part the view needs", () => {
     expect(c.predict.options).toHaveLength(3);
     expect(c.predict.options.at(-1)?.text).toBe("わからない");
-    expect(c.check.statements).toHaveLength(3);
+    expect(c.check.statements.length).toBeGreaterThanOrEqual(3);
+    expect(c.check.statements.length).toBeLessThanOrEqual(4);
+    // whole answers (誤りはない・この情報では決められない) sit below the AI answer
+    expect(c.check.whole.length).toBeGreaterThanOrEqual(1);
+    expect([...c.check.statements, ...c.check.whole].filter((x) => x.correct)).toHaveLength(1);
     expect(c.check.question).toContain(`誤っている${unit.claim_noun}はどれでしょう？`);
     expect(splitMarks(c.check.fix).filter((_, i) => i % 2).length).toBeGreaterThanOrEqual(1);
-    expect(c.term.canDo).toMatch(/^これで、AIが「.+」と答えたときに、誤りを指摘できます。$/);
+    expect(c.term.canDo).toMatch(/^これで、AIが.+ときに、誤りを指摘できます。$/);
   });
 
   it("offers the glossary's own word among 3 choices", () => {
@@ -101,20 +106,54 @@ describe("2-1 polling versions", () => {
     expect(runPolling(a, 60).peakSeen).toBe(false);
     expect(runPolling(a, 30).peakSeen).toBe(true);
     expect(runPolling(a, 60).reads).toBe(18000);
+    expect(startInterval(a)).toBe(60);
+  });
+  it("the question's {interval} is always longer than its {peak}, and misses the peak", () => {
+    for (const v of POLLING_VARIANTS) {
+      const n = startInterval(v);
+      expect(n, v.id).toBeGreaterThan(v.peak.length);
+      expect(runPolling(v, n).peakSeen, v.id).toBe(false);
+    }
+  });
+  it("the engine refuses a version no interval can ask about (no pair with interval ≤ peak)", () => {
+    const signal = {
+      seed: 1,
+      duration: 600,
+      base: 23.5,
+      wobble: 0,
+      peak: { start: 0, length: 600, rise: 2 },
+    };
+    expect(() => questionInterval({ signal, firstRead: 7 }, POLLING_INTERVALS)).toThrow(RangeError);
+    // an interval equal to the peak is never chosen, even when it would miss it
+    const short = { ...signal, peak: { start: 200, length: 30, rise: 2 } };
+    expect(questionInterval({ signal: short, firstRead: 7 }, [30, 60, 120])).toBeGreaterThan(30);
   });
 });
 
 describe("2-2 COV versions", () => {
-  it("each version leaves a change undelivered after expiry, even at the smallest increment", () => {
+  it("each version has the three changes to guess: under the increment, over it, after expiry", () => {
     for (const v of COV_VARIANTS) {
-      const r = runCov(v, Math.min(...COV_INCREMENTS));
-      expect(r.gapWhileSubscribed).toBe(0);
-      expect(r.gapAfterExpiry).toBeGreaterThanOrEqual(0.5);
-      // A wide increment sends fewer notifications and leaves a bigger gap while subscribed.
-      const wide = runCov(v, Math.max(...COV_INCREMENTS));
-      expect(wide.notifications.length).toBeLessThan(r.notifications.length);
-      expect(wide.gapWhileSubscribed).toBeGreaterThan(0);
+      const cases = COV_CASES.map((k) => runCov(v, k).at);
+      expect(
+        cases.map((c) => c.why),
+        v.id,
+      ).toEqual(["small", "over", "expired"]);
+      expect(cases.map((c) => c.sent)).toEqual([false, true, false]);
+      const [small, over, expired] = cases;
+      expect(Math.abs(small?.delta ?? 9)).toBeLessThan(v.increment);
+      expect(Math.abs(over?.delta ?? 0)).toBeGreaterThanOrEqual(v.increment);
+      expect(Math.abs(expired?.delta ?? 0)).toBeGreaterThanOrEqual(v.increment);
+      expect(expired?.t).toBeGreaterThanOrEqual(v.lifetime);
+      // the device sent nothing after the lifetime, and the gap stays
+      const r = runCov(v, 0);
+      expect(r.notifications.every((n) => n.t < v.lifetime)).toBe(true);
+      expect(r.gapAfterExpiry).toBeGreaterThanOrEqual(v.increment);
     }
+  });
+  it("a change is sent when it reaches the increment, either way", () => {
+    expect(covSends(0.3, 0.5)).toBe(false);
+    expect(covSends(-0.5, 0.5)).toBe(true);
+    expect(covSends(0.5, 0.5)).toBe(true);
   });
 });
 

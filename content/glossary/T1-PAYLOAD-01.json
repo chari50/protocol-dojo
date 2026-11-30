@@ -1,15 +1,15 @@
 {
   "id": "T1-PAYLOAD-01",
-  "version": 1,
+  "version": 2,
   "theme": 1,
   "word": {
     "ja": "クラウドへ送るデータの形",
     "en": "point payload",
-    "spec_id": "point_id・value・unit・ts の4項目"
+    "spec_id": "point_id・value・unit・gateway_ts の4項目"
   },
-  "definition": "1つの値をクラウドへ送るときの最小の組。どの点か(point_id)、値(value)、単位(unit)、いつの値か(ts)。",
-  "field_example": "point_id \"AHU-1.RA-T\"、value 23.5、unit \"degC\"、ts \"2026-11-30T13:05:00+09:00\"。",
-  "ai_mistake": "値だけを送り、「単位と時刻はあとで付ければよい」と書く。受け取った時刻をtsにして、測った時刻とずれる。",
-  "ai_rule": "送るデータには必ずpoint_id・value・unit・tsを入れ、tsが「機器が測った時刻」か「ゲートウェイが読んだ時刻」かを項目名で区別すること。時刻は時差つきのISO 8601で書くこと。単位が分からなければ推測せず質問すること。",
+  "definition": "1つの値をクラウドへ送るときの最小の組。どの点か(point_id)、値(value)、単位(unit)、ゲートウェイが値を読んだ時刻(gateway_ts)。",
+  "field_example": "point_id \"AHU-1.RA-T\"、value 23.5、unit \"degC\"、gateway_ts \"2026-11-30T13:05:00+09:00\"。",
+  "ai_mistake": "値だけを送り、「単位と時刻はあとで付ければよい」と書く。クラウドが受け取った時刻をgateway_tsにして、ゲートウェイが読んだ時刻とずれる。",
+  "ai_rule": "送るデータには必ずpoint_id・value・unit・gateway_tsを入れ、時刻が「機器が測った時刻」「ゲートウェイが読んだ時刻」「クラウドが受けた時刻」のどれかを項目名で区別すること。時刻は時差つきのISO 8601で書くこと。単位が分からなければ推測せず質問すること。",
   "source": "RFC 3339(インターネットの日時表記)・ISO 8601-1:2019"
 }

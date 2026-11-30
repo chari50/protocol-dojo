@@ -3,6 +3,7 @@ import { currentStep, isInProgress } from "../../core/progress/unit-step";
 import { AhuCutaway } from "../parts/ahu";
 import { BuildingAir } from "../parts/building";
 import { Icon } from "../parts/Icon";
+import { RoutePath } from "../parts/route-path";
 import { useEvents, useLog } from "../shell/log-context";
 import { href } from "../shell/router";
 import { introContent } from "./intro-content";
@@ -41,7 +42,7 @@ export function IntroScreen() {
 
   const unitTerm = c.terms[0];
   const returnTerm = c.terms[1];
-  const summary = `建物の断面図。屋上に${unitTerm?.word ?? "空調機"}があり、整えた空気を各部屋に送っています。部屋からは${returnTerm?.word ?? "還気"}が空調機に戻ります。`;
+  const summary = `建物の断面図。機械室や屋上に${unitTerm?.word ?? "空調機"}があり、整えた空気を各部屋に送っています。部屋からは${returnTerm?.word ?? "還気"}が空調機に戻ります。`;
 
   return (
     <div class="intro" data-page={page}>
@@ -95,6 +96,7 @@ export function IntroScreen() {
               <Icon name="route" />
               <span>{c.bridge}</span>
             </p>
+            <RoutePath caption="この値が通る道のり" />
             {first ? (
               <div class="intro-next">
                 <p class="eyebrow">次の5分で身につくこと（{first.id}）</p>

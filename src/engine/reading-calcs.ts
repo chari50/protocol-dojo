@@ -1,6 +1,6 @@
-import { covNotify, covSignal } from "./cov";
+import { covNotify, covSends, covSignal } from "./cov";
 import type { Reading } from "./polling";
-import { polling, readsPerHour } from "./polling";
+import { polling, questionInterval, readsPerHour } from "./polling";
 import { lostTraps, type TrapEvent, type TrapLoss, trap } from "./trap";
 
 /**
@@ -23,6 +23,12 @@ function str(o: Input, k: string): string {
   const v = o[k];
   if (typeof v !== "string") throw new TypeError(`${k} must be a string`);
   return v;
+}
+function numbers(o: Input, k: string): number[] {
+  const v = o[k];
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "number" && Number.isFinite(x)))
+    throw new TypeError(`${k} must be a list of numbers`);
+  return v as number[];
 }
 function list(o: Input, k: string): Input[] {
   const v = o[k];
@@ -91,11 +97,19 @@ export const READING_CALCS = {
   "polling-reads-per-hour": (i: Input) => readsPerHour(num(i, "points"), num(i, "interval")),
   /** Highest value the gateway read, ℃. */
   "polling-max-seen": (i: Input) => polling(pollingInput(i)).maxSeen,
+  /** The interval 2-1's question asks about: { signal, firstRead, intervals } → seconds (> peak). */
+  "polling-question-interval": (i: Input) =>
+    questionInterval(
+      { signal: pollingInput({ ...i, interval: 1 }).signal, firstRead: num(i, "firstRead") },
+      numbers(i, "intervals"),
+    ),
   /** "seen" if a read fell inside the peak, else "missed". */
   "polling-peak": (i: Input) => (polling(pollingInput(i)).peakSeen ? "seen" : "missed"),
   /** Number of COV notifications (the first one, right after subscribing, included). */
   "cov-notifications": (i: Input) =>
     covNotify(covTruth(i), num(i, "increment"), num(i, "lifetime")).notifications.length,
+  /** Whether a change of { delta } ℃ since the last notification is sent at { increment }: "sent" / "not sent". */
+  "cov-sends": (i: Input) => (covSends(num(i, "delta"), num(i, "increment")) ? "sent" : "not sent"),
   /** Largest gap while subscribed, ℃. */
   "cov-gap-subscribed": (i: Input) =>
     covNotify(covTruth(i), num(i, "increment"), num(i, "lifetime")).gapWhileSubscribed,

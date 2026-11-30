@@ -1,4 +1,4 @@
-import { type PollingResult, polling, readsPerHour } from "../../../engine";
+import { type PollingResult, polling, questionInterval, readsPerHour } from "../../../engine";
 import { AhuCutaway } from "../../parts/ahu";
 import { ControllerCabinet } from "../../parts/controller-cabinet";
 import { Icon } from "../../parts/Icon";
@@ -24,7 +24,6 @@ export const POLLING_DURATION = 600;
 /** Points the gateway reads in the whole building (for the load). */
 export const POLLING_POINTS = 300;
 export const POLLING_INTERVALS = [10, 30, 60, 120] as const;
-const START_INTERVAL = 60;
 const WOBBLE = 0.1;
 
 export const POLLING_VARIANTS: readonly PollingVariant[] = [
@@ -40,13 +39,29 @@ export const POLLING_VARIANTS: readonly PollingVariant[] = [
   },
 ];
 
+const signalOf = (v: PollingVariant) => ({
+  seed: v.seed,
+  duration: POLLING_DURATION,
+  base: v.base,
+  wobble: WOBBLE,
+  peak: v.peak,
+});
+
+/**
+ * The interval the question asks about and the knob starts at: from src/engine, always
+ * longer than the peak and missing it (so 予想 and 触る agree).
+ */
+export function startInterval(v: PollingVariant): number {
+  return questionInterval({ signal: signalOf(v), firstRead: v.firstRead }, POLLING_INTERVALS);
+}
+
 export interface PollingRun extends PollingResult {
   reads: number;
 }
 
 export function runPolling(v: PollingVariant, interval: number): PollingRun {
   const r = polling({
-    signal: { seed: v.seed, duration: POLLING_DURATION, base: v.base, wobble: WOBBLE, peak: v.peak },
+    signal: signalOf(v),
     interval,
     firstRead: v.firstRead,
   });
@@ -112,7 +127,7 @@ function PollingScene({ v, step }: { v: PollingVariant; step: 1 | 3 | 4 }) {
       <AhuCutaway view="sensor" />
       <span class="wo-cloudchip">
         <Icon name="schedule" />
-        {START_INTERVAL}秒ごとに読む <b>{c1(v.base)}℃</b>
+        {startInterval(v)}秒ごとに読む <b>{c1(v.base)}℃</b>
       </span>
     </>
   );
@@ -125,12 +140,12 @@ registerReadingView<PollingVariant, PollingRun>({
   knob: {
     label: "読む間隔",
     options: POLLING_INTERVALS,
-    start: () => START_INTERVAL,
+    start: startInterval,
     text: (n) => `${n}秒`,
   },
   run: runPolling,
   vars: (v) => ({
-    interval: String(START_INTERVAL),
+    interval: String(startInterval(v)),
     peak: String(v.peak.length),
   }),
   panel: (_v, knob, r) => ({

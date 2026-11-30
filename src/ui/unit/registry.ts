@@ -27,6 +27,11 @@ export interface UnitView {
    * filled in). The おかえり screen and the home show it as 「さっきの問い」. Optional.
    */
   question?: (unit: Unit, events: readonly LearnerEvent[]) => string | null;
+  /**
+   * Values for the {placeholders} of the unit's text in the current attempt. With no
+   * events, the first version's values (`npm run sheet` uses them). Optional.
+   */
+  vars?: (unit: Unit, events: readonly LearnerEvent[]) => Record<string, string>;
 }
 
 const views = new Map<string, UnitView>();

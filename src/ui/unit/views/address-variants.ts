@@ -7,8 +7,9 @@ import {
 } from "../../../engine";
 
 /**
- * Versions of 1-5 (差し替え版). Only the inputs are written here; every address string and
- * the Modbus wire offset come from src/engine/address.ts.
+ * Versions of 1-7 (差し替え版). Only the inputs are written here; every address string and
+ * the Modbus wire offset come from src/engine/address.ts. The unit compares Modbus and
+ * BACnet only (COMPARED); OPC UA and SNMP stay in the data for 3-7 and 3-8.
  * SNMP is rarely used for air handlers, so its card points at the UPS of the same
  * building (UPS-MIB, RFC 1628) instead of the AHU.
  */
@@ -69,6 +70,10 @@ export const ADDRESS_VARIANT_INPUTS: readonly AddressVariantInput[] = [
 export const PROTOCOLS = ["modbus", "bacnet", "opcua", "snmp"] as const;
 export type ProtocolKey = (typeof PROTOCOLS)[number];
 
+/** The protocols 1-7 compares (the knob steps through these only). */
+export const COMPARED = ["modbus", "bacnet"] as const satisfies readonly ProtocolKey[];
+export type ComparedKey = (typeof COMPARED)[number];
+
 export interface PointAddress {
   key: ProtocolKey;
   name: string;
@@ -113,16 +118,16 @@ export function buildAddressVariant(v: AddressVariantInput): AddressVariant {
         place: `保持レジスタ ${doc}（通信では ${wire}）`,
         short: String(doc),
         calls: "番地",
-        diff: `仕様書の ${doc} と、通信で送る ${wire} は同じ場所です。番号1つで指します。`,
+        diff: `機器は IP アドレスとユニットID で指します。仕様書の ${doc} と、通信で送る ${wire} は同じ場所です。`,
       },
       bacnet: {
         key: "bacnet",
         name: "BACnet",
-        device: `デバイス ${v.bacnet.device}`,
+        device: `デバイスインスタンス ${v.bacnet.device}`,
         place: `${object} の present-value`,
-        short: object,
-        calls: "オブジェクトとプロパティ",
-        diff: "Modbus は番号1つ。BACnet は種別・番号・プロパティの組で指します。",
+        short: `${v.bacnet.device} / ${object}`,
+        calls: "デバイスインスタンスとオブジェクト",
+        diff: "Modbus は IP アドレスとユニットID で機器を、番号1つで値を指します。BACnet はデバイスインスタンスで機器を、種別・番号・プロパティの組で値を指します。",
       },
       opcua: {
         key: "opcua",
@@ -148,11 +153,12 @@ export function buildAddressVariant(v: AddressVariantInput): AddressVariant {
 
 export const ADDRESS_VARIANTS: readonly AddressVariant[] = ADDRESS_VARIANT_INPUTS.map(buildAddressVariant);
 
-export function nextProtocol(current: ProtocolKey, dir: 1 | -1): ProtocolKey {
-  const i = PROTOCOLS.indexOf(current);
-  const n = PROTOCOLS.length;
-  return PROTOCOLS[(i + dir + n) % n] as ProtocolKey;
+export function nextProtocol(current: ComparedKey, dir: 1 | -1): ComparedKey {
+  const i = COMPARED.indexOf(current);
+  const n = COMPARED.length;
+  return COMPARED[(i + dir + n) % n] as ComparedKey;
 }
 
-export const isProtocol = (v: unknown): v is ProtocolKey =>
-  typeof v === "string" && (PROTOCOLS as readonly string[]).includes(v);
+/** A protocol the knob can show (older logs may hold opcua or snmp: they are ignored). */
+export const isProtocol = (v: unknown): v is ComparedKey =>
+  typeof v === "string" && (COMPARED as readonly string[]).includes(v);

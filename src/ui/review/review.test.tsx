@@ -12,8 +12,8 @@ import { reviewQuestion } from "./questions";
 import { ReviewCard } from "./ReviewCard";
 
 const item = (extra: Partial<ReviewItem> = {}): ReviewItem => ({
-  unit_id: "1-4",
-  item_unit: "1-4",
+  unit_id: "4-4",
+  item_unit: "4-4",
   q: "1-1-q1",
   variant_id: "1-1-h",
   axis: "wordorder",
@@ -25,8 +25,8 @@ const item = (extra: Partial<ReviewItem> = {}): ReviewItem => ({
 });
 
 describe("review questions from content", () => {
-  it("1-4 declares the same versions in frontmatter as the view computes", () => {
-    const u = findUnit("1-4");
+  it("4-4 declares the same versions in frontmatter as the view computes", () => {
+    const u = findUnit("4-4");
     expect(u?.variants?.map((v) => v.id)).toEqual(VARIANT_INPUTS.map((v) => v.id));
     expect(u?.variants?.filter((v) => v.holdout).map((v) => v.id)).toEqual(
       VARIANT_INPUTS.filter((v) => v.holdout).map((v) => v.id),
@@ -59,8 +59,11 @@ describe("review questions from content", () => {
   it("other ids repeat the 確認 question, with the choices rotated by attempt", () => {
     const a = reviewQuestion(item({ q: "1-1-q2", attempt: 0 }), findUnit)?.question;
     const b = reviewQuestion(item({ q: "1-1-q2", attempt: 1 }), findUnit)?.question;
-    expect(a?.asked).toBe("AHU-1 の還気温度を読みたい");
-    expect(a?.choices.find((c) => c.correct)?.text).toContain("そのまま結合すればよい");
+    expect(a?.asked).toBe("AHU-1 の還気温度（float32）を Modbus で読みたい");
+    // 4-4's answer is a whole answer; whole answers stay last while the statements rotate
+    expect(a?.choices.find((c) => c.correct)?.text).toBe("この情報では決められない");
+    expect(a?.choices.slice(-2).map((c) => c.text)).toEqual(["誤りはない", "この情報では決められない"]);
+    expect(b?.choices.slice(-2).map((c) => c.text)).toEqual(["誤りはない", "この情報では決められない"]);
     expect(a?.choices.map((c) => c.text)).not.toEqual(b?.choices.map((c) => c.text));
     expect(a?.fix).toContain("==");
   });
@@ -115,7 +118,7 @@ describe("ReviewCard", () => {
     const [e] = store.all();
     expect(e).toMatchObject({
       type: "review_answer",
-      unit_id: "1-4",
+      unit_id: "4-4",
       item_id: "1-1-q1",
       variant_id: "1-1-h",
     });
@@ -134,7 +137,7 @@ describe("ReviewCard", () => {
 
   it("records a correct answer to the 確認 question", () => {
     mount(item({ q: "1-1-q2" }));
-    act(() => button(/そのまま結合すればよい/).click());
+    act(() => button(/この情報では決められない/).click());
     act(() => button(/たぶんで決定/).click());
     expect(root.textContent).toContain("正解です。");
     expect(store.all().at(-1)?.payload).toMatchObject({ correct: true, sure: false, hinted: false });

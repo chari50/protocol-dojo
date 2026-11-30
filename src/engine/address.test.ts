@@ -12,6 +12,7 @@ import {
   missingFields,
   modbusWireAddress,
   payloadJson,
+  productItemJson,
 } from "./index";
 
 describe("Modbus document address → wire", () => {
@@ -79,9 +80,19 @@ describe("payload", () => {
     expect(() => isoWithOffset(t, 15 * 60)).toThrow(RangeError);
   });
   it("prints only the chosen fields, in fixed order", () => {
-    const p = { point_id: "AHU-1.RA-T", value: 23.5, unit: "degC", ts: isoWithOffset(t, 540) };
+    const p = { point_id: "AHU-1.RA-T", value: 23.5, unit: "degC", gateway_ts: isoWithOffset(t, 540) };
     expect(JSON.parse(payloadJson(p))).toEqual(p);
-    expect(Object.keys(JSON.parse(payloadJson(p, ["ts", "value"])))).toEqual(["value", "ts"]);
-    expect(missingFields(["value", "unit"])).toEqual(["point_id", "ts"]);
+    expect(Object.keys(JSON.parse(payloadJson(p, ["gateway_ts", "value"])))).toEqual(["value", "gateway_ts"]);
+    expect(missingFields(["value", "unit"])).toEqual(["point_id", "gateway_ts"]);
+  });
+  it("shows the same values in the product's json_v1 field names", () => {
+    const p = { point_id: "AHU-1.RA-T", value: 23.5, unit: "degC", gateway_ts: isoWithOffset(t, 540) };
+    expect(JSON.parse(productItemJson(p))).toEqual({
+      tag_name: "AHU-1.RA-T",
+      timestamp: "2026-11-30T13:05:00+09:00",
+      value: 23.5,
+      unit: "degC",
+      quality: "good",
+    });
   });
 });

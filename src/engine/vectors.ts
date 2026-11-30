@@ -101,6 +101,31 @@ export const TEST_VECTORS: readonly TestVector[] = [
     note: "30秒ごと（7, 37, …, 187, 217秒）では 217秒が山に当たる",
   },
   {
+    id: "polling-question-interval-20s",
+    calc: "polling-question-interval",
+    input: {
+      signal: { seed: 1, duration: 600, base: 23.5, wobble: 0, peak: { start: 200, length: 20, rise: 2.5 } },
+      firstRead: 7,
+      intervals: [10, 30, 60, 120],
+    },
+    expected: 60,
+    note: "10秒は山より短い。30秒は 217秒が山に当たる。60秒（7, 67, …, 187, 247秒）は山を外すので 60",
+  },
+  {
+    id: "cov-sends-0.3-of-0.5",
+    calc: "cov-sends",
+    input: { delta: 0.3, increment: 0.5 },
+    expected: "not sent",
+    note: "前回の通知から 0.3℃ の変化は、COV_Increment 0.5℃ に届かないので通知されない",
+  },
+  {
+    id: "cov-sends-minus-0.5-of-0.5",
+    calc: "cov-sends",
+    input: { delta: -0.5, increment: 0.5 },
+    expected: "sent",
+    note: "下がる向きでも、幅ちょうど（0.5℃）変われば通知される（以上で送る）",
+  },
+  {
     id: "cov-hand-0.2",
     calc: "cov-notifications",
     input: {

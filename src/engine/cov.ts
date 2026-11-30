@@ -94,3 +94,56 @@ export function covNotify(truth: readonly Reading[], increment: number, lifetime
 export function cov(input: CovInput): CovResult {
   return covNotify(covSignal(input.signal), input.increment, input.lifetime);
 }
+
+/** Whether a change of `delta` ℃ since the last notified value is sent at this COV_Increment. */
+export function covSends(delta: number, increment: number): boolean {
+  const inc = toTenths(increment);
+  if (inc <= 0) throw new RangeError("increment must be > 0");
+  return Math.abs(toTenths(delta)) >= inc;
+}
+
+/**
+ * One change the 2-2 learner looks at before seeing the result: at `t` the true value is
+ * `now`, the last value the device sent is `last`. `sent` is what cov() did; `why` says
+ * which rule decided it.
+ */
+export interface CovCase {
+  t: number;
+  last: number;
+  now: number;
+  /** now − last, ℃ (rounded to 0.1). */
+  delta: number;
+  sent: boolean;
+  why: "small" | "over" | "expired";
+}
+
+/**
+ * The three changes 2-2 asks about, in time order: the largest change that stayed under
+ * the increment while subscribed (not sent), the first change that reached it (sent), and
+ * the first change that would have reached it after the subscription ran out (not sent).
+ * A case is left out when the record has none of that kind.
+ */
+export function covCases(input: CovInput): CovCase[] {
+  const r = cov(input);
+  const inc = toTenths(input.increment);
+  const sentAt = new Set(r.notifications.map((n) => n.t));
+  let last: number | null = null;
+  let small: CovCase | null = null;
+  let over: CovCase | null = null;
+  let expired: CovCase | null = null;
+  for (const x of r.truth) {
+    const subscribed = r.expiredAt === null || x.t < r.expiredAt;
+    if (last !== null) {
+      const d = toTenths(x.v) - last;
+      const c = { t: x.t, last: fromTenths(last), now: x.v, delta: fromTenths(d) };
+      if (subscribed && sentAt.has(x.t) && !over) over = { ...c, sent: true, why: "over" };
+      if (subscribed && !sentAt.has(x.t) && d !== 0 && Math.abs(d) < inc) {
+        if (!small || Math.abs(d) > Math.abs(toTenths(small.delta)))
+          small = { ...c, sent: false, why: "small" };
+      }
+      if (!subscribed && Math.abs(d) >= inc && !expired) expired = { ...c, sent: false, why: "expired" };
+    }
+    if (subscribed && sentAt.has(x.t)) last = toTenths(x.v);
+  }
+  return [small, over, expired].filter((c): c is CovCase => c !== null).sort((a, b) => a.t - b.t);
+}
