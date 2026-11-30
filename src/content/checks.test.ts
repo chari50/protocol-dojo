@@ -1,0 +1,134 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { CalcFn } from "../engine/index";
+import { abbreviationsIn, checkUnit, checkUnits, findAddresses, isAllowedIpv4, unitOrder } from "./checks";
+
+const FIXTURES = new URL("./__fixtures__/", import.meta.url);
+const calcs: Record<string, CalcFn> = { double: (i) => Number(i.x) * 2 };
+
+function check(name: string) {
+  const source = readFileSync(new URL(`${name}.md`, FIXTURES), "utf8");
+  return checkUnit({ path: `${name}.md`, source }, { calcs, seenAbbreviations: new Set() });
+}
+
+describe("content checks: fixtures", () => {
+  it("the valid fixture has no failures and no warnings", () => {
+    expect(check("valid")).toMatchObject({ id: "1-1", failures: [], warnings: [] });
+  });
+
+  const failing: [string, RegExp][] = [
+    ["fail-missing-source", /claims の 1 件目に source（出典/],
+    ["fail-missing-excerpt", /claims の 1 件目に excerpt（根拠/],
+    ["fail-missing-goal", /goal（この5分で学ぶこと） がありません/],
+    ["fail-missing-can-do", /can_do（到達の目安） がありません/],
+    ["fail-missing-claim-noun", /claim_noun（.*） がありません/],
+    ["fail-ipv4", /IPv4 アドレス 192\.168\.1\.10 は使えません/],
+    ["fail-mac", /MAC アドレス 00:1A:2B:3C:4D:5E は書かないでください/],
+    ["fail-computed", /教材の値 43 が計算エンジンの結果 42 と合いません/],
+  ];
+  for (const [name, message] of failing) {
+    it(`${name} fails with the expected message`, () => {
+      const r = check(name);
+      expect(r.failures.length).toBeGreaterThan(0);
+      expect(r.failures.join("\n")).toMatch(message);
+    });
+  }
+
+  it("a missing required field is reported once, in Japanese (no duplicate schema line)", () => {
+    const r = check("fail-missing-goal");
+    expect(r.failures).toHaveLength(1);
+  });
+
+  const warning: [string, RegExp][] = [
+    ["warn-long-question", /問いの1行目が \d+ 字です/],
+    ["warn-two-knobs", /つまみ（knobs）が 2 個あります/],
+    ["warn-abbreviations", /新しい略語が 3 個あります（OID・MIB・PDU）/],
+    ["warn-no-holdout", /holdout: true の版がありません/],
+    ["warn-one-variant", /問いの版（variants）が 1 個です/],
+    ["warn-unknown-calc", /calc: notyet.*未確認/],
+  ];
+  for (const [name, message] of warning) {
+    it(`${name} warns but does not fail`, () => {
+      const r = check(name);
+      expect(r.failures).toEqual([]);
+      expect(r.warnings.join("\n")).toMatch(message);
+    });
+  }
+
+  it("every fixture is covered by a test", () => {
+    const names = readdirSync(FIXTURES).map((n) => n.replace(/\.md$/, ""));
+    const covered = new Set(["valid", ...failing.map((f) => f[0]), ...warning.map((w) => w[0])]);
+    expect(names.filter((n) => !covered.has(n))).toEqual([]);
+  });
+});
+
+describe("content checks: details", () => {
+  it("allows documentation ranges, loopback and subnet masks only", () => {
+    for (const ip of ["192.0.2.1", "198.51.100.255", "203.0.113.7", "127.0.0.1", "255.255.255.0", "0.0.0.0"])
+      expect(isAllowedIpv4(ip.split(".").map(Number))).toBe(true);
+    for (const ip of ["10.0.0.1", "192.168.0.1", "172.16.0.1", "8.8.8.8", "192.0.3.1", "255.255.0.255"])
+      expect(isAllowedIpv4(ip.split(".").map(Number))).toBe(false);
+  });
+
+  it("does not mistake versions, section numbers or out-of-range numbers for addresses", () => {
+    expect(findAddresses("v1.2.3.4 と §4.2.1.3 と 1.2.3.4.5 と 300.1.1.1")).toEqual([]);
+    expect(findAddresses("宛先は 10.0.0.5。")).toHaveLength(1);
+    expect(findAddresses("00-1a-2b-3c-4d-5e と 001a.2b3c.4d5e")).toHaveLength(2);
+    expect(findAddresses("時刻 12:34:56")).toEqual([]);
+  });
+
+  it("finds all-caps abbreviations, not words with lower case or URLs", () => {
+    expect([...abbreviationsIn("BACnet と OPC UA と IEEE754 と A https://EXAMPLE.ORG/X")]).toEqual([
+      "OPC",
+      "UA",
+      "IEEE754",
+    ]);
+  });
+
+  it("counts an abbreviation as new only the first time, in course order", () => {
+    const unit = (id: string, abbr: string) =>
+      readFileSync(new URL("valid.md", FIXTURES), "utf8")
+        .replace("id: 1-1", `id: ${id}`)
+        .replace("略語は OID だけです。", `略語は ${abbr} です。`);
+    const results = checkUnits(
+      [
+        { path: "b.md", source: unit("1-2", "OID と MIB と PDU") },
+        { path: "a.md", source: unit("1-1", "MIB と PDU") },
+      ],
+      { calcs },
+    );
+    expect(results.map((r) => r.id)).toEqual(["1-1", "1-2"]);
+    expect(results[0]?.warnings.join()).toMatch(/新しい略語が 2 個/);
+    expect(results[1]?.warnings).toEqual([]);
+  });
+
+  it("orders u0 first and unknown ids last", () => {
+    expect(unitOrder("u0")).toBeLessThan(unitOrder("1-1"));
+    expect(unitOrder("1-9")).toBeLessThan(unitOrder("2-1"));
+    expect(unitOrder("sample")).toBeGreaterThan(unitOrder("8-9"));
+  });
+
+  it("reports a calc that throws as a failure", () => {
+    const source = readFileSync(new URL("valid.md", FIXTURES), "utf8");
+    const r = checkUnit(
+      { path: "x.md", source },
+      {
+        calcs: {
+          double: () => {
+            throw new Error("x がありません");
+          },
+        },
+        seenAbbreviations: new Set(),
+      },
+    );
+    expect(r.failures.join()).toMatch(/input を受け付けません（x がありません）/);
+  });
+
+  it("the repository's units pass with the real engine", () => {
+    const dir = new URL("../../content/units/", import.meta.url);
+    const files = readdirSync(dir)
+      .filter((n) => n.endsWith(".md"))
+      .map((n) => ({ path: n, source: readFileSync(new URL(n, dir), "utf8") }));
+    expect(checkUnits(files).flatMap((r) => r.failures)).toEqual([]);
+  });
+});

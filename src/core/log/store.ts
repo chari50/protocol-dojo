@@ -205,12 +205,17 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
     },
     merge(incoming) {
       const added: string[] = [];
+      let unremoved = false;
       for (const e of incoming) {
         if (!isLearnerEvent(e) || ids.has(e.event_id)) continue;
+        // Importing again after an undo: the person asked for these events, so forget the undo.
+        // Written before save() so its reconcile() does not read the old list back.
+        if (removed.delete(e.event_id)) unremoved = true;
         events.push(e);
         ids.add(e.event_id);
         added.push(e.event_id);
       }
+      if (unremoved) write(REMOVED_KEY, JSON.stringify([...removed]));
       if (added.length) {
         events.sort(compare);
         save();

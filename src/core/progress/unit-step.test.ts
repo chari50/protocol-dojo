@@ -35,4 +35,13 @@ describe("unit step", () => {
     expect(currentStep(s.all(), "1-1")).toBe(1);
     expect(isInProgress(s.all(), "1-1")).toBe(false);
   });
+
+  it("ignores malformed step payloads (e.g. from an imported file) instead of throwing", () => {
+    const s = store();
+    s.append({ type: "unit_started", unit_id: "1-1" });
+    s.append({ type: "step_entered", unit_id: "1-1", payload: { step: 2 } });
+    s.append({ type: "step_entered", unit_id: "1-1", payload: { step: { toString: null, valueOf: null } } });
+    s.append({ type: "step_entered", unit_id: "1-1", payload: { step: "3" } });
+    expect(currentStep(s.all(), "1-1")).toBe(2);
+  });
 });
