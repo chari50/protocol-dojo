@@ -258,7 +258,8 @@
   gap: 6px;
 }
 .pr-pick {
-  flex: 1 1 88px;
+  /* The four protocols as 2 × 2, so none is left alone on a row; 「どれでもない」 takes its own row. */
+  flex: 1 1 calc(50% - 3px);
   min-height: 48px;
   min-width: 44px;
   padding: 4px 10px;
