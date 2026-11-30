@@ -57,6 +57,7 @@ export {
   GATEWAY_EXCEPTIONS,
   stageNumber,
 } from "./diag";
+export { busyShare, busyWari, requestsPerSecond } from "./incident";
 export {
   DOC_FORMS,
   type DocAddress,

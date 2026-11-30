@@ -51,7 +51,10 @@ try {
     if (!unit) throw new Error(id);
     const view = getUnitView(unit.sim);
     const vars = view?.vars?.(unit, []) ?? {};
-    return questionSheet(unit, vars, view?.sheetTouch?.(unit, []) ?? "");
+    return questionSheet(unit, vars, view?.sheetTouch?.(unit, []) ?? "", {
+      predict: view?.sheetStage?.(unit, [], "predict") ?? "",
+      check: view?.sheetStage?.(unit, [], "check") ?? "",
+    });
   });
   const text = sheets.join("\n---\n\n");
   if (out) {

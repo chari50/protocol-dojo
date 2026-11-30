@@ -154,6 +154,7 @@
       ],
       "it": "設備の監視と操作をまとめる上位システム"
     },
+    "primer": "concept-primers/SYS-BMS.md",
     "match": [
       "中央監視"
     ]
@@ -584,7 +585,8 @@
         "負荷"
       ],
       "it": "リクエスト数とレート"
-    }
+    },
+    "primer": "concept-primers/READ-LOAD.md"
   },
   {
     "id": "READ-PUSH",
@@ -1377,6 +1379,7 @@
       "it": "読み取りだけの権限"
     },
     "term_id": "T8-SITE-01",
+    "primer": "concept-primers/SAFE-READONLY.md",
     "match": [
       "読み取り専用"
     ]
@@ -1393,7 +1396,8 @@
       "en": "read-side incident",
       "site": [],
       "it": "過負荷による障害"
-    }
+    },
+    "term_id": "T8-IMPACT-01"
   },
   {
     "id": "SAFE-SECRET",
@@ -1420,7 +1424,8 @@
       "en": "write services",
       "site": [],
       "it": "副作用のある API"
-    }
+    },
+    "term_id": "T8-WRITE-01"
   },
   {
     "id": "SAFE-COMMUNITY",

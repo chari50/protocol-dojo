@@ -10,6 +10,7 @@ import {
   commonRun,
   findAddresses,
   isAllowedIpv4,
+  reasonCue,
   unitOrder,
 } from "./checks";
 import { parseUnit } from "./parse";
@@ -215,6 +216,22 @@ describe("content checks: answer cues", () => {
     // A plain negative is a fact, and the whole answers are not statements.
     expect(checkAnswerCues(unit("- [x] 192.0.2.200 には放送が届きません。"))).toEqual([]);
     expect(checkAnswerCues(unit("- [x] この情報では決められない"))).toEqual([]);
+  });
+
+  it("warns when only the wrong statement gives a 「〜ので、」 reason", () => {
+    expect(
+      reasonCue(
+        unit("- 点を決めます。\n- [x] 名前に Read が入っているので、読む目的なら使えます。").sections.確認,
+      ),
+    ).toMatch(/「〜ので、」と理由を付けた形/);
+    // Another option with a reason, or no reason in the answer: no warning.
+    expect(
+      reasonCue(
+        "- 点が多いので、まとめて読みます。\n- [x] 名前に Read が入っているので、読む目的なら使えます。",
+      ),
+    ).toBeNull();
+    expect(reasonCue("- 点が多いので、まとめて読みます。\n- [x] 機能コード 23 で読みます。")).toBeNull();
+    expect(reasonCue("- [x] 誤りはない\n- 名前に Read が入っているので、読む目的なら使えます。")).toBeNull();
   });
 
   it("warns when the goal holds the 予想 answer", () => {
