@@ -129,7 +129,7 @@ function Touch({ s }: P) {
       </div>
       <ul class="nc-list" aria-label="4つのことばと変換器">
         {PROTO_ORDER.map((k) => {
-          const on = used.has(k);
+          const on = used.has(k) || prog.done;
           return (
             <li key={k} class={on ? "ok" : ""} data-proto={k}>
               <span class="mk">

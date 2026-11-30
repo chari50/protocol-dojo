@@ -123,6 +123,8 @@ test.describe("units 1-1 to 1-3", () => {
     );
     await expect(page.getByTestId("match-count")).toContainText("5 / 5");
     await expect(page.locator('.nc-list li[data-proto="bacnet"] .tx')).toContainText("ASHRAE");
+    // OPC UA is only an also-accepted answer here, so it must still be explained once all cards are matched.
+    await expect(page.locator('.nc-list li[data-proto="opcua"] .tx')).toContainText("決めたところ:");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
