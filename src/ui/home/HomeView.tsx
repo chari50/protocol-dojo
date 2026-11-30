@@ -1,19 +1,12 @@
 import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
 import type { Unit } from "../../content/schema";
 import { THEMES } from "../../content/schema";
 import type { LearnerEvent } from "../../core/log";
-import {
-  nextStep,
-  openedSegments,
-  segmentOfTheme,
-  stepUnit,
-  themeComplete,
-  totals,
-} from "../../core/progress/next-step";
+import { nextStep, openedSegments, segmentOfTheme, stepUnit, totals } from "../../core/progress/next-step";
 import { BuildingCutaway, SEGMENT_LABELS } from "../parts/building";
-import { Icon, type IconName } from "../parts/Icon";
+import { Icon } from "../parts/Icon";
 import { href } from "../shell/router";
+import { CourseMap } from "./CourseMap";
 import "./home.css";
 
 /** The parts of a unit the home shows. */
@@ -22,24 +15,16 @@ export type HomeUnit = Pick<
   "id" | "theme" | "title" | "minutes" | "required" | "hidden" | "goal" | "can_do"
 >;
 
-const THEME_ICONS: Record<number, IconName> = {
-  1: "route",
-  2: "sensors",
-  3: "travel_explore",
-  4: "straighten",
-  5: "schedule",
-  6: "cloud_upload",
-  7: "monitoring",
-  8: "verified_user",
-};
+/** The whole course in one plain sentence, shown at the top of the home. */
+export const COURSE_LEAD = "現場の温度1つを、クラウドに届くまで順に追いかけます。";
+
 const CIRCLED = ["①", "②", "③", "④", "⑤"];
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 interface Props {
   units: readonly HomeUnit[];
   events: readonly LearnerEvent[];
   now: Date;
-  /** Shown below the theme list (e.g. 「別の端末で続ける」). */
+  /** Shown below 全体の地図 (e.g. 「別の端末で続ける」). */
   extra?: ComponentChildren;
   /** Shown above the totals (ふりかえり日, the answer of a forecast). */
   cards?: ComponentChildren;
@@ -49,8 +34,6 @@ interface Props {
 
 /** Home of prototype C. Everything shown is computed from `events` each render. */
 export function HomeView({ units, events, now, extra, cards, recap }: Props) {
-  const [moreOpen, setMoreOpen] = useState(false);
-
   const step = nextStep(events, units, now);
   const inner = step.kind === "welcome_back" ? step.then : step;
   const unit = stepUnit(step);
@@ -69,12 +52,6 @@ export function HomeView({ units, events, now, extra, cards, recap }: Props) {
     ? `5区間中${openedCount}区間開通。すべての単元を終えました`
     : `5区間中${openedCount}区間開通。いまは${curThemeName}`;
 
-  const others = THEMES.filter((th) => th.no !== curTheme);
-  const shown = others.slice(0, 2);
-  const rest = others.slice(2);
-  const themeState = (no: number) =>
-    themeComplete(events, units, no) ? "済み" : no === curTheme ? "いまここ" : "これから";
-
   return (
     <div class="home">
       <div class="stage home-stage">
@@ -82,6 +59,7 @@ export function HomeView({ units, events, now, extra, cards, recap }: Props) {
       </div>
 
       <section class="sheet home-sheet" aria-labelledby="home-h">
+        <p class="home-lead">{COURSE_LEAD}</p>
         {unit ? (
           <div class="home-goal">
             <Icon name="flag-fill" />
@@ -168,66 +146,7 @@ export function HomeView({ units, events, now, extra, cards, recap }: Props) {
           </p>
         ) : null}
 
-        <section class="themes" aria-labelledby="th-h">
-          <div class="themes-h">
-            <h2 id="th-h">8つのテーマ</h2>
-            <span>
-              いま {curTheme} / {THEMES.length}
-            </span>
-          </div>
-          {THEMES.filter((th) => th.no === curTheme).map((th) => (
-            <div class="cur-card" key={th.no}>
-              <div>
-                <div class="row1">
-                  <span class="ic">
-                    <Icon name={THEME_ICONS[th.no] ?? "route"} />
-                  </span>
-                  <span>
-                    <span class="no">テーマ {pad2(th.no)}</span>
-                    <b>{th.name}</b>
-                  </span>
-                </div>
-                <p class="ds">{th.desc}</p>
-                <span class="st">
-                  <Icon name="play_circle-fill" />
-                  {unit ? `いまここ：${unit.id}` : themeState(th.no)}
-                </span>
-              </div>
-              <div class="thumb" aria-hidden="true">
-                <div class="mini-lcd">
-                  <span>41BC 0000</span>
-                  <span class="big">？℃</span>
-                </div>
-                <div class="mini-bytes">
-                  <i />
-                  <i />
-                  <i class="b" />
-                  <i class="b" />
-                </div>
-              </div>
-            </div>
-          ))}
-          <ol class="th-list">
-            {shown.map((th) => (
-              <ThemeRow key={th.no} no={th.no} name={th.name} desc={th.desc} state={themeState(th.no)} />
-            ))}
-          </ol>
-          <ol class="th-list" id="th-rest" hidden={!moreOpen}>
-            {rest.map((th) => (
-              <ThemeRow key={th.no} no={th.no} name={th.name} desc={th.desc} state={themeState(th.no)} />
-            ))}
-          </ol>
-          <button
-            class="more"
-            type="button"
-            aria-expanded={moreOpen}
-            aria-controls="th-rest"
-            onClick={() => setMoreOpen((v) => !v)}
-          >
-            <span>{moreOpen ? "閉じる" : `残り${rest.length}テーマを見る`}</span>
-            <Icon name="arrow_drop_down" />
-          </button>
-        </section>
+        <CourseMap units={units} events={events} now={now} />
 
         {extra}
 
@@ -260,22 +179,5 @@ export function HomeView({ units, events, now, extra, cards, recap }: Props) {
         </div>
       </section>
     </div>
-  );
-}
-
-function ThemeRow({ no, name, desc, state }: { no: number; name: string; desc: string; state: string }) {
-  return (
-    <li>
-      <span class="ic">
-        <Icon name={THEME_ICONS[no] ?? "route"} />
-      </span>
-      <span class="nm">
-        {name}
-        <small>{desc}</small>
-      </span>
-      <span class="st">
-        {pad2(no)} · {state}
-      </span>
-    </li>
   );
 }

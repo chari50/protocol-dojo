@@ -18,6 +18,21 @@ export const THEMES = [
   { no: 8, name: "安全", desc: "総点検" },
 ] as const;
 
+/**
+ * 「全体の地図」 on the home: what each theme is about, in one plain sentence
+ * (no terms the learner has not met yet). Keyed by THEMES[].no.
+ */
+export const THEME_ABOUT: Readonly<Record<number, string>> = {
+  1: "現場の温度1つがクラウドに届くまでの道すじと、機器の中で数字がどう入っているかを知ります。",
+  2: "ゲートウェイが機器から値を受け取る方法（決まった間隔で読む・変わったら知らせてもらう）を比べます。",
+  3: "機器の中にたくさんある値から、読みたい1点をどう指し示すかを学びます。",
+  4: "読んだ数字を、正しい形・倍率・単位の値に直します。",
+  5: "その値が信用できるか、いつの値かを確かめます。",
+  6: "値をインターネット越しにクラウドへ送り、途中で失わないしくみを学びます。",
+  7: "クラウドにためた時刻つきの値を、グラフや分析に使います。",
+  8: "現場の設備を止めない・書き換えないための点検を、まとめて行います。",
+};
+
 export const claimSchema = z.object({
   kind: z.enum(["spec", "field"]),
   /** URL plus section number, e.g. "Modbus Application Protocol V1.1b3 §4.2 https://..." */
