@@ -19,6 +19,8 @@ interface Props {
   barSlot?: ComponentChildren;
   /** Below 「この5分で学ぶこと」 on step 1 (the 「使う言葉」 chips). Same for every unit kind. */
   entrance?: ComponentChildren;
+  /** Under the top bar on every step (the 「◯-◯ の確認に戻る」 band). Same for every unit kind. */
+  band?: ComponentChildren;
 }
 
 /**
@@ -36,6 +38,7 @@ export function UnitFrame(p: Props) {
         <StepIndicator step={p.step} />
         <div class="unitbar-slot">{p.barSlot}</div>
       </div>
+      {p.band}
       <div class="unit-body">
         <div class="stage">{p.stage}</div>
         <div class="sheet">

@@ -144,7 +144,10 @@ test.describe("教える人のための機能", () => {
     // Nothing is sent: no new kind of event is recorded for the report.
     expect(
       (await events(page)).some(
-        (e) => !["unit_started", "step_entered", "check_answer", "hint_used"].includes(e.type),
+        (e) =>
+          !["unit_started", "step_entered", "check_answer", "hint_used", "backtrack_offered"].includes(
+            e.type,
+          ),
       ),
     ).toBe(false);
   });

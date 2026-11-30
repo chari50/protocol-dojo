@@ -1,7 +1,10 @@
 import { useState } from "preact/hooks";
 import type { Unit } from "../../../../content";
 import { checkChoiceIndex } from "../../../../content/concepts";
+import { units as allUnits } from "../../../../content/load";
+import { type BacktrackRow, backtrackOffer } from "../../../../core/progress/backtrack";
 import { Icon, type IconName } from "../../../parts/Icon";
+import { BacktrackPanel } from "../../BacktrackPanel";
 import { ReportIssue } from "../../ReportIssue";
 import type { UnitViewProps } from "../../registry";
 import type { CheckContent, WholeChoice } from "./content";
@@ -55,7 +58,7 @@ export function CheckPanel({
   emit,
   t = (x) => x,
 }: {
-  unit: Pick<Unit, "claim_noun" | "id" | "title" | "content_ver" | "sections">;
+  unit: Pick<Unit, "claim_noun" | "id" | "title" | "content_ver" | "sections" | "claims" | "choice_concepts">;
   c: CheckContent;
   s: CheckState;
   emit: UnitViewProps["emit"];
@@ -63,11 +66,30 @@ export function CheckPanel({
 }) {
   const noun = unit.claim_noun;
   const [fb, setFb] = useState("");
+  // 段階2: the words of the latest wrong choice (kept on screen only; nothing is stored).
+  const [offer, setOffer] = useState<readonly BacktrackRow[]>([]);
   const wholeAnswer = c.whole.find((w) => w.correct);
   // The item's place in the 確認 list (from 0): what choice_concepts and reports refer to.
   const withChoice = (payload: Record<string, unknown>) => {
     const i = checkChoiceIndex(unit, payload);
     return i === null ? payload : { ...payload, choice_index: i };
+  };
+  /** After a wrong answer: offer the chosen item's words (file index) and record that they were shown. */
+  const offerFor = (payload: Record<string, unknown>) => {
+    const i = checkChoiceIndex(unit, payload);
+    const rows = i === null ? [] : backtrackOffer(unit, i, allUnits);
+    setOffer(rows);
+    if (rows.length === 0) return;
+    const first = rows.find((r) => r.to_unit)?.to_unit;
+    emit({
+      type: "backtrack_offered",
+      variant_id: s.variant.id,
+      payload: {
+        from_step: "check",
+        concepts: rows.map((r) => r.concept_id),
+        ...(first ? { to_unit: first } : {}),
+      },
+    });
   };
   const hint = () =>
     emit({
@@ -88,6 +110,7 @@ export function CheckPanel({
     if (!correct) {
       hint();
       setFb(statementFeedback(wholeAnswer, noun));
+      offerFor({ answer: `statement-${i}` });
     } else setFb("");
   };
   const pressWhole = (w: WholeChoice) => {
@@ -102,6 +125,7 @@ export function CheckPanel({
     if (!w.correct) {
       hint();
       setFb(wholeFeedback(w.id, wholeAnswer, noun, c.undecidable));
+      offerFor({ answer: w.id });
     } else setFb("");
   };
   const fix = (
@@ -186,6 +210,9 @@ export function CheckPanel({
           <p>{t(c.explain)}</p>
           <ReportIssue unit={unit} />
         </div>
+      )}
+      {offer.length > 0 && (
+        <BacktrackPanel unit={unit} rows={offer} emit={emit} onDismiss={() => setOffer([])} />
       )}
     </div>
   );
