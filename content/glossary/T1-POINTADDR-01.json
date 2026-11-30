@@ -11,5 +11,5 @@
   "field_example": "AHU-1の還気温度は、Modbusなら保持レジスタ40101、BACnetなら(analog-input,3)のpresent-value、OPC UAならns=2;s=AHU-1.RA-T。",
   "ai_mistake": "「OPC UAやBACnetは名前で呼ぶので、表示名を指定すれば読める」と書く。表示名は人が読むためのもので、同じ名前が何か所にもあることがある。",
   "ai_rule": "点を読むコードでは、プロトコルごとの住所(番地・オブジェクトとプロパティ・NodeId・OID)を点の一覧から写し、表示名で探さないこと。住所が点の一覧にないときは推測せず、一覧の入手方法を質問すること。",
-  "source": "Modbus Application Protocol Specification V1.1b3 §4.4・ANSI/ASHRAE 135 §12・OPC 10000-3 §8.2・RFC 2578 §3"
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.4・ANSI/ASHRAE 135 §12・OPC 10000-3 §8.2・RFC 2578 §4"
 }
