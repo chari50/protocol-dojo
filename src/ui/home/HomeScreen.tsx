@@ -1,4 +1,5 @@
 import { units } from "../../content/load";
+import { ShareProgress } from "../import/ShareProgress";
 import { href } from "../shell/router";
 
 /** Placeholder home. Ticket 03 replaces this with the C design (building cutaway, totals, nextStep). */
@@ -22,6 +23,7 @@ export function HomeScreen() {
       <p>
         <a href={href.unit("sample")}>画面の枠の見本を開く</a>
       </p>
+      <ShareProgress />
     </section>
   );
 }
