@@ -1,0 +1,66 @@
+import { z } from "zod";
+
+/**
+ * One unit = one Markdown file in content/units/. Frontmatter is validated here;
+ * the body must contain exactly the four sections below, in order.
+ */
+export const SECTION_TITLES = ["問い", "触る", "確認", "用語"] as const;
+export type SectionTitle = (typeof SECTION_TITLES)[number];
+
+export const THEMES = [
+  { no: 1, name: "全体像", desc: "データの表し方と全体像" },
+  { no: 2, name: "読み方", desc: "ポーリング・COV・Trap" },
+  { no: 3, name: "発見", desc: "番地・NodeId・OID" },
+  { no: 4, name: "型と単位", desc: "数値の型・スケール・単位" },
+  { no: 5, name: "品質と時刻", desc: "値の信頼度とタイムスタンプ" },
+  { no: 6, name: "送信", desc: "HTTPS・MQTT・outbox" },
+  { no: 7, name: "活用", desc: "時系列DB" },
+  { no: 8, name: "安全", desc: "総点検" },
+] as const;
+
+export const claimSchema = z.object({
+  kind: z.enum(["spec", "field"]),
+  /** URL plus section number, e.g. "Modbus Application Protocol V1.1b3 §4.2 https://..." */
+  source: z.string().min(1),
+  /** Short quote or paraphrase that the claim rests on. */
+  excerpt: z.string().min(1),
+});
+
+/** How a check question names the thing that may be wrong ("誤っている説明はどれでしょう？"). */
+export const claimNounSchema = z.enum(["説明", "手順", "対応", "設定", "指示", "設計"]);
+
+export const unitFrontmatterSchema = z.object({
+  /** Stable, human-facing number: "u0", "1-1", "2-3". Also used in the URL. */
+  id: z.string().regex(/^(u0|[1-8]-[1-9]|sample)$/),
+  theme: z.number().int().min(0).max(8),
+  title: z.string().min(1).max(40),
+  minutes: z.number().min(1).max(6),
+  required: z.boolean(),
+  /** Glossary term this unit adds, e.g. "T4-WORDORDER-01". */
+  term_id: z.string().min(1),
+  /** Which registered sim view renders this unit (see src/ui/unit/registry.ts). */
+  sim: z.string().min(1),
+  /** Scaffolding level: U1 worked example ... U5 procedure/instruction. */
+  form: z.enum(["U1", "U2", "U3", "U4", "U5"]),
+  /** Question ids reused by spaced review. */
+  review_q: z.array(z.string().min(1)).min(1),
+  claim_noun: claimNounSchema,
+  /** 「この5分で学ぶこと」: one sentence. */
+  goal: z.string().min(1).max(80),
+  /** 「到達の目安」: one sentence, a concrete thing the learner can now do. */
+  can_do: z.string().min(1).max(80),
+  claims: z.array(claimSchema).min(1),
+  /** Ids of units this one replaces after a split/merge. */
+  supersedes: z.array(z.string()).optional(),
+  content_ver: z.number().int().min(1).default(1),
+  /** Hidden units are reachable by URL only (used for the layout sample). */
+  hidden: z.boolean().default(false),
+});
+
+export type UnitFrontmatter = z.infer<typeof unitFrontmatterSchema>;
+
+export interface Unit extends UnitFrontmatter {
+  sections: Record<SectionTitle, string>;
+  /** Source path, for error messages. */
+  path: string;
+}
