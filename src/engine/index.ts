@@ -7,7 +7,29 @@
  * address.ts, polling.ts, cov.ts, trap.ts) and is re-exported here.
  * Register each one in CALCS (calcs.ts) so content checks can recompute it.
  */
+
+export {
+  BACNET_OBJECT_TYPES,
+  type BacnetObjectType,
+  bacnetObjectIdentifier,
+  formatBacnetObject,
+  formatNodeId,
+  formatOid,
+  type ModbusTable,
+  type ModbusWireAddress,
+  modbusWireAddress,
+} from "./address";
+export { ipv4Broadcast, ipv4HostCount, ipv4Network } from "./broadcast";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
+export {
+  isoWithOffset,
+  localClock,
+  missingFields,
+  PAYLOAD_FIELDS,
+  type PayloadField,
+  type PointPayload,
+  payloadJson,
+} from "./payload";
 export { TEST_VECTORS, type TestVector } from "./vectors";
 export {
   type ByteName,

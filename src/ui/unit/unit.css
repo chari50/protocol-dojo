@@ -58,6 +58,28 @@
   display: flex;
   align-items: center;
 }
+/* Glossary chip in the unit bar: TermPicker's card flies here. */
+.gl-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+:where(.gl-target) .icon {
+  font-size: 18px;
+  color: var(--accent);
+}
 .unit .stage {
   min-height: 160px;
   padding-bottom: 20px;
