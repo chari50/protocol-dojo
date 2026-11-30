@@ -54,14 +54,6 @@ export const UNITS: Unit[] = readdirSync(unitsDir)
  */
 const [FIRST, SECOND] = UNITS.filter((u) => u.required) as [Unit, Unit];
 
-/** Recommended order of unit ids ("1-2" before "1-10"), as src/content/load.ts sorts them. */
-export const byOrder = (a: Unit, b: Unit) => {
-  const n = (id: string) => id.split("-").map(Number);
-  const [at = 0, au = 0] = n(a.id);
-  const [bt = 0, bu = 0] = n(b.id);
-  return at * 100 + au - (bt * 100 + bu);
-};
-
 const STEP_NAMES = ["予想", "触る", "確認", "用語と完了"];
 
 function unitScreens(u: Unit): Screen[] {
