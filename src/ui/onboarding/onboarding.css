@@ -1,0 +1,306 @@
+/* U0 and the after-1-1 dialog. Colours come only from tokens.css. */
+.intro {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.stage.intro-stage {
+  height: clamp(226px, 64vw, 300px);
+  padding-bottom: 20px;
+}
+.intro-ahu {
+  position: relative;
+  height: 100%;
+  padding: 6px 8px 0;
+}
+.intro-ahu .ahu {
+  width: 100%;
+  height: 100%;
+}
+.intro-cap {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-s);
+  background: var(--pill-bg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.sheet.intro-sheet {
+  gap: 0;
+}
+.intro-sheet h1 {
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+.intro-terms {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.intro-terms > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--r-m);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-1);
+}
+.intro-terms > .is-return {
+  border-left-color: var(--air-warm);
+}
+.intro-terms dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 17px;
+  font-family: var(--f-display);
+}
+.intro-terms dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.intro-terms .sw {
+  display: inline-block;
+  width: 26px;
+  flex: none;
+}
+.intro-terms .is-unit .sw {
+  height: 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+}
+.intro-terms .is-return .sw {
+  height: 0;
+  border-top: 3px dashed var(--air-warm);
+}
+.intro-p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  margin: 0 0 12px;
+}
+.intro-bridge {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+.intro-bridge .icon {
+  color: var(--accent);
+  margin-top: 4px;
+}
+.intro-next {
+  background: var(--accent-soft);
+  border-radius: var(--r-m);
+  padding: 12px 14px;
+  margin: 0 0 16px;
+}
+.intro-next-goal {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* the button row stays in view above the tabs; on short screens it scrolls with the text */
+.intro-dock {
+  position: sticky;
+  bottom: calc(57px + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--bg);
+}
+.intro-dock .btn {
+  min-height: 52px;
+}
+.intro-go {
+  flex: 1;
+}
+.intro-back {
+  flex: none;
+  color: var(--ink);
+}
+@media (max-height: 540px) {
+  .intro-dock {
+    position: static;
+  }
+}
+.intro-import {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 6px 0 20px;
+}
+.intro-import a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* after-1-1 dialog: a bottom sheet on phones, a centred card on wide screens */
+.cue-dialog {
+  border: none;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+}
+.cue-dialog::backdrop {
+  background: var(--scrim);
+}
+@media (min-width: 720px) {
+  .cue-dialog {
+    margin: auto;
+    border-radius: var(--r-l);
+    padding: 24px;
+  }
+}
+.cue-dialog h2 {
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 0 0 6px;
+}
+.cue-dialog h2:focus {
+  outline: none;
+}
+.cue-lead {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+}
+.cue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cue {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+}
+.cue .icon {
+  font-size: 22px;
+  color: var(--accent);
+  flex: none;
+}
+.cue[aria-expanded="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cue-own {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+}
+.cue-own label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.cue-own-row {
+  display: flex;
+  gap: 8px;
+}
+.cue-own input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+}
+.cue-later {
+  display: block;
+  margin: 12px auto 0;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: underline;
+}
+.cue-done {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+.cue-done .icon {
+  color: var(--accent);
+  margin-top: 3px;
+}
+.cue-close {
+  width: 100%;
+  margin-top: 16px;
+}
+.a2hs {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 14px;
+}
+.a2hs-title {
+  font-size: 17px;
+}
+.a2hs p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  margin: 0 0 10px;
+}
+.a2hs-steps {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.a2hs-ic {
+  display: inline-flex;
+  vertical-align: middle;
+  margin: 0 2px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  color: var(--accent);
+}

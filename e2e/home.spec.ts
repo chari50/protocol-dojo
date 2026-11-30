@@ -5,10 +5,32 @@ const noHorizontalScroll = (page: Page) =>
 
 const FORBIDDEN = /連続|日ぶり|日空い|期限切れ|ストリーク|なぜ学ぶ|学ぶ理由|\d+\s*日(ぶり|連続|間)/;
 
+/** An empty log opens U0 instead of the home; start these tests just after U0. */
+const afterU0 = (page: Page) =>
+  page.addInitScript(() => {
+    if (localStorage.getItem("pd.log.v1")) return;
+    const ev = (seq: number, type: string) => ({
+      schema_v: 1,
+      event_id: `u0-${seq}`,
+      device_id: "seed",
+      seq,
+      unit_id: "u0",
+      item_id: null,
+      variant_id: null,
+      content_ver: 1,
+      type,
+      payload: {},
+      device_ts: new Date().toISOString(),
+      tz: "Asia/Tokyo",
+    });
+    localStorage.setItem("pd.log.v1", JSON.stringify([ev(1, "unit_started"), ev(2, "unit_completed")]));
+  });
+
 test.describe("home at 320px", () => {
   test.use({ viewport: { width: 320, height: 568 } });
 
   test("primary action is in the first viewport, no horizontal scroll", async ({ page }) => {
+    await afterU0(page);
     await page.goto("./");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);
@@ -29,6 +51,7 @@ test.describe("home at 320px", () => {
   });
 
   test("open-segments summary exists, and no streak or day-count text", async ({ page }) => {
+    await afterU0(page);
     await page.goto("./");
     await expect(page.locator(".bld .vh")).toHaveText(/^5区間中\d区間開通。/);
     await expect(page.getByText("この数字は増えるだけで、減ることはありません。")).toBeAttached();
@@ -66,6 +89,7 @@ test.describe("home at 320px", () => {
   });
 
   test("30秒だけ shows a temporary message; the theme list expands", async ({ page }) => {
+    await afterU0(page);
     await page.goto("./");
     await page.getByRole("button", { name: "30秒だけ" }).click();
     await expect(page.getByText("準備中です")).toBeVisible();
@@ -81,6 +105,7 @@ test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("illustration does not animate", async ({ page }) => {
+    await afterU0(page);
     await page.goto("./");
     const names = await page.evaluate(() =>
       [...document.querySelectorAll(".bld-ring, .bld-now, .bld-led")].map(
