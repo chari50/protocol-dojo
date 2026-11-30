@@ -1,23 +1,53 @@
 // Material Symbols Rounded (Apache-2.0), imported one SVG at a time so only used icons ship.
 // To add an icon: import its file here and add it to ICONS.
+import arrowDropDown from "@material-symbols/svg-400/rounded/arrow_drop_down.svg?raw";
 import arrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg?raw";
+import checkCircleFill from "@material-symbols/svg-400/rounded/check_circle-fill.svg?raw";
 import close from "@material-symbols/svg-400/rounded/close.svg?raw";
+import cloudUpload from "@material-symbols/svg-400/rounded/cloud_upload.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
+import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
 import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
+import locationOnFill from "@material-symbols/svg-400/rounded/location_on-fill.svg?raw";
 import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
 import menuBookFill from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
+import militaryTech from "@material-symbols/svg-400/rounded/military_tech.svg?raw";
+import monitoring from "@material-symbols/svg-400/rounded/monitoring.svg?raw";
+import playCircleFill from "@material-symbols/svg-400/rounded/play_circle-fill.svg?raw";
+import route from "@material-symbols/svg-400/rounded/route.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
+import sensors from "@material-symbols/svg-400/rounded/sensors.svg?raw";
+import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
+import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
+import travelExplore from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
+import trendingFlat from "@material-symbols/svg-400/rounded/trending_flat.svg?raw";
+import verifiedUser from "@material-symbols/svg-400/rounded/verified_user.svg?raw";
 
 const ICONS = {
+  arrow_drop_down: arrowDropDown,
   arrow_forward: arrowForward,
+  "check_circle-fill": checkCircleFill,
   close,
+  cloud_upload: cloudUpload,
   contrast,
+  "flag-fill": flagFill,
   home,
   "home-fill": homeFill,
+  "location_on-fill": locationOnFill,
   menu_book: menuBook,
   "menu_book-fill": menuBookFill,
+  military_tech: militaryTech,
+  monitoring,
+  "play_circle-fill": playCircleFill,
+  route,
   schedule,
+  sensors,
+  straighten,
+  timer,
+  travel_explore: travelExplore,
+  trending_flat: trendingFlat,
+  verified_user: verifiedUser,
 } as const;
 
 export type IconName = keyof typeof ICONS;

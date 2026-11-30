@@ -1,0 +1,93 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const noHorizontalScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+const FORBIDDEN = /連続|日ぶり|日空い|期限切れ|ストリーク|なぜ学ぶ|学ぶ理由|\d+\s*日(ぶり|連続|間)/;
+
+test.describe("home at 320px", () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test("primary action is in the first viewport, no horizontal scroll", async ({ page }) => {
+    await page.goto("./");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await noHorizontalScroll(page)).toBe(true);
+    const primary = page.locator(".home-dock .primary");
+    if ((await primary.count()) > 0) {
+      await expect(primary).toContainText("続き：");
+      await expect(primary).toBeInViewport({ ratio: 1 });
+      const box = await primary.boundingBox();
+      expect(box && box.height >= 44 && box.width >= 44).toBe(true);
+    } else {
+      // Only the hidden sample unit exists: a friendly empty state instead.
+      await expect(page.getByRole("heading", { name: "単元を準備しています" })).toBeInViewport();
+    }
+    const quick = page.getByRole("button", { name: "30秒だけ" });
+    await expect(quick).toBeInViewport({ ratio: 1 });
+    const qb = await quick.boundingBox();
+    expect(qb && qb.height >= 44 && qb.width >= 44).toBe(true);
+  });
+
+  test("open-segments summary exists, and no streak or day-count text", async ({ page }) => {
+    await page.goto("./");
+    await expect(page.locator(".bld .vh")).toHaveText(/^5区間中\d区間開通。/);
+    await expect(page.getByText("この数字は増えるだけで、減ることはありません。")).toBeAttached();
+    const text = await page.evaluate(() => document.body.innerText);
+    expect(text).not.toMatch(FORBIDDEN);
+  });
+
+  test("no day-count text even after a long break", async ({ page }) => {
+    await page.addInitScript(() => {
+      if (localStorage.getItem("pd.log.v1")) return;
+      localStorage.setItem(
+        "pd.log.v1",
+        JSON.stringify([
+          {
+            schema_v: 1,
+            event_id: "old-1",
+            device_id: "old",
+            seq: 1,
+            unit_id: null,
+            item_id: null,
+            variant_id: null,
+            content_ver: null,
+            type: "quick_done",
+            payload: {},
+            device_ts: "2025-01-01T09:00:00.000+09:00",
+            tz: "Asia/Tokyo",
+          },
+        ]),
+      );
+    });
+    await page.goto("./");
+    await expect(page.locator(".bld .vh")).toBeAttached();
+    const text = await page.evaluate(() => document.body.innerText);
+    expect(text).not.toMatch(FORBIDDEN);
+  });
+
+  test("30秒だけ shows a temporary message; the theme list expands", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: "30秒だけ" }).click();
+    await expect(page.getByText("準備中です")).toBeVisible();
+    const more = page.getByRole("button", { name: /残り\d+テーマを見る/ });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    await expect(page.getByRole("button", { name: "閉じる" })).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#th-rest")).toBeVisible();
+  });
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("illustration does not animate", async ({ page }) => {
+    await page.goto("./");
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll(".bld-ring, .bld-now, .bld-led")].map(
+        (e) => getComputedStyle(e).animationName,
+      ),
+    );
+    expect(names.length).toBeGreaterThan(0);
+    for (const n of names) expect(n).toBe("none");
+  });
+});
