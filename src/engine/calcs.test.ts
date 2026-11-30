@@ -11,6 +11,10 @@ describe("calc registry", () => {
     expect(valuesAgree(23.5, 23.5)).toBe(true);
     expect(valuesAgree(2.3579e-41, 2.35795e-41, 1e-3)).toBe(true);
     expect(valuesAgree(23.5, 23.6)).toBe(false);
+    expect(valuesAgree(Number.POSITIVE_INFINITY, 23.5)).toBe(false);
+    expect(valuesAgree(23.5, Number.NEGATIVE_INFINITY)).toBe(false);
+    expect(valuesAgree(Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY)).toBe(false);
+    expect(valuesAgree(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY)).toBe(true);
     expect(valuesAgree("40001", "40001")).toBe(true);
     expect(valuesAgree("40001", 40001)).toBe(true);
     expect(valuesAgree("ABCD", "CDAB")).toBe(false);

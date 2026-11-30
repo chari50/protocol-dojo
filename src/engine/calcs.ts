@@ -30,6 +30,7 @@ export function valuesAgree(
   if (typeof actual === "number" && typeof expected === "number") {
     if (Number.isNaN(actual) || Number.isNaN(expected)) return Number.isNaN(actual) && Number.isNaN(expected);
     if (actual === expected) return true;
+    if (!Number.isFinite(actual) || !Number.isFinite(expected)) return false;
     const scale = Math.max(Math.abs(actual), Math.abs(expected));
     return Math.abs(actual - expected) <= tolerance * scale;
   }
