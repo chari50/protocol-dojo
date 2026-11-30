@@ -16,6 +16,8 @@ import { SECTION_TITLES, type Unit } from "./schema";
  * - `touch` is the 触る screen as text (what the learner reads there before 確認: the
  *   words, the controls, the replies). It goes at the end of the 触る section, so the
  *   sheet asks about what the learner has actually seen.
+ * - `stages` are the figures shown next to the 問い and the 確認 (premises such as
+ *   「1回 0.2秒」), as text. Each goes at the top of its section (L-053).
  */
 export const SHEET_ORDER_NOTE = "> 上の節から順に解き、下の節を先に読まないでください。";
 
@@ -61,12 +63,15 @@ export function questionSheet(
   unit: Pick<Unit, "id" | "title" | "sections">,
   vars: Readonly<Record<string, string>> = {},
   touch = "",
+  stages: Readonly<{ predict?: string; check?: string }> = {},
 ): string {
   const parts = [`# ${unit.id} ${unit.title}`];
   const headed = SECTION_TITLES.some((t) => hasAnswers(unit.sections[t]));
   if (headed) parts.push(SHEET_ORDER_NOTE);
   for (const title of SECTION_TITLES) {
     let text = sheetSection(unit.sections[title], vars);
+    const stage = (title === "問い" ? stages.predict : title === "確認" ? stages.check : undefined)?.trim();
+    if (stage && text !== "") text = `${stage}\n\n${text}`;
     if (title === "触る" && touch.trim() !== "")
       text = text === "" ? touch.trim() : `${text}\n\n${touch.trim()}`;
     if (text === "") continue;

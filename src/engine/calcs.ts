@@ -24,6 +24,7 @@ import {
 } from "./address";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
+import { busyWari } from "./incident";
 import {
   DOC_FORMS,
   type DocForm,
@@ -127,6 +128,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   dec_to_hex: (input) => toHexBytes(num(input, "value"), num(input, "bytes")),
   all_on: (input) => allOn(num(input, "bits")),
   bit_patterns: (input) => bitPatterns(num(input, "bits")),
+  busy_wari: (input) => busyWari(num(input, "requests"), num(input, "interval"), num(input, "seconds")),
   sent_item: (input) => {
     const { values, from, fault, mode } = qualityInput(input);
     const i = num(input, "index");

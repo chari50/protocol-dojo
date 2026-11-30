@@ -5,10 +5,13 @@ import { Icon, type IconName } from "../../../parts/Icon";
 import { ReportIssue } from "../../ReportIssue";
 import type { UnitViewProps } from "../../registry";
 import type { CheckContent, WholeChoice } from "./content";
+import { statementOrder } from "./order";
 
 /**
  * The 確認 step shared by every unit view (wordorder, drill, reading). The content
  * (statements, whole answers) is read by parseCheck in ./content.ts.
+ * Statements are shown in a deterministic shuffled order (./order.ts); every event
+ * records the file index, so the order on screen never changes what is stored.
  */
 const WHOLE_ICONS: Record<WholeChoice["id"], IconName> = {
   none: "check",
@@ -116,7 +119,8 @@ export function CheckPanel({
           <Icon name="smart_toy" />
           AIの回答<span class="who">{t(c.asked)}</span>
         </div>
-        {c.statements.map((st, i) => {
+        {statementOrder(c.statements.length, unit.id, s.variant.id).map((i, shown) => {
+          const st = c.statements[i] as CheckContent["statements"][number];
           const isWrong = s.fixed && st.correct;
           // When the answer is 「この情報では決められない」, no statement is shown as right.
           const isOk = wholeAnswer
@@ -128,9 +132,10 @@ export function CheckPanel({
               type="button"
               class={`wo-stmt${isWrong ? " is-wrong" : ""}${isOk ? " is-ok" : ""}`}
               aria-disabled={s.fixed}
+              data-item={i}
               onClick={() => tap(i)}
             >
-              <span class="ln">{i + 1}</span>
+              <span class="ln">{shown + 1}</span>
               <span class="tx">
                 {isWrong ? (
                   <>

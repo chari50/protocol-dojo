@@ -180,7 +180,10 @@ const RECOVERY_SCREENS: Screen[] = [
     seed: () => atStep(RECOVERY_UNIT, 3),
     ready: kickerAt(3),
     act: async (page) => {
-      await page.locator(".wo-stmt").nth(2).click();
+      // The statements are shown in a shuffled order: tap them in turn until the wrong one is found.
+      const stmts = page.locator(".wo-stmt");
+      for (let i = 0; i < (await stmts.count()) && (await page.locator(".wo-fix").count()) === 0; i++)
+        await stmts.nth(i).click();
       await page.getByRole("button", { name: "この解説に誤りがあると思ったら" }).click();
       await expect(page.locator(".report-text")).toBeVisible();
     },

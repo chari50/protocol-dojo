@@ -37,7 +37,16 @@ export interface UnitView {
    * `npm run sheet` adds it to the 触る section. Optional.
    */
   sheetTouch?: (unit: Unit, events: readonly LearnerEvent[]) => string;
+  /**
+   * The stage figure shown next to the 問い (`predict`) or the 確認 (`check`), as text
+   * (e.g. 「制御盤: 1つずつ答える・1回 0.2秒」). `npm run sheet` puts it above that
+   * section's question, so the sheet has the premises the screen shows. Optional.
+   */
+  sheetStage?: (unit: Unit, events: readonly LearnerEvent[], step: SheetStageStep) => string;
 }
+
+/** The steps whose stage figure the question sheet shows. */
+export type SheetStageStep = "predict" | "check";
 
 const views = new Map<string, UnitView>();
 

@@ -172,6 +172,19 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- theme 8: 8-1 (scenes → cause → stop) and 8-3 (services → read / write)
+  incident: {
+    1: (page) => predictFirst(page),
+    2: (page) => tryPicksUntilDone(page, "in-card"),
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  sort: {
+    1: (page) => predictFirst(page),
+    2: (page) => tryPicksUntilDone(page, "sv-card"),
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
   // ---- theme 5: 5-1 quality, 5-2 timestamps
   quality: {
     1: (page) => predictFirst(page),
@@ -208,6 +221,20 @@ export const WALKERS: Record<string, Walker> = {
     4: (page) => pickTerm(page),
   },
 };
+
+/** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
+async function tryPicksUntilDone(page: Page, cardTestId: string) {
+  for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {
+    const ask = await page.getByTestId(cardTestId).textContent();
+    const picks = page.locator(".pr-pick");
+    for (let i = 0; i < (await picks.count()); i++) {
+      await picks.nth(i).click();
+      if ((await page.locator(".pr-done").count()) > 0) break;
+      if ((await page.getByTestId(cardTestId).textContent()) !== ask) break;
+    }
+  }
+  await expect(page.locator(".pr-done")).toBeVisible();
+}
 
 async function predictFirst(page: Page) {
   await page.locator(".wo-opt").first().click();

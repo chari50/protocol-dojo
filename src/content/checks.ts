@@ -129,6 +129,8 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
 
   // 7. Warnings: answer cues (an absolute word in the answer, the 予想 answer in the goal).
   result.warnings.push(...checkAnswerCues(unit));
+  const reason = reasonCue(unit.sections.確認);
+  if (reason) result.warnings.push(reason);
   return result;
 }
 
@@ -376,6 +378,27 @@ export function checkAnswerCues(unit: Pick<Unit, "goal" | "sections">): string[]
     }
   }
   return out;
+}
+
+/** A reason clause 「〜ので、」: AI mistakes are often written as "X, so Y". */
+export const REASON_CLAUSE = "ので、";
+
+/**
+ * Warning when the wrong statement of 確認 is the only option with a 「〜ので、」 reason
+ * clause: the shape alone points at it. Give another (correct) option a reason too, or
+ * write the mistake without one.
+ */
+export function reasonCue(src: string): string | null {
+  const items = src
+    .split(/\r?\n/)
+    .map((l) => /^\s*- (\[x\] )?(.+)$/.exec(l))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => ({ text: (m[2] ?? "").trim(), marked: Boolean(m[1]) }))
+    .filter((it) => !WHOLE_ANSWERS.includes(it.text));
+  const wrong = items.filter((it) => it.marked);
+  if (wrong.length !== 1 || !wrong[0]?.text.includes(REASON_CLAUSE)) return null;
+  if (items.some((it) => !it.marked && it.text.includes(REASON_CLAUSE))) return null;
+  return `確認の答えだけが「〜${REASON_CLAUSE}」と理由を付けた形です。形で答えがわかってしまうので、ほかの選択肢にも理由の付いた文を入れるか、理由を外してください。`;
 }
 
 /** Characters in a row that the 予想 answer and the goal may share before it counts as a cue. */
