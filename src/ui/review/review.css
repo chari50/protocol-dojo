@@ -325,8 +325,7 @@ span.mastery {
   color: var(--ink-2);
   white-space: nowrap;
 }
-span.mastery .sym,
-.mastery-legend .sym {
+svg.sym {
   font-size: 13px;
   flex: none;
   color: var(--accent);

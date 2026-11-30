@@ -115,7 +115,7 @@ export function QuickScreen() {
           ) : (
             <p class="rv-lead">用語はまだありません。</p>
           )}
-          <div class="rv-pair">
+          <div class={`rv-pair${term && !open ? "" : " one"}`}>
             {term && !open ? (
               <button class="btn" type="button" onClick={() => setOpen(true)}>
                 <Icon name="visibility" />
