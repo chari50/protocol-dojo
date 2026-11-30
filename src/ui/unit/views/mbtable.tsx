@@ -3,8 +3,9 @@ import { useLog } from "../../shell/log-context";
 import { type DrillProps, defineDrill } from "./drill/drill";
 import { drillState } from "./drill/state";
 import {
+  AI_FC,
+  aiAsk,
   doneLine,
-  FC_NAME,
   fcText,
   MBTABLE_DONE,
   MBTABLE_VARIANTS,
@@ -112,17 +113,23 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           <p class="pr-card" data-testid="mt-card">
             <b>{card.name}</b>
             <span>
-              {TABLE_NAME[card.table]} {card.number}番。どの機能コードで読みますか？
+              {TABLE_NAME[card.table]} {card.number}番。
+              {prog.aiRead ? "どの機能コードで読みますか？" : aiAsk(card)}
             </span>
           </p>
-          <fieldset class="pr-picks mb-fcs" aria-label={`${card.name}を読む機能コード`}>
-            {READ_FCS.map((fc) => (
-              <button key={fc} type="button" class="pr-pick mb-fc" onClick={() => pick(fc)}>
-                <span class="mb-fcno">{fcText(fc)}</span>
-                <small>{FC_NAME[fc]}</small>
-              </button>
-            ))}
-          </fieldset>
+          {prog.aiRead ? (
+            <fieldset class="pr-picks mb-fcs" aria-label={`${card.name}を読む機能コード`}>
+              {READ_FCS.map((fc) => (
+                <button key={fc} type="button" class="pr-pick mb-fc" onClick={() => pick(fc)}>
+                  <span class="mb-fcno">{fcText(fc)}</span>
+                </button>
+              ))}
+            </fieldset>
+          ) : (
+            <button type="button" class="pr-pick mb-fc mb-ai" onClick={() => pick(AI_FC)}>
+              <span class="mb-fcno">{fcText(AI_FC)}</span> で読む（AIの設定）
+            </button>
+          )}
         </div>
       ) : (
         <p class="pr-done">
@@ -139,7 +146,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
         >
           <p>
             <span class="lab">要求</span>
-            <span data-testid="mt-req">{requestText(last.fc, last.point.number - 1)}</span>
+            <span data-testid="mt-req">{requestText(last.fc, last.point)}</span>
           </p>
         </div>
       )}

@@ -76,12 +76,19 @@ test.describe("units 3-2 and 3-3", () => {
     ).toBeVisible();
     await predict(page, "同じ機能コードで読む", "別の機能コードで読みます。");
     await expect(page.getByTestId("mt-card")).toContainText("外気温度");
-    // 03 on the input register: the holding register of the same number answers, with no exception.
+    // The first card starts from the AI's setting (03): the only button until it is read.
+    await expect(page.locator(".mb-fc")).toHaveCount(1);
+    await expect(page.locator(".mb-ai")).toContainText("03 で読む");
     await fc(page, "03").click();
-    await expect(page.getByTestId("mt-req")).toHaveText("機能コード 03・アドレス 4");
+    // The holding register of the same number answers, with no exception.
+    await expect(page.getByTestId("mt-req")).toHaveText("機能コード 03・アドレス 4（表の中の 5番）");
+    await expect(page.getByTestId("mt-fb")).toContainText("AIの設定の 03（Read Holding Registers）");
     await expect(page.getByTestId("mt-fb")).toContainText("室温の設定値");
     await expect(page.getByTestId("mt-fb")).toContainText("26.0℃");
     await expect(page.getByTestId("read-count")).toContainText("0 / 4");
+    // Now the four buttons, with the numbers only (the English names come in the replies).
+    await expect(page.locator(".mb-fc")).toHaveCount(4);
+    await expect(page.locator(".mb-fc").first()).toHaveText("01");
     // 01 on it: there is no coil 5, so exception 02.
     await fc(page, "01").click();
     await expect(page.getByTestId("mt-fb")).toContainText("0x81");
@@ -106,7 +113,7 @@ test.describe("units 3-2 and 3-3", () => {
     await check(page, /ファンの運転状態は、機能コード 02/, /外気温度は、機能コード 03/, "機能コード 04");
     await term(
       page,
-      "Modbus の要求の初めに書く、何をしてほしいかを表す番号（01 や 03 など）を、何と呼ぶでしょう？",
+      "Modbus の要求で、何をしてほしいかを表す番号（01 や 03 など）を、何と呼ぶでしょう？",
       "これを機能コードと呼びます。",
       "アドレス",
       "機能コード",
@@ -147,16 +154,16 @@ test.describe("units 3-2 and 3-3", () => {
     await term(
       page,
       "要求に書く、表の先頭から0で数えた位置を、何と呼ぶでしょう？",
-      "これをオフセットと呼びます。",
+      "これを要求のアドレスと呼びます。",
       "機能コード",
-      "オフセット",
+      "要求のアドレス",
     );
     await page.getByRole("button", { name: "今日はここまで" }).click();
     await expect(page).toHaveURL(/#\/$/);
 
     const log = await events(page);
     const terms = log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id);
-    expect(terms).toEqual(["T3-FUNCCODE-01", "T3-OFFSET-01"]);
+    expect(terms).toEqual(["T3-FUNCCODE-01", "T3-REQADDR-01"]);
     const done = log.filter((e) => e.type === "unit_completed");
     expect(done.map((e) => [e.unit_id, e.payload.next_preview_unit])).toEqual([
       ["3-2", "3-3"],

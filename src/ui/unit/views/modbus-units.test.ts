@@ -16,6 +16,7 @@ import {
   registersMap,
 } from "./mbaddress-variants";
 import {
+  AI_FC,
   deviceMap,
   MBTABLE_DONE,
   MBTABLE_VARIANTS,
@@ -140,16 +141,19 @@ describe("3-2 mbtable", () => {
     expect(asked).toContain("入力レジスタ 5番");
     expect(asked).toContain("保持レジスタ 5番");
     expect(asked).toContain("入力ビット 3番");
-    expect(asked).toContain(`アドレス ${modbusWireAddress(40005).offset}`);
+    // The 確認 of 3-2 does not state the 0-based address: that is the 予想 of 3-3.
+    expect(asked).not.toMatch(/アドレス \d/);
     expect(asked).toContain(`機能コード 0${readFunctionCode("input_register")}（Read Input Registers）`);
   });
 
   it("counts only the card being asked, in order, and reads payloads defensively", () => {
     const [p0, p1, p2, p3] = a.points;
     const acts = [
+      { action: "read", card: p0?.key, fc: 4 }, // before the AI's setting is read: ignored
       { action: "read", card: p1?.key, fc: 3 }, // not the card being asked
-      { action: "read", card: p0?.key, fc: 3 }, // wrong: the holding register's value
+      { action: "read", card: p0?.key, fc: AI_FC }, // the AI's setting: the holding register's value
       { action: "read", card: p0?.key, fc: "4" },
+      { action: "read", card: p0?.key, fc: 3 }, // wrong again
       { action: "read", card: p0?.key, fc: 4 },
       { action: "read", card: p1?.key, fc: 1 }, // wrong: exception 02
       { action: "read", card: p1?.key, fc: 3 },
@@ -157,14 +161,20 @@ describe("3-2 mbtable", () => {
       { action: "read", card: p3?.key, fc: 1 },
     ];
     const at = (n: number) => mbtableProgress(acts.slice(0, n), a);
-    expect(at(1).done).toEqual([]);
-    expect(at(2).last?.right).toBe(false);
-    expect(replyText(a, at(2).last as never)).toContain("室温の設定値");
-    expect(at(3).done).toEqual([]);
-    expect(at(4).done).toEqual([p0?.key]);
-    expect(replyText(a, at(5).last as never)).toContain("0x81");
-    expect(replyText(a, at(5).last as never)).toContain("ILLEGAL DATA ADDRESS");
-    expect(at(8).finished).toBe(true);
+    expect(at(1).aiRead).toBe(false);
+    expect(at(1).last).toBeNull();
+    expect(at(2).last).toBeNull();
+    expect(at(3).aiRead).toBe(true);
+    expect(at(3).last?.ai).toBe(true);
+    expect(replyText(a, at(3).last as never)).toContain("AIの設定の 03（Read Holding Registers）");
+    expect(replyText(a, at(3).last as never)).toContain("室温の設定値）の値 260（×0.1 で 26.0℃）");
+    expect(at(4).done).toEqual([]);
+    expect(at(5).last?.ai).toBeUndefined();
+    expect(at(6).done).toEqual([p0?.key]);
+    expect(replyText(a, at(6).last as never)).toContain("123（×0.1 で 12.3℃）");
+    expect(replyText(a, at(7).last as never)).toContain("01 に 0x80 を足した 0x81");
+    expect(replyText(a, at(7).last as never)).toContain("ILLEGAL DATA ADDRESS");
+    expect(at(10).finished).toBe(true);
     expect(mbtableProgress([{ action: "read" }, { card: 1 }, {}], a).done).toEqual([]);
   });
 
@@ -173,6 +183,31 @@ describe("3-2 mbtable", () => {
     for (const fc of READ_FCS) expect(sheet).toContain(`${String(fc).padStart(2, "0")} を選ぶと`);
     expect(sheet).toContain("0x84");
     expect(sheet).toContain(MBTABLE_DONE);
+  });
+});
+
+describe("3-2 and 3-3 together", () => {
+  it("never give one device name two different register assignments (judge 3-2・3-3 (2)-1)", () => {
+    const byDevice = new Map<string, Map<string, string>>();
+    const note = (device: string, name: string, where: string) => {
+      const m = byDevice.get(device) ?? new Map<string, string>();
+      const had = m.get(name);
+      if (had !== undefined) expect(where, `${device} ${name}`).toBe(had);
+      for (const [n, w] of m) if (n !== name) expect(w, `${device} ${n} / ${name}`).not.toBe(where);
+      m.set(name, where);
+      byDevice.set(device, m);
+    };
+    for (const v of MBTABLE_VARIANTS)
+      for (const p of v.points) note(v.device, p.name, `${p.table} ${p.number}`);
+    for (const v of MBADDRESS_VARIANTS)
+      for (const [table, rows] of Object.entries(v.registers))
+        for (const [n, r] of Object.entries(rows ?? {})) note(v.device, r.name, `${table} ${n}`);
+    // What 3-2 says a device lacks, 3-3 does not have on the same device either.
+    for (const t of MBTABLE_VARIANTS)
+      for (const v of MBADDRESS_VARIANTS.filter((x) => x.device === t.device))
+        for (const [table, rows] of Object.entries(v.registers))
+          for (const n of Object.keys(rows ?? {}))
+            expect(t.points.some((p) => p.table === table && String(p.number) === n)).toBe(true);
   });
 });
 

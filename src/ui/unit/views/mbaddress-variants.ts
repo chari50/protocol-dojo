@@ -56,7 +56,7 @@ const R = (name: string, raw: number, scale: number, unit: string): MbRegister =
 export const MBADDRESS_VARIANT_INPUTS: readonly MbAddressVariantInput[] = [
   {
     id: "3-3-a",
-    device: "空調機 AHU-1",
+    device: "空調機 AHU-2",
     registers: {
       holding_register: {
         1: R("給気温度の設定値", 220, 0.1, "℃"),
@@ -105,7 +105,7 @@ export const MBADDRESS_VARIANT_INPUTS: readonly MbAddressVariantInput[] = [
   {
     id: "3-3-h",
     holdout: true,
-    device: "冷凍機 R-1",
+    device: "冷凍機 R-2",
     registers: {
       input_register: {
         8: R("冷水入口温度", 125, 0.1, "℃"),
@@ -236,7 +236,7 @@ export function mbaddressProgress(
 export function mbaddressReply(v: MbAddressVariant, r: MbAddressRead): string {
   const t = r.task;
   if (r.reply.kind === "exception")
-    return `例外応答が返りました（機能コード ${hexByte(r.reply.functionCode)}・例外コード ${fcText(r.reply.code)} ILLEGAL DATA ADDRESS）。この機器の${TABLE_NAME[t.table]}には、${r.address + 1}番がありません。もう一度入れましょう。`;
+    return `例外応答が返りました（${fcText(t.functionCode)} に 0x80 を足した ${hexByte(r.reply.functionCode)}・例外コード ${fcText(r.reply.code)}：この機器で使えないアドレス、ILLEGAL DATA ADDRESS）。アドレス ${r.address}（表の中の番号では ${r.address + 1}）は、この機器の${TABLE_NAME[t.table]}にありません。もう一度入れましょう。`;
   if (r.right)
     return `そうです。${t.point.name}の ${regReading(t.point, r.reply.value)} が返りました。${rightNote(t)}`;
   const got = v.registers[r.reply.table]?.[r.reply.number];
@@ -254,21 +254,21 @@ function rightNote(t: MbAddressTask): string {
 }
 
 /** What 触る says when the number cannot be sent. */
-export const OUT_OF_RANGE = `要求のアドレスは 0〜${MAX_ADDRESS} の整数です。この数は要求に書けません。`;
+export const OUT_OF_RANGE = `要求のアドレスは 0〜${MAX_ADDRESS} の整数です。この数は要求に書けません。もう一度入れましょう。`;
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
 export const MBADDRESS_WORDS: readonly [string, string][] = [
-  ["表の中の番号", "4つの表の中で、点に1から付けた番号です。"],
+  ["表の中の番号", "それぞれの表の中で、点に1から付けた番号です。"],
   ["要求のアドレス", `要求に書く、表の先頭から0で数えた位置です。0〜${MAX_ADDRESS} です。`],
   [
     "資料の書き方",
-    "資料によって違います。表の種類の数字（コイル 0・入力ビット 1・入力レジスタ 3・保持レジスタ 4）を頭に付けて 5桁や6桁で書く資料も、はじめから0始まりで書く資料もあります。",
+    "資料によって違います。表の種類の数字（コイル 0・入力ビット 1・入力レジスタ 3・保持レジスタ 4）を頭に付けて 5桁や6桁で書く資料も、はじめから0始まりで書く資料もあります。6桁は、番号が 9999 を超えるときに使う書き方です。頭に 2 を使う表はありません。書き方の説明がない資料は、値の分かっている点を読んで、ずれていないかを確かめます。",
   ],
 ];
 
 /** Shown when the three documents are read (the 用語's word appears in 触る first, L-013). */
 export const MBADDRESS_DONE =
-  "規格が決めているのは、表の中の番号は1から、要求のアドレスは0から数えることです。表の数字を頭に付ける書き方は、規格の外の慣習です。表の先頭からのずれなので、要求のアドレスをオフセットとも呼びます。";
+  "規格が決めているのは、表の中の番号は1から、要求のアドレスは0から数えることです。表の数字を頭に付ける書き方は、規格の外の慣習です。資料によっては、要求のアドレスをオフセットとも書きます（この製品の points.csv の offset 列は、読んだ値に足す数で、別のものです）。";
 
 /** A task of 触る: its title. */
 export const taskTitle = (t: MbAddressTask): string => `${FORM_LABEL[t.form]}の資料「${docLine(t)}」を読む`;

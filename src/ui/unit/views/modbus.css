@@ -112,3 +112,8 @@
 .dr-stage[data-step="2"] .mb-scene {
   padding-bottom: 24px;
 }
+.mb-ai {
+  flex-direction: row;
+  gap: 6px;
+  width: 100%;
+}

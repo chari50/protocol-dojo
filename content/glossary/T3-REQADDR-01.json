@@ -1,0 +1,15 @@
+{
+  "id": "T3-REQADDR-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "要求のアドレス",
+    "en": "PDU address",
+    "spec_id": "PDU の中のアドレス（0〜65535）。表の中で1から付けた番号 X は、PDU ではアドレス X-1"
+  },
+  "definition": "Modbus の要求に書く、表の先頭から0で数えた位置。表の中の番号は1から数えるので、番号 X の要求のアドレスは X-1。資料によってはオフセットとも書くが、points.csv の offset 列（読んだ値に足す数）とは別のもの。",
+  "field_example": "資料の「40001」は保持レジスタの1番で、要求のアドレスは 0。6桁の「300003」は入力レジスタの3番で、要求のアドレスは 2。はじめから0始まりで書いた資料の「アドレス 4」は、そのまま 4。points.csv の address 列には、要求のアドレスを書く。",
+  "ai_mistake": "資料の 40001 を要求のアドレスにもそのまま書いたり、0始まりで書かれた資料からさらに1を引いたりして、資料の書き方を確かめずにアドレスを決める。points.csv の offset 列にアドレスを書く。",
+  "ai_rule": "Modbus のアドレスを書くときは、資料の書き方（5桁・6桁・0始まり）と、設定の欄が0始まりかを確かめてから換算すること。分からなければ推測せず、値の分かっている点を読んで照合する手順を示して質問すること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.4（numbered from 1 to n・addressed from 0 to 65535）。40001 の書き方は規格の文書になく、資料の慣習。facility-point-gateway の PointConfig（address は Zero-based address、offset は value = raw * scale + offset）"
+}

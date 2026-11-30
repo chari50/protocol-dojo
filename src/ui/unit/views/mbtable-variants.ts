@@ -157,10 +157,12 @@ export function scaledText(raw: number, scale: number): string {
   return applyScale(raw, scale).toFixed(places);
 }
 
-/** A point's value as the screen shows it: 「12.3℃」 or 「1（運転）」. */
+/** A point's value as the device returns it, with the reading: 「123（×0.1 で 12.3℃）」 or 「1（運転）」. */
 export function reading(p: MbPoint, raw = p.raw): string {
-  if (isRegisterTable(p.table)) return `${scaledText(raw, p.scale ?? 1)}${p.unit ?? ""}`;
-  return `${raw}（${p.states?.[raw] ?? ""}）`;
+  if (!isRegisterTable(p.table)) return `${raw}（${p.states?.[raw] ?? ""}）`;
+  const scale = p.scale ?? 1;
+  const unit = p.unit ?? "";
+  return scale === 1 ? `${raw}（${raw}${unit}）` : `${raw}（×${scale} で ${scaledText(raw, scale)}${unit}）`;
 }
 
 const pointAt = (v: MbTableVariant, table: ModbusTable, number: number) =>
@@ -168,6 +170,13 @@ const pointAt = (v: MbTableVariant, table: ModbusTable, number: number) =>
 
 /** The point the 予想 asks about: the first card (an input register). */
 const askOf = (v: MbTableVariant) => v.points[0] as MbPoint;
+
+/**
+ * The AI's setting the first card starts from: the input register read with the holding
+ * registers' function code (the mistake of the 確認). Everyone reads it once first, so
+ * everyone sees a value come back from another point without an exception.
+ */
+export const AI_FC: ReadFunctionCode = readFunctionCode("holding_register");
 
 export function mbtableVars(v: MbTableVariant): Record<string, string> {
   const ask = askOf(v);
@@ -179,12 +188,23 @@ export function mbtableVars(v: MbTableVariant): Record<string, string> {
   };
 }
 
+export interface MbTableRead {
+  point: MbPoint;
+  fc: ReadFunctionCode;
+  reply: ModbusReply;
+  right: boolean;
+  /** The read of the AI's setting on the first card. */
+  ai?: boolean;
+}
+
 export interface MbTableProgress {
   /** Keys of the points read with the right function code, in order. */
   done: string[];
   current: MbPoint | null;
+  /** The first card's AI setting has been read (until then, only that read counts). */
+  aiRead: boolean;
   /** The last read: which card, the function code and the device's reply. */
-  last: { point: MbPoint; fc: ReadFunctionCode; reply: ModbusReply; right: boolean } | null;
+  last: MbTableRead | null;
   finished: boolean;
 }
 
@@ -196,6 +216,7 @@ export function mbtableProgress(
   v: MbTableVariant,
 ): MbTableProgress {
   const done: string[] = [];
+  let aiRead = false;
   let last: MbTableProgress["last"] = null;
   const map = deviceMap(v);
   const currentOf = () => v.points.find((p) => !done.includes(p.key)) ?? null;
@@ -203,17 +224,23 @@ export function mbtableProgress(
     const current = currentOf();
     if (!current || a.action !== "read" || a.card !== current.key || !isFc(a.fc)) continue;
     const reply = modbusRead(map, a.fc, current.number - 1);
+    if (!aiRead) {
+      if (a.fc !== AI_FC || current !== v.points[0]) continue;
+      aiRead = true;
+      last = { point: current, fc: a.fc, reply, right: false, ai: true };
+      continue;
+    }
     const right = a.fc === readFunctionCode(current.table);
     if (right) done.push(current.key);
     last = { point: current, fc: a.fc, reply, right };
   }
   const current = currentOf();
-  return { done, current, last, finished: current === null };
+  return { done, current, aiRead, last, finished: current === null };
 }
 
-/** The request as one line: 「機能コード 04・アドレス 4」. */
-export const requestText = (fc: number, address: number): string =>
-  `機能コード ${fcText(fc)}・アドレス ${address}`;
+/** The request as one line: 「機能コード 04・アドレス 4（表の中の 5番）」. */
+export const requestText = (fc: number, p: Pick<MbPoint, "number">): string =>
+  `機能コード ${fcText(fc)}・アドレス ${p.number - 1}（表の中の ${p.number}番）`;
 
 /** What each table is for, said once its point is read right. */
 const TABLE_NOTE: Record<ModbusTable, string> = {
@@ -223,29 +250,40 @@ const TABLE_NOTE: Record<ModbusTable, string> = {
   coil: "コイルは、運転の指令などの 0か1 を入れる、書き込みもできる表です。",
 };
 
+/** 「04（Read Input Registers）」 */
+export const fcWithName = (fc: ReadFunctionCode): string => `${fcText(fc)}（${FC_NAME[fc]}）`;
+
 /** The reply line, from the engine's reply (the same text the sheet shows). */
-export function replyText(v: MbTableVariant, last: NonNullable<MbTableProgress["last"]>): string {
-  const { point, reply, right } = last;
+export function replyText(v: MbTableVariant, last: MbTableRead): string {
+  const { point, reply, right, fc } = last;
+  const table = tableOfFunctionCode(fc);
   if (reply.kind === "exception")
-    return `例外応答が返りました（機能コード ${hexByte(reply.functionCode)}・例外コード ${fcText(reply.code)} ILLEGAL DATA ADDRESS）。${TABLE_NAME[tableOfFunctionCode(last.fc)]}に ${point.number}番がありません。もう一度選びましょう。`;
+    return `例外応答が返りました（${fcText(fc)} に 0x80 を足した ${hexByte(reply.functionCode)}・例外コード ${fcText(reply.code)}：この機器で使えないアドレス、ILLEGAL DATA ADDRESS）。${fcWithName(fc)} は${TABLE_NAME[table]}を読みますが、この機器の${TABLE_NAME[table]}に ${point.number}番はありません。もう一度選びましょう。`;
   const got = pointAt(v, reply.table, reply.number);
   if (right)
-    return `そうです。${point.name}の値 ${reading(point, reply.value)} が返りました。${TABLE_NOTE[point.table]}`;
-  return `値は返りましたが、${TABLE_NAME[reply.table]}の ${reply.number}番（${got?.name ?? "別の点"}）の ${got ? reading(got, reply.value) : reply.value} です。例外が出ないので、気づきにくい誤りです。もう一度選びましょう。`;
+    return `そうです。${fcWithName(fc)} で、${point.name}の値 ${reading(point, reply.value)} が返りました。${TABLE_NOTE[point.table]}`;
+  const head = last.ai
+    ? `AIの設定の ${fcWithName(fc)} で読むと、値は返りました。でも、`
+    : "値は返りましたが、";
+  return `${head}表を別々に持つこの機器では、${fcText(fc)} は${TABLE_NAME[reply.table]}を読むので、${TABLE_NAME[reply.table]}の ${reply.number}番（${got?.name ?? "別の点"}）の値 ${got ? reading(got, reply.value) : reply.value} です。例外が出ないので、気づきにくい誤りです。${last.ai ? "正しい機能コードを選び直しましょう。" : "もう一度選びましょう。"}`;
 }
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
 export const MBTABLE_WORDS: readonly [string, string][] = [
   ["コイル", "0か1の1ビットを入れる表です。読み書きできます。"],
   ["入力ビット", "0か1の1ビットを入れる表です。読むだけです（英語では Discrete Inputs）。"],
-  ["入力レジスタ", "16ビットの整数を入れる表です。読むだけです。"],
-  ["保持レジスタ", "16ビットの整数を入れる表です。読み書きできます。"],
-  ["機能コード", "要求の初めに書く、何をしてほしいかを表す番号です。"],
+  ["入力レジスタ", "16ビットの値を入れる表です。読むだけです。"],
+  ["保持レジスタ", "16ビットの値を入れる表です。読み書きできます。"],
+  ["機能コード", "要求の中で、何をしてほしいか（どの表を読むか、など）を表す番号です。"],
+  [
+    "例外応答",
+    "要求に答えられないときの返事です。機能コードに 0x80（16進数の 80）を足した番号と、理由を表す例外コードが返ります。",
+  ],
 ];
 
 /** Shown when all four points are read (the 用語's word appears in 触る first, L-013). */
 export const MBTABLE_DONE =
-  "表ごとに、読む機能コードが決まっています。コイルと保持レジスタは書き込みもできる表ですが、ゲートウェイが使うのは読む機能コードの 01〜04 です。";
+  "表ごとに、読む機能コードが決まっています。コイルと保持レジスタは書き込みもできる表ですが、ゲートウェイが使うのは読む機能コードの 01〜04 です。このあとの「この製品」は、ゲートウェイの facility-point-gateway です。読む点は points.csv に1行ずつ書き、表は register_kind の列で選びます。";
 
 /** The register_kind of the product's points.csv for each table. */
 export const REGISTER_KIND: Record<ModbusTable, string> = {
@@ -256,34 +294,46 @@ export const REGISTER_KIND: Record<ModbusTable, string> = {
 };
 
 /** The line shown for a point once it is read right. */
-export const doneLine = (p: MbPoint): string => {
-  const fc = readFunctionCode(p.table);
-  return `機能コード ${fcText(fc)}（${FC_NAME[fc]}）。points.csv の register_kind は ${REGISTER_KIND[p.table]}`;
-};
+export const doneLine = (p: MbPoint): string =>
+  `機能コード ${fcWithName(readFunctionCode(p.table))}。points.csv の register_kind は ${REGISTER_KIND[p.table]}`;
+
+/** The first card's line before the AI's setting is read. */
+export const aiAsk = (p: MbPoint): string =>
+  `AIの設定は ${fcText(AI_FC)} です。まず、その設定のまま${p.name}を読んでみましょう。`;
 
 /**
  * The 触る screen as text for `npm run sheet`: ことば, the device's points and what the
- * screen says for each pick (from the same functions the screen uses).
+ * screen says for each pick, each reply after the request line it follows (from the same
+ * functions the screen uses).
  */
 export function mbtableSheetTouch(v: MbTableVariant): string {
+  const map = deviceMap(v);
   const lines: string[] = [];
+  const say = (p: MbPoint, fc: ReadFunctionCode, ai = false) => {
+    const reply = modbusRead(map, fc, p.number - 1);
+    const right = !ai && fc === readFunctionCode(p.table);
+    return `要求: ${requestText(fc, p)} → 「${replyText(v, { point: p, fc, reply, right, ai })}」`;
+  };
   for (const [i, p] of v.points.entries()) {
-    const picks = READ_FCS.map((fc) => {
-      const reply = modbusRead(deviceMap(v), fc, p.number - 1);
-      const right = fc === readFunctionCode(p.table);
-      return `   - ${fcText(fc)} を選ぶと: 「${replyText(v, { point: p, fc, reply, right })}」`;
-    });
-    lines.push(`${i + 1}. ${p.name}（${TABLE_NAME[p.table]} ${p.number}番）`, ...picks);
+    lines.push(`${i + 1}. ${p.name}（${TABLE_NAME[p.table]} ${p.number}番）`);
+    if (i === 0)
+      lines.push(
+        `   - 最初は「${aiAsk(p)}」とだけ出て、ボタンは「${fcText(AI_FC)} で読む」の1つです。押すと: ${say(p, AI_FC, true)}`,
+      );
+    for (const fc of READ_FCS) lines.push(`   - ${fcText(fc)} を選ぶと: ${say(p, fc)}`);
   }
   return [
     "画面の文（触るで学習者が読むもの）:",
     "",
     ...MBTABLE_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `機器: ${v.device}。4つの点のカードが1枚ずつ出ます。カードには点の名前と「表」「番号」が書かれています。機能コードのボタン（${READ_FCS.map((fc) => `${fcText(fc)} ${FC_NAME[fc]}`).join("・")}）を押すと、要求（機能コードとアドレス）と、機器の返事が出ます。合うと次のカードへ進み、違うときは同じカードで選び直します。`,
+    `機器: ${v.device}。4つの点のカードが1枚ずつ出ます。カードには点の名前と「表」「番号」が書かれています。機能コードのボタンは番号だけ（${READ_FCS.map(fcText).join("・")}）で、英語の名前は返事の中で出ます。押すと、要求（機能コードとアドレス）と、機器の返事が出ます。合うと次のカードへ進み、違うときは同じカードで選び直します。`,
     "",
     ...lines,
     "",
-    `4つとも読むと: 「4つの点を、それぞれの表の機能コードで読みました。${MBTABLE_DONE}」 各点の欄には「${doneLine(v.points[0] as MbPoint)}」のように出ます。`,
+    `4つとも読むと: 「4つの点を、それぞれの表の機能コードで読みました。${MBTABLE_DONE}」`,
+    "",
+    "「読めた点」の欄（読めた点から順に出ます）:",
+    ...v.points.map((p) => `- ${p.name}（${TABLE_NAME[p.table]}）: ${doneLine(p)}`),
   ].join("\n");
 }

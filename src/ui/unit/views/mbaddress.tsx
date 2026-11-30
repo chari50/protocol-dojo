@@ -58,17 +58,17 @@ function CheckDocs() {
       </thead>
       <tbody>
         <tr>
-          <th scope="row">空調機 AHU-1</th>
+          <th scope="row">空調機 AHU-2</th>
           <td>給気温度の設定値</td>
           <td>40001</td>
         </tr>
         <tr>
-          <th scope="row">空調機 AHU-1</th>
+          <th scope="row">空調機 AHU-2</th>
           <td>外気温度</td>
           <td>300003</td>
         </tr>
         <tr>
-          <th scope="row">湿度計（0始まり）</th>
+          <th scope="row">湿度計 HM-1（0始まり）</th>
           <td>湿度</td>
           <td>入力レジスタ アドレス 4</td>
         </tr>
