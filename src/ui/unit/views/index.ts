@@ -19,3 +19,4 @@ import "./incident";
 import "./sort";
 import "./quality";
 import "./timestamps";
+import "./diag";

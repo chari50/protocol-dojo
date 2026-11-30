@@ -24,6 +24,7 @@ import {
 } from "./address";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
+import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, failingStage } from "./diag";
 import { busyWari } from "./incident";
 import {
   DOC_FORMS,
@@ -80,6 +81,24 @@ function form(input: CalcInput): DocForm {
 
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
+  diag_stage: (input) => {
+    const connect = str(input, "connect");
+    if (!["ok", "refused", "timeout"].includes(connect))
+      throw new TypeError("connect は ok・refused・timeout のどれかです");
+    if (typeof input.ping !== "boolean") throw new TypeError("ping は true か false で書いてください");
+    const exception =
+      input.exception === null || input.exception === undefined ? null : num(input, "exception");
+    const stage = failingStage({
+      ping: input.ping,
+      connect: connect as ConnectResult,
+      exception,
+      silent: input.silent === true,
+      points: num(input, "points"),
+      failing: num(input, "failing"),
+    });
+    return stage ? DIAG_STAGE_LABELS[stage] : "値が来る";
+  },
+  device_row: (input) => deviceRow(num(input, "points"), num(input, "failing")),
   wordorder: (input) => {
     const r = input.registers;
     const o = input.order;

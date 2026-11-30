@@ -732,8 +732,10 @@
       ],
       "it": "エラーレスポンスとタイムアウト"
     },
+    "primer": "concept-primers/READ-ERR.md",
     "match": [
-      "タイムアウト"
+      "タイムアウト",
+      "例外"
     ]
   },
   {
@@ -764,7 +766,12 @@
         "切り分け"
       ],
       "it": "障害の切り分け"
-    }
+    },
+    "term_id": "T5-DIAG-01",
+    "primer": "concept-primers/READ-DIAG.md",
+    "match": [
+      "切り分け"
+    ]
   },
   {
     "id": "ADDR-POINT",
@@ -849,6 +856,7 @@
       ],
       "it": "同じ接続先の中の宛先番号"
     },
+    "primer": "concept-primers/ADDR-MBUNIT.md",
     "match": [
       "ユニットID"
     ]

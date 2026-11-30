@@ -1,0 +1,15 @@
+{
+  "id": "T5-DIAG-01",
+  "version": 1,
+  "theme": 5,
+  "word": {
+    "ja": "切り分け",
+    "en": "troubleshooting",
+    "spec_id": "Modbus-TCP: ping → TCP 502 番 → ユニットID → 例外コード（Modbus V1.1b3 §7）"
+  },
+  "definition": "値が来ないとき、手前から順に確かめて、止まっている所を1つに絞ること。IP で行き来できるか、ポートにつながるか、相手の番号の機器が答えるか、返事の中身（例外）の順に見る。",
+  "field_example": "電力量計 PM-6 が DOWN。ping は返事があり、502 番への接続は断られた。止まっているのはポートの段なので、機器の Modbus-TCP の設定と gateway.yaml の port を見比べる。",
+  "ai_mistake": "値が来ない原因を確かめずに、ポーリングの間隔を短くする・タイムアウトを延ばすなど、設定を先に変える手順を出す。",
+  "ai_rule": "値が来ないときは、設定を変える前に、ping・ポート・ユニットID・例外コードの順に確かめ、止まっている段を特定してから直すこと。確かめるときも、機器への書き込みはしないこと。",
+  "source": "Modbus Messaging on TCP/IP Implementation Guide V1.0b §3.1.3・§4.4.1.2、Modbus Application Protocol Specification V1.1b3 §7、facility-point-gateway src/gateway/devicehealth.py・src/gateway/audit.py"
+}
