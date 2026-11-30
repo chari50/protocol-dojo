@@ -7,9 +7,11 @@ import {
   deviceRow,
   exceptionFunctionCode,
   failingStage,
+  readDocAddress,
   readFunctionCode,
   stageNumber,
 } from "../../../engine";
+import { TABLE_NAME } from "./mbtable-variants";
 
 /**
  * Unit 5-5 「値が来ないときの切り分け」: Modbus-TCP electricity meters stop sending values.
@@ -66,6 +68,9 @@ const S = (
   failing: number,
   silent = false,
 ): DiagScenario => ({ ping, connect, exception, points, failing, ...(silent ? { silent } : {}) });
+
+/** 30001-style document number for the 確認 of the PM-9 note, worked out by the engine (3-3). */
+const DOC_EXAMPLE = readDocAddress("30001", "5digit");
 
 const RETRY_CONNECT = "ping の結果と、502 番への接続の結果を、上から順に見直しましょう。";
 const RETRY_ANSWERED = "機器が答えているかどうかを、ゲートウェイの状態とログから見直しましょう。";
@@ -131,7 +136,7 @@ export const DIAG_SCENES: readonly DiagScene[] = [
     point: "有効電力",
     table: "input_register",
     okPoints: "電圧・電流",
-    note: "PM-9 は答えています（ほかの2点は読めていて、状態は FAILING）。有効電力の要求にだけ、例外 02（その機器で使えないアドレス）が返りました。points.csv の address と register_kind を、機器のレジスタ表と見比べます。表の番号が 40001 のような書き方なら、1を引いて0から数えたか（3-3）、32ビットの値なら読む数も確かめます。",
+    note: `PM-9 は答えています（ほかの2点は読めていて、状態は FAILING）。有効電力の要求にだけ、例外 02（その機器で使えないアドレス）が返りました。points.csv の address と register_kind を、機器のレジスタ表と見比べます。表の番号が ${DOC_EXAMPLE.written} の形なら、頭の表の数字を外した番号（${DOC_EXAMPLE.written} → ${TABLE_NAME[DOC_EXAMPLE.table]} ${DOC_EXAMPLE.number}番）から1を引いて、アドレス ${DOC_EXAMPLE.address} と書いたかを確かめます（3-3）。32ビットの値なら、読む数も確かめます。`,
     retry: RETRY_ANSWERED,
   },
   {

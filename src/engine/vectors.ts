@@ -730,6 +730,13 @@ export const TEST_VECTORS: readonly TestVector[] = [
     note: "ping は返事があり、502 番への接続を断られた（実装ガイド V1.0b §3.1.3: Modbus/TCP は TCP 502 番）",
   },
   {
+    id: "diag-refused-no-ping",
+    calc: "diag_stage",
+    input: { ping: false, connect: "refused", exception: null, points: 3, failing: 3 },
+    expected: "ポート（Modbus の受け口が開いているか）",
+    note: "ping に答えない機器でも、502 番への接続を断られたなら、断りの返事が IP で届いている。IP の段は通っていて、ポートの段",
+  },
+  {
     id: "diag-filtered",
     calc: "diag_stage",
     input: { ping: true, connect: "timeout", exception: null, points: 3, failing: 3 },

@@ -15,8 +15,9 @@
  *   4. reply — the device answered, but with an exception (01 ILLEGAL FUNCTION, 02 ILLEGAL
  *              DATA ADDRESS, 04 SERVER DEVICE FAILURE ... V1.1b3 §7).
  *
- * A device that ignores ping (ICMP blocked) but accepts the TCP connection passes stage 1:
- * the connection itself shows the traffic goes both ways.
+ * A device that ignores ping (ICMP blocked) passes stage 1 when the TCP connection is
+ * accepted or refused: either answer (SYN-ACK or RST) came back over IP, so the traffic
+ * goes both ways. Only a connection that times out leaves stage 1 to ping.
  *
  * The device states mirror facility-point-gateway's devicehealth.device_state: DOWN when
  * every enabled point failed on its latest read, FAILING when some did.
@@ -76,7 +77,9 @@ function checkScenario(s: DiagScenario): void {
 /** The first stage that fails, or null when the values come back. */
 export function failingStage(s: DiagScenario): DiagStage | null {
   checkScenario(s);
-  if (s.connect !== "ok") return s.ping ? "port" : "reach";
+  // A refusal is an answer from the far end, so IP works whatever ping says.
+  if (s.connect === "refused") return "port";
+  if (s.connect === "timeout") return s.ping ? "port" : "reach";
   if (s.silent) return "unit";
   if (s.exception === null) return null;
   return GATEWAY_EXCEPTIONS.includes(s.exception) ? "unit" : "reply";

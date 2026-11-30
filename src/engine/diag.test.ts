@@ -15,6 +15,11 @@ describe("failingStage (5-5)", () => {
     expect(failingStage(base)).toBeNull();
   });
 
+  it("puts a refused connection at the port stage even when ping gets no answer", () => {
+    expect(failingStage({ ...base, ping: false, connect: "refused", failing: 3 })).toBe("port");
+    expect(failingStage({ ...base, ping: false, connect: "timeout", failing: 3 })).toBe("reach");
+  });
+
   it("puts a connection that gets no reply at all at stage 3", () => {
     expect(failingStage({ ...base, silent: true, failing: 2 })).toBe("unit");
     expect(() => failingStage({ ...base, connect: "timeout", silent: true })).toThrow();
