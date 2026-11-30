@@ -89,3 +89,36 @@ describe("learner log store", () => {
     expect(s.all()).toHaveLength(1);
   });
 });
+
+describe("two tabs sharing one storage", () => {
+  it("does not lose events written by the other tab", () => {
+    const storage = memoryStorage();
+    const tabA = makeStore(storage);
+    const tabB = makeStore(storage);
+    tabA.append({ type: "unit_started", unit_id: "1-1" });
+    tabB.append({ type: "unit_started", unit_id: "1-2" });
+    const reloaded = makeStore(storage);
+    expect(
+      reloaded
+        .all()
+        .map((e) => e.unit_id)
+        .sort(),
+    ).toEqual(["1-1", "1-2"]);
+    expect(new Set(reloaded.all().map((e) => e.seq)).size).toBe(2);
+  });
+
+  it("an undone import stays undone even if a stale tab saves later", () => {
+    const storage = memoryStorage();
+    const other = makeStore();
+    other.append({ type: "unit_started", unit_id: "1-1" });
+    const tabA = makeStore(storage);
+    const tabB = makeStore(storage);
+    const { added } = tabA.merge(other.all());
+    tabB.append({ type: "quick_done" }); // B now also holds the imported event
+    tabA.remove(added);
+    tabB.append({ type: "quick_done" }); // stale B saves again
+    const reloaded = makeStore(storage);
+    expect(reloaded.all().some((e) => added.includes(e.event_id))).toBe(false);
+    expect(reloaded.all()).toHaveLength(2);
+  });
+});

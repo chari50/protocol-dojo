@@ -27,6 +27,7 @@ export interface StoreOptions {
 
 const LOG_KEY = "pd.log.v1";
 const DEVICE_KEY = "pd.device.v1";
+const REMOVED_KEY = "pd.removed.v1";
 
 function defaultRandomId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -102,19 +103,58 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
     write(DEVICE_KEY, deviceId);
   }
 
-  let events: LearnerEvent[] = [];
-  try {
-    const parsed: unknown = JSON.parse(read(LOG_KEY) ?? "[]");
-    if (Array.isArray(parsed)) events = parsed.filter(isLearnerEvent).sort(compare);
-  } catch {
-    events = [];
-  }
+  // Another tab may write to the same storage at any time, so every write first
+  // re-reads what is stored and keeps the union by event_id (never a blind overwrite).
+  // Ids removed by "undo import" are remembered so a stale tab cannot bring them back.
+  const readJsonArray = (key: string): unknown[] => {
+    try {
+      const parsed: unknown = JSON.parse(read(key) ?? "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+  const removed = new Set(readJsonArray(REMOVED_KEY).filter((v): v is string => typeof v === "string"));
+  let events: LearnerEvent[] = readJsonArray(LOG_KEY)
+    .filter(isLearnerEvent)
+    .filter((e) => !removed.has(e.event_id))
+    .sort(compare);
   const ids = new Set(events.map((e) => e.event_id));
-  let seq = events.reduce((m, e) => (e.device_id === deviceId ? Math.max(m, e.seq) : m), 0);
+  const ownMaxSeq = () => events.reduce((m, e) => (e.device_id === deviceId ? Math.max(m, e.seq) : m), 0);
+  let seq = ownMaxSeq();
   let persistAsked = false;
 
+  /** Pull in whatever other tabs stored. Returns true if anything changed. */
+  const reconcile = (): boolean => {
+    let changed = false;
+    for (const r of readJsonArray(REMOVED_KEY)) {
+      if (typeof r === "string" && !removed.has(r)) {
+        removed.add(r);
+        if (ids.delete(r)) changed = true;
+      }
+    }
+    if (changed) events = events.filter((e) => ids.has(e.event_id));
+    for (const e of readJsonArray(LOG_KEY)) {
+      if (!isLearnerEvent(e) || ids.has(e.event_id) || removed.has(e.event_id)) continue;
+      events.push(e);
+      ids.add(e.event_id);
+      changed = true;
+    }
+    if (changed) {
+      events.sort(compare);
+      seq = Math.max(seq, ownMaxSeq());
+    }
+    return changed;
+  };
+
+  const notify = () => {
+    for (const l of listeners) l();
+  };
+
   const save = () => {
+    reconcile();
     write(LOG_KEY, JSON.stringify(events));
+    if (removed.size) write(REMOVED_KEY, JSON.stringify([...removed]));
     if (!persistAsked) {
       persistAsked = true;
       try {
@@ -123,13 +163,22 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
         // not available (tests, old browsers)
       }
     }
-    for (const l of listeners) l();
+    notify();
   };
+
+  try {
+    addEventListener?.("storage", (ev: StorageEvent) => {
+      if ((ev.key === LOG_KEY || ev.key === REMOVED_KEY) && reconcile()) notify();
+    });
+  } catch {
+    // no window (tests)
+  }
 
   const id = deviceId;
   return {
     deviceId: id,
     append(e) {
+      reconcile();
       seq += 1;
       const full: LearnerEvent = {
         schema_v: SCHEMA_V,
@@ -172,7 +221,10 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
       const drop = new Set(toRemove);
       const before = events.length;
       events = events.filter((e) => !drop.has(e.event_id));
-      for (const d of drop) ids.delete(d);
+      for (const d of drop) {
+        ids.delete(d);
+        removed.add(d);
+      }
       if (events.length !== before) save();
     },
     subscribe(listener) {
