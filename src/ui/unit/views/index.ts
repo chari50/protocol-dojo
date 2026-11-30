@@ -17,3 +17,4 @@ import "./mbtable";
 import "./mbaddress";
 import "./quality";
 import "./timestamps";
+import "./diag";

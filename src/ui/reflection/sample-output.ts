@@ -205,6 +205,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "値の時刻には ==gateway_ts（読んだ時刻）か source_ts== を使い、受けた時刻は ==received_ts として別に残します==。",
   },
   {
+    id: "s-diag",
+    unit: "5-5",
+    text: "電力量計から値が来ないときは、まずポーリングの間隔を短くして様子を見ます。",
+    wrong: true,
+    why: "間隔を短くしても、ping が通らない・502 番に断られる・ユニットIDが違う、といった原因は残り、問い合わせだけが増えます。",
+    fix: "設定を変える前に、==ping → 502 番 → ユニットID → 返事の中身（例外）== の順に確かめ、止まっている段を見つけます。",
+  },
+  {
     id: "s-readonly",
     unit: null,
     text: "ゲートウェイは値を読むだけにして、機器への書き込みは行いません。",

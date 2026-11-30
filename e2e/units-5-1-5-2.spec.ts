@@ -172,7 +172,7 @@ test.describe("units 5-1 and 5-2", () => {
     expect(log.filter((e) => e.type === "check_answer" && e.payload.fixed === true)).toHaveLength(2);
 
     // The map shows theme 5 with only its built units; the next step skips the missing 5-3.
-    await expect(page.locator(".map-units[aria-label^='テーマ5'] .u-no")).toHaveText(["5-1", "5-2"]);
+    await expect(page.locator(".map-units[aria-label^='テーマ5'] .u-no")).toHaveText(["5-1", "5-2", "5-5"]);
     await expect(page.locator(".primary")).not.toContainText("5-3");
   });
 

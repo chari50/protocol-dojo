@@ -43,6 +43,21 @@ export {
   covSignal,
 } from "./cov";
 export {
+  type ConnectResult,
+  type DeviceState,
+  DIAG_STAGE_LABELS,
+  DIAG_STAGES,
+  type DiagScenario,
+  type DiagStage,
+  deviceRow,
+  deviceState,
+  EXCEPTION_NAMES,
+  exceptionHex,
+  failingStage,
+  GATEWAY_EXCEPTIONS,
+  stageNumber,
+} from "./diag";
+export {
   DOC_FORMS,
   type DocAddress,
   type DocForm,

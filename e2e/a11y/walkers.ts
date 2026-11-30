@@ -207,6 +207,25 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- theme 5: 5-5 diag
+  diag: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // Try the stages in turn on each scene until every scene is answered.
+      for (let guard = 0; guard < 25 && (await page.locator(".pr-done").count()) === 0; guard++) {
+        const ask = await page.getByTestId("dg-scene").textContent();
+        const picks = page.locator(".dg-picks .pr-pick");
+        for (let i = 0; i < (await picks.count()); i++) {
+          await picks.nth(i).click();
+          if ((await page.locator(".pr-done").count()) > 0) break;
+          if ((await page.getByTestId("dg-scene").textContent()) !== ask) break;
+        }
+      }
+      await expect(page.locator(".pr-done")).toBeVisible();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
 };
 
 async function predictFirst(page: Page) {

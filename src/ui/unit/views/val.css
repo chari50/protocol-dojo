@@ -141,3 +141,49 @@
   font-family: var(--f-mono);
   color: var(--ink);
 }
+
+/* ---- 5-5 */
+.dg-rows dl div {
+  grid-template-columns: 7.5em minmax(0, 1fr);
+}
+.dg-rows dt {
+  font-family: inherit;
+}
+.dg-rows dd {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.dg-ask {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.dg-picks .pr-pick {
+  flex-basis: 100%;
+  text-align: left;
+}
+.dg-ladder {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.dg-ladder li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink);
+}
+.dg-ladder b {
+  font-family: var(--f-mono);
+  color: var(--accent);
+}
