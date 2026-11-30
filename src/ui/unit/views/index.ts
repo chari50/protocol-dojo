@@ -10,3 +10,6 @@ import "./netcheck";
 import "./path";
 import "./protocols";
 import "./bits";
+import "./register";
+import "./subnet";
+import "./roles";

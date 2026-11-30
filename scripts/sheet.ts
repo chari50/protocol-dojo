@@ -1,7 +1,8 @@
 // npm run sheet -- <unit ids...> [-o file.md]
 // Writes an answer-free question sheet (Markdown) of the given units (src/content/sheet.ts).
 // {placeholders} get the first version's values, read from the unit's view through Vite,
-// so the numbers are the ones the app shows. Without -o, the sheet goes to stdout.
+// so the numbers are the ones the app shows. A view with `sheetTouch` adds what its 触る
+// screen says (L-107). Without -o, the sheet goes to stdout.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { createServer } from "vite";
@@ -48,8 +49,9 @@ try {
   const sheets = ids.map((id) => {
     const unit = units.find((u) => u.id === id);
     if (!unit) throw new Error(id);
-    const vars = getUnitView(unit.sim)?.vars?.(unit, []) ?? {};
-    return questionSheet(unit, vars);
+    const view = getUnitView(unit.sim);
+    const vars = view?.vars?.(unit, []) ?? {};
+    return questionSheet(unit, vars, view?.sheetTouch?.(unit, []) ?? "");
   });
   const text = sheets.join("\n---\n\n");
   if (out) {

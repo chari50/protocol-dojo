@@ -1,0 +1,15 @@
+{
+  "id": "T1-TCPUDP-01",
+  "version": 1,
+  "theme": 1,
+  "word": {
+    "ja": "TCP と UDP",
+    "en": "TCP / UDP",
+    "spec_id": "Transmission Control Protocol・User Datagram Protocol"
+  },
+  "definition": "IP の上で値を運ぶ2つの運び方。TCP は接続を作り、届いたかを確かめながら送る。UDP は届いたかを確かめずに送る。UDP で消えた分を送り直すかは、その上のプロトコルと、送る側のアプリが決める。",
+  "field_example": "Modbus-TCP（ポート 502）と OPC UA（ポート 4840）は TCP、SNMP（Get の受け口は 161、Trap の受け口は 162）は UDP で運ぶことが多い。SNMP の Get の返事が来なければ、ゲートウェイのアプリが送り直す。",
+  "ai_mistake": "「UDP だから送り直せない」と書いたり、「TCP で届いたから相手の機器が答えた」と書いたりして、届いたかの確認と、上のプロトコルの返事を混ぜる。",
+  "ai_rule": "送り直しやタイムアウトを書くときは、TCP・UDP のどちらで運ぶかと、その上のプロトコルとアプリが何をするかを分けて書くこと。送り直しの回数や間隔は、使うライブラリの設定で確かめること。",
+  "source": "RFC 768（UDP）・RFC 9293（TCP）・RFC 3416 §2.2（再送は要求を出したアプリが決める）・Modbus Messaging on TCP/IP Implementation Guide V1.0b §3.1.3・IANA Service Name and Transport Protocol Port Number Registry"
+}

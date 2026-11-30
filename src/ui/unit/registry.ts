@@ -32,6 +32,11 @@ export interface UnitView {
    * events, the first version's values (`npm run sheet` uses them). Optional.
    */
   vars?: (unit: Unit, events: readonly LearnerEvent[]) => Record<string, string>;
+  /**
+   * The 触る screen as text: the words, controls and replies the learner reads there.
+   * `npm run sheet` adds it to the 触る section. Optional.
+   */
+  sheetTouch?: (unit: Unit, events: readonly LearnerEvent[]) => string;
 }
 
 const views = new Map<string, UnitView>();

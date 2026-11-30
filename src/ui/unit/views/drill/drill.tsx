@@ -2,6 +2,7 @@ import type { ComponentChildren, ComponentType } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Unit } from "../../../../content";
 import { findUnit } from "../../../../content/load";
+import type { LearnerEvent } from "../../../../core/log";
 import { TermPicker } from "../../../glossary/TermPicker";
 import { Icon } from "../../../parts/Icon";
 import { useEvents } from "../../../shell/log-context";
@@ -42,6 +43,8 @@ export interface DrillSpec<V extends DrillVariant> {
   touchGate: (s: DrillState<V>) => { ok: boolean; hint: string };
   /** Shown on 用語と完了 after the term is added, above 「できること」. */
   AfterTerm?: ComponentType<DrillProps<V>>;
+  /** The 触る screen as text (what the learner reads there), for `npm run sheet`. */
+  sheetTouch?: (v: V) => string;
 }
 
 export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
@@ -116,6 +119,12 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
       return fill(contentOf(unit).predict.question, spec.vars(s.variant));
     },
     vars: (unit, events) => spec.vars(drillState(events, unit.id, spec.variants, unit.term_id).variant),
+    ...(spec.sheetTouch
+      ? {
+          sheetTouch: (unit: Unit, events: readonly LearnerEvent[]) =>
+            spec.sheetTouch?.(drillState(events, unit.id, spec.variants, unit.term_id).variant) ?? "",
+        }
+      : {}),
   });
 }
 

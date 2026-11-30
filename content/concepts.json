@@ -220,6 +220,7 @@
     "id": "NUM-REG",
     "name": "レジスタ（16ビットの入れ物）",
     "short": "Modbus の値を入れておく 16ビットの入れ物です。1つに入るのは 0〜65535 の整数です。",
+    "term_id": "T1-REGISTER-01",
     "needs": [
       "NUM-BYTE"
     ],
@@ -405,6 +406,7 @@
     "id": "NET-SUBNET",
     "name": "サブネット",
     "short": "同じネットとみなす住所の範囲です（例: 192.0.2.0/24 なら 254台）。",
+    "term_id": "T1-SUBNET-01",
     "needs": [
       "NET-IP"
     ],
@@ -464,6 +466,7 @@
     "id": "NET-TCPUDP",
     "name": "TCP と UDP",
     "short": "TCP は接続の中で届いたかを確かめる送り方、UDP は確かめない送り方です。UDP の上で送り直すかは、上のプロトコルとアプリが決めます。",
+    "term_id": "T1-TCPUDP-01",
     "needs": [
       "NET-CS"
     ],

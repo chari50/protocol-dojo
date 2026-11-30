@@ -323,6 +323,29 @@ function checkShape(unit: Unit, seen: Set<string>, warnings: string[]): void {
  */
 export const ABSOLUTE_WORDS = ["すべて", "必ず", "絶対", "ゼロ", "十分", "不要", "無害", "だけ"] as const;
 
+/**
+ * Definite negatives that give a wrong statement away the same way ("there is no way",
+ * "cannot", "never happens"; L-005・L-016・L-022). Only these phrases, not every 「ない」:
+ * plain negatives (「読めません」「届かない」) are ordinary facts, and the whole answers
+ * 「誤りはない」「この情報では決められない」 are not statements.
+ */
+export const ABSOLUTE_NEGATIVES = [
+  "方法はありません",
+  "方法がありません",
+  "方法はない",
+  "できません",
+  "できない",
+  "ことはありません",
+  "ことはない",
+  "必要はありません",
+  "必要はない",
+  "ありえません",
+  "ありえない",
+] as const;
+
+/** 確認's whole answers: not statements, so they are never checked for absolute words. */
+const WHOLE_ANSWERS = ["誤りはない", "この情報では決められない"];
+
 const markedItems = (src: string): string[] =>
   src
     .split(/\r?\n/)
@@ -333,7 +356,8 @@ const markedItems = (src: string): string[] =>
 export function checkAnswerCues(unit: Pick<Unit, "goal" | "sections">): string[] {
   const out: string[] = [];
   for (const item of markedItems(unit.sections.確認)) {
-    const hits = ABSOLUTE_WORDS.filter((w) => item.includes(w));
+    if (WHOLE_ANSWERS.includes(item)) continue;
+    const hits = [...ABSOLUTE_WORDS, ...ABSOLUTE_NEGATIVES].filter((w) => item.includes(w));
     if (hits.length > 0)
       out.push(
         `確認の答えに「${hits.join("・")}」が入っています。言い切りの語で答えがわかってしまうので、具体的な誤りにしてください。`,

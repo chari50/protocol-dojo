@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "./parse";
-import { questionSheet, sheetSection } from "./sheet";
+import { questionSheet, SHEET_ORDER_NOTE, sheetSection } from "./sheet";
 
 const unit = {
   id: "9-9",
@@ -36,6 +36,15 @@ describe("question sheet", () => {
     expect(sheet.match(/^## /gm)).toHaveLength(4);
     const plain = { ...unit, sections: { 問い: "a", 触る: "- b: c", 確認: "", 用語: "d" } };
     expect(questionSheet(plain)).toBe("# 9-9 検査用\n\na\n\n- b: c\n\nd\n");
+  });
+
+  it("asks to read the sections in order, and adds the touch screen's text to 触る", () => {
+    expect(sheet.indexOf(SHEET_ORDER_NOTE)).toBeLessThan(sheet.indexOf("## 問い"));
+    const withTouch = questionSheet(unit, { value: "23.5" }, "画面の文:\n\n- 箱: 値の入れ物");
+    const touch = withTouch.slice(withTouch.indexOf("## 触る"), withTouch.indexOf("## 確認"));
+    expect(touch).toContain("{unknown} はそのままです。\n\n画面の文:\n\n- 箱: 値の入れ物");
+    const plain = { ...unit, sections: { 問い: "a", 触る: "", 確認: "", 用語: "d" } };
+    expect(questionSheet(plain)).not.toContain(SHEET_ORDER_NOTE);
   });
 
   it("no repository unit leaks an answer field", () => {

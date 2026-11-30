@@ -1,8 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
+import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { findTerm } from "../../../core/glossary";
-import { allOn, hexBytesToNumber, toHexBytes } from "../../../engine";
+import {
+  allOn,
+  applyScale,
+  float32Registers,
+  hexBytesToNumber,
+  ipv4HostCount,
+  ipv4Reaches,
+  toHexBytes,
+} from "../../../engine";
 import { getUnitView } from "../registry";
 import { BITS_VARIANTS, bitsProgress, bitsVars } from "./bits-variants";
 import { parseDrillContent } from "./drill/content";
@@ -17,6 +26,17 @@ import {
   protocolsVars,
   verdictText,
 } from "./protocols-variants";
+import {
+  FORM_SCALE,
+  REGISTER_MAX,
+  REGISTER_MAX_SCALED,
+  REGISTER_VARIANTS,
+  readAs,
+  registerProgress,
+  registerVars,
+} from "./register-variants";
+import { ROLE_CARDS, ROLES_VARIANTS, rolesFeedback, rolesProgress, rolesVars } from "./roles-variants";
+import { reach, SUBNET_VARIANTS, subnetProgress, subnetVars } from "./subnet-variants";
 import { fill } from "./wordorder-content";
 import "./index";
 
@@ -32,10 +52,30 @@ const UNITS = [
     vars: (v: unknown) => protocolsVars(v as never),
   },
   { id: "1-3", sim: "bits", variants: BITS_VARIANTS, vars: (v: unknown) => bitsVars(v as never) },
+  {
+    id: "1-4",
+    sim: "register",
+    variants: REGISTER_VARIANTS,
+    vars: (v: unknown) => registerVars(v as never),
+  },
+  { id: "1-5", sim: "subnet", variants: SUBNET_VARIANTS, vars: (v: unknown) => subnetVars(v as never) },
+  { id: "1-6", sim: "roles", variants: ROLES_VARIANTS, vars: (v: unknown) => rolesVars(v as never) },
 ] as const;
 
 /** Words that let a learner spot the wrong claim without understanding it. */
-const ABSOLUTE = ["すべて", "全て", "必ず", "ゼロ", "だけ", "どれも", "絶対", "常に", "一切", "決して"];
+const ABSOLUTE = [
+  "すべて",
+  "全て",
+  "必ず",
+  "ゼロ",
+  "だけ",
+  "どれも",
+  "絶対",
+  "常に",
+  "一切",
+  "決して",
+  ...ABSOLUTE_NEGATIVES,
+];
 
 describe.each(UNITS)("入門 unit $id", ({ id, sim, variants, vars }) => {
   const unit = read(id);
@@ -220,5 +260,132 @@ describe("1-3 bits", () => {
       targets,
     );
     expect(p).toEqual({ value: 256, reached: 2, done: true });
+  });
+});
+
+describe("1-4 register", () => {
+  it("takes every number from the engine", () => {
+    expect(REGISTER_MAX).toBe(65535);
+    expect(REGISTER_MAX_SCALED).toBe(6553.5);
+    for (const v of REGISTER_VARIANTS) {
+      expect(applyScale(v.raw, FORM_SCALE.x01)).toBe(v.value);
+      expect(v.words).toEqual(float32Registers(v.value));
+      expect(v.start).toBeLessThan(v.raw);
+    }
+    expect(REGISTER_VARIANTS[0]).toMatchObject({ value: 23.5, raw: 235, words: [16828, 0] });
+    expect(readAs(235, "x1")).toBe(235);
+  });
+
+  it("states the register list in the 確認 and its 決められない reply points to it (L-014)", () => {
+    const c = parseDrillContent(read("1-4").sections);
+    expect(c.check.asked).toContain("float32（2レジスタ）");
+    expect(c.check.asked).toContain("×0.1");
+    expect(c.check.undecidable).toContain("float32（2レジスタ）");
+    expect(c.check.whole.map((w) => w.text)).toEqual(["誤りはない", "この情報では決められない"]);
+  });
+
+  it("does the three tasks in order, keeps the register in 0–65535, and reads payloads defensively", () => {
+    const v = { raw: 235, start: 230 };
+    expect(registerProgress([], v)).toMatchObject({ raw: 230, form: "x01", reached: 0 });
+    // float first does not count: the order is make → ×1 → float32.
+    expect(registerProgress([{ action: "register", raw: 230, form: "float" }], v).reached).toBe(0);
+    const p = registerProgress(
+      [
+        { action: "register", raw: 235, form: "x01" },
+        { action: "register", raw: 70000, form: "x1" },
+        { action: "register", raw: "235", form: "bogus" },
+        { action: "register", raw: 235, form: "float" },
+      ],
+      v,
+    );
+    expect(p).toMatchObject({ raw: 235, form: "float", reached: 3, done: true });
+    const edge = registerProgress([{ action: "register", raw: 65535, form: "x01", edge: "max" }], v);
+    expect(edge.atEdge).toBe("max");
+  });
+});
+
+describe("1-5 subnet", () => {
+  it("takes the counts and the reach from the engine", () => {
+    for (const v of SUBNET_VARIANTS) {
+      expect(v.hosts).toBe(ipv4HostCount(v.network));
+      // the 予想's 「/ のあとの数」 option is never the answer
+      expect(String(v.prefix)).not.toBe(String(v.hosts));
+    }
+    const r26 = reach("192.0.2", 26);
+    expect(r26.net).toBe("192.0.2.0/26");
+    expect(r26.broadcast).toBe("192.0.2.63");
+    expect(r26.devices.filter((d) => d.hit).map((d) => d.host)).toEqual([20, 45]);
+    expect(reach("192.0.2", 24).devices.every((d) => d.hit)).toBe(true);
+    expect(ipv4Reaches("192.0.2.0/26", "192.0.2.200")).toBe(false);
+  });
+
+  it("states the subnet length in the 確認 (L-014)", () => {
+    const c = parseDrillContent(read("1-5").sections);
+    expect(c.check.asked).toContain("/26");
+    expect(c.check.undecidable).toContain("/26");
+  });
+
+  it("counts a broadcast at each length once, and only at the length it was sent", () => {
+    const p = subnetProgress([
+      { action: "subnet", prefix: 24, send: true },
+      { action: "subnet", prefix: 26 },
+      { action: "subnet", prefix: 25, send: true },
+      { action: "subnet", prefix: "26", send: true },
+    ]);
+    expect(p).toMatchObject({ prefix: 26, sentAt: null, sent: [24], done: false });
+    const done = subnetProgress([
+      { action: "subnet", prefix: 26, send: true },
+      { action: "subnet", prefix: 24, send: true },
+    ]);
+    expect(done.done).toBe(true);
+    expect(done.sentAt).toBe(24);
+  });
+});
+
+describe("1-6 roles", () => {
+  it("has the device speak first only for the Trap, and ports from the IANA registry", () => {
+    expect(ROLE_CARDS.filter((c) => c.first === "device").map((c) => c.key)).toEqual(["snmptrap"]);
+    const port = Object.fromEntries(ROLE_CARDS.map((c) => [c.key, c.port.split("（")[0]]));
+    expect(port).toEqual({
+      modbus: "TCP 502",
+      snmpget: "UDP 161",
+      snmptrap: "UDP 162",
+      bacnet: "UDP 47808",
+      opcua: "TCP 4840",
+    });
+    // Modbus names the old serial terms (curriculum 0-2 の3).
+    expect(ROLE_CARDS[0]?.roleNote).toContain("master・slave");
+  });
+
+  it("sorts each card speaker first, then carrier, counting only the card being asked", () => {
+    const p = rolesProgress([
+      { action: "carry", card: "modbus", pick: "tcp" }, // speaker not picked yet: ignored
+      { action: "role", card: "snmpget", pick: "gw" }, // not this card: ignored
+      { action: "role", card: "modbus", pick: "device" },
+      { action: "role", card: "modbus", pick: "gw" },
+      { action: "carry", card: "modbus", pick: "bogus" },
+    ]);
+    expect(p.roles).toEqual(["modbus"]);
+    expect(p.carried).toEqual([]);
+    expect(p.phase).toBe("carry");
+    expect(p.last?.right).toBe(true);
+    const all = rolesProgress(
+      ROLE_CARDS.flatMap((c) => [
+        { action: "role", card: c.key, pick: c.first },
+        { action: "carry", card: c.key, pick: c.carry },
+      ]),
+    );
+    expect(all.done).toBe(true);
+  });
+
+  it("never answers with 必ず or 絶対", () => {
+    for (const c of ROLE_CARDS)
+      for (const right of [true, false])
+        for (const phase of ["role", "carry"] as const)
+          expect(rolesFeedback({ card: c, phase, right })).not.toMatch(/必ず|絶対/);
+  });
+
+  it("the 予想 answer differs by version (the Trap version asks the other way)", () => {
+    expect(ROLES_VARIANTS.map((v) => rolesVars(v).right)).toEqual(["ゲートウェイ", "UPS", "ゲートウェイ"]);
   });
 });

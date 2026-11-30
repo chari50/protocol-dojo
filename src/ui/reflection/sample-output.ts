@@ -1,12 +1,15 @@
 import {
+  applyScale,
   combineWords,
   encodeWords,
   formatReading,
   hex16,
   hexBytesToNumber,
+  ipv4Network,
   missingFields,
   modbusWireAddress,
   polling,
+  rawForScale,
 } from "../../engine";
 
 /**
@@ -36,6 +39,8 @@ const CDAB = formatReading(combineWords(REGS, "CDAB"));
 const ABCD = formatReading(combineWords(REGS, "ABCD"));
 const DOC = 40101;
 const WIRE = modbusWireAddress(DOC).offset;
+const SUBNET_NET = "192.0.2.0/26";
+const SUBNET_FAR = "192.0.2.200";
 const ONLY_VALUE_MISSING = missingFields(["value"]).join("・");
 
 /** A 20-second peak between two reads 60 seconds apart (recomputed in the tests). */
@@ -133,6 +138,30 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `${hexBytesToNumber("FF 00")} になるのは FF 00 のときです。00 FF は前のバイトが 0 です。`,
     fix: `00 FF は ==前のバイト×256＋後ろのバイト== で、10進数の ==${hexBytesToNumber("00 FF")}== です。`,
+  },
+  {
+    id: "s-register",
+    unit: "1-4",
+    text: "還気温度のレジスタ表に「倍率 ×0.1」とありますが、読んだ整数をそのまま温度として送ります。",
+    wrong: true,
+    why: `レジスタに入っているのは整数の ${rawForScale(TEMP, 0.1)} で、×0.1 を掛けてはじめて ${applyScale(rawForScale(TEMP, 0.1), 0.1)}℃ になります。`,
+    fix: "レジスタ表の ==型と倍率== を点ごとに確かめ、読んだ整数に ==×0.1 を掛けて== から送ります。",
+  },
+  {
+    id: "s-subnet",
+    unit: "1-5",
+    text: `ゲートウェイを ${SUBNET_NET} に置けば、放送で ${SUBNET_FAR} の機器も見つけられます。`,
+    wrong: true,
+    why: `${SUBNET_FAR} は ${ipv4Network(`${SUBNET_FAR}/26`)} に入り、${SUBNET_NET} の放送は届きません。`,
+    fix: "放送が届くのは ==同じサブネットの機器== です。==/ のあとの数から範囲を計算して== 確かめます。",
+  },
+  {
+    id: "s-udp",
+    unit: "1-6",
+    text: "UPS は SNMP（UDP）で読むので、返事が来なかった値は送り直さずにあきらめます。",
+    wrong: true,
+    why: "UDP 自体は送り直しませんが、返事が来なければ、Get を送ったゲートウェイのアプリが送り直せます。",
+    fix: "返事が来ないときは ==ゲートウェイのアプリが決めた回数だけ Get を送り直し==、それでも来なければ ==読めなかったと記録== します。",
   },
   {
     id: "s-readonly",

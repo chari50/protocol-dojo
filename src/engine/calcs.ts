@@ -23,9 +23,10 @@ import {
   modbusWireAddress,
 } from "./address";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
-import { ipv4Broadcast, ipv4HostCount } from "./broadcast";
+import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { isoWithOffset } from "./payload";
 import { READING_CALCS } from "./reading-calcs";
+import { applyScale, float32Registers, rawForScale, registerRange } from "./scale";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
 
 export type CalcInput = Record<string, unknown>;
@@ -73,6 +74,12 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   },
   broadcast: (input) => ipv4Broadcast(str(input, "network")),
   hosts: (input) => ipv4HostCount(str(input, "network")),
+  network: (input) => ipv4Network(str(input, "network")),
+  reaches: (input) => (ipv4Reaches(str(input, "network"), str(input, "ip")) ? "受け取る" : "受け取らない"),
+  register_max: () => registerRange().max,
+  scale: (input) => applyScale(num(input, "raw"), num(input, "scale")),
+  scale_raw: (input) => rawForScale(num(input, "value"), num(input, "scale")),
+  float32_first: (input) => float32Registers(num(input, "value"))[0],
   iso_ts: (input) => isoWithOffset(num(input, "epoch_ms"), num(input, "offset_min")),
   hex_to_dec: (input) => hexBytesToNumber(str(input, "hex")),
   dec_to_hex: (input) => toHexBytes(num(input, "value"), num(input, "bytes")),

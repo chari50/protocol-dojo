@@ -206,6 +206,15 @@ describe("content checks: answer cues", () => {
 
   it("does not look at the statements that are not the answer", () => {
     expect(checkAnswerCues(unit("- すべての点を読みます。\n- [x] 誤りはない"))).toEqual([]);
+    expect(
+      checkAnswerCues(unit("- [x] UDP で送るので、返事が来なくても送り直す方法はありません。")).join(),
+    ).toMatch(/「方法はありません」が入っています/);
+    expect(checkAnswerCues(unit("- [x] この点は BACnet で読むことができません。")).join()).toMatch(
+      /「できません」/,
+    );
+    // A plain negative is a fact, and the whole answers are not statements.
+    expect(checkAnswerCues(unit("- [x] 192.0.2.200 には放送が届きません。"))).toEqual([]);
+    expect(checkAnswerCues(unit("- [x] この情報では決められない"))).toEqual([]);
   });
 
   it("warns when the goal holds the 予想 answer", () => {
