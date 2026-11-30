@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { findUnit } from "../../content/load";
+import { learnedTermIds } from "../../core/glossary";
 import { currentStep, isInProgress, type Step } from "../../core/progress/unit-step";
+import { Icon } from "../parts/Icon";
 import { useEvents, useLog } from "../shell/log-context";
 import { href } from "../shell/router";
 import { getUnitView, type UnitViewProps } from "./registry";
@@ -48,6 +50,7 @@ export function UnitScreen({ id }: { id: string }) {
   const view = getUnitView(unit.sim);
   if (!view) throw new Error(`no unit view registered for sim "${unit.sim}" (${unit.path})`);
 
+  const terms = learnedTermIds(events).length;
   const props: UnitViewProps = { unit, step, emit, setAdvance };
   const onNext = () => {
     if (step < 4) {
@@ -68,6 +71,13 @@ export function UnitScreen({ id }: { id: string }) {
       hint={advance.hint}
       nextLabel={step < 4 ? "次へ" : "完了"}
       onNext={onNext}
+      barSlot={
+        // The glossary chip is where TermPicker's card flies to ([data-glossary-target]).
+        <a class="gl-target" href={href.glossary()} data-glossary-target aria-label={`用語集（${terms}語）`}>
+          <Icon name="menu_book" />
+          <span aria-hidden="true">{terms}</span>
+        </a>
+      }
     >
       <view.Step {...props} />
     </UnitFrame>

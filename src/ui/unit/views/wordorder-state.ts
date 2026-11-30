@@ -1,5 +1,6 @@
 import type { LearnerEvent } from "../../../core/log";
 import type { WordOrder } from "../../../engine";
+import { indexOf } from "./drill/state";
 import { type Variant, variantForAttempt, WORD_ORDERS } from "./wordorder-variants";
 
 /**
@@ -59,7 +60,8 @@ export function wordorderState(events: readonly LearnerEvent[], unitId: string):
     const p = e.payload;
     if (e.type === "unit_completed") break;
     if (e.type === "prediction" && s.prediction === null) {
-      s.prediction = { choice: Number(p.choice), sure: p.sure === true };
+      const choice = indexOf(p.choice);
+      if (choice !== null) s.prediction = { choice, sure: p.sure === true };
     } else if (e.type === "sim_action" && p.action === "order" && isWordOrder(p.order)) {
       s.order = p.order;
       if (!s.seen.includes(p.order)) s.seen.push(p.order);
@@ -67,7 +69,7 @@ export function wordorderState(events: readonly LearnerEvent[], unitId: string):
     } else if (e.type === "sim_action" && p.action === "chip" && typeof p.chip === "number") {
       if (!s.chipsTried.includes(p.chip)) s.chipsTried.push(p.chip);
     } else if (e.type === "check_answer") {
-      const a = String(p.answer ?? "");
+      const a = typeof p.answer === "string" ? p.answer : "";
       if (p.correct === true) s.fixed = true;
       else {
         s.wrongAnswers += 1;

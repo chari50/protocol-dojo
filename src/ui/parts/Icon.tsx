@@ -19,6 +19,7 @@ import deviceThermostat from "@material-symbols/svg-400/rounded/device_thermosta
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
 import edit from "@material-symbols/svg-400/rounded/edit.svg?raw";
+import editOff from "@material-symbols/svg-400/rounded/edit_off.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
@@ -100,6 +101,8 @@ const ICONS = {
   verified_user: verifiedUser,
   share,
   upload_file: uploadFile,
+  // 1-4 (netcheck)
+  edit_off: editOff,
 } as const;
 
 export type IconName = keyof typeof ICONS;

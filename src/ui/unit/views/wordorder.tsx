@@ -1,7 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Unit } from "../../../content";
 import { findUnit } from "../../../content/load";
+import { learnedTermIds } from "../../../core/glossary";
 import { WORD_ORDERS, type WordOrder } from "../../../engine";
+import { TermPicker } from "../../glossary/TermPicker";
 import { AhuCutaway } from "../../parts/ahu";
 import { Controller } from "../../parts/controller";
 import { ControllerCabinet } from "../../parts/controller-cabinet";
@@ -9,13 +11,7 @@ import { Icon } from "../../parts/Icon";
 import { useEvents, useLog } from "../../shell/log-context";
 import { href } from "../../shell/router";
 import { registerUnitView, type UnitViewProps } from "../registry";
-import {
-  fill,
-  parseWordorderContent,
-  splitBlank,
-  splitMarks,
-  type WordorderContent,
-} from "./wordorder-content";
+import { fill, parseWordorderContent, splitMarks, type WordorderContent } from "./wordorder-content";
 import { canLeaveTouch, nextOrder, type WordorderState, wordorderState } from "./wordorder-state";
 import "./wordorder.css";
 
@@ -411,27 +407,15 @@ function CheckStep({ unit, emit, setAdvance }: UnitViewProps) {
 
 function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
   const { s, content } = useWordorder(unit);
+  const events = useEvents();
   const y = content.term;
-  const [before, blank, after] = splitBlank(y.definition);
-  const [miss, setMiss] = useState<number | null>(null);
-  useAdvance(setAdvance, s.termAdded, s.termAdded ? "" : "定義に合うことばを選ぶと完了できます");
-  const nameMatch = /^(.+?)（(.+)）$/.exec(y.name);
-  const pick = (i: number) => {
-    if (s.termAdded) return;
-    const chip = y.chips[i];
-    const correct = Boolean(chip?.correct);
-    emit({ type: "sim_action", variant_id: s.variant.id, payload: { action: "chip", chip: i, correct } });
-    if (correct) {
-      emit({ type: "term_added", payload: { term_id: unit.term_id, mode: "chip" } });
-      emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: NEXT_PREVIEW_UNIT } });
-      setMiss(null);
-    } else setMiss(i);
-  };
+  // Learned in an earlier attempt counts too: TermPicker then shows the added state.
+  const added = s.termAdded || learnedTermIds(events).includes(unit.term_id);
+  useAdvance(setAdvance, added, added ? "" : "説明に合う語を選ぶと完了できます");
   const finish = (more: boolean) => {
     emit({ type: "unit_completed", payload: { next_preview_unit: NEXT_PREVIEW_UNIT } });
     location.hash = more && findUnit(NEXT_PREVIEW_UNIT) ? href.unit(NEXT_PREVIEW_UNIT) : href.home();
   };
-  const chosen = s.termAdded ? blank : miss !== null ? (y.chips[miss]?.text ?? "") : "";
   return (
     <div class="wo-step">
       <figure class="wo-json">
@@ -446,47 +430,18 @@ function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
         {"\n}"}
       </figure>
       <p class="wo-q wo-name">{y.intro}</p>
-      <div class={`wo-term${s.termAdded ? " in" : ""}`}>
-        {s.termAdded && (
-          <span class="added">
-            <Icon name="check" />
-            用語集に追加
-          </span>
-        )}
-        <div class="hd">
-          <b>{nameMatch?.[1] ?? y.name}</b>
-          {nameMatch?.[2] && <span>{nameMatch[2]}</span>}
-        </div>
-        <p>
-          {before}
-          <span class={`wo-blank${s.termAdded ? " ok" : miss !== null ? " ng" : ""}`}>
-            {chosen || "　　　"}
-          </span>
-          {after}
-        </p>
-      </div>
-      {!s.termAdded && (
-        <>
-          <p class="wo-sub">空いているところに入ることばを選んでください。</p>
-          <fieldset class="wo-chips" aria-label="定義に入ることば">
-            {y.chips.map((ch, i) => (
-              <button
-                key={ch.text}
-                type="button"
-                class={`wo-chip${miss === i ? " ng" : ""}`}
-                aria-pressed={miss === i}
-                onClick={() => pick(i)}
-              >
-                {ch.text}
-              </button>
-            ))}
-          </fieldset>
-          <p class="wo-fb" aria-live="polite">
-            {miss !== null ? "もう一度、さっき触った2つのレジスタを思い出してください。" : ""}
-          </p>
-        </>
-      )}
-      {s.termAdded && (
+      <TermPicker
+        termId={unit.term_id}
+        unitId={unit.id}
+        choices={y.choices}
+        onAdded={() =>
+          emit({
+            type: "sim_action",
+            payload: { action: "next_preview", next_preview_unit: NEXT_PREVIEW_UNIT },
+          })
+        }
+      />
+      {added && (
         <div class="wo-end">
           <p class="wo-can">{y.canDo}</p>
           <div class="wo-tomorrow">

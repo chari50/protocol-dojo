@@ -1,0 +1,514 @@
+/* Drill units 1-2, 1-3, 1-4. The drawer reuses 1-1's wo-* styles; this adds the stages.
+   Colours only via tokens; motion 0.2s, off with reduced motion. */
+
+.dr-stage {
+  position: relative;
+}
+.dr-stage[data-step="1"],
+.dr-stage[data-step="3"] {
+  height: clamp(176px, 50vw, 220px);
+}
+.dr-stage[data-step="3"] {
+  height: 150px;
+}
+.dr-stage[data-step="4"] {
+  min-height: clamp(176px, 50vw, 240px);
+}
+.dr-pad {
+  padding: 10px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dr-stage[data-step="1"] .dr-pad,
+.dr-stage[data-step="3"] .dr-pad {
+  justify-content: center;
+}
+.dr-bld {
+  padding: 4px 8px 0;
+}
+.dr-bld .bld svg {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  display: block;
+}
+
+/* −／＋ knob (keys share the DDC-1 look from controller.css) */
+.dr-knob-mid {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  border-radius: 10px;
+  background: var(--ctl-sock);
+  box-shadow: inset 0 1px 3px var(--ctl-inset);
+  color: var(--ctl-label);
+  font-size: 13px;
+  padding: 4px 6px;
+}
+.dr-dots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.dr-dots li {
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.dr-dots li.on {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.dr-count b {
+  font-family: var(--f-mono);
+  font-size: 18px;
+  color: var(--ink);
+  margin: 0 2px;
+}
+
+/* 1-2: the address LCD */
+.ad-lcd .row {
+  font-size: 12px;
+}
+.ad-addr {
+  justify-content: flex-start;
+  white-space: normal;
+}
+.ad-lcd .ad-addr .val {
+  font-size: 19px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  min-height: 1.3em;
+}
+
+/* 1-2: stacked compare (also on wide screens: the drawer is narrow) */
+.ad-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+.ad-card {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 10px 14px;
+  min-width: 0;
+  animation: dr-fadein 0.2s var(--ease);
+}
+.ad-card.now {
+  border-color: var(--accent-line);
+}
+.ad-card-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.ad-card-h b {
+  font-size: 15px;
+}
+.ad-card-h span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ad-tag {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+}
+.ad-card dl {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ad-card dt {
+  color: var(--muted);
+}
+.ad-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ad-card dt.hot {
+  font-weight: 700;
+  color: var(--ink);
+  border-left: 3px solid var(--accent);
+  padding-left: 6px;
+  margin-left: -9px;
+}
+.ad-card dd.hot {
+  align-self: start;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+.ad-focus {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--accent-ink);
+  background: var(--accent-fill);
+}
+.ad-card dt .ad-focus {
+  display: block;
+  width: fit-content;
+  margin: 2px 0 0;
+}
+.ad-diff {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--sunken);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ad-diff b {
+  margin-right: 6px;
+}
+:where(.ad-diff) .icon {
+  flex: none;
+  font-size: 18px;
+  color: var(--accent);
+  transform: rotate(90deg);
+  margin-top: 1px;
+}
+.ad-empty {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  font-size: 13px;
+}
+.ad-recap {
+  list-style: none;
+  margin: 0 auto;
+  padding: 6px 0;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 16px;
+  background: var(--pill-bg);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+}
+.ad-recap-cap {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 420px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ad-recap li {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.ad-recap li:last-child {
+  border-bottom: 0;
+}
+.ad-recap .n {
+  font-weight: 700;
+}
+.ad-recap .a {
+  font-family: var(--f-mono);
+  overflow-wrap: anywhere;
+}
+
+/* 1-3: payload being built */
+.dr-json {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  line-height: 1.7;
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
+  border-color: var(--ctl-inset);
+}
+.dr-json .cap {
+  color: var(--lcd-ink);
+  opacity: 0.75;
+}
+.dr-json .ln {
+  display: inline;
+}
+.dr-json .ln.nw {
+  animation: dr-fadein 0.2s var(--ease);
+  font-weight: 700;
+}
+.dr-json .nwtag {
+  font-family: var(--f-body);
+  font-size: 12px;
+}
+.dr-route {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+.dr-route li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  border: 1px dashed var(--path-off);
+  color: var(--ink-2);
+  background: var(--pill-bg);
+}
+.dr-route .no {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  background: var(--pin-off-bg);
+  border: 1px solid var(--path-off);
+}
+.dr-route li.now {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.dr-route li.open {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.dr-route li.open .no {
+  background: var(--accent-fill);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.dr-route li b {
+  color: var(--accent);
+}
+.dr-know li {
+  grid-template-columns: 5.5em minmax(0, 1fr) auto;
+}
+.dr-know .o {
+  font-family: var(--f-body);
+  letter-spacing: 0;
+}
+.dr-know li.ok .m {
+  color: var(--accent);
+}
+.dr-know li.ok {
+  animation: dr-fadein 0.2s var(--ease);
+}
+
+/* 1-3: the guided first 「AIに渡す」 */
+.dr-guide {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--accent-line);
+  background: var(--surface);
+}
+.dr-guide h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+:where(.dr-guide h3) .icon {
+  color: var(--accent);
+}
+.dr-guide p,
+.dr-guide ol {
+  font-size: 13.5px;
+  line-height: 1.65;
+  margin: 0 0 8px;
+}
+.dr-guide ol {
+  padding-left: 1.4em;
+}
+.dr-guide .gl-export {
+  margin-top: 8px;
+}
+.dr-guide-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* 1-4: the site network */
+.nc-net svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0 auto;
+}
+.nc-zone {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-dasharray: 4 4;
+}
+.nc-zlab {
+  font-size: 13px;
+  fill: var(--ink-2);
+  font-family: var(--f-mono);
+}
+.nc-bus {
+  stroke: var(--cable);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.nc-drop {
+  stroke: var(--cable);
+  stroke-width: 2;
+}
+.nc-gw {
+  fill: var(--surface-2);
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.nc-dev {
+  fill: var(--pill-bg);
+  stroke: var(--line-strong);
+}
+.nc-dlab {
+  font-size: 10.5px;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.nc-dlab.strong {
+  font-weight: 700;
+  font-size: 12px;
+}
+.nc-unplugged {
+  opacity: 0.55;
+}
+.nc-unplugged .nc-drop {
+  stroke-dasharray: 3 3;
+}
+.nc-ray {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+}
+.nc-hit .nc-dev {
+  stroke: var(--warn);
+  stroke-width: 1.5;
+}
+.nc-ro rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+.nc-ro text {
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--accent);
+}
+.nc-lcd .row {
+  font-size: 14px;
+}
+.nc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nc-list li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.nc-list li b {
+  display: block;
+  font-size: 14px;
+}
+.nc-list li .tx {
+  display: block;
+  color: var(--ink-2);
+}
+.nc-list li .mk {
+  flex: none;
+  font-size: 20px;
+  color: var(--muted);
+}
+.nc-list li.ok {
+  border-color: var(--accent-line);
+}
+.nc-list li.ok .mk {
+  color: var(--accent);
+}
+.nc-list li.now {
+  border-left: 3px solid var(--accent);
+  font-weight: 500;
+}
+
+@keyframes dr-fadein {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .dr-stage[data-step] {
+    height: auto;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px;
+  }
+  .dr-stage[data-step="1"] .wo-scene,
+  .dr-stage[data-step="3"] .wo-scene {
+    height: 380px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-card,
+  .dr-json .ln.nw,
+  .dr-know li.ok {
+    animation: none;
+  }
+}
