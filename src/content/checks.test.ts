@@ -7,6 +7,7 @@ import {
   checkTermSection,
   checkUnit,
   checkUnits,
+  commonRun,
   findAddresses,
   isAllowedIpv4,
   unitOrder,
@@ -211,5 +212,20 @@ describe("content checks: answer cues", () => {
     expect(
       checkAnswerCues(unit("- [x] 誤りはない", "並べ方は機器ごとに違うことを確かめます。")).join(),
     ).toMatch(/goal に予想の答え「機器ごとに違う」/);
+  });
+
+  it("warns when the goal and the 予想 answer share 5 characters in a row (0-3 段階0 の10)", () => {
+    // 4 characters in a row are fine.
+    expect(checkAnswerCues(unit("- [x] 誤りはない", "値が機器ごとの並びかを確かめます。"))).toEqual([]);
+    expect(
+      checkAnswerCues(unit("- [x] 誤りはない", "並べ方が機器ごとに違いがあるかを確かめます。")).join(),
+    ).toMatch(/goal と予想の答えが「機器ごとに違」の 6 文字続けて同じです/);
+    expect(checkAnswerCues(unit("- [x] 誤りはない", "機器の値を確かめます。"))).toEqual([]);
+  });
+
+  it("commonRun finds the longest shared run and never crosses a {placeholder}", () => {
+    expect(commonRun("機器ごとに違う", "並べ方が機器ごとに違いがある")).toBe("機器ごとに違");
+    expect(commonRun("{right} です", "{right} です")).toBe(" です");
+    expect(commonRun("abc", "xyz")).toBe("");
   });
 });

@@ -7,6 +7,7 @@ import { Icon } from "../../../parts/Icon";
 import { useEvents } from "../../../shell/log-context";
 import { href } from "../../../shell/router";
 import { registerUnitView, type UnitViewProps } from "../../registry";
+import { TermPara } from "../../TermText";
 import { fill } from "../wordorder-content";
 import { CheckPanel } from "./check";
 import { type DrillContent, parseDrillContent } from "./content";
@@ -79,7 +80,7 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
   }
 
   function TouchStep(p: DrillProps<V>) {
-    const { s, content, t, setAdvance } = p;
+    const { unit, s, content, t, emit, setAdvance } = p;
     const gate = spec.touchGate(s);
     useAdvance(setAdvance, gate.ok, gate.hint);
     const opts = content.predict.options;
@@ -101,7 +102,7 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
             <span>{echo}</span>
           </p>
         )}
-        <p class="wo-q">{t(content.touch.instruction)}</p>
+        <TermPara class="wo-q" text={t(content.touch.instruction)} unit={unit} step="touch" emit={emit} />
         <spec.Touch {...p} />
       </div>
     );
@@ -132,7 +133,7 @@ function Note() {
   );
 }
 
-function PredictStep<V extends DrillVariant>({ s, content, t, emit, setAdvance }: DrillProps<V>) {
+function PredictStep<V extends DrillVariant>({ unit, s, content, t, emit, setAdvance }: DrillProps<V>) {
   const p = content.predict;
   const [picked, setPicked] = useState<number | null>(null);
   useAdvance(
@@ -155,7 +156,7 @@ function PredictStep<V extends DrillVariant>({ s, content, t, emit, setAdvance }
   const rest = cut < 0 ? "" : answer.slice(cut + 1);
   return (
     <div class="wo-step">
-      <p class="wo-q">{t(p.question)}</p>
+      <TermPara class="wo-q" text={t(p.question)} unit={unit} step="predict" emit={emit} />
       {s.prediction === null ? (
         <>
           <fieldset class="wo-opts" aria-label="予想の選択肢">

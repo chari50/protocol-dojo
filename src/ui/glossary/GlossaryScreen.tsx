@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { units } from "../../content/load";
 import { findTerm, glossary, learnedEntries, learnedThemes } from "../../core/glossary";
 import { mastery } from "../../core/progress/review";
+import { Icon } from "../parts/Icon";
 import { MasteryLegend, MasteryMark } from "../review/MasteryMark";
 import { useEvents } from "../shell/log-context";
 import { href } from "../shell/router";
@@ -62,6 +63,13 @@ export function GlossaryScreen() {
           </ul>
         </>
       )}
+      <div class="gl-words">
+        <a class="btn" href={href.words()}>
+          <Icon name="school" />
+          見直すとよい言葉の1枚
+        </a>
+        <span class="gl-words-sub">教える人と一緒に見るか、印刷して使います</span>
+      </div>
     </section>
   );
 }

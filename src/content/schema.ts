@@ -81,6 +81,41 @@ export const variantSchema = z.looseObject({
   protocol: z.string().min(1).optional(),
 });
 
+/**
+ * Concept fields (つまずきから戻る仕組み, curriculum 0-3 段階0). Ids are those of
+ * content/concepts.json; `npm run check:content` checks them against each other and
+ * against the course order. Write them in YAML flow style, e.g.
+ *
+ *   level: basic
+ *   teaches: [NUM-REG]
+ *   introduces: [NUM-SCALE, NUM-FLOAT]
+ *   requires: [NUM-BIT, NUM-BYTE, NUM-HEX]
+ *   probes: [{ step: predict, concepts: [NUM-REG] }, { step: check, concepts: [NUM-FLOAT] }]
+ *   choice_concepts: [{ step: check, choice: 2, concepts: [NUM-FLOAT] }]
+ *
+ * `choice` counts the step's list items ("- …") from 0, in file order, including
+ * 「誤りはない」「この情報では決められない」.
+ */
+export const LEVELS = ["intro", "basic", "practice", "deep"] as const;
+export type Level = (typeof LEVELS)[number];
+
+/** The steps a question can be asked in. */
+export const PROBE_STEPS = ["predict", "check"] as const;
+export type ProbeStep = (typeof PROBE_STEPS)[number];
+
+const conceptId = z.string().regex(/^[A-Z]+-[A-Z0-9]+$/, "概念IDは NUM-REG の形にしてください");
+
+export const probeSchema = z.object({
+  step: z.enum(PROBE_STEPS),
+  concepts: z.array(conceptId).min(1),
+});
+
+export const choiceConceptSchema = z.object({
+  step: z.enum(PROBE_STEPS),
+  choice: z.number().int().min(0),
+  concepts: z.array(conceptId).min(1),
+});
+
 export const unitFrontmatterSchema = z.object({
   /** Stable, human-facing number: "u0", "1-1", "2-3". Also used in the URL. */
   id: z.string().regex(/^(u0|[1-8]-[1-9]|sample)$/),
@@ -135,6 +170,22 @@ export const unitFrontmatterSchema = z.object({
    * (kept back to see whether learning transfers to an unseen version).
    */
   variants: z.array(variantSchema).optional(),
+  /** intro（入門）| basic（基礎）| practice（実務）| deep（深掘り）. */
+  level: z.enum(LEVELS).optional(),
+  /** Concepts this unit mainly teaches (the first place to go back to). */
+  teaches: z.array(conceptId).optional(),
+  /** Concepts this unit only names, with one line. */
+  introduces: z.array(conceptId).optional(),
+  /** Concepts taught earlier that this unit deepens. */
+  deepens: z.array(conceptId).optional(),
+  /** Concepts this unit takes as known: shown as 「使う言葉」 at its entrance. */
+  requires: z.array(conceptId).optional(),
+  /** Which concepts each step's question probes. */
+  probes: z.array(probeSchema).optional(),
+  /** The concept a wrong choice points at (index into the step's list items, from 0). */
+  choice_concepts: z.array(choiceConceptSchema).optional(),
+  /** 「教える人へ」: what to show on site, common questions, what to say to a wrong answer. */
+  mentor_note: z.string().min(1).max(200).optional(),
 });
 
 export type UnitFrontmatter = z.infer<typeof unitFrontmatterSchema>;

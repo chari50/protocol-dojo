@@ -1,0 +1,1437 @@
+[
+  {
+    "id": "SYS-DEVICE",
+    "name": "設備と機器",
+    "short": "空調機（AHU）・センサー・制御盤（DDC）・UPS・電力量計など、値を持っている物です。",
+    "needs": [],
+    "aliases": {
+      "en": "device",
+      "site": [
+        "機器",
+        "設備"
+      ],
+      "it": "データを持っているハードウェア"
+    },
+    "primer": "concept-primers/SYS-DEVICE.md",
+    "match": [
+      "機器"
+    ]
+  },
+  {
+    "id": "SYS-POINT",
+    "name": "点（ポイント）とポイントリスト",
+    "short": "温度1つ・運転状態1つのような、読む値の1単位が点です。点を並べた一覧表をポイントリストと呼びます。",
+    "needs": [
+      "SYS-DEVICE"
+    ],
+    "aliases": {
+      "en": "point / point list",
+      "site": [
+        "ポイント",
+        "点",
+        "監視点",
+        "点番",
+        "ポイントリスト"
+      ],
+      "it": "1つの値の系列と、その一覧（台帳）"
+    },
+    "primer": "concept-primers/SYS-POINT.md",
+    "match": [
+      "ポイントリスト",
+      "監視点"
+    ]
+  },
+  {
+    "id": "SYS-GW",
+    "name": "ゲートウェイ",
+    "short": "現場のことばで値を読み、クラウドの形に直して送る機械です。中に送り出し待ちの箱（outbox）を持ちます。",
+    "needs": [
+      "SYS-POINT"
+    ],
+    "aliases": {
+      "en": "gateway",
+      "site": [
+        "ゲートウェイ"
+      ],
+      "it": "現場とクラウドの間に置く変換と中継のサーバー"
+    },
+    "term_id": "T1-GATEWAY-01",
+    "primer": "concept-primers/SYS-GW.md",
+    "match": [
+      "ゲートウェイ"
+    ]
+  },
+  {
+    "id": "SYS-CLOUD",
+    "name": "クラウドと API",
+    "short": "インターネットの向こうで値を受け取るサーバーと、その受け口（API）です。",
+    "needs": [],
+    "aliases": {
+      "en": "cloud / API",
+      "site": [],
+      "it": "HTTPS で受け付ける Web API"
+    },
+    "primer": "concept-primers/SYS-CLOUD.md",
+    "match": [
+      "クラウド"
+    ]
+  },
+  {
+    "id": "SYS-PATH",
+    "name": "データの道のり",
+    "short": "値は ①センサー ②制御盤 ③ゲートウェイ ④クラウド の4地点を通ります。地点の間は区間A（配線）・B（設備のプロトコル）・C（HTTPS）です。",
+    "needs": [
+      "SYS-GW",
+      "SYS-CLOUD"
+    ],
+    "aliases": {
+      "en": "data path",
+      "site": [],
+      "it": "データの流れ（パイプライン）"
+    },
+    "primer": "concept-primers/SYS-PATH.md",
+    "match": [
+      "区間"
+    ]
+  },
+  {
+    "id": "SYS-PROTO",
+    "name": "プロトコル",
+    "short": "機械どうしが値をやり取りするときの決まりごとです。",
+    "needs": [],
+    "aliases": {
+      "en": "protocol",
+      "site": [
+        "プロトコル"
+      ],
+      "it": "通信の約束ごと（HTTP のようなもの）"
+    },
+    "term_id": "T1-PROTOCOL-01",
+    "primer": "concept-primers/SYS-PROTO.md",
+    "match": [
+      "プロトコル"
+    ]
+  },
+  {
+    "id": "SYS-PROTO4",
+    "name": "4つの設備プロトコルの使い分け",
+    "short": "ビルの空調は BACnet、電力計・インバーター・PLC は Modbus、工場や上位の連携は OPC UA、UPS やネットワーク機器は SNMP が多いです。メーカー独自の方式で、そのままでは読めない設備もあります。",
+    "needs": [
+      "SYS-PROTO",
+      "SYS-DEVICE"
+    ],
+    "aliases": {
+      "en": "BACnet / Modbus / OPC UA / SNMP",
+      "site": [
+        "BACnet",
+        "Modbus",
+        "OPC UA",
+        "SNMP"
+      ],
+      "it": "機器の種類ごとに違う通信の決まりごと"
+    },
+    "primer": "concept-primers/SYS-PROTO4.md",
+    "match": [
+      "BACnet",
+      "Modbus",
+      "OPC UA",
+      "SNMP"
+    ]
+  },
+  {
+    "id": "SYS-BMS",
+    "name": "中央監視（BMS）",
+    "short": "建物の設備をまとめて見て、操作する仕組みです。ゲートウェイは、その上位から読むか、現場の機器から直接読むかを最初に決めます。",
+    "needs": [
+      "SYS-DEVICE"
+    ],
+    "aliases": {
+      "en": "building management system",
+      "site": [
+        "中央監視",
+        "BMS",
+        "BAS"
+      ],
+      "it": "設備の監視と操作をまとめる上位システム"
+    },
+    "match": [
+      "中央監視"
+    ]
+  },
+  {
+    "id": "NUM-BIT",
+    "name": "ビットと2進数",
+    "short": "0か1の1けたがビットです。16けた（16ビット）で 0〜65535 を表せます。",
+    "needs": [],
+    "aliases": {
+      "en": "bit / binary",
+      "site": [
+        "ビット"
+      ],
+      "it": "0/1 の1けた"
+    },
+    "primer": "concept-primers/NUM-BIT.md",
+    "match": [
+      "ビット"
+    ]
+  },
+  {
+    "id": "NUM-BYTE",
+    "name": "バイト",
+    "short": "8ビットのまとまりです。0〜255 を表せます。",
+    "needs": [
+      "NUM-BIT"
+    ],
+    "aliases": {
+      "en": "byte",
+      "site": [
+        "バイト"
+      ],
+      "it": "8ビット（1オクテット）"
+    },
+    "primer": "concept-primers/NUM-BYTE.md",
+    "match": [
+      "バイト"
+    ]
+  },
+  {
+    "id": "NUM-HEX",
+    "name": "16進数",
+    "short": "4ビットを1文字（0〜9 と A〜F）で書く書き方です。1バイトは2文字になります（例: FF は 255）。",
+    "needs": [
+      "NUM-BYTE"
+    ],
+    "aliases": {
+      "en": "hexadecimal",
+      "site": [
+        "16進",
+        "ヘキサ"
+      ],
+      "it": "0x を付けて書く数（0xFF）"
+    },
+    "term_id": "T1-HEX-01",
+    "primer": "concept-primers/NUM-HEX.md",
+    "match": [
+      "16進数",
+      "16ビット"
+    ]
+  },
+  {
+    "id": "NUM-REG",
+    "name": "レジスタ（16ビットの入れ物）",
+    "short": "Modbus の値を入れておく 16ビットの入れ物です。1つに入るのは 0〜65535 の整数です。",
+    "needs": [
+      "NUM-BYTE"
+    ],
+    "aliases": {
+      "en": "register",
+      "site": [
+        "レジスタ"
+      ],
+      "it": "16ビットの整数1つ"
+    },
+    "primer": "concept-primers/NUM-REG.md",
+    "match": [
+      "レジスタ"
+    ]
+  },
+  {
+    "id": "NUM-SCALE",
+    "name": "倍率（工学値への換算）",
+    "short": "235 を ×0.1 して 23.5℃ にするような換算です。現場ではいちばん多い形です。",
+    "needs": [
+      "NUM-REG"
+    ],
+    "aliases": {
+      "en": "scale factor",
+      "site": [
+        "倍率",
+        "スケール"
+      ],
+      "it": "整数で送って、受け手で割り戻す固定小数点"
+    },
+    "primer": "concept-primers/NUM-SCALE.md",
+    "match": [
+      "倍率"
+    ]
+  },
+  {
+    "id": "NUM-FLOAT",
+    "name": "32ビットの小数（float32）",
+    "short": "小数を 32ビットで表す形です。Modbus ではレジスタ2つにまたがります。",
+    "needs": [
+      "NUM-REG"
+    ],
+    "aliases": {
+      "en": "float32",
+      "site": [
+        "float",
+        "実数",
+        "浮動小数"
+      ],
+      "it": "IEEE 754 の単精度浮動小数点数"
+    },
+    "primer": "concept-primers/NUM-FLOAT.md",
+    "match": [
+      "float32",
+      "小数"
+    ]
+  },
+  {
+    "id": "NUM-BYTEORDER",
+    "name": "バイト順",
+    "short": "1つの値の中で、上位バイトと下位バイトのどちらを先に置くかです。Modbus のレジスタ1つの中はビッグエンディアン（上位が先）です。",
+    "needs": [
+      "NUM-BYTE"
+    ],
+    "aliases": {
+      "en": "byte order (endianness)",
+      "site": [
+        "バイト順",
+        "エンディアン"
+      ],
+      "it": "エンディアン"
+    },
+    "match": [
+      "バイトの順番",
+      "バイト順"
+    ]
+  },
+  {
+    "id": "NUM-WORDORDER",
+    "name": "ワード順",
+    "short": "2つのレジスタのどちらを上位に置くかです。規格の外なので、機器ごとに違います。",
+    "needs": [
+      "NUM-FLOAT",
+      "NUM-BYTEORDER"
+    ],
+    "aliases": {
+      "en": "word order",
+      "site": [
+        "ワード順",
+        "ワードスワップ"
+      ],
+      "it": "32ビット値の 16ビット単位の並び"
+    },
+    "term_id": "T4-WORDORDER-01",
+    "match": [
+      "ワード順"
+    ]
+  },
+  {
+    "id": "NUM-STATE",
+    "name": "状態の値",
+    "short": "0/1（運転・停止）や 1〜n（モード）で表す値です。数の意味は対応表で決まります。",
+    "needs": [
+      "NUM-REG"
+    ],
+    "aliases": {
+      "en": "state value",
+      "site": [
+        "状態",
+        "発停"
+      ],
+      "it": "列挙型（enum）"
+    }
+  },
+  {
+    "id": "NUM-INT",
+    "name": "整数と符号",
+    "short": "同じ 16ビットでも、符号なしなら 65535、符号付きなら −1 と読めます。",
+    "needs": [
+      "NUM-REG"
+    ],
+    "aliases": {
+      "en": "signed / unsigned integer",
+      "site": [
+        "符号付き",
+        "符号なし"
+      ],
+      "it": "int16 と uint16"
+    }
+  },
+  {
+    "id": "NUM-UNIT",
+    "name": "単位",
+    "short": "℃・℉・kW・kWh など、値と別に運ぶ情報です。",
+    "needs": [],
+    "aliases": {
+      "en": "unit",
+      "site": [
+        "単位"
+      ],
+      "it": "値に付けるメタデータ"
+    },
+    "match": [
+      "単位"
+    ]
+  },
+  {
+    "id": "NUM-COUNTER",
+    "name": "積算値の一周とリセット",
+    "short": "最大値の次に0へ戻る積算値と、機器の再起動で0に戻ることです。",
+    "needs": [
+      "NUM-REG"
+    ],
+    "aliases": {
+      "en": "counter rollover",
+      "site": [
+        "積算",
+        "積算値"
+      ],
+      "it": "カウンタのオーバーフロー"
+    }
+  },
+  {
+    "id": "NET-IP",
+    "name": "IPアドレス",
+    "short": "ネットにつながる機械1台ごとの住所です（例: 192.0.2.10）。",
+    "needs": [],
+    "aliases": {
+      "en": "IP address",
+      "site": [
+        "IPアドレス",
+        "IP"
+      ],
+      "it": "IPv4 アドレス"
+    },
+    "primer": "concept-primers/NET-IP.md",
+    "match": [
+      "IPアドレス",
+      "IP アドレス"
+    ]
+  },
+  {
+    "id": "NET-SUBNET",
+    "name": "サブネット",
+    "short": "同じネットとみなす住所の範囲です（例: 192.0.2.0/24 なら 254台）。",
+    "needs": [
+      "NET-IP"
+    ],
+    "aliases": {
+      "en": "subnet",
+      "site": [
+        "サブネット",
+        "セグメント"
+      ],
+      "it": "CIDR で書くネットワークの範囲"
+    },
+    "primer": "concept-primers/NET-SUBNET.md",
+    "match": [
+      "サブネット"
+    ]
+  },
+  {
+    "id": "NET-BCAST",
+    "name": "ブロードキャスト（放送）",
+    "short": "同じサブネットの全員に1回で送る送り方です。放送が届く範囲はサブネットで決まります。",
+    "needs": [
+      "NET-SUBNET"
+    ],
+    "aliases": {
+      "en": "broadcast",
+      "site": [
+        "ブロードキャスト"
+      ],
+      "it": "L2/L3 の一斉送信"
+    },
+    "primer": "concept-primers/NET-BCAST.md",
+    "match": [
+      "放送",
+      "ブロードキャスト"
+    ]
+  },
+  {
+    "id": "NET-CS",
+    "name": "クライアントとサーバー",
+    "short": "話しかける側（クライアント）と、答える側（サーバー）です。Modbus では現場の機器がサーバー、ゲートウェイがクライアントです（シリアルでは master・slave と呼んできました）。",
+    "needs": [],
+    "aliases": {
+      "en": "client / server",
+      "site": [
+        "マスター",
+        "スレーブ"
+      ],
+      "it": "リクエストを送る側と応答する側"
+    },
+    "primer": "concept-primers/NET-CS.md",
+    "match": [
+      "クライアント",
+      "サーバー"
+    ]
+  },
+  {
+    "id": "NET-TCPUDP",
+    "name": "TCP と UDP",
+    "short": "TCP は接続の中で届いたかを確かめる送り方、UDP は確かめない送り方です。UDP の上で送り直すかは、上のプロトコルとアプリが決めます。",
+    "needs": [
+      "NET-CS"
+    ],
+    "aliases": {
+      "en": "TCP / UDP",
+      "site": [
+        "TCP",
+        "UDP"
+      ],
+      "it": "コネクション型とデータグラム型"
+    },
+    "primer": "concept-primers/NET-TCPUDP.md",
+    "match": [
+      "UDP",
+      "TCP"
+    ]
+  },
+  {
+    "id": "NET-PORT",
+    "name": "ポート番号",
+    "short": "1台の中の受け口の番号です（Modbus-TCP は TCP 502 など）。",
+    "needs": [
+      "NET-IP",
+      "NET-TCPUDP"
+    ],
+    "aliases": {
+      "en": "port number",
+      "site": [
+        "ポート"
+      ],
+      "it": "TCP/UDP のポート"
+    },
+    "primer": "concept-primers/NET-PORT.md",
+    "match": [
+      "ポート"
+    ]
+  },
+  {
+    "id": "NET-SERIAL",
+    "name": "シリアルの幹線と変換器",
+    "short": "RS-485 の線に機器を数珠つなぎにする方式（Modbus RTU など）と、IP との間の変換器です。",
+    "needs": [
+      "NET-IP",
+      "NET-CS"
+    ],
+    "aliases": {
+      "en": "serial trunk / converter",
+      "site": [
+        "幹線",
+        "RS-485",
+        "変換器"
+      ],
+      "it": "シリアル回線とプロトコル変換"
+    },
+    "match": [
+      "幹線"
+    ]
+  },
+  {
+    "id": "NET-SEG",
+    "name": "ネットワークの分離",
+    "short": "設備のネットと、事務やインターネットのネットを分け、通り道を絞ることです。",
+    "needs": [
+      "NET-SUBNET"
+    ],
+    "aliases": {
+      "en": "network segmentation",
+      "site": [],
+      "it": "セグメント分割とファイアウォール"
+    }
+  },
+  {
+    "id": "READ-POLL",
+    "name": "ポーリング",
+    "short": "決まった間隔で、こちらから読みに行く読み方です。",
+    "needs": [
+      "NET-CS"
+    ],
+    "aliases": {
+      "en": "polling",
+      "site": [
+        "ポーリング"
+      ],
+      "it": "定期的なリクエスト（プル）"
+    },
+    "term_id": "T2-POLLING-01",
+    "primer": "concept-primers/READ-POLL.md",
+    "match": [
+      "ポーリング"
+    ]
+  },
+  {
+    "id": "READ-SAMPLE",
+    "name": "間隔より短い変化は見えない",
+    "short": "ポーリングでは、読んだ瞬間の値しか残りません。",
+    "needs": [
+      "READ-POLL"
+    ],
+    "aliases": {
+      "en": "sampling",
+      "site": [],
+      "it": "サンプリング"
+    }
+  },
+  {
+    "id": "READ-LOAD",
+    "name": "読む負荷",
+    "short": "読む回数は、点数×回数です。増えると相手の機器と幹線が詰まります。",
+    "needs": [
+      "READ-POLL"
+    ],
+    "aliases": {
+      "en": "polling load",
+      "site": [
+        "負荷"
+      ],
+      "it": "リクエスト数とレート"
+    }
+  },
+  {
+    "id": "READ-PUSH",
+    "name": "機器から知らせる通知",
+    "short": "相手の機器が、変化や異常を自分から送ってくる読み方です。",
+    "needs": [
+      "NET-CS"
+    ],
+    "aliases": {
+      "en": "notification (push)",
+      "site": [
+        "通知"
+      ],
+      "it": "プッシュ通知"
+    },
+    "primer": "concept-primers/READ-PUSH.md",
+    "match": [
+      "通知"
+    ]
+  },
+  {
+    "id": "READ-COV",
+    "name": "COV（変化通知）",
+    "short": "BACnet で、値が変わったときだけ知らせてもらう仕組みです。",
+    "needs": [
+      "READ-PUSH",
+      "ADDR-BACOBJ"
+    ],
+    "aliases": {
+      "en": "Change of Value",
+      "site": [
+        "COV"
+      ],
+      "it": "変更があったときだけのプッシュ"
+    },
+    "term_id": "T2-COV-01",
+    "match": [
+      "COV"
+    ]
+  },
+  {
+    "id": "READ-SUB",
+    "name": "購読と期限",
+    "short": "「知らせて」と申し込むことです。期限（Lifetime）を付けて申し込めます。",
+    "needs": [
+      "READ-COV"
+    ],
+    "aliases": {
+      "en": "subscription / lifetime",
+      "site": [
+        "購読"
+      ],
+      "it": "有効期限つきのサブスクリプション"
+    },
+    "match": [
+      "購読"
+    ]
+  },
+  {
+    "id": "READ-DEADBAND",
+    "name": "不感帯（COV_Increment）",
+    "short": "機器に設定された幅より小さい変化は知らせません。幅は相手の機器の設定です。",
+    "needs": [
+      "READ-COV"
+    ],
+    "aliases": {
+      "en": "COV increment (deadband)",
+      "site": [
+        "不感帯"
+      ],
+      "it": "変化量のしきい値"
+    }
+  },
+  {
+    "id": "READ-TRAP",
+    "name": "Trap",
+    "short": "SNMP で、機器が送りっぱなしにする通知です。",
+    "needs": [
+      "READ-PUSH",
+      "NET-TCPUDP"
+    ],
+    "aliases": {
+      "en": "SNMP Trap",
+      "site": [
+        "Trap",
+        "トラップ"
+      ],
+      "it": "確認なしのイベント通知"
+    },
+    "term_id": "T2-TRAP-01",
+    "match": [
+      "Trap"
+    ]
+  },
+  {
+    "id": "READ-ACK",
+    "name": "確認付きの通知",
+    "short": "受け取った側が返事をする通知です（SNMP の Inform など）。",
+    "needs": [
+      "READ-TRAP",
+      "READ-COV"
+    ],
+    "aliases": {
+      "en": "confirmed notification",
+      "site": [
+        "Inform"
+      ],
+      "it": "ACK を返すイベント通知"
+    },
+    "match": [
+      "Inform"
+    ]
+  },
+  {
+    "id": "READ-OPCSUB",
+    "name": "OPC UA の Subscription",
+    "short": "クライアントが先に出しておいた Publish 要求に、サーバーが通知をまとめて返す仕組みです。サンプリング間隔・キューの大きさ・通知の間隔が別にあります。",
+    "needs": [
+      "READ-PUSH",
+      "ADDR-NODEID"
+    ],
+    "aliases": {
+      "en": "OPC UA Subscription",
+      "site": [
+        "Subscription"
+      ],
+      "it": "ロングポーリングに近い通知の受け取り方"
+    }
+  },
+  {
+    "id": "READ-ERR",
+    "name": "例外応答とタイムアウト",
+    "short": "返事がない・断られた・エラーが返った、の区別です。",
+    "needs": [
+      "NET-CS"
+    ],
+    "aliases": {
+      "en": "exception / timeout",
+      "site": [
+        "タイムアウト",
+        "例外応答"
+      ],
+      "it": "エラーレスポンスとタイムアウト"
+    },
+    "match": [
+      "タイムアウト"
+    ]
+  },
+  {
+    "id": "READ-BULK",
+    "name": "まとめ読み",
+    "short": "1回の問い合わせで複数の点を読むことです。1回で読める数に上限があります。",
+    "needs": [
+      "READ-LOAD"
+    ],
+    "aliases": {
+      "en": "bulk read",
+      "site": [],
+      "it": "バッチ取得"
+    }
+  },
+  {
+    "id": "READ-DIAG",
+    "name": "値が来ないときの切り分け",
+    "short": "届く→ポート→相手の番号→返事の中身、の順に確かめます。",
+    "needs": [
+      "READ-ERR",
+      "NET-PORT",
+      "ADDR-MBUNIT"
+    ],
+    "aliases": {
+      "en": "troubleshooting",
+      "site": [
+        "切り分け"
+      ],
+      "it": "障害の切り分け"
+    }
+  },
+  {
+    "id": "ADDR-POINT",
+    "name": "点のアドレス",
+    "short": "どのプロトコルも、機器を指す部分と、機器の中の1点を指す部分の組で値を指します。",
+    "needs": [
+      "SYS-POINT",
+      "SYS-PROTO4"
+    ],
+    "aliases": {
+      "en": "point address",
+      "site": [
+        "アドレス",
+        "番地"
+      ],
+      "it": "リソースを指す識別子の組"
+    },
+    "term_id": "T1-POINTADDR-01",
+    "match": [
+      "アドレス"
+    ]
+  },
+  {
+    "id": "ADDR-MBREG",
+    "name": "Modbus の番号とアドレス",
+    "short": "表の中の番号は1から、通信では0から数えます。40001 は表の種類を頭に付けた慣習の書き方です。",
+    "needs": [
+      "NUM-REG",
+      "ADDR-POINT"
+    ],
+    "aliases": {
+      "en": "Modbus register address",
+      "site": [
+        "番地",
+        "レジスタ番号"
+      ],
+      "it": "1始まりと0始まりのインデックス"
+    },
+    "term_id": "T3-ADDRESS-01",
+    "primer": "concept-primers/ADDR-MBREG.md",
+    "match": [
+      "番地"
+    ]
+  },
+  {
+    "id": "ADDR-MBTABLE",
+    "name": "Modbus の4つの表と機能コード",
+    "short": "コイル・入力ビット・入力レジスタ・保持レジスタの4つの表と、読むときの機能コード 01・02・04・03 です。",
+    "needs": [
+      "ADDR-MBREG"
+    ],
+    "aliases": {
+      "en": "Modbus tables / function codes",
+      "site": [
+        "保持レジスタ",
+        "入力レジスタ",
+        "コイル",
+        "ファンクションコード"
+      ],
+      "it": "データの種類ごとの読み出しコマンド"
+    },
+    "match": [
+      "機能コード"
+    ]
+  },
+  {
+    "id": "ADDR-MBUNIT",
+    "name": "ユニットID",
+    "short": "Modbus で、同じ IP の先にある機器を区別する番号です。直結の機器では 0xFF（0 も受け付けます）です。",
+    "needs": [
+      "ADDR-MBREG",
+      "NET-IP"
+    ],
+    "aliases": {
+      "en": "unit identifier",
+      "site": [
+        "ユニットID",
+        "局番",
+        "スレーブID"
+      ],
+      "it": "同じ接続先の中の宛先番号"
+    },
+    "match": [
+      "ユニットID"
+    ]
+  },
+  {
+    "id": "ADDR-BACOBJ",
+    "name": "BACnet のオブジェクトとプロパティ",
+    "short": "analog-input 3 の present-value のように、オブジェクトの種別と番号、それにプロパティで値を指します。",
+    "needs": [
+      "ADDR-POINT"
+    ],
+    "aliases": {
+      "en": "BACnet object / property",
+      "site": [
+        "オブジェクト",
+        "AI",
+        "AV",
+        "BI"
+      ],
+      "it": "型と番号で指すオブジェクトと、その属性"
+    },
+    "term_id": "T3-OBJECT-01",
+    "primer": "concept-primers/ADDR-BACOBJ.md",
+    "match": [
+      "オブジェクト"
+    ]
+  },
+  {
+    "id": "ADDR-BACDEV",
+    "name": "デバイスインスタンス",
+    "short": "BACnet で機器を指す番号です。ほかの機器と重ならないように割り当てます。",
+    "needs": [
+      "ADDR-BACOBJ"
+    ],
+    "aliases": {
+      "en": "device instance",
+      "site": [
+        "デバイスインスタンス",
+        "デバイスID"
+      ],
+      "it": "機器の識別番号"
+    },
+    "primer": "concept-primers/ADDR-BACDEV.md",
+    "match": [
+      "デバイスインスタンス"
+    ]
+  },
+  {
+    "id": "ADDR-WHOIS",
+    "name": "Who-Is / I-Am",
+    "short": "BACnet で機器を探す問い合わせ（Who-Is）と、その返事（I-Am）です。",
+    "needs": [
+      "NET-BCAST",
+      "ADDR-BACDEV"
+    ],
+    "aliases": {
+      "en": "Who-Is / I-Am",
+      "site": [
+        "Who-Is"
+      ],
+      "it": "ブロードキャストによる機器の発見"
+    },
+    "match": [
+      "Who-Is"
+    ]
+  },
+  {
+    "id": "ADDR-BBMD",
+    "name": "BBMD とネットワーク番号",
+    "short": "IP のサブネットの向こうへ、BACnet の放送を運ぶ仕組みです。",
+    "needs": [
+      "ADDR-WHOIS",
+      "NET-SUBNET"
+    ],
+    "aliases": {
+      "en": "BBMD",
+      "site": [
+        "BBMD"
+      ],
+      "it": "ブロードキャストの中継"
+    }
+  },
+  {
+    "id": "ADDR-NODEID",
+    "name": "NodeId と名前",
+    "short": "OPC UA で読むときは NodeId を使います。DisplayName・BrowseName は別物です。",
+    "needs": [
+      "ADDR-POINT"
+    ],
+    "aliases": {
+      "en": "NodeId",
+      "site": [
+        "NodeId",
+        "ノードID"
+      ],
+      "it": "ノードの一意な識別子"
+    },
+    "term_id": "T3-NODEID-01",
+    "match": [
+      "NodeId"
+    ]
+  },
+  {
+    "id": "ADDR-OID",
+    "name": "OID と MIB",
+    "short": "SNMP の点の番号です。スカラーは末尾が .0、表はインデックスで指します。",
+    "needs": [
+      "ADDR-POINT"
+    ],
+    "aliases": {
+      "en": "OID / MIB",
+      "site": [
+        "OID",
+        "MIB"
+      ],
+      "it": "階層つきの識別子"
+    },
+    "term_id": "T3-OID-01",
+    "match": [
+      "OID"
+    ]
+  },
+  {
+    "id": "ADDR-VERIFY",
+    "name": "表と現物の照合",
+    "short": "資料のアドレスを、現物の値と突き合わせて確かめることです。",
+    "needs": [
+      "ADDR-POINT"
+    ],
+    "aliases": {
+      "en": "point verification",
+      "site": [],
+      "it": "設定と実データの突き合わせ"
+    }
+  },
+  {
+    "id": "VAL-PAYLOAD",
+    "name": "送るデータの形",
+    "short": "point_id・value・unit・gateway_ts の組です。",
+    "needs": [
+      "SYS-POINT",
+      "NUM-UNIT"
+    ],
+    "aliases": {
+      "en": "payload",
+      "site": [],
+      "it": "API に送る JSON の項目"
+    },
+    "term_id": "T1-PAYLOAD-01",
+    "match": [
+      "送るデータ"
+    ]
+  },
+  {
+    "id": "VAL-JSON",
+    "name": "JSON",
+    "short": "{\"value\": 23.5} のように、名前と値を並べる書き方です。",
+    "needs": [],
+    "aliases": {
+      "en": "JSON",
+      "site": [
+        "JSON"
+      ],
+      "it": "JavaScript 由来のデータ形式"
+    },
+    "match": [
+      "JSON"
+    ]
+  },
+  {
+    "id": "VAL-RAW",
+    "name": "生の値と工学値",
+    "short": "機器の中の数（235）と、人が読む値（23.5℃）です。",
+    "needs": [
+      "NUM-SCALE"
+    ],
+    "aliases": {
+      "en": "raw / engineering value",
+      "site": [
+        "生値",
+        "工学値"
+      ],
+      "it": "内部表現と表示値"
+    }
+  },
+  {
+    "id": "VAL-QUALITY",
+    "name": "値の品質",
+    "short": "良い値か、通信断・センサー異常の値かを表す情報です。",
+    "needs": [
+      "VAL-PAYLOAD"
+    ],
+    "aliases": {
+      "en": "quality",
+      "site": [
+        "品質"
+      ],
+      "it": "値の信頼度のフラグ"
+    }
+  },
+  {
+    "id": "VAL-STALE",
+    "name": "古い値",
+    "short": "通信が切れても最後の値が残り、正常に見えることです。",
+    "needs": [
+      "VAL-QUALITY",
+      "READ-ERR"
+    ],
+    "aliases": {
+      "en": "stale value",
+      "site": [],
+      "it": "更新されないキャッシュ値"
+    }
+  },
+  {
+    "id": "VAL-TSKIND",
+    "name": "3つの時刻",
+    "short": "機器が測った時刻（source_ts）・ゲートウェイが読んだ時刻（gateway_ts）・クラウドが受けた時刻（received_ts）の3つです。機器が測った時刻が来ないプロトコルも多いです。",
+    "needs": [
+      "VAL-PAYLOAD"
+    ],
+    "aliases": {
+      "en": "timestamps",
+      "site": [],
+      "it": "イベント時刻・取得時刻・受信時刻"
+    },
+    "match": [
+      "gateway_ts"
+    ]
+  },
+  {
+    "id": "VAL-TZ",
+    "name": "時差と UTC",
+    "short": "2026-11-30T13:05:00+09:00 のように、時差を付けて書く書き方です。",
+    "needs": [
+      "VAL-TSKIND"
+    ],
+    "aliases": {
+      "en": "time zone / UTC",
+      "site": [
+        "UTC"
+      ],
+      "it": "ISO 8601 とオフセット"
+    }
+  },
+  {
+    "id": "VAL-CLOCK",
+    "name": "時計合わせ（NTP）",
+    "short": "ゲートウェイの時計がずれると、全部の時刻がずれます。NTP で合わせます。",
+    "needs": [
+      "VAL-TSKIND",
+      "NET-IP"
+    ],
+    "aliases": {
+      "en": "NTP",
+      "site": [
+        "NTP",
+        "時刻同期"
+      ],
+      "it": "時刻同期"
+    }
+  },
+  {
+    "id": "SEND-HTTPS",
+    "name": "HTTPS で送る",
+    "short": "暗号化した通信で、API に JSON を POST します。相手の証明書を確かめます。",
+    "needs": [
+      "SYS-CLOUD",
+      "VAL-JSON",
+      "NET-CS"
+    ],
+    "aliases": {
+      "en": "HTTPS",
+      "site": [
+        "HTTPS"
+      ],
+      "it": "TLS 上の HTTP"
+    },
+    "match": [
+      "HTTPS"
+    ]
+  },
+  {
+    "id": "SEND-TOKEN",
+    "name": "トークン",
+    "short": "送り手を確かめる合言葉です。ファイルに書きません。",
+    "needs": [
+      "SEND-HTTPS"
+    ],
+    "aliases": {
+      "en": "token",
+      "site": [
+        "トークン"
+      ],
+      "it": "API キー・Bearer トークン"
+    }
+  },
+  {
+    "id": "SEND-OUTBOX",
+    "name": "outbox",
+    "short": "送る前に、ゲートウェイの中にためておく箱です。",
+    "needs": [
+      "SYS-PATH"
+    ],
+    "aliases": {
+      "en": "outbox",
+      "site": [
+        "outbox"
+      ],
+      "it": "送信待ちキュー"
+    },
+    "match": [
+      "outbox"
+    ]
+  },
+  {
+    "id": "SEND-RETRY",
+    "name": "再送とバックオフ",
+    "short": "失敗したら、間隔を広げながら送り直すことです。送り直しても通らない失敗もあります。",
+    "needs": [
+      "SEND-OUTBOX"
+    ],
+    "aliases": {
+      "en": "retry / backoff",
+      "site": [
+        "再送"
+      ],
+      "it": "指数バックオフ"
+    }
+  },
+  {
+    "id": "SEND-IDEMP",
+    "name": "重複と冪等",
+    "short": "同じものが2回届いても、1回分として扱うことです。",
+    "needs": [
+      "SEND-RETRY"
+    ],
+    "aliases": {
+      "en": "idempotency",
+      "site": [],
+      "it": "冪等性"
+    }
+  },
+  {
+    "id": "SEND-SCHEMA",
+    "name": "スキーマの版",
+    "short": "送る形を変えるときに、版の番号で見分けることです。",
+    "needs": [
+      "VAL-PAYLOAD"
+    ],
+    "aliases": {
+      "en": "schema version",
+      "site": [],
+      "it": "スキーマのバージョニング"
+    }
+  },
+  {
+    "id": "SEND-MQTT",
+    "name": "MQTT",
+    "short": "ブローカーを介して、トピックに publish する送り方です。",
+    "needs": [
+      "NET-CS",
+      "VAL-JSON"
+    ],
+    "aliases": {
+      "en": "MQTT",
+      "site": [
+        "MQTT"
+      ],
+      "it": "Pub/Sub メッセージング"
+    }
+  },
+  {
+    "id": "SEND-QOS",
+    "name": "QoS・retain・LWT",
+    "short": "MQTT の届け方の段階と、最後の値を残す設定・切れたときの遺言の設定です。",
+    "needs": [
+      "SEND-MQTT"
+    ],
+    "aliases": {
+      "en": "QoS / retain / LWT",
+      "site": [
+        "QoS"
+      ],
+      "it": "配送保証のレベル"
+    }
+  },
+  {
+    "id": "DB-TSDB",
+    "name": "時系列DB",
+    "short": "時刻つきの値をためて、期間で取り出すデータベースです。",
+    "needs": [
+      "VAL-TSKIND"
+    ],
+    "aliases": {
+      "en": "time-series database",
+      "site": [
+        "時系列DB"
+      ],
+      "it": "TSDB"
+    }
+  },
+  {
+    "id": "DB-SERIES",
+    "name": "系列キーと値",
+    "short": "どの系列かを分ける列（tag・label）と、値の列（field）です。",
+    "needs": [
+      "DB-TSDB"
+    ],
+    "aliases": {
+      "en": "series key / field",
+      "site": [],
+      "it": "ラベルとメトリクス値"
+    }
+  },
+  {
+    "id": "DB-LATE",
+    "name": "遅れて届いた点",
+    "short": "outbox から後で届いた値を、正しい時刻に入れることです。",
+    "needs": [
+      "DB-TSDB",
+      "SEND-OUTBOX"
+    ],
+    "aliases": {
+      "en": "late data",
+      "site": [],
+      "it": "遅延到着データ"
+    }
+  },
+  {
+    "id": "DB-RETAIN",
+    "name": "保持と間引き",
+    "short": "どれだけの期間、どの細かさで残すかです。",
+    "needs": [
+      "DB-TSDB"
+    ],
+    "aliases": {
+      "en": "retention / downsampling",
+      "site": [],
+      "it": "保持期間とダウンサンプリング"
+    }
+  },
+  {
+    "id": "DB-AGG",
+    "name": "集計",
+    "short": "平均・最大・積算の違いです。kW と kWh の集計は別です。",
+    "needs": [
+      "DB-TSDB",
+      "NUM-UNIT"
+    ],
+    "aliases": {
+      "en": "aggregation",
+      "site": [
+        "集計"
+      ],
+      "it": "集約関数"
+    }
+  },
+  {
+    "id": "DB-CARD",
+    "name": "カーディナリティ",
+    "short": "系列の数です。キーに変わる値を入れると増え続けます。",
+    "needs": [
+      "DB-SERIES"
+    ],
+    "aliases": {
+      "en": "cardinality",
+      "site": [],
+      "it": "ユニークな系列数"
+    }
+  },
+  {
+    "id": "DB-SEMANTIC",
+    "name": "意味モデル",
+    "short": "Brick・Haystack で「何の点か」を機械に分かる形にすることです。",
+    "needs": [
+      "DB-SERIES"
+    ],
+    "aliases": {
+      "en": "semantic model",
+      "site": [],
+      "it": "オントロジー・タグ付け"
+    }
+  },
+  {
+    "id": "SAFE-PERMIT",
+    "name": "許可",
+    "short": "つなぐ前に、設備の管理者と監視メーカーの了解を取ることです。立会い・作業届・入館の手順もここに入ります。",
+    "needs": [
+      "SYS-BMS"
+    ],
+    "aliases": {
+      "en": "permission",
+      "site": [
+        "作業届",
+        "立会い"
+      ],
+      "it": "変更管理の承認"
+    },
+    "match": [
+      "許可"
+    ]
+  },
+  {
+    "id": "SAFE-READONLY",
+    "name": "読み取り専用",
+    "short": "書き込みや、相手を変えるサービスを使わない・使えないようにすることです。",
+    "needs": [
+      "SYS-GW"
+    ],
+    "aliases": {
+      "en": "read-only",
+      "site": [
+        "読み取り専用",
+        "リードオンリー"
+      ],
+      "it": "読み取りだけの権限"
+    },
+    "term_id": "T8-SITE-01",
+    "match": [
+      "読み取り専用"
+    ]
+  },
+  {
+    "id": "SAFE-INCIDENT",
+    "name": "読むだけでも起きる事故",
+    "short": "問い合わせの多さや放送で、制御や中央監視が遅れたり止まったりすることです。",
+    "needs": [
+      "SYS-BMS",
+      "READ-LOAD"
+    ],
+    "aliases": {
+      "en": "read-side incident",
+      "site": [],
+      "it": "過負荷による障害"
+    }
+  },
+  {
+    "id": "SAFE-SECRET",
+    "name": "秘密情報の置き場所",
+    "short": "トークンやパスワードは、環境変数の名前だけを設定に書きます。",
+    "needs": [
+      "SEND-TOKEN"
+    ],
+    "aliases": {
+      "en": "secrets handling",
+      "site": [],
+      "it": "シークレット管理"
+    }
+  },
+  {
+    "id": "SAFE-WRITE",
+    "name": "書き込みサービスの見分け",
+    "short": "名前に Read が入っていても書くもの（Modbus FC23）や、メソッド呼び出し（OPC UA Call）も含めて見分けます。",
+    "needs": [
+      "SAFE-READONLY",
+      "SYS-PROTO4"
+    ],
+    "aliases": {
+      "en": "write services",
+      "site": [],
+      "it": "副作用のある API"
+    }
+  },
+  {
+    "id": "SAFE-COMMUNITY",
+    "name": "SNMP の community",
+    "short": "SNMP v2c の合言葉です。平文で流れます。対策の本命は SNMPv3 の USM（RFC 3414）です。",
+    "needs": [
+      "READ-TRAP",
+      "ADDR-OID"
+    ],
+    "aliases": {
+      "en": "SNMP community",
+      "site": [
+        "コミュニティ"
+      ],
+      "it": "平文の共有パスワード"
+    }
+  },
+  {
+    "id": "SAFE-OPCSEC",
+    "name": "OPC UA のセキュリティ",
+    "short": "証明書・セキュリティポリシー・ユーザー権限です。",
+    "needs": [
+      "ADDR-NODEID"
+    ],
+    "aliases": {
+      "en": "OPC UA security",
+      "site": [],
+      "it": "TLS に近い証明書と権限"
+    }
+  }
+]

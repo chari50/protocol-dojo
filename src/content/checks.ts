@@ -1,6 +1,8 @@
 import { parse as parseYaml } from "yaml";
 import { valuesAgree } from "../engine/calcs";
 import { CALCS, type CalcFn } from "../engine/index";
+import { checkConcepts } from "./concept-checks";
+import { type Concept, ConceptsError, parseConcepts } from "./concepts";
 import { ContentError, parseUnit } from "./parse";
 import type { Unit } from "./schema";
 
@@ -26,7 +28,17 @@ export interface CheckResult {
 export interface CheckOptions {
   /** Calc registry; defaults to the engine's CALCS. Tests pass their own. */
   calcs?: Readonly<Record<string, CalcFn>>;
+  /**
+   * content/concepts.json as read (unvalidated). When given, the concept checks of
+   * curriculum 0-3 段階0 run too (see checkConcepts) and their result for the file
+   * itself is added under CONCEPTS_PATH.
+   */
+  concepts?: unknown;
+  /** Primer files that exist, as "concept-primers/<id>.md". Needed with `concepts`. */
+  primers?: ReadonlySet<string>;
 }
+
+export const CONCEPTS_PATH = "content/concepts.json";
 
 /** A question (first line of 問い) longer than this gets a warning. */
 export const MAX_QUESTION_CHARS = 40;
@@ -40,7 +52,37 @@ export function checkUnits(files: readonly UnitFile[], options: CheckOptions = {
   const ordered = files
     .map((f) => ({ f, id: rawId(f.source) }))
     .sort((a, b) => unitOrder(a.id) - unitOrder(b.id) || a.f.path.localeCompare(b.f.path));
-  return ordered.map(({ f }) => checkUnit(f, { calcs, seenAbbreviations: seen }));
+  const results = ordered.map(({ f }) => checkUnit(f, { calcs, seenAbbreviations: seen }));
+  if (options.concepts === undefined) return results;
+
+  const parsed: Unit[] = [];
+  for (const { f } of ordered) {
+    try {
+      parsed.push(parseUnit(f.path, f.source));
+    } catch {
+      // already reported by checkUnit
+    }
+  }
+  const global: CheckResult = { path: CONCEPTS_PATH, failures: [], warnings: [] };
+  let list: Concept[] = [];
+  try {
+    list = parseConcepts(options.concepts);
+  } catch (e) {
+    if (!(e instanceof ConceptsError)) throw e;
+    global.failures.push(...e.message.split("\n").map((l) => `書式: ${l}`));
+  }
+  if (!global.failures.length) {
+    const out = checkConcepts(parsed, list, options.primers ?? new Set());
+    global.failures.push(...out.failures);
+    global.warnings.push(...out.warnings);
+    for (const r of results) {
+      const u = r.id ? out.units.get(r.id) : undefined;
+      if (!u) continue;
+      r.failures.push(...u.failures);
+      r.warnings.push(...u.warnings);
+    }
+  }
+  return [...results, global];
 }
 
 export interface UnitContext {
@@ -301,8 +343,33 @@ export function checkAnswerCues(unit: Pick<Unit, "goal" | "sections">): string[]
   for (const item of markedItems(unit.sections.問い)) {
     if ([...item].length >= 2 && goal.includes(item))
       out.push(`goal に予想の答え「${item}」が入っています。答えがわからない書き方にしてください。`);
+    else {
+      const run = commonRun(item, goal);
+      if ([...run].length >= GOAL_RUN)
+        out.push(
+          `goal と予想の答えが「${run}」の ${[...run].length} 文字続けて同じです。答えがわからない書き方にしてください。`,
+        );
+    }
   }
   return out;
+}
+
+/** Characters in a row that the 予想 answer and the goal may share before it counts as a cue. */
+export const GOAL_RUN = 5;
+
+/** The longest run of characters both strings contain ({placeholders} never match). */
+export function commonRun(a: string, b: string): string {
+  // A {placeholder} becomes one character the goal never has.
+  const x = [...a.replace(/\{[^}]*\}/g, "\u0000")];
+  let best = "";
+  for (let i = 0; i < x.length; i++) {
+    for (let j = i + best.length + 1; j <= x.length; j++) {
+      const s = x.slice(i, j).join("");
+      if (s.includes("\u0000") || !b.includes(s)) break;
+      best = s;
+    }
+  }
+  return best;
 }
 
 // ---------------------------------------------------------------- 用語

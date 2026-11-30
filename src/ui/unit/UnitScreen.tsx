@@ -5,6 +5,8 @@ import { currentStep, isInProgress, type Step } from "../../core/progress/unit-s
 import { Icon } from "../parts/Icon";
 import { useEvents, useLog } from "../shell/log-context";
 import { href } from "../shell/router";
+import { MentorNote } from "./MentorNote";
+import { RequiresChips } from "./RequiresChips";
 import { getUnitView, type UnitViewProps } from "./registry";
 import { UnitFrame } from "./UnitFrame";
 
@@ -71,6 +73,14 @@ export function UnitScreen({ id }: { id: string }) {
       hint={advance.hint}
       nextLabel={step < 4 ? "次へ" : "完了"}
       onNext={onNext}
+      entrance={
+        <RequiresChips
+          unit={unit}
+          onOpen={(id) =>
+            emit({ type: "primer_seen", payload: { concept_id: id, from_unit: unit.id, step: "predict" } })
+          }
+        />
+      }
       barSlot={
         // The glossary chip is where TermPicker's card flies to ([data-glossary-target]).
         <a class="gl-target" href={href.glossary()} data-glossary-target>
@@ -82,6 +92,7 @@ export function UnitScreen({ id }: { id: string }) {
       }
     >
       <view.Step {...props} />
+      {step === 4 && <MentorNote note={unit.mentor_note} />}
     </UnitFrame>
   );
 }

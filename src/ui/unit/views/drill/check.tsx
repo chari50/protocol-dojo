@@ -1,6 +1,8 @@
 import { useState } from "preact/hooks";
 import type { Unit } from "../../../../content";
+import { checkChoiceIndex } from "../../../../content/concepts";
 import { Icon, type IconName } from "../../../parts/Icon";
+import { ReportIssue } from "../../ReportIssue";
 import type { UnitViewProps } from "../../registry";
 import type { CheckContent, WholeChoice } from "./content";
 
@@ -50,7 +52,7 @@ export function CheckPanel({
   emit,
   t = (x) => x,
 }: {
-  unit: Pick<Unit, "claim_noun">;
+  unit: Pick<Unit, "claim_noun" | "id" | "title" | "content_ver" | "sections">;
   c: CheckContent;
   s: CheckState;
   emit: UnitViewProps["emit"];
@@ -59,6 +61,11 @@ export function CheckPanel({
   const noun = unit.claim_noun;
   const [fb, setFb] = useState("");
   const wholeAnswer = c.whole.find((w) => w.correct);
+  // The item's place in the 確認 list (from 0): what choice_concepts and reports refer to.
+  const withChoice = (payload: Record<string, unknown>) => {
+    const i = checkChoiceIndex(unit, payload);
+    return i === null ? payload : { ...payload, choice_index: i };
+  };
   const hint = () =>
     emit({
       type: "hint_used",
@@ -71,9 +78,9 @@ export function CheckPanel({
     emit({
       type: "check_answer",
       variant_id: s.variant.id,
-      payload: correct
-        ? { answer: `statement-${i}`, correct, fixed: true }
-        : { answer: `statement-${i}`, correct },
+      payload: withChoice(
+        correct ? { answer: `statement-${i}`, correct, fixed: true } : { answer: `statement-${i}`, correct },
+      ),
     });
     if (!correct) {
       hint();
@@ -85,7 +92,9 @@ export function CheckPanel({
     emit({
       type: "check_answer",
       variant_id: s.variant.id,
-      payload: w.correct ? { answer: w.id, correct: true, fixed: true } : { answer: w.id, correct: false },
+      payload: withChoice(
+        w.correct ? { answer: w.id, correct: true, fixed: true } : { answer: w.id, correct: false },
+      ),
     });
     if (!w.correct) {
       hint();
@@ -170,6 +179,7 @@ export function CheckPanel({
             </p>
           )}
           <p>{t(c.explain)}</p>
+          <ReportIssue unit={unit} />
         </div>
       )}
     </div>

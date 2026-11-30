@@ -135,6 +135,85 @@ const skipReviews = async (page: Page) => {
   await expect(page.locator(".rf-kicker")).toContainText("2 / 3");
 };
 
+/*
+ * 前提カード, dotted words and 教える人のための機能 (curriculum 0-3 段階1). 1-9 requires
+ * 4 concepts and its question has a dotted word (放送); its 確認 item 3 is about the
+ * device instance (ADDR-BACDEV), item 2 is the answer.
+ */
+const RECOVERY_UNIT = "1-9";
+const kickerAt = (step: number) => async (page: Page) => {
+  await expect(page.locator(".step-kicker")).toContainText(`${step} / 4`);
+};
+const missedLog = () =>
+  makeEvents([
+    ...U0_DONE,
+    { type: "unit_started", unit_id: RECOVERY_UNIT },
+    { type: "step_entered", unit_id: RECOVERY_UNIT, payload: { step: 1 } },
+    { type: "check_answer", unit_id: RECOVERY_UNIT, payload: { correct: false, choice_index: 3 } },
+  ]);
+const RECOVERY_SCREENS: Screen[] = [
+  {
+    name: `unit ${RECOVERY_UNIT} 使う言葉 (前提カード open, 見直すとよい)`,
+    path: `#/u/${RECOVERY_UNIT}`,
+    seed: missedLog,
+    ready: kickerAt(1),
+    act: async (page) => {
+      await page.getByRole("list", { name: "使う言葉" }).getByRole("button").nth(1).click();
+      await expect(page.locator(".primer-fig")).toBeVisible();
+    },
+    primary: ".nextbar .btn",
+  },
+  {
+    name: `unit ${RECOVERY_UNIT} dotted word (small card)`,
+    path: `#/u/${RECOVERY_UNIT}`,
+    seed: () => atStep(RECOVERY_UNIT, 1),
+    ready: kickerAt(1),
+    act: async (page) => {
+      await page.locator(".term-tap").first().click();
+      await expect(page.locator(".primer.is-compact")).toBeVisible();
+    },
+    primary: ".nextbar .btn",
+  },
+  {
+    name: `unit ${RECOVERY_UNIT} step 3 report (open)`,
+    path: `#/u/${RECOVERY_UNIT}`,
+    seed: () => atStep(RECOVERY_UNIT, 3),
+    ready: kickerAt(3),
+    act: async (page) => {
+      await page.locator(".wo-stmt").nth(2).click();
+      await page.getByRole("button", { name: "この解説に誤りがあると思ったら" }).click();
+      await expect(page.locator(".report-text")).toBeVisible();
+    },
+    primary: ".nextbar .btn",
+  },
+  {
+    name: `unit ${RECOVERY_UNIT} step 4 教える人へ (open)`,
+    path: `#/u/${RECOVERY_UNIT}`,
+    seed: () => atStep(RECOVERY_UNIT, 4),
+    ready: kickerAt(4),
+    act: async (page) => {
+      await page.locator("details.mentor summary").click();
+      await expect(page.locator("details.mentor p")).toBeVisible();
+    },
+    primary: ".nextbar .btn",
+  },
+  {
+    name: "見直すとよい言葉 (#/words)",
+    path: "#/words",
+    seed: missedLog,
+    ready: async (page) => {
+      await expect(page.locator(".rw-item")).toHaveCount(1);
+    },
+  },
+  {
+    name: "見直すとよい言葉 (empty)",
+    path: "#/words",
+    ready: async (page) => {
+      await expect(page.locator(".rw-empty")).toBeVisible();
+    },
+  },
+];
+
 const REFLECTION_SCREENS: Screen[] = [
   {
     name: "おかえり",
@@ -410,6 +489,7 @@ export const SCREENS: Screen[] = [
     },
   },
   ...REFLECTION_SCREENS,
+  ...RECOVERY_SCREENS,
   ...UNITS.flatMap(unitScreens),
 ];
 

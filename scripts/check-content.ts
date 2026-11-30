@@ -14,7 +14,17 @@ const files = readdirSync(dir)
     return { path: relative(root, p), source: readFileSync(p, "utf8") };
   });
 
-const results = checkUnits(files);
+// Concepts (content/concepts.json) and the primer files they name.
+const conceptsPath = join(root, "content/concepts.json");
+const primerDir = join(root, "content/concept-primers");
+const concepts: unknown = JSON.parse(readFileSync(conceptsPath, "utf8"));
+const primers = new Set(
+  readdirSync(primerDir)
+    .filter((n) => n.endsWith(".md"))
+    .map((n) => `concept-primers/${n}`),
+);
+
+const results = checkUnits(files, { concepts, primers });
 let failures = 0;
 let warnings = 0;
 for (const r of results) {
@@ -26,7 +36,7 @@ for (const r of results) {
   warnings += r.warnings.length;
 }
 console.log(
-  `\ncheck-content: ${results.length} 単元を確かめました。不合格 ${failures} 件、注意 ${warnings} 件です。`,
+  `\ncheck-content: ${files.length} 単元と概念の一覧を確かめました。不合格 ${failures} 件、注意 ${warnings} 件です。`,
 );
 if (failures) {
   console.error("不合格の項目を直してから公開してください。");

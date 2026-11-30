@@ -1,5 +1,6 @@
 import type { LogStore } from "../../core/log";
 import { GlossaryScreen } from "../glossary/GlossaryScreen";
+import { ReviewWordsScreen } from "../glossary/ReviewWordsScreen";
 import { HomeScreen } from "../home/HomeScreen";
 import { ImportScreen } from "../import/ImportScreen";
 import { INTRO_UNIT, IntroScreen } from "../onboarding/IntroScreen";
@@ -29,6 +30,7 @@ export function App({ store }: { store: LogStore }) {
             )}
             {route.name === "unit" && <IntroScreen />}
             {route.name === "glossary" && <GlossaryScreen />}
+            {route.name === "words" && <ReviewWordsScreen />}
             {route.name === "quick" && <QuickScreen />}
             {route.name === "reflect" && <ReflectionScreen />}
             {route.name === "import" && <ImportScreen key={route.payload} payload={route.payload} />}
