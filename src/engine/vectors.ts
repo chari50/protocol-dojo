@@ -490,4 +490,33 @@ export const TEST_VECTORS: readonly TestVector[] = [
     expected: "受け取らない",
     note: "放送の宛先そのものは機器の住所ではない",
   },
+  // ---- theme 8: read load on a device (incident.ts; share = requests × seconds ÷ interval)
+  {
+    id: "busy-5-2-0.2",
+    calc: "busy_wari",
+    input: { requests: 5, interval: 2, seconds: 0.2 },
+    expected: 5,
+    note: "2秒ごとに5回、1回 0.2 秒: 5 × 0.2 ÷ 2 = 0.5 で、制御盤の時間の5割",
+  },
+  {
+    id: "busy-40-2-0.05",
+    calc: "busy_wari",
+    input: { requests: 40, interval: 2, seconds: 0.05 },
+    expected: 10,
+    note: "40点を1点ずつ2秒ごと、1回 0.05 秒: 40 × 0.05 ÷ 2 = 1 で、10割を使い切る（8-1 の確認）",
+  },
+  {
+    id: "busy-40-60-0.05",
+    calc: "busy_wari",
+    input: { requests: 40, interval: 60, seconds: 0.05 },
+    expected: 0.3,
+    note: "同じ40点を60秒ごと: 2 ÷ 60 = 0.033… で、約0.3割",
+  },
+  {
+    id: "busy-6-2-0.1",
+    calc: "busy_wari",
+    input: { requests: 6, interval: 2, seconds: 0.1 },
+    expected: 3,
+    note: "2秒ごとに6回、1回 0.1 秒: 6 × 0.1 ÷ 2 = 0.3 で3割",
+  },
 ];

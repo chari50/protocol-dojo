@@ -1,0 +1,158 @@
+/* Theme 8 units 8-1 (incident) and 8-3 (sort). Builds on intro.css (pr-*, ro-*).
+   Colours only via tokens. */
+
+.sf-scene {
+  height: 100%;
+  justify-content: center;
+}
+
+/* 8-1 予想: who asks the controller */
+.sf-net {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.sf-net li {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  min-width: 0;
+}
+.sf-net li .icon {
+  font-size: 24px;
+  color: var(--accent);
+}
+.sf-net li b {
+  font-size: 14px;
+}
+.sf-net li small {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.sf-net li.sf-ddc {
+  border: 2px solid var(--accent);
+}
+
+/* 触る: the scene card and the longer choices of 8-1 */
+.sf-card span,
+.sf-card small {
+  display: block;
+}
+.sf-card small {
+  color: var(--ink-2);
+}
+.sf-card > span + b {
+  margin-top: 6px;
+  font-size: 15px;
+}
+.sf-picks {
+  flex-direction: column;
+}
+.sf-pick.pr-pick {
+  flex-basis: auto;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 12px;
+}
+
+/* 8-3: thirteen small tiles */
+.sf-svc {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+.sf-svc li {
+  padding: 4px 6px;
+  font-size: 11px;
+}
+.sf-svc li.sf-w .pr-proto {
+  color: var(--danger);
+}
+
+/* 8-3 予想: the asked service, by name */
+.sf-asked {
+  margin: 0 auto;
+  max-width: 320px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+.sf-asked small {
+  color: var(--ink-2);
+}
+.sf-asked b {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.sf-asked span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* 8-3 確認: the two sides */
+.sf-sum {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sf-sum li {
+  border-radius: 12px;
+  border: 1px solid var(--accent-line);
+  background: var(--surface);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  text-align: center;
+}
+.sf-sum li .icon {
+  font-size: 24px;
+  color: var(--accent);
+}
+.sf-sum li.sf-w {
+  border-color: var(--danger);
+}
+.sf-sum li.sf-w .icon {
+  color: var(--danger);
+}
+
+/* 用語と完了: the product example */
+.sf-product {
+  margin: 0 0 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.sf-product .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* The drawer overlaps the stage by 20px: keep the last row of the 触る stage clear of it. */
+.dr-stage[data-step="2"] .pr-scene {
+  padding-bottom: 24px;
+}

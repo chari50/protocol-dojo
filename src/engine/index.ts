@@ -42,6 +42,7 @@ export {
   covSends,
   covSignal,
 } from "./cov";
+export { busyShare, busyWari, requestsPerSecond } from "./incident";
 export {
   isoWithOffset,
   localClock,

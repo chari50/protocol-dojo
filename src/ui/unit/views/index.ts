@@ -13,3 +13,5 @@ import "./bits";
 import "./register";
 import "./subnet";
 import "./roles";
+import "./incident";
+import "./sort";

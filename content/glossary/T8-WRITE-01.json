@@ -1,0 +1,15 @@
+{
+  "id": "T8-WRITE-01",
+  "version": 1,
+  "theme": 8,
+  "word": {
+    "ja": "書き込みサービス",
+    "en": "write services",
+    "spec_id": "Modbus の機能コード 05・06・15・16・22・23、SNMP の SetRequest、OPC UA の Write・Call・NodeManagement、BACnet の WriteProperty など"
+  },
+  "definition": "相手の機器の値や設定を変えたり、相手の機能を動かしたりするやりとり。名前に Read が入っていても書き込むもの（Modbus の機能コード 23）や、名前に Write がなくても相手を動かすもの（OPC UA の Call）があるので、名前ではなく、相手に何が起きるかで見分ける。",
+  "field_example": "Modbus の機能コード 23（Read/Write Multiple registers）は、1回のやりとりで書き込みと読み出しを行い、書き込みが先。読み取り専用のゲートウェイは、Modbus では機能コード 01〜04 だけを送る。",
+  "ai_mistake": "「機能コード 23 は名前に Read が入っているので、読む目的なら使ってよい」「Call は Write ではないので読み取り専用の決まりに入らない」と書く。",
+  "ai_rule": "読み取り専用の決まりで動くコードには、書き込みサービス（Modbus の 05・06・15・16・22・23、SNMP の SetRequest、OPC UA の Write・Call・NodeManagement、BACnet の WriteProperty など）を使う処理を書かないこと。使う関数が何をするかは、名前ではなく規格とライブラリの説明で確かめること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §6.5・§6.12・§6.16・§6.17・RFC 3416 §4.2.5・OPC 10000-4 v1.05.07 §5.8・§5.11.4・§5.12.2"
+}
