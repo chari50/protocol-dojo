@@ -15,7 +15,11 @@ interface Props {
   question: ReviewQuestion;
   /** The unit whose schedule the answer moves (for the mark). */
   scheduled: Unit | undefined;
-  mode: "extra" | "quick";
+  /**
+   * extra: おまけ / quick: 30秒 / reflection: ふりかえり日 — a review_answer that moves the schedule.
+   * warmup: おかえり's warm-up — a warmup_answer that counts for nothing (no schedule, no ◐●).
+   */
+  mode: "extra" | "quick" | "reflection" | "warmup";
   /** Called once the answer is recorded. */
   onAnswered?: (correct: boolean) => void;
   /** Shown under the result (the caller's 「もう1問」「次へ」 etc.). */
@@ -35,13 +39,14 @@ export function ReviewCard({ item, unit, question: q, scheduled, mode, onAnswere
   const commit = (sure: boolean) => {
     if (picked === null || result) return;
     const correct = Boolean(q.choices[picked]?.correct);
+    const counted = mode !== "warmup";
     // Another tab may have answered since this card was shown: recheck the live log.
-    if (!canRecordReview(log.all(), item.unit_id, new Date())) {
+    if (counted && !canRecordReview(log.all(), item.unit_id, new Date())) {
       setStale(true);
       return;
     }
     log.append({
-      type: "review_answer",
+      type: counted ? "review_answer" : "warmup_answer",
       unit_id: item.unit_id,
       item_id: item.q,
       variant_id: item.variant_id,
@@ -147,7 +152,7 @@ export function ReviewCard({ item, unit, question: q, scheduled, mode, onAnswere
                 ? `誤っている${unit.claim_noun}は「${right?.text ?? ""}」でした。`
                 : `正解は「${right?.text ?? ""}」でした。`}
           </p>
-          {!result.correct && result.sure ? (
+          {mode === "warmup" ? null : !result.correct && result.sure ? (
             <p class="rv-sure">自信があった問いほど、直りやすいです。明日もう一度出します。</p>
           ) : !result.correct ? (
             <p class="rv-sure">明日もう一度出します。</p>

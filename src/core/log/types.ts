@@ -19,7 +19,15 @@ export type EventType =
   | "quick_done" // payload: {}
   | "trigger_set" // payload: { cue: string; label: string } (see src/ui/onboarding/cue.ts)
   | "trigger_skipped" // payload: {} — 「あとで決める」 on the cue picker after 1-1
-  | "review_skipped"; // payload: {} — the learner skipped おまけ after a unit
+  | "review_skipped" // payload: {} — the learner skipped おまけ after a unit
+  // おかえり and ふりかえり (src/core/progress/reflection.ts)
+  | "warmup_answer" // payload: like review_answer — おかえり's warm-up; never moves a schedule, ◐● or a total
+  | "welcome_closed" // payload: {} — 「続ける」 on the おかえり screen
+  | "reflection_done" // payload: { review: number; check: "own" | "sample" | "none" }
+  | "reflection_skipped" // payload: {} — 「今回は見送る」 on the home; the next ふりかえり日 comes a week later
+  | "ai_check" // payload: { source: "own" | "sample"; ids: string[] } — never the pasted text
+  | "forecast_made" // payload: { theme: number; q: string; choice: number; sure: boolean }
+  | "forecast_seen"; // payload: { theme: number } — the learner has read the answer of that forecast
 
 /*
  * Optional payload fields read by the home (src/core/progress/next-step.ts):
@@ -36,7 +44,8 @@ export type EventType =
  * - correct: boolean, sure?: boolean, hinted?: boolean (a hinted answer never earns ◐ or ●)
  * - item_unit?: string — the unit the question came from (another protocol's unit)
  * - axis?: string, protocol?: string — of the question shown (● needs another protocol)
- * - mode?: "extra" | "quick", due?: boolean
+ * - mode?: "extra" | "quick" | "reflection", due?: boolean
+ * warmup_answer has the same payload with mode: "warmup"; nothing reads it for progress.
  * quick_done payload (optional): { review?: boolean; term_id?: string }
  */
 

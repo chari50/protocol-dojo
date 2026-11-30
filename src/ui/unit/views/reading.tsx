@@ -476,5 +476,10 @@ export function registerReadingView<V extends ReadingVariant, R>(def: ReadingSim
     return <TermStep {...props} />;
   }
 
-  registerUnitView(def.sim, { Stage, Step });
+  registerUnitView(def.sim, {
+    Stage,
+    Step,
+    question: (unit, events) =>
+      fill(contentOf(unit).predict.question, def.vars(readingState(events, unit.id, cfg).variant)),
+  });
 }

@@ -1,0 +1,316 @@
+/* おかえり・ふりかえり. Colours only via tokens (src/ui/theme/tokens.css). */
+.rf {
+  max-width: 720px;
+  width: 100%;
+  margin-inline: auto;
+}
+.wb-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+}
+:where(.wb-h) .icon {
+  color: var(--accent);
+  font-size: 26px;
+}
+.wb-after {
+  margin-top: 8px;
+}
+
+/* boxed sections (きっかけ・続きから・home cards) */
+.rf-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: var(--r-m);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rf-box h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-display);
+  font-size: 16px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+:where(.rf-box h2) .icon {
+  color: var(--accent);
+}
+.rf-box p + p,
+.rf-box p + .btn,
+.rf-box p + div,
+.rf-box .cue-picker {
+  margin-top: 8px;
+}
+.rf-box > .btn {
+  margin-top: 10px;
+}
+.rf-box b {
+  color: var(--ink);
+}
+.rf-home {
+  margin: 0 0 14px;
+  border-left: 4px solid var(--accent-line);
+}
+.rf-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rf-row .btn {
+  flex: 1 1 140px;
+}
+.rf-q {
+  font-weight: 700;
+  color: var(--ink);
+}
+.rf-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rf-answer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+:where(.rf-answer) .icon {
+  color: var(--accent);
+  flex: none;
+  margin-top: 3px;
+}
+.rf-recap,
+.home-recap {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+:where(.rf-recap, .home-recap) .icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--accent);
+}
+.rf-recap {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  background: var(--sunken);
+}
+
+/* ふりかえり */
+.rf-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin: 4px 0 8px;
+}
+.rf-kicker .no {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.rf-private {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 8px 0;
+}
+:where(.rf-private) .icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.rf-stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rf-stack .btn {
+  min-height: 48px;
+  justify-content: center;
+}
+.rf-quiet {
+  font-weight: 500;
+}
+.rf-label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  margin: 10px 0 6px;
+}
+.rf-paste {
+  display: block;
+  width: 100%;
+  min-height: 140px;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.rf-paste:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.rf-checks {
+  border: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rf-checks legend {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.rf-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.rf-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--accent-fill);
+}
+.rf-check b {
+  display: block;
+  color: var(--ink);
+}
+.rf-rules {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rf-rules li {
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  background: var(--surface-2);
+  border: 1px solid var(--accent-line);
+  font-size: 13.5px;
+}
+.rf-rules b {
+  display: block;
+  color: var(--accent);
+}
+.rf-result {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* the prepared AI answer */
+.rf-claims {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.rf-claims li {
+  display: grid;
+  gap: 6px;
+}
+.rf-claim {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: var(--r-s);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.rf-claim .tx {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rf-claim .rb {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  border-radius: 4px;
+  border: 2px solid var(--line-strong);
+}
+.rf-claim[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.rf-claim[aria-pressed="true"] .rb {
+  border-color: var(--accent);
+  background: var(--accent-fill);
+  box-shadow: inset 0 0 0 3px var(--accent-soft);
+}
+.rf-claim[aria-disabled="true"] {
+  cursor: default;
+}
+.rf-claims li.is-wrong .rf-claim {
+  border-left: 4px solid var(--warn-bar);
+}
+.rf-verdict {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  padding: 0 4px;
+}
+:where(.rf-verdict) .icon {
+  flex: none;
+  margin-top: 3px;
+}
+:where(.rf-verdict.ok) .icon {
+  color: var(--accent);
+}
+:where(.rf-verdict.ng) .icon {
+  color: var(--warn);
+}
+.rf-sample .rv-asked {
+  margin-bottom: 4px;
+}
+
+@media (min-width: 960px) {
+  .wb .home-dock {
+    order: 0;
+    margin: 16px 0 0;
+  }
+}

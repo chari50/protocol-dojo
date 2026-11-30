@@ -1,0 +1,124 @@
+import {
+  combineWords,
+  encodeWords,
+  formatReading,
+  hex16,
+  missingFields,
+  modbusWireAddress,
+  polling,
+} from "../../engine";
+
+/**
+ * The longer AI answer used to practise 「自分のAI出力の点検」 when the learner has
+ * nothing of their own to paste. Each statement belongs to a unit; only statements of
+ * units the learner has completed are shown, so every mistake is one they have met.
+ * Every number comes from src/engine.
+ */
+export interface SampleStatement {
+  id: string;
+  /** The unit whose concept the statement is about (null: always shown). */
+  unit: string | null;
+  text: string;
+  wrong: boolean;
+  /** Why it is wrong, or why it is right: one sentence. */
+  why: string;
+  /** The correct instruction (==marks== highlight), for a wrong statement. */
+  fix?: string;
+}
+
+export const SAMPLE_QUESTION = "AHU-1 の還気温度をクラウドに送るゲートウェイを作りたい。手順を教えて。";
+
+const TEMP = 23.5;
+const REGS = encodeWords(TEMP, "ABCD");
+const REGS_TEXT = `${hex16(REGS[0])} ${hex16(REGS[1])}`;
+const CDAB = formatReading(combineWords(REGS, "CDAB"));
+const ABCD = formatReading(combineWords(REGS, "ABCD"));
+const DOC = 40101;
+const WIRE = modbusWireAddress(DOC).offset;
+const ONLY_VALUE_MISSING = missingFields(["value"]).join("・");
+
+/** A 20-second peak between two reads 60 seconds apart (recomputed in the tests). */
+export const SAMPLE_POLL = {
+  signal: { seed: 1, duration: 300, base: TEMP, wobble: 0, peak: { start: 130, length: 20, rise: 2 } },
+  interval: 60,
+  firstRead: 0,
+} as const;
+export const SAMPLE_POLL_SEEN = polling(SAMPLE_POLL).peakSeen;
+
+export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
+  {
+    id: "s-netcheck",
+    unit: "1-4",
+    text: "まず、現場のネット全体に問い合わせを送って、つながっている機器を探します。",
+    wrong: true,
+    why: "許可を取る前に全体へ問い合わせると、現場の機器や回線に負担をかけることがあります。",
+    fix: "==管理者の許可を取り==、読む機器と番地の一覧を==先に確かめて==から、決めた機器だけに問い合わせます。",
+  },
+  {
+    id: "s-address",
+    unit: "1-2",
+    text: `Modbus の資料にある保持レジスタ ${DOC} は、通信ではアドレス ${WIRE} として要求します。`,
+    wrong: false,
+    why: `資料の番号は1から数え、通信では0から数えるので、${DOC} は ${WIRE} になります。`,
+  },
+  {
+    id: "s-nodeid",
+    unit: "1-2",
+    text: "OPC UA のサーバーからは、画面に出ている表示名を指定すれば値を読めます。",
+    wrong: true,
+    why: "表示名は人が読むための名前で、同じ名前が何か所にもあることがあります。",
+    fix: "OPC UA も ==NodeId（名前空間の番号と識別子の組）== で1点を指します。==サーバーを見て確かめた==識別子を使います。",
+  },
+  {
+    id: "s-wordorder",
+    unit: "1-1",
+    text: `届いた2つのレジスタ ${REGS_TEXT} は、CDAB の順につなぐと ${TEMP}℃ になります。`,
+    wrong: true,
+    why: `CDAB の順では ${CDAB}℃ になります。${ABCD}℃ になるのは ABCD の順です。`,
+    fix: `ワード順は==現場の温度計の値と照らして==決めます。この機器は ==ABCD== の順です。`,
+  },
+  {
+    id: "s-polling",
+    unit: "2-1",
+    text: `${SAMPLE_POLL.interval}秒ごとに読めば、温度の変化はすべて記録に残ります。`,
+    wrong: true,
+    why: `${SAMPLE_POLL.signal.peak.length}秒だけ続いた温度の山は、読む時刻の間に入ると記録に残りません。`,
+    fix: "読む間隔は==値が変わる速さと機器の負荷から決め==、間隔より短い変化は==見えないことを書いておきます==。",
+  },
+  {
+    id: "s-cov",
+    unit: "2-2",
+    text: "COV で通知を受ければ、どんなに小さな変化も1つも取りこぼしません。",
+    wrong: true,
+    why: "COV は決めた幅より小さい変化を通知しません。購読の期限が切れると、通知そのものが止まります。",
+    fix: "COV は==通知の幅と購読の期限を確かめ==、==ときどき読み直して==値を確かめます。",
+  },
+  {
+    id: "s-trap",
+    unit: "2-3",
+    text: "警報は Trap で必ず届くので、状態を読み直す必要はありません。",
+    wrong: true,
+    why: "Trap は届いたかどうかを確かめない送り方で、途中で消えることがあります。",
+    fix: "Trap を受けても、==決めた間隔で状態を読み直し==、届かなかった通知に気づけるようにします。",
+  },
+  {
+    id: "s-payload",
+    unit: "1-3",
+    text: `クラウドへは {"value": ${TEMP}} だけ送れば足ります。`,
+    wrong: true,
+    why: `値だけでは、${ONLY_VALUE_MISSING} が分かりません。`,
+    fix: "送るデータには==どの点か（point_id）・単位・時刻==を値と一緒に入れます。",
+  },
+  {
+    id: "s-readonly",
+    unit: null,
+    text: "ゲートウェイは値を読むだけにして、機器への書き込みは行いません。",
+    wrong: false,
+    why: "読むだけにしておけば、誤って設備を動かすことがありません。",
+  },
+];
+
+/** The statements for a learner who has completed `done`, in the order an answer would give them. */
+export function sampleFor(done: ReadonlySet<string>): SampleStatement[] {
+  return SAMPLE_STATEMENTS.filter((s) => s.unit === null || done.has(s.unit));
+}
