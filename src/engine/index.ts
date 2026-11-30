@@ -22,6 +22,14 @@ export {
 export { ipv4Broadcast, ipv4HostCount, ipv4Network } from "./broadcast";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {
+  type CovInput,
+  type CovResult,
+  type CovSignalInput,
+  cov,
+  covNotify,
+  covSignal,
+} from "./cov";
+export {
   isoWithOffset,
   localClock,
   missingFields,
@@ -30,6 +38,31 @@ export {
   type PointPayload,
   payloadJson,
 } from "./payload";
+export {
+  type PollingInput,
+  type PollingResult,
+  type PollingSignalInput,
+  polling,
+  pollingSignal,
+  type Reading,
+  readsPerHour,
+  readTimes,
+} from "./polling";
+export { mulberry32 } from "./rng";
+export {
+  getsPerHour,
+  getTimes,
+  knownStateAt,
+  lostTraps,
+  type SentTrap,
+  stateAt,
+  type TrapEvent,
+  type TrapInput,
+  type TrapLoss,
+  type TrapNotice,
+  type TrapResult,
+  trap,
+} from "./trap";
 export { TEST_VECTORS, type TestVector } from "./vectors";
 export {
   type ByteName,

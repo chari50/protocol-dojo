@@ -1,0 +1,50 @@
+/* One-knob controller panel (builds on controller.css). Colours only via tokens. */
+.kp-opts {
+  list-style: none;
+  margin: 0;
+  padding: 3px;
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--ctl-sock);
+  box-shadow: inset 0 1px 3px var(--ctl-inset);
+}
+.kp-opts li {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  color: var(--ctl-label);
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  transition: background 0.2s var(--ease);
+}
+.kp-opts li.on {
+  background: var(--r1);
+  border-color: var(--r1-line);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--ctl-drop);
+}
+.kp .key[aria-disabled="true"] {
+  opacity: 0.45;
+}
+.kp .lcd .row.big .lbl {
+  font-size: 13px;
+  align-self: center;
+}
+@media (max-width: 360px) {
+  .kp-opts li {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-opts li {
+    transition: none;
+  }
+}

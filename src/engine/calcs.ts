@@ -13,6 +13,7 @@
  * A calc that is not registered here is reported as "not checked" (a warning),
  * never as a failure.
  */
+
 import {
   BACNET_OBJECT_TYPES,
   type BacnetObjectType,
@@ -23,6 +24,7 @@ import {
 } from "./address";
 import { ipv4Broadcast, ipv4HostCount } from "./broadcast";
 import { isoWithOffset } from "./payload";
+import { READING_CALCS } from "./reading-calcs";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
 
 export type CalcInput = Record<string, unknown>;
@@ -41,6 +43,7 @@ function str(input: CalcInput, key: string): string {
 }
 
 export const CALCS: Readonly<Record<string, CalcFn>> = {
+  ...READING_CALCS,
   wordorder: (input) => {
     const r = input.registers;
     const o = input.order;
