@@ -29,6 +29,38 @@ export const claimSchema = z.object({
 /** How a check question names the thing that may be wrong ("誤っている説明はどれでしょう？"). */
 export const claimNounSchema = z.enum(["説明", "手順", "対応", "設定", "指示", "設計"]);
 
+/*
+ * Optional fields checked by `npm run check:content` (src/content/checks.ts). Example:
+ *
+ *   knobs: [order]
+ *   variants: [{ id: a }, { id: b }, { id: c, holdout: true }]
+ *   computed: [{ calc: wordorder, input: { registers: [16828, 0], order: ABCD }, shown: 23.5 }]
+ *
+ * Write nested lists in YAML flow style ([...], {...}) as above: biome's Markdown
+ * formatter re-indents block-style nested lists in frontmatter and breaks them.
+ */
+
+/** One number stated in a unit, recomputed by the content check: `{calc, input, shown}`. */
+export const computedSchema = z.object({
+  /** Key in CALCS (src/engine/calcs.ts), e.g. "wordorder". */
+  calc: z.string().min(1),
+  /** Input object passed to the calc as-is. */
+  input: z.record(z.string(), z.unknown()),
+  /** The value the unit shows the learner. */
+  shown: z.union([z.number(), z.string()]),
+  /** Allowed relative error for floats (default 1e-9). */
+  tolerance: z.number().min(0).optional(),
+});
+
+/** A knob: its name, or an object with at least an `id` (views may add more keys). */
+export const knobSchema = z.union([z.string().min(1), z.looseObject({ id: z.string().min(1) })]);
+
+/** A question version. `holdout: true` marks the one held back from practice. */
+export const variantSchema = z.looseObject({
+  id: z.string().min(1),
+  holdout: z.boolean().optional(),
+});
+
 export const unitFrontmatterSchema = z.object({
   /** Stable, human-facing number: "u0", "1-1", "2-3". Also used in the URL. */
   id: z.string().regex(/^(u0|[1-8]-[1-9]|sample)$/),
@@ -55,6 +87,22 @@ export const unitFrontmatterSchema = z.object({
   content_ver: z.number().int().min(1).default(1),
   /** Hidden units are reachable by URL only (used for the layout sample). */
   hidden: z.boolean().default(false),
+  /**
+   * Numbers the unit states, declared so `npm run check:content` can recompute
+   * them with src/engine (CALCS in src/engine/calcs.ts). Optional.
+   */
+  computed: z.array(computedSchema).optional(),
+  /**
+   * The knobs (controls) the sim offers. Optional; a unit should have one knob,
+   * and the content check warns when it declares more.
+   */
+  knobs: z.array(knobSchema).optional(),
+  /**
+   * Versions of the question for repeat practice. Optional; the content check
+   * warns unless there are at least 2 and exactly one has `holdout: true`
+   * (kept back to see whether learning transfers to an unseen version).
+   */
+  variants: z.array(variantSchema).optional(),
 });
 
 export type UnitFrontmatter = z.infer<typeof unitFrontmatterSchema>;

@@ -1,0 +1,295 @@
+import { parse as parseYaml } from "yaml";
+import { valuesAgree } from "../engine/calcs";
+import { CALCS, type CalcFn } from "../engine/index";
+import { ContentError, parseUnit } from "./parse";
+import type { Unit } from "./schema";
+
+/**
+ * Content checks run by `npm run check:content` (scripts/check-content.ts) and CI.
+ * Pure: give it the unit files' text, get back failures (block publishing) and
+ * warnings (shown, never block). The zod schema (parseUnit) is part of it; the
+ * checks below add what a schema cannot see.
+ */
+export interface UnitFile {
+  path: string;
+  source: string;
+}
+
+export interface CheckResult {
+  path: string;
+  /** Unit id, when the frontmatter could be read. */
+  id?: string;
+  failures: string[];
+  warnings: string[];
+}
+
+export interface CheckOptions {
+  /** Calc registry; defaults to the engine's CALCS. Tests pass their own. */
+  calcs?: Readonly<Record<string, CalcFn>>;
+}
+
+/** A question (first line of 問い) longer than this gets a warning. */
+export const MAX_QUESTION_CHARS = 40;
+
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
+
+/** Check every unit. Units are checked in course order so "new abbreviation" means new to the learner. */
+export function checkUnits(files: readonly UnitFile[], options: CheckOptions = {}): CheckResult[] {
+  const calcs = options.calcs ?? CALCS;
+  const seen = new Set<string>();
+  const ordered = files
+    .map((f) => ({ f, id: rawId(f.source) }))
+    .sort((a, b) => unitOrder(a.id) - unitOrder(b.id) || a.f.path.localeCompare(b.f.path));
+  return ordered.map(({ f }) => checkUnit(f, { calcs, seenAbbreviations: seen }));
+}
+
+export interface UnitContext {
+  calcs: Readonly<Record<string, CalcFn>>;
+  /** Abbreviations used by earlier units. Updated with this unit's abbreviations. */
+  seenAbbreviations: Set<string>;
+}
+
+export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
+  const result: CheckResult = { path: file.path, failures: [], warnings: [] };
+  const data = rawFrontmatter(file.source);
+  if (data && typeof data.id === "string") result.id = data.id;
+
+  // 1. Required fields, with messages a unit author can act on.
+  const reported = new Set<string>();
+  if (data) checkRequired(data, result.failures, reported);
+
+  // 2. The schema and section order. Drop schema lines already explained above.
+  let unit: Unit | undefined;
+  try {
+    unit = parseUnit(file.path, file.source);
+  } catch (e) {
+    if (!(e instanceof ContentError)) throw e;
+    const body = e.message.startsWith(`${file.path}: `) ? e.message.slice(file.path.length + 2) : e.message;
+    for (const line of body.split("\n")) {
+      const key = line.split(": ")[0] ?? "";
+      if (line && !reported.has(key)) result.failures.push(`書式: ${line}`);
+    }
+  }
+
+  // 3. Addresses that must not appear anywhere in the file.
+  result.failures.push(...findAddresses(file.source));
+
+  if (!unit) return result;
+
+  // 4. Stated numbers must agree with the engine.
+  checkComputed(unit, ctx.calcs, result);
+
+  // 5. Warnings: shape of a 5-minute unit.
+  checkShape(unit, ctx.seenAbbreviations, result.warnings);
+  return result;
+}
+
+// ---------------------------------------------------------------- required fields
+
+const REQUIRED_TEXT: readonly [key: string, label: string, how: string][] = [
+  ["goal", "goal（この5分で学ぶこと）", "1文で書いてください"],
+  ["can_do", "can_do（到達の目安）", "1文で書いてください"],
+  [
+    "claim_noun",
+    "claim_noun（確認の問いで誤りを呼ぶ名前: 説明・手順・対応・設定など）",
+    "どれか1つを書いてください",
+  ],
+];
+
+function isBlank(v: unknown): boolean {
+  return typeof v !== "string" || v.trim() === "";
+}
+
+function checkRequired(data: Record<string, unknown>, failures: string[], reported: Set<string>): void {
+  for (const [key, label, how] of REQUIRED_TEXT) {
+    if (isBlank(data[key])) {
+      failures.push(`${label} がありません。frontmatter に${how}。`);
+      reported.add(key);
+    }
+  }
+  const claims = data.claims;
+  if (!Array.isArray(claims) || claims.length === 0) {
+    failures.push("claims（説明の根拠）がありません。1件以上、source と excerpt を付けて書いてください。");
+    reported.add("claims");
+    return;
+  }
+  claims.forEach((c: unknown, i) => {
+    const item = c && typeof c === "object" ? (c as Record<string, unknown>) : {};
+    if (isBlank(item.source)) {
+      failures.push(`claims の ${i + 1} 件目に source（出典: 文書名・節番号・URL）がありません。`);
+      reported.add(`claims.${i}.source`);
+    }
+    if (isBlank(item.excerpt)) {
+      failures.push(`claims の ${i + 1} 件目に excerpt（根拠になる短い引用か要約）がありません。`);
+      reported.add(`claims.${i}.excerpt`);
+    }
+    if (item !== c) reported.add(`claims.${i}`);
+  });
+}
+
+// ---------------------------------------------------------------- addresses
+
+/**
+ * IPv4 addresses must come from ranges reserved for examples, so a unit never
+ * shows a real site's address and never teaches an address that could clash
+ * with a real network:
+ *   192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 (RFC 5737, for documentation)
+ *   127.0.0.0/8 (loopback, this machine only)
+ * Everything else fails by default, including private ranges such as
+ * 10.0.0.0/8 and 192.168.0.0/16: those are what real buildings use, so an
+ * address copied from field notes would look harmless there.
+ * Contiguous subnet masks (255.255.255.0, 0.0.0.0, ...) are not addresses and are allowed.
+ */
+const ALLOWED_V4: readonly [prefix: number, bits: number][] = [
+  [ipToInt([192, 0, 2, 0]), 24],
+  [ipToInt([198, 51, 100, 0]), 24],
+  [ipToInt([203, 0, 113, 0]), 24],
+  [ipToInt([127, 0, 0, 0]), 8],
+];
+
+// Not part of a longer dotted number or word (version "v1.2.3.4", section "§4.2.1.3").
+const IPV4 = /(?<![\w§]|\d\.)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?!\w|\.\d)/g;
+// 00:1A:2B:3C:4D:5E or 00-1A-2B-3C-4D-5E, and the dotted form 001a.2b3c.4d5e.
+const MAC_COLON =
+  /(?<![0-9A-Fa-f:-])[0-9A-Fa-f]{2}([:-])[0-9A-Fa-f]{2}(?:\1[0-9A-Fa-f]{2}){4}(?![0-9A-Fa-f:-])/g;
+const MAC_DOTTED = /(?<![0-9A-Fa-f.])[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}(?![0-9A-Fa-f.])/g;
+
+function ipToInt(o: readonly number[]): number {
+  return (((o[0] ?? 0) << 24) | ((o[1] ?? 0) << 16) | ((o[2] ?? 0) << 8) | (o[3] ?? 0)) >>> 0;
+}
+
+function isNetmask(n: number): boolean {
+  const inverted = ~n >>> 0;
+  return (inverted & (inverted + 1)) === 0;
+}
+
+export function isAllowedIpv4(octets: readonly number[]): boolean {
+  const n = ipToInt(octets);
+  if (isNetmask(n)) return true;
+  return ALLOWED_V4.some(([prefix, bits]) => n >>> (32 - bits) === prefix >>> (32 - bits));
+}
+
+function lineOf(source: string, index: number): number {
+  return source.slice(0, index).split("\n").length;
+}
+
+export function findAddresses(source: string): string[] {
+  const out: string[] = [];
+  for (const m of source.matchAll(IPV4)) {
+    const octets = m.slice(1, 5).map(Number);
+    if (octets.some((o) => o > 255)) continue;
+    if (isAllowedIpv4(octets)) continue;
+    out.push(
+      `${lineOf(source, m.index)}行目: IPv4 アドレス ${m[0]} は使えません。例には 192.0.2.0/24・198.51.100.0/24・203.0.113.0/24（文書用）か 127.0.0.0/8 を使ってください。`,
+    );
+  }
+  for (const re of [MAC_COLON, MAC_DOTTED]) {
+    for (const m of source.matchAll(re)) {
+      out.push(
+        `${lineOf(source, m.index)}行目: MAC アドレス ${m[0]} は書かないでください（実機の識別子になるため、例でも使いません）。`,
+      );
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- computed numbers
+
+function checkComputed(unit: Unit, calcs: Readonly<Record<string, CalcFn>>, result: CheckResult): void {
+  (unit.computed ?? []).forEach((c, i) => {
+    const where = `computed の ${i + 1} 件目（calc: ${c.calc}）`;
+    const fn = Object.hasOwn(calcs, c.calc) ? calcs[c.calc] : undefined;
+    if (!fn) {
+      result.warnings.push(`${where}: この計算はまだ src/engine の CALCS にないため、未確認です。`);
+      return;
+    }
+    let actual: number | string;
+    try {
+      actual = fn(c.input);
+    } catch (e) {
+      result.failures.push(`${where}: 計算エンジンが input を受け付けません（${(e as Error).message}）。`);
+      return;
+    }
+    if (!valuesAgree(actual, c.shown, c.tolerance)) {
+      result.failures.push(
+        `${where}: 教材の値 ${c.shown} が計算エンジンの結果 ${actual} と合いません（input: ${JSON.stringify(c.input)}）。`,
+      );
+    }
+  });
+}
+
+// ---------------------------------------------------------------- warnings
+
+const URL_RE = /https?:\/\/\S+/g;
+// Two or more capitals, optionally with digits: "BACnet" no, "OID" yes, "IEEE754" yes.
+const ABBR = /(?<![A-Za-z0-9_])(?=(?:[0-9]*[A-Z]){2})[A-Z][A-Z0-9]*(?![A-Za-z0-9_])/g;
+
+export function abbreviationsIn(text: string): Set<string> {
+  return new Set(text.replace(URL_RE, " ").match(ABBR) ?? []);
+}
+
+function checkShape(unit: Unit, seen: Set<string>, warnings: string[]): void {
+  const question =
+    unit.sections.問い
+      .split("\n")
+      .map((l) => l.trim())
+      .find((l) => l !== "") ?? "";
+  const len = [...question].length;
+  if (len > MAX_QUESTION_CHARS) {
+    warnings.push(`問いの1行目が ${len} 字です。${MAX_QUESTION_CHARS} 字以内にしてください。`);
+  }
+
+  if (unit.knobs && unit.knobs.length > 1) {
+    warnings.push(
+      `つまみ（knobs）が ${unit.knobs.length} 個あります。1単元で動かすつまみは1つにしてください。`,
+    );
+  }
+
+  const text = [unit.title, unit.goal, unit.can_do, ...Object.values(unit.sections)].join("\n");
+  const fresh = [...abbreviationsIn(text)].filter((a) => !seen.has(a));
+  if (fresh.length > 1) {
+    warnings.push(
+      `新しい略語が ${fresh.length} 個あります（${fresh.join("・")}）。1単元で新しく出す略語は1つまでにしてください。`,
+    );
+  }
+  for (const a of fresh) seen.add(a);
+
+  const variants = unit.variants ?? [];
+  if (variants.length < 2) {
+    warnings.push(`問いの版（variants）が ${variants.length} 個です。2つ以上用意してください。`);
+  }
+  const holdouts = variants.filter((v) => v.holdout === true).length;
+  if (holdouts === 0) {
+    warnings.push("variants に holdout: true の版がありません。練習に出さない版を1つ決めてください。");
+  } else if (holdouts > 1) {
+    warnings.push(`holdout: true の版が ${holdouts} 個あります。1つだけにしてください。`);
+  }
+}
+
+// ---------------------------------------------------------------- helpers
+
+function rawFrontmatter(source: string): Record<string, unknown> | undefined {
+  const m = FRONTMATTER.exec(source);
+  if (!m) return undefined;
+  try {
+    const data: unknown = parseYaml(m[1] ?? "");
+    return data && typeof data === "object" && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function rawId(source: string): string | undefined {
+  const id = rawFrontmatter(source)?.id;
+  return typeof id === "string" ? id : undefined;
+}
+
+/** Course order: u0, 1-1, 1-2, ... 8-9. Anything else (the hidden sample) goes last. */
+export function unitOrder(id: string | undefined): number {
+  if (id === "u0") return 0;
+  const m = /^([1-8])-([1-9])$/.exec(id ?? "");
+  if (!m) return Number.MAX_SAFE_INTEGER;
+  return Number(m[1]) * 100 + Number(m[2]);
+}
