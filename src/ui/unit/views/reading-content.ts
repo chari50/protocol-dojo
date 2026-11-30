@@ -1,17 +1,19 @@
 import type { SectionTitle } from "../../../content";
+import { parseTermSection, type TermContent } from "./drill/content";
 import { type Choice, parseBlock } from "./wordorder-content";
 
 /**
  * Reads the four sections of a theme-2 unit (content/units/2-*.md) into what the
- * reading views show. Same body convention as 1-1 (see the comment at the top of each
- * unit file), except that 用語 lists the 3 words offered to the glossary picker, with [x]
- * on the term's own word, and has no 名前・定義 fields (the glossary card supplies them).
+ * reading views show. Same body convention as 1-4 (see the comment at the top of each
+ * unit file): 用語 asks a question, lists the 3 words offered to the glossary picker with
+ * [x] on the term's own word, and names it in 「> 名前:」 (shown after the pick). The
+ * definition comes from the glossary card.
  */
 export interface ReadingContent {
   predict: { question: string; options: Choice[]; answer: string };
   touch: { instruction: string };
   check: { question: string; asked: string; statements: Choice[]; fix: string; explain: string };
-  term: { intro: string; choices: [string, string, string]; word: string; canDo: string; tomorrow: string };
+  term: TermContent;
 }
 
 function need<T>(v: T | undefined, what: string): T {
@@ -30,9 +32,6 @@ export function parseReadingContent(sections: Record<SectionTitle, string>): Rea
   const q = parseBlock(sections.問い);
   const t = parseBlock(sections.触る);
   const c = parseBlock(sections.確認);
-  const y = parseBlock(sections.用語);
-  const chips = oneCorrect(y.list, "用語");
-  if (chips.length !== 3) throw new Error("reading: 「用語」の選択肢は3つにしてください");
   return {
     predict: {
       question: need(q.paras[0], "問い"),
@@ -47,12 +46,6 @@ export function parseReadingContent(sections: Record<SectionTitle, string>): Rea
       fix: need(c.fields.正しい指示, "正しい指示"),
       explain: need(c.fields.解説, "解説"),
     },
-    term: {
-      intro: need(y.paras[0], "用語"),
-      choices: chips.map((ch) => ch.text) as [string, string, string],
-      word: chips.find((ch) => ch.correct)?.text ?? "",
-      canDo: need(y.fields.できること, "できること"),
-      tomorrow: need(y.fields.明日の問い, "明日の問い"),
-    },
+    term: parseTermSection(sections.用語),
   };
 }

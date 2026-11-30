@@ -1,7 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CalcFn } from "../engine/index";
-import { abbreviationsIn, checkUnit, checkUnits, findAddresses, isAllowedIpv4, unitOrder } from "./checks";
+import {
+  abbreviationsIn,
+  checkTermSection,
+  checkUnit,
+  checkUnits,
+  findAddresses,
+  isAllowedIpv4,
+  unitOrder,
+} from "./checks";
 
 const FIXTURES = new URL("./__fixtures__/", import.meta.url);
 const calcs: Record<string, CalcFn> = { double: (i) => Number(i.x) * 2 };
@@ -130,5 +138,30 @@ describe("content checks: details", () => {
       .filter((n) => n.endsWith(".md"))
       .map((n) => ({ path: n, source: readFileSync(new URL(n, dir), "utf8") }));
     expect(checkUnits(files).flatMap((r) => r.failures)).toEqual([]);
+  });
+});
+
+describe("content checks: 用語 does not give the answer away", () => {
+  const section = (first: string, name = "> 名前: これをワード順と呼びます。") =>
+    `${first}\n\n- バイト順\n- [x] ワード順\n- 番地\n\n${name}\n\n> できること: 指摘できます。\n`;
+
+  it("accepts a question and a 名前 field", () => {
+    expect(checkTermSection(section("2つのレジスタの並べ方を、何と呼ぶでしょう？"))).toEqual([]);
+  });
+
+  it("fails when the first line names the word", () => {
+    expect(checkTermSection(section("これをワード順と呼びます。")).join()).toMatch(
+      /用語の1行目に答えの「ワード順」が入っています/,
+    );
+  });
+
+  it("fails without a 名前 field", () => {
+    expect(checkTermSection(section("2つのレジスタの並べ方を、何と呼ぶでしょう？", "")).join()).toMatch(
+      /「> 名前:」がありません/,
+    );
+  });
+
+  it("leaves sections without chips alone (u0, the sample)", () => {
+    expect(checkTermSection("このアプリでは、この還気温度を運んでいきます。")).toEqual([]);
   });
 });

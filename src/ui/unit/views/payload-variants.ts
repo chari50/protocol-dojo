@@ -11,8 +11,8 @@ import {
 } from "../../../engine";
 
 /**
- * Versions of 1-3 (差し替え版). Inputs only: the point, the value the controller holds
- * (read through the same word-order path as 1-1), the unit and the time the gateway read
+ * Versions of 1-6 (差し替え版). Inputs only: the point, the value the controller holds
+ * (read through the same word-order path as 1-4), the unit and the time the gateway read
  * it. The shown value and the timestamp text come from src/engine.
  */
 export interface PayloadVariantInput {

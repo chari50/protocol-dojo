@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { firstCourseUnit, units } from "../../content/load";
 import { Icon } from "../parts/Icon";
 import { useEvents, useLog } from "../shell/log-context";
 import { currentEnv, shouldShowAddToHome } from "./add-to-home";
@@ -6,7 +7,7 @@ import { CUES, type CueId, cuePayload, MAX_CUE_CHARS, shouldOfferCue } from "./c
 import "./onboarding.css";
 
 /**
- * The one-tap きっかけ picker. Reused by the after-1-1 dialog, and meant for the
+ * The one-tap きっかけ picker. Reused by the after-first-unit dialog, and meant for the
  * おかえり screen too (choose again). Calls `onChosen` after the event is stored.
  */
 export function CuePicker({ onChosen }: { onChosen: (label: string) => void }) {
@@ -108,13 +109,15 @@ export function AddToHomeGuide() {
 type Phase = "pick" | "chosen" | "guide";
 
 /**
- * Shown on the home once, right after 1-1 is completed for the first time: 「次はいつ・
+ * Shown on the home once, right after the first unit of the course (the first required
+ * unit in course order) is completed for the first time: 「次はいつ・
  * 何のあとに開く？」, then (iPhone Safari only) how to add the site to the home screen.
  */
 export function CueDialog() {
   const log = useLog();
   const events = useEvents();
-  const [open, setOpen] = useState(() => shouldOfferCue(events));
+  const first = firstCourseUnit(units)?.id;
+  const [open, setOpen] = useState(() => shouldOfferCue(events, first));
   const [phase, setPhase] = useState<Phase>("pick");
   const [chosen, setChosen] = useState("");
   const [iosGuide] = useState(() => shouldShowAddToHome(currentEnv()));
@@ -160,7 +163,7 @@ export function CueDialog() {
     >
       {phase === "pick" ? (
         <>
-          <p class="eyebrow">1-1 を終えました</p>
+          <p class="eyebrow">{first} を終えました</p>
           {/* focus the question first, so no option looks pre-selected */}
           <h2 id="cue-h" tabIndex={-1} autofocus>
             次は、いつ開きますか？

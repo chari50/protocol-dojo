@@ -7,7 +7,7 @@ import {
 } from "../../../engine";
 
 /**
- * Versions of 1-2 (差し替え版). Only the inputs are written here; every address string and
+ * Versions of 1-5 (差し替え版). Only the inputs are written here; every address string and
  * the Modbus wire offset come from src/engine/address.ts.
  * SNMP is rarely used for air handlers, so its card points at the UPS of the same
  * building (UPS-MIB, RFC 1628) instead of the AHU.

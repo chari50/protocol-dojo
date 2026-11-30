@@ -18,7 +18,7 @@ export type EventType =
   | "review_answer" // payload: { correct: boolean; sure?: boolean } (more fields below)
   | "quick_done" // payload: {}
   | "trigger_set" // payload: { cue: string; label: string } (see src/ui/onboarding/cue.ts)
-  | "trigger_skipped" // payload: {} — 「あとで決める」 on the cue picker after 1-1
+  | "trigger_skipped" // payload: {} — 「あとで決める」 on the cue picker after the first unit
   | "review_skipped" // payload: {} — the learner skipped おまけ after a unit
   // おかえり and ふりかえり (src/core/progress/reflection.ts)
   | "warmup_answer" // payload: like review_answer — おかえり's warm-up; never moves a schedule, ◐● or a total

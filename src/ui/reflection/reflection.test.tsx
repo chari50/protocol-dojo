@@ -103,12 +103,12 @@ describe("screens", () => {
     });
 
   it("おかえり: no day count, a warm-up that counts for nothing, the きっかけ and 続き", () => {
-    store.append({ type: "unit_started", unit_id: "1-1" });
-    store.append({ type: "check_answer", unit_id: "1-1", payload: { correct: true } });
-    store.append({ type: "unit_completed", unit_id: "1-1" });
+    store.append({ type: "unit_started", unit_id: "1-4" });
+    store.append({ type: "check_answer", unit_id: "1-4", payload: { correct: true } });
+    store.append({ type: "unit_completed", unit_id: "1-4" });
     store.append({ type: "trigger_set", payload: { cue: "commute", label: "通勤電車で" } });
-    store.append({ type: "unit_started", unit_id: "1-2" });
-    store.append({ type: "step_entered", unit_id: "1-2", payload: { step: 2 } });
+    store.append({ type: "unit_started", unit_id: "1-5" });
+    store.append({ type: "step_entered", unit_id: "1-5", payload: { step: 2 } });
     clock += 9 * DAY;
     vi.useFakeTimers({ now: clock, toFake: ["Date"] });
     try {
@@ -118,7 +118,7 @@ describe("screens", () => {
       expect(text).toContain("おかえりなさい");
       expect(text).toContain("通勤電車で");
       expect(text).toContain("さっきの問い");
-      expect(text).toContain("続き：1-2");
+      expect(text).toContain("続き：1-5");
       expect(text).not.toMatch(FORBIDDEN);
       expect(text).not.toMatch(/\{\w+\}/);
 
@@ -142,13 +142,13 @@ describe("screens", () => {
   });
 
   it("AIの回答の点検: the pasted text is never written to the log, and is cleared", () => {
-    store.append({ type: "unit_started", unit_id: "1-1" });
+    store.append({ type: "unit_started", unit_id: "1-4" });
     store.append({
       type: "term_added",
-      unit_id: "1-1",
+      unit_id: "1-4",
       payload: { term_id: "T4-WORDORDER-01", mode: "chip" },
     });
-    store.append({ type: "unit_completed", unit_id: "1-1" });
+    store.append({ type: "unit_completed", unit_id: "1-4" });
     const done = vi.fn();
     mount(<AiCheck onDone={done} />);
     act(() => button(/自分のAIの回答を点検する/).click());
@@ -171,8 +171,8 @@ describe("screens", () => {
   });
 
   it("practice on the prepared answer: tap the wrong ones, then see why", () => {
-    store.append({ type: "unit_started", unit_id: "1-1" });
-    store.append({ type: "unit_completed", unit_id: "1-1" });
+    store.append({ type: "unit_started", unit_id: "1-4" });
+    store.append({ type: "unit_completed", unit_id: "1-4" });
     mount(<AiCheck onDone={() => {}} />);
     act(() => button(/用意した回答で練習する/).click());
     act(() => button(/CDAB の順につなぐと/).click());

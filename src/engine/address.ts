@@ -1,5 +1,5 @@
 /**
- * Point addresses: how each protocol points at one value (unit 1-2).
+ * Point addresses: how each protocol points at one value (unit 1-5).
  *
  * - Modbus: a register number. Documents usually write it 1-based with a table digit in
  *   front (40101 = holding register 101); the request carries the 0-based offset (100).

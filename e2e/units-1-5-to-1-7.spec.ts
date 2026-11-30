@@ -44,13 +44,13 @@ async function term(page: Page, wrongWord: string, word: string) {
   expect(await noHorizontalScroll(page)).toBe(true);
 }
 
-test.describe("units 1-2 to 1-4", () => {
+test.describe("units 1-5 to 1-7", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("goes through 1-2, 1-3 and 1-4 in order from empty storage", async ({ page }) => {
-    await page.goto("./#/u/1-2");
+  test("goes through 1-5, 1-6 and 1-7 in order from empty storage", async ({ page }) => {
+    await page.goto("./#/u/1-5");
 
-    // ---- 1-2: compare the four addresses
+    // ---- 1-5: compare the four addresses
     await predict(page, "番地（番号）");
     await expect(next(page)).toBeDisabled();
     await expect(page.getByTestId("lcd-address")).toHaveText("40101");
@@ -82,8 +82,8 @@ test.describe("units 1-2 to 1-4", () => {
     await term(page, "表示名", "点の住所");
     await page.getByRole("button", { name: "もう1つ" }).click();
 
-    // ---- 1-3: build the payload
-    await expect(page).toHaveURL(/#\/u\/1-3$/);
+    // ---- 1-6: build the payload
+    await expect(page).toHaveURL(/#\/u\/1-6$/);
     await expect(page.getByText("クラウドに「23.5」とだけ届きました。", { exact: false })).toBeVisible();
     await predict(page, "どの点か・単位・いつの値か");
     await expect(page.getByTestId("field-count")).toContainText("1");
@@ -113,8 +113,8 @@ test.describe("units 1-2 to 1-4", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await page.getByRole("button", { name: "もう1つ" }).click();
 
-    // ---- 1-4: three checks before joining the site network (3 minutes)
-    await expect(page).toHaveURL(/#\/u\/1-4$/);
+    // ---- 1-7: three checks before joining the site network (3 minutes)
+    await expect(page).toHaveURL(/#\/u\/1-7$/);
     await predict(page, "設備の管理者に、つなぐ許可をもらう");
     for (let i = 0; i < 3; i++) {
       await expect(next(page)).toBeDisabled();
@@ -133,15 +133,15 @@ test.describe("units 1-2 to 1-4", () => {
     expect(terms).toEqual(["T1-POINTADDR-01", "T1-PAYLOAD-01", "T8-SITE-01"]);
     const done = log.filter((e) => e.type === "unit_completed");
     expect(done.map((e) => [e.unit_id, e.payload.next_preview_unit])).toEqual([
-      ["1-2", "1-3"],
-      ["1-3", "1-4"],
-      ["1-4", "2-1"],
+      ["1-5", "1-6"],
+      ["1-6", "1-7"],
+      ["1-7", "2-1"],
     ]);
     expect(log.filter((e) => e.type === "check_answer" && e.payload.fixed === true)).toHaveLength(3);
   });
 
   test("a reload mid-unit resumes the knob position", async ({ page }) => {
-    await page.goto("./#/u/1-2");
+    await page.goto("./#/u/1-5");
     await predict(page, "番地（番号）");
     await page.getByRole("button", { name: "前のプロトコル" }).click();
     await expect(page.getByTestId("lcd-address")).toHaveText("1.3.6.1.2.1.33.1.2.7.0");
@@ -151,8 +151,8 @@ test.describe("units 1-2 to 1-4", () => {
     await expect(page.locator(".wo-tried-h")).toContainText("2 / 4");
   });
 
-  test("1-4 can step the checks back and the glossary chip is the fly target", async ({ page }) => {
-    await page.goto("./#/u/1-4");
+  test("1-7 can step the checks back and the glossary chip is the fly target", async ({ page }) => {
+    await page.goto("./#/u/1-7");
     await expect(page.locator("[data-glossary-target]")).toBeVisible();
     await expect(page.locator(".unitbar [data-glossary-target]")).toHaveAttribute("href", "#/glossary");
     await predict(page, "わからない");

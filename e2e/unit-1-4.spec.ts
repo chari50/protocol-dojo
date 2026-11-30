@@ -18,11 +18,11 @@ async function predict(page: Page) {
   await expect(page.locator(".step-kicker")).toContainText("2 / 4");
 }
 
-test.describe("unit 1-1", () => {
+test.describe("unit 1-4", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
   test("completes all 4 steps from empty storage and adds the term", async ({ page }) => {
-    await page.goto("./#/u/1-1");
+    await page.goto("./#/u/1-4");
     await expect(page.getByText("1 / 4")).toBeVisible();
     await expect(page.getByText("この5分で学ぶこと")).toBeVisible();
     await expect(page.getByText("採点はしません。外れても大丈夫、そのほうが記憶に残ります")).toBeVisible();
@@ -57,12 +57,16 @@ test.describe("unit 1-1", () => {
     // Term: pick the definition word.
     await expect(page.locator(".step-kicker")).toContainText("4 / 4");
     await expect(page.getByText("クラウドへ送るデータ")).toBeVisible();
-    await expect(page.getByText("これをワード順と呼びます。")).toBeVisible();
+    // A question above the chips; the sentence that names the word waits for the pick.
+    await expect(page.getByText("2つのレジスタの並べ方を、何と呼ぶでしょう？")).toBeVisible();
+    await expect(page.getByText("これをワード順と呼びます。")).toHaveCount(0);
     // TermPicker: a wrong word records nothing; the glossary word adds the term.
     await page.getByRole("button", { name: "番地", exact: true }).click();
     await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
+    await expect(page.getByText("これをワード順と呼びます。")).toHaveCount(0);
     await page.getByRole("button", { name: "ワード順", exact: true }).click();
     await expect(page.getByText("用語集に追加")).toBeVisible();
+    await expect(page.locator(".tp-name")).toHaveText("これをワード順と呼びます。");
     await expect(
       page.getByText("これで、AIが「そのままつなげばよい」と答えたときに、誤りを指摘できます。"),
     ).toBeVisible();
@@ -83,12 +87,12 @@ test.describe("unit 1-1", () => {
     expect(a?.height).toBeCloseTo(b?.height ?? 0, 0);
     await done.click();
     await expect(page).toHaveURL(/#\/$/);
-    const completed = (await events(page)).find((e) => e.type === "unit_completed" && e.unit_id === "1-1");
-    expect(completed?.payload.next_preview_unit).toBe("1-2");
+    const completed = (await events(page)).find((e) => e.type === "unit_completed" && e.unit_id === "1-4");
+    expect(completed?.payload.next_preview_unit).toBe("1-5");
   });
 
   test("「次へ」 on the touch step waits for the right order or all 4 tried", async ({ page }) => {
-    await page.goto("./#/u/1-1");
+    await page.goto("./#/u/1-4");
     await predict(page);
     await expect(page.locator(".wo-tried-h")).toContainText("1 / 4");
     await expect(next(page)).toBeDisabled();
@@ -106,7 +110,7 @@ test.describe("unit 1-1", () => {
   });
 
   test("a reload mid-unit resumes on the same step", async ({ page }) => {
-    await page.goto("./#/u/1-1");
+    await page.goto("./#/u/1-4");
     await predict(page);
     await page.getByRole("button", { name: "次の並べ方" }).click();
     await page.reload();
@@ -119,7 +123,7 @@ test.describe("unit 1-1", () => {
       page.getByText("あなたの予想：16ビットの数字が2つ並んでいる", { exact: false }),
     ).toBeVisible();
     await page.goto("./#/");
-    await page.goto("./#/u/1-1");
+    await page.goto("./#/u/1-4");
     await expect(page.locator(".step-kicker")).toContainText("触る");
   });
 });

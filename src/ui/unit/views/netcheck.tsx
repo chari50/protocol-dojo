@@ -4,7 +4,7 @@ import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { type DrillState, drillState } from "./drill/state";
 import { CHECKS, type CheckKey, NETCHECK_VARIANTS, type NetcheckVariant } from "./netcheck-variants";
 
-/** Unit 1-4 「現場ネットに繋ぐ前の3点」: one knob ticks the three checks in order. */
+/** Unit 1-7 「現場ネットに繋ぐ前の3点」: one knob ticks the three checks in order. */
 
 type P = DrillProps<NetcheckVariant>;
 

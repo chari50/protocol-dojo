@@ -11,7 +11,7 @@ import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { type DrillState, drillState } from "./drill/state";
 import { ADD_ORDER, fieldsFor, PAYLOAD_VARIANTS, type PayloadVariant } from "./payload-variants";
 
-/** Unit 1-3 「1点をクラウドまで通す」: one knob adds or removes payload fields. */
+/** Unit 1-6 「1点をクラウドまで通す」: one knob adds or removes payload fields. */
 
 type P = DrillProps<PayloadVariant>;
 
@@ -204,7 +204,7 @@ function ExportGuide() {
 defineDrill<PayloadVariant>({
   sim: "payload",
   variants: PAYLOAD_VARIANTS,
-  nextPreviewUnit: "1-4",
+  nextPreviewUnit: "1-7",
   vars: (v) => ({
     point: v.point,
     point_id: v.pointId,

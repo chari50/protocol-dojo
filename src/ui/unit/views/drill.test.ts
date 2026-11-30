@@ -27,9 +27,9 @@ function store() {
 }
 
 const UNITS = [
-  { id: "1-2", sim: "address", variants: ADDRESS_VARIANTS },
-  { id: "1-3", sim: "payload", variants: PAYLOAD_VARIANTS },
-  { id: "1-4", sim: "netcheck", variants: NETCHECK_VARIANTS },
+  { id: "1-5", sim: "address", variants: ADDRESS_VARIANTS },
+  { id: "1-6", sim: "payload", variants: PAYLOAD_VARIANTS },
+  { id: "1-7", sim: "netcheck", variants: NETCHECK_VARIANTS },
 ] as const;
 
 describe.each(UNITS)("unit $id content", ({ id, sim, variants }) => {
@@ -42,6 +42,9 @@ describe.each(UNITS)("unit $id content", ({ id, sim, variants }) => {
     expect(term).toBeDefined();
     expect(c.term.choices).toHaveLength(3);
     expect(c.term.word).toBe(term?.word.ja);
+    expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
+    expect(c.term.question).not.toContain(c.term.word);
+    expect(c.term.name).toMatch(new RegExp(`^.*${c.term.word}.*と呼びます。$`));
     expect(c.term.canDo).toContain("指摘できます");
   });
 
@@ -97,7 +100,7 @@ const VARS = {
 };
 
 describe("versions are computed by the engine", () => {
-  it("1-2 addresses", () => {
+  it("1-5 addresses", () => {
     const a = ADDRESS_VARIANTS[0];
     expect(a?.wire).toBe(100);
     expect(a?.object).toBe("analog-input,3");
@@ -107,7 +110,7 @@ describe("versions are computed by the engine", () => {
     expect(ADDRESS_VARIANTS[2]?.nodeId).toBe("ns=4;i=6012");
     for (const v of ADDRESS_VARIANTS) expect(Object.keys(v.addresses)).toEqual([...PROTOCOLS]);
   });
-  it("1-3 payloads", () => {
+  it("1-6 payloads", () => {
     const a = PAYLOAD_VARIANTS[0];
     expect(a?.shown).toBe("23.5");
     expect(a?.ts).toBe("2026-11-30T13:05:00+09:00");
@@ -116,7 +119,7 @@ describe("versions are computed by the engine", () => {
     expect(fieldsFor(4)).toEqual(["value", "point_id", "unit", "ts"]);
     expect(fieldsFor(9)).toHaveLength(4);
   });
-  it("1-4 networks", () => {
+  it("1-7 networks", () => {
     expect(NETCHECK_VARIANTS.map((v) => [v.broadcast, v.hosts])).toEqual([
       ["192.0.2.255", 254],
       ["198.51.100.127", 126],
@@ -127,7 +130,7 @@ describe("versions are computed by the engine", () => {
 });
 
 describe("drill state", () => {
-  const u = "1-2";
+  const u = "1-5";
   it("starts fresh per attempt and rotates learning versions, never the holdout", () => {
     expect(variantForAttempt(ADDRESS_VARIANTS, 0).id).toBe("1-2-a");
     expect(variantForAttempt(ADDRESS_VARIANTS, 3).id).toBe("1-2-c");

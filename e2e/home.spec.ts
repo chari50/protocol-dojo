@@ -86,7 +86,7 @@ test.describe("home at 320px", () => {
     // おかえり comes first (#12), then the home; neither shows a day count.
     await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
     expect(await page.evaluate(() => document.body.innerText)).not.toMatch(FORBIDDEN);
-    await page.getByRole("link", { name: /次：1-1/ }).click();
+    await page.getByRole("link", { name: /次：/ }).click();
     await page.goto("./#/");
     await expect(page.locator(".bld .vh")).toBeAttached();
     const text = await page.evaluate(() => document.body.innerText);
@@ -118,4 +118,41 @@ test.describe("reduced motion", () => {
     expect(names.length).toBeGreaterThan(0);
     for (const n of names) expect(n).toBe("none");
   });
+});
+
+test("a log from before the renumbering continues under the new numbers", async ({ page }) => {
+  // Stored by v0.1: old 1-1 (now 1-4) completed, old 1-2 (now 1-5) left at step 2.
+  await page.addInitScript(() => {
+    if (localStorage.getItem("pd.log.v1")) return;
+    const rows: [string, string, Record<string, unknown>][] = [
+      ["unit_started", "u0", {}],
+      ["unit_completed", "u0", {}],
+      ["unit_started", "1-1", {}],
+      ["unit_completed", "1-1", { next_preview_unit: "1-2" }],
+      ["unit_started", "1-2", {}],
+      ["step_entered", "1-2", { step: 2 }],
+    ];
+    const now = Date.now();
+    const log = rows.map(([type, unit_id, payload], i) => ({
+      schema_v: 1,
+      event_id: `v01-${i}`,
+      device_id: "v01",
+      seq: i + 1,
+      unit_id,
+      item_id: null,
+      variant_id: null,
+      // v0.1 wrote 1 on some events and nothing on others
+      content_ver: i % 2 ? 1 : null,
+      type,
+      payload,
+      device_ts: new Date(now - (rows.length - i) * 1000).toISOString(),
+      tz: "Asia/Tokyo",
+    }));
+    localStorage.setItem("pd.log.v1", JSON.stringify(log));
+  });
+  await page.goto("./");
+  await expect(page.locator(".home-dock .primary")).toContainText("続き：1-5");
+  // nothing was rewritten in storage
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("pd.log.v1") ?? "[]"));
+  expect(stored.map((e: { unit_id: string }) => e.unit_id)).toContain("1-1");
 });

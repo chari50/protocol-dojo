@@ -13,7 +13,8 @@ export function makeEvents(
     unit_id: e.unit_id ?? null,
     item_id: null,
     variant_id: null,
-    content_ver: e.unit_id ? 1 : null,
+    // 2: theme-1 ids are in the current numbering (older events are read as 1-1 → 1-4 and so on)
+    content_ver: e.unit_id ? 2 : null,
     type: e.type,
     payload: e.payload ?? {},
     // Just now, one second apart: the home treats a long gap differently (おかえり).
@@ -33,11 +34,11 @@ export const atStep = (unitId: string, step: number) =>
     })),
   ]);
 
-/** Two glossary terms learned (1-1's term and one more). */
+/** Two glossary terms learned (the word-order term and one more). */
 export const someTerms = () =>
   makeEvents([
-    { type: "term_added", unit_id: "1-1", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } },
-    { type: "term_added", unit_id: "1-1", payload: { term_id: "T2-COV-01", mode: "chip" } },
+    { type: "term_added", unit_id: "1-4", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } },
+    { type: "term_added", unit_id: "2-2", payload: { term_id: "T2-COV-01", mode: "chip" } },
   ]);
 
 /** U0 done: the home shows instead of U0. */
@@ -46,12 +47,12 @@ export const U0_DONE = [
   { type: "unit_completed" as const, unit_id: "u0" },
 ];
 
-/** U0 and 1-1 just completed: the home offers the きっかけ dialog. */
-export const after11 = () =>
+/** U0 and the first unit of the course just completed: the home offers the きっかけ dialog. */
+export const afterFirst = (firstUnitId: string) =>
   makeEvents([
     ...U0_DONE,
-    { type: "unit_started", unit_id: "1-1" },
-    { type: "unit_completed", unit_id: "1-1" },
+    { type: "unit_started", unit_id: firstUnitId },
+    { type: "unit_completed", unit_id: firstUnitId },
   ]);
 
 /** iPhone Safari (not from the home screen): the dialog adds the 「ホーム画面に追加」 guide. */

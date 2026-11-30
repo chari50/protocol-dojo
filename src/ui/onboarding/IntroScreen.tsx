@@ -1,4 +1,4 @@
-import { findUnit } from "../../content/load";
+import { findUnit, firstCourseUnit, units } from "../../content/load";
 import { currentStep, isInProgress } from "../../core/progress/unit-step";
 import { AhuCutaway } from "../parts/ahu";
 import { BuildingAir } from "../parts/building";
@@ -9,11 +9,11 @@ import { introContent } from "./intro-content";
 import "./onboarding.css";
 
 export const INTRO_UNIT = "u0";
-export const FIRST_UNIT = "1-1";
 
 /**
  * U0 (about 1 minute), shown when the app opens with an empty log. Two pages, buttons
- * only: the building (空調機・還気), then AHU-1 and its return-air temperature, then 1-1.
+ * only: the building (空調機・還気), then AHU-1 and its return-air temperature, then the
+ * first required unit in course order.
  * Nothing is written until the learner presses a button, so just opening the app
  * (or arriving to import a link) leaves the log empty.
  */
@@ -21,7 +21,7 @@ export function IntroScreen() {
   const log = useLog();
   const events = useEvents();
   const u0 = findUnit(INTRO_UNIT);
-  const first = findUnit(FIRST_UNIT);
+  const first = firstCourseUnit(units);
   if (!u0) return null;
   const c = introContent(u0);
   const page = isInProgress(events, u0.id) && currentStep(events, u0.id) >= 2 ? 2 : 1;
@@ -36,7 +36,7 @@ export function IntroScreen() {
     if (!isInProgress(log.all(), u0.id))
       log.append({ type: "unit_started", unit_id: u0.id, content_ver: u0.content_ver });
     log.append({ type: "unit_completed", unit_id: u0.id, content_ver: u0.content_ver });
-    location.hash = href.unit(FIRST_UNIT);
+    location.hash = first ? href.unit(first.id) : href.home();
   };
 
   const unitTerm = c.terms[0];

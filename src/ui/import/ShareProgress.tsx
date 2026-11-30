@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { encodeEvents, encodeFile } from "../../core/log/import";
 import { Icon } from "../parts/Icon";
-import { useEvents } from "../shell/log-context";
+import { useEvents, useLog } from "../shell/log-context";
 import { href } from "../shell/router";
 import "./import.css";
 
@@ -41,7 +41,10 @@ async function copy(text: string): Promise<boolean> {
  * the system share sheet or the clipboard. Nothing is sent by this app; the person carries the link.
  */
 export function ShareProgress() {
-  const events = useEvents();
+  const log = useLog();
+  useEvents(); // re-render when the log changes
+  // Send the events exactly as stored: the other device reads old unit numbers itself.
+  const events = log.raw();
   const [status, setStatus] = useState<Status>({ k: "idle" });
 
   // Release the download URL when it is replaced or the card goes away.

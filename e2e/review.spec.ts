@@ -25,7 +25,7 @@ async function seed(page: Page, rows: [string, string | null, number, Record<str
       unit_id,
       item_id: null,
       variant_id: null,
-      content_ver: 1,
+      content_ver: 2,
       type,
       payload: payload ?? {},
       device_ts: new Date(now - daysAgo * 86_400_000 - (rows.length - i) * 1000).toISOString(),
@@ -35,12 +35,12 @@ async function seed(page: Page, rows: [string, string | null, number, Record<str
   }, rows);
 }
 
-/** 1-1 finished `daysAgo` days ago (so its first review is due today when daysAgo >= 1). */
+/** 1-4 finished `daysAgo` days ago (so its first review is due today when daysAgo >= 1). */
 const learned11 = (daysAgo: number): [string, string | null, number, Record<string, unknown>?][] => [
-  ["unit_started", "1-1", daysAgo],
-  ["check_answer", "1-1", daysAgo, { correct: true, fixed: true }],
-  ["term_added", "1-1", daysAgo, { term_id: "T4-WORDORDER-01", mode: "chip" }],
-  ["unit_completed", "1-1", daysAgo],
+  ["unit_started", "1-4", daysAgo],
+  ["check_answer", "1-4", daysAgo, { correct: true, fixed: true }],
+  ["term_added", "1-4", daysAgo, { term_id: "T4-WORDORDER-01", mode: "chip" }],
+  ["unit_completed", "1-4", daysAgo],
   ["trigger_skipped", null, daysAgo],
 ];
 
@@ -125,7 +125,7 @@ test.describe("30秒だけ", () => {
 test.describe("おまけ after a unit", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  // 1-1 was learned 3 days ago (due), and a unit was just finished today.
+  // 1-4 was learned 3 days ago (due), and a unit was just finished today.
   const rows = () => [
     ...learned11(3),
     ["unit_started", "sample", 0] as [string, string, number],

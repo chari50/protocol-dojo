@@ -23,14 +23,16 @@ afterEach(() => {
   root.remove();
 });
 
+const NAME = "これをワード順と呼びます。";
 const mount = (allowTyping = false) =>
   act(() => {
     render(
       <LogProvider store={store}>
         <TermPicker
           termId="T4-WORDORDER-01"
-          unitId="1-1"
+          unitId="1-4"
           choices={["バイト順", "ワード順", "番地"]}
+          name={NAME}
           allowTyping={allowTyping}
         />
       </LogProvider>,
@@ -54,9 +56,20 @@ describe("TermPicker", () => {
     const added = store.all().filter((e) => e.type === "term_added");
     expect(added).toHaveLength(2);
     expect(added[1]?.payload).toEqual({ term_id: "T4-WORDORDER-01", mode: "chip" });
-    expect(added[1]?.unit_id).toBe("1-1");
-    expect(live()).toBe("用語集に1語追加。全部で 2 語");
+    expect(added[1]?.unit_id).toBe("1-4");
+    expect(live()).toBe(`${NAME} 用語集に1語追加。全部で 2 語`);
     expect(root.textContent).toContain("用語集に追加");
+  });
+
+  it("does not render the name sentence before a pick, nor after a wrong one", () => {
+    mount();
+    expect(root.textContent).not.toContain(NAME);
+    expect(root.querySelector(".tp-name")).toBeNull();
+    act(() => button("番地").click());
+    expect(root.textContent).toContain("ちがいます");
+    expect(root.textContent).not.toContain(NAME);
+    act(() => button("ワード順").click());
+    expect(root.querySelector(".tp-name")?.textContent).toBe(NAME);
   });
 
   it("accepts the typed word (full-width / English too) as mode typed", () => {
@@ -70,7 +83,7 @@ describe("TermPicker", () => {
     act(() => (root.querySelector("form") as HTMLFormElement).requestSubmit());
     const added = store.all().filter((e) => e.type === "term_added");
     expect(added.map((e) => e.payload.mode)).toEqual(["typed"]);
-    expect(live()).toBe("用語集に1語追加。全部で 1 語");
+    expect(live()).toBe(`${NAME} 用語集に1語追加。全部で 1 語`);
   });
 
   it("hides typing on coarse pointers and shows the added state for a learned term", () => {
@@ -79,5 +92,6 @@ describe("TermPicker", () => {
     expect(button("キーボードで入力する")).toBeUndefined();
     expect(root.querySelectorAll(".tp-chips button")).toHaveLength(0);
     expect(root.textContent).toContain("用語集に追加");
+    expect(root.textContent).toContain(NAME);
   });
 });

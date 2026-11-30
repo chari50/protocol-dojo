@@ -48,7 +48,7 @@ export const SAMPLE_POLL_SEEN = polling(SAMPLE_POLL).peakSeen;
 export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-netcheck",
-    unit: "1-4",
+    unit: "1-7",
     text: "まず、現場のネット全体に問い合わせを送って、つながっている機器を探します。",
     wrong: true,
     why: "許可を取る前に全体へ問い合わせると、現場の機器や回線に負担をかけることがあります。",
@@ -56,14 +56,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   },
   {
     id: "s-address",
-    unit: "1-2",
+    unit: "1-5",
     text: `Modbus の資料にある保持レジスタ ${DOC} は、通信ではアドレス ${WIRE} として要求します。`,
     wrong: false,
     why: `資料の番号は1から数え、通信では0から数えるので、${DOC} は ${WIRE} になります。`,
   },
   {
     id: "s-nodeid",
-    unit: "1-2",
+    unit: "1-5",
     text: "OPC UA のサーバーからは、画面に出ている表示名を指定すれば値を読めます。",
     wrong: true,
     why: "表示名は人が読むための名前で、同じ名前が何か所にもあることがあります。",
@@ -71,7 +71,7 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   },
   {
     id: "s-wordorder",
-    unit: "1-1",
+    unit: "1-4",
     text: `届いた2つのレジスタ ${REGS_TEXT} は、CDAB の順につなぐと ${TEMP}℃ になります。`,
     wrong: true,
     why: `CDAB の順では ${CDAB}℃ になります。${ABCD}℃ になるのは ABCD の順です。`,
@@ -103,7 +103,7 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   },
   {
     id: "s-payload",
-    unit: "1-3",
+    unit: "1-6",
     text: `クラウドへは {"value": ${TEMP}} だけ送れば足ります。`,
     wrong: true,
     why: `値だけでは、${ONLY_VALUE_MISSING} が分かりません。`,

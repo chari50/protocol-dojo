@@ -1,5 +1,5 @@
 /**
- * The smallest record sent to the cloud for one value (unit 1-3):
+ * The smallest record sent to the cloud for one value (unit 1-6):
  * { point_id, value, unit, ts }. `ts` is when the gateway read the value, written as
  * ISO 8601 / RFC 3339 with the local offset (never the time the cloud received it).
  */

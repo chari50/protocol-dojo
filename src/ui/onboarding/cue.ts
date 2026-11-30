@@ -2,7 +2,8 @@ import type { LearnerEvent } from "../../core/log";
 import type { IconName } from "../parts/Icon";
 
 /**
- * きっかけ（次はいつ・何のあとに開くか）. Chosen once after 1-1 and stored as a
+ * きっかけ（次はいつ・何のあとに開くか）. Chosen once after the first unit of the course
+ * (the first required unit in course order, see firstCourseUnit) and stored as a
  * `trigger_set` event { cue, label }, so a later screen (おかえり) can show it and
  * offer to choose again. 「あとで決める」 is stored as `trigger_skipped`.
  */
@@ -15,8 +16,6 @@ export const CUES = [
 
 export type CueId = (typeof CUES)[number]["id"] | "custom";
 
-/** The unit after which the cue picker is offered. */
-export const CUE_AFTER_UNIT = "1-1";
 /** A typed cue is cut to this many characters. */
 export const MAX_CUE_CHARS = 40;
 
@@ -55,12 +54,16 @@ export function latestCue(events: readonly LearnerEvent[]): Cue | null {
   return found;
 }
 
-/** True once, after 1-1 is completed: until a cue is chosen or 「あとで決める」 is pressed. */
-export function shouldOfferCue(events: readonly LearnerEvent[]): boolean {
+/**
+ * True once, after `afterUnit` (the first unit of the course) is completed: until a cue
+ * is chosen or 「あとで決める」 is pressed. Never true while there is no such unit.
+ */
+export function shouldOfferCue(events: readonly LearnerEvent[], afterUnit: string | undefined): boolean {
+  if (!afterUnit) return false;
   let done = false;
   for (const e of events) {
     if (e.type === "trigger_set" || e.type === "trigger_skipped") return false;
-    if (e.type === "unit_completed" && e.unit_id === CUE_AFTER_UNIT) done = true;
+    if (e.type === "unit_completed" && e.unit_id === afterUnit) done = true;
   }
   return done;
 }

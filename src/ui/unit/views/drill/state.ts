@@ -2,7 +2,7 @@ import { learnedTermIds } from "../../../../core/glossary";
 import type { LearnerEvent } from "../../../../core/log";
 
 /**
- * State shared by every drill unit (1-2, 1-3, 1-4), computed from the learner log each
+ * State shared by every drill unit (1-5, 1-6, 1-7), computed from the learner log each
  * render (nothing else is stored). Only events since the unit was last started count, so
  * a second attempt starts fresh with the next version. Payloads are read defensively:
  * an imported log may hold anything.

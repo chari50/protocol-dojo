@@ -12,8 +12,8 @@ import { reviewQuestion } from "./questions";
 import { ReviewCard } from "./ReviewCard";
 
 const item = (extra: Partial<ReviewItem> = {}): ReviewItem => ({
-  unit_id: "1-1",
-  item_unit: "1-1",
+  unit_id: "1-4",
+  item_unit: "1-4",
   q: "1-1-q1",
   variant_id: "1-1-h",
   axis: "wordorder",
@@ -25,8 +25,8 @@ const item = (extra: Partial<ReviewItem> = {}): ReviewItem => ({
 });
 
 describe("review questions from content", () => {
-  it("1-1 declares the same versions in frontmatter as the view computes", () => {
-    const u = findUnit("1-1");
+  it("1-4 declares the same versions in frontmatter as the view computes", () => {
+    const u = findUnit("1-4");
     expect(u?.variants?.map((v) => v.id)).toEqual(VARIANT_INPUTS.map((v) => v.id));
     expect(u?.variants?.filter((v) => v.holdout).map((v) => v.id)).toEqual(
       VARIANT_INPUTS.filter((v) => v.holdout).map((v) => v.id),
@@ -115,7 +115,7 @@ describe("ReviewCard", () => {
     const [e] = store.all();
     expect(e).toMatchObject({
       type: "review_answer",
-      unit_id: "1-1",
+      unit_id: "1-4",
       item_id: "1-1-q1",
       variant_id: "1-1-h",
     });

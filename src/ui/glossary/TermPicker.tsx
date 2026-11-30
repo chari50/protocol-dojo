@@ -14,6 +14,11 @@ import "./glossary.css";
  * and announces 「用語集に1語追加。全部で N 語」 (aria-live polite).
  * If the term is already in the glossary it shows the added state and records nothing.
  *
+ * The unit's 用語 step asks a question above the picker (「…を、何と呼ぶでしょう？」) and
+ * passes the sentence that names the word as `name` (「これをワード順と呼びます。」). That
+ * sentence gives the answer away, so it is shown only once the right word is picked
+ * (or was learned before), never while the chips are offered.
+ *
  * Must be rendered inside <LogProvider>.
  */
 export interface TermPickerProps {
@@ -26,6 +31,11 @@ export interface TermPickerProps {
   choices: readonly [string, string, string];
   /** Unit that adds the term; stored as the event's unit_id. */
   unitId?: string;
+  /**
+   * The sentence that names the word, e.g. 「これをワード順と呼びます。」 (the unit's
+   * 「> 名前:」 field). Shown and announced only after the right word is picked.
+   */
+  name?: string;
   /** Called once after the term_added event is recorded. `total` = learned terms now. */
   onAdded?: (info: { termId: string; mode: "chip" | "typed"; total: number }) => void;
   /**
@@ -70,7 +80,7 @@ function flyCard(card: HTMLElement, selector: string) {
   anim.oncancel = () => ghost.remove();
 }
 
-export function TermPicker({ termId, choices, unitId, onAdded, flyTo, allowTyping }: TermPickerProps) {
+export function TermPicker({ termId, choices, unitId, name, onAdded, flyTo, allowTyping }: TermPickerProps) {
   const log = useLog();
   const entry = findTerm(termId);
   const [done, setDone] = useState(() => learnedTermIds(log.all()).includes(termId));
@@ -97,7 +107,7 @@ export function TermPicker({ termId, choices, unitId, onAdded, flyTo, allowTypin
     const total = learnedTermIds(log.all()).length;
     setDone(true);
     setWrong(null);
-    setAnnounce(`用語集に1語追加。全部で ${total} 語`);
+    setAnnounce(`${name ? `${name} ` : ""}用語集に1語追加。全部で ${total} 語`);
     if (cardRef.current) flyCard(cardRef.current, flyTo ?? "[data-glossary-target]");
     onAdded?.({ termId, mode, total });
   };
@@ -122,6 +132,7 @@ export function TermPicker({ termId, choices, unitId, onAdded, flyTo, allowTypin
               <Icon name="check" />
               用語集に追加
             </span>
+            {name && <p class="tp-name">{name}</p>}
             <p class="tp-word">
               <b>{entry.word.ja}</b> <span lang="en">{entry.word.en}</span>
             </p>

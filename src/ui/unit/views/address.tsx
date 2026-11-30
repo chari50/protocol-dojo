@@ -13,7 +13,7 @@ import {
 import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { type DrillState, drillState } from "./drill/state";
 
-/** Unit 1-2 「番地で呼ぶか名前で呼ぶか」: one knob switches which protocol's address is shown. */
+/** Unit 1-5 「番地で呼ぶか名前で呼ぶか」: one knob switches which protocol's address is shown. */
 
 type P = DrillProps<AddressVariant>;
 
@@ -177,7 +177,7 @@ function Touch({ s }: P) {
 defineDrill<AddressVariant>({
   sim: "address",
   variants: ADDRESS_VARIANTS,
-  nextPreviewUnit: "1-3",
+  nextPreviewUnit: "1-6",
   vars: (v) => ({
     point: v.point,
     point_id: v.pointId,

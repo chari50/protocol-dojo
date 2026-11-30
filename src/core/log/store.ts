@@ -1,3 +1,4 @@
+import { readLegacy, stampContentVer } from "./legacy";
 import { type LearnerEvent, type NewEvent, SCHEMA_V } from "./types";
 
 /** The subset of the Web Storage API the store needs (lets tests pass a Map-backed fake). */
@@ -8,8 +9,14 @@ export interface KeyValueStorage {
 
 export interface LogStore {
   append(event: NewEvent): LearnerEvent;
-  /** All events, in a stable order: device_ts, then device_id, then seq. */
+  /**
+   * All events, in a stable order: device_ts, then device_id, then seq, as the app
+   * reads them now (events from before the theme-1 renumbering carry the new unit ids;
+   * see ./legacy.ts). The same array is returned until the log changes.
+   */
   all(): readonly LearnerEvent[];
+  /** All events exactly as stored (for sending the log to another device). */
+  raw(): readonly LearnerEvent[];
   /** Union by event_id. Returns the ids that were new, so an import can be undone. */
   merge(events: readonly LearnerEvent[]): { added: string[] };
   /** Remove events by id (only used to undo an import). */
@@ -123,6 +130,8 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
   const ownMaxSeq = () => events.reduce((m, e) => (e.device_id === deviceId ? Math.max(m, e.seq) : m), 0);
   let seq = ownMaxSeq();
   let persistAsked = false;
+  // What all() hands out: `events` read through readLegacy, rebuilt after any change.
+  let view: readonly LearnerEvent[] | null = null;
 
   /** Pull in whatever other tabs stored. Returns true if anything changed. */
   const reconcile = (): boolean => {
@@ -143,6 +152,7 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
     if (changed) {
       events.sort(compare);
       seq = Math.max(seq, ownMaxSeq());
+      view = null;
     }
     return changed;
   };
@@ -153,6 +163,7 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
 
   const save = () => {
     reconcile();
+    view = null;
     write(LOG_KEY, JSON.stringify(events));
     if (removed.size) write(REMOVED_KEY, JSON.stringify([...removed]));
     if (!persistAsked) {
@@ -188,7 +199,7 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
         unit_id: e.unit_id ?? null,
         item_id: e.item_id ?? null,
         variant_id: e.variant_id ?? null,
-        content_ver: e.content_ver ?? null,
+        content_ver: stampContentVer(e),
         type: e.type,
         payload: e.payload ?? {},
         device_ts: isoWithOffset(now()),
@@ -201,6 +212,10 @@ export function createLogStore(opts: StoreOptions = {}): LogStore {
       return full;
     },
     all() {
+      view ??= events.map(readLegacy);
+      return view;
+    },
+    raw() {
       return events;
     },
     merge(incoming) {

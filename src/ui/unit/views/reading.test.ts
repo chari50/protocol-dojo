@@ -59,6 +59,9 @@ describe.each(UNITS)("$id content", ({ id, sim, term, variants }) => {
     const entry = findTerm(term);
     expect(entry).toBeDefined();
     expect(c.term.word).toBe(entry?.word.ja);
+    expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
+    expect(c.term.question).not.toContain(c.term.word);
+    expect(c.term.name).toMatch(new RegExp(`^.*${c.term.word}.*と呼びます。$`));
     expect(new Set(c.term.choices).size).toBe(3);
   });
 
