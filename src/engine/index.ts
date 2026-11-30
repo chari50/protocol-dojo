@@ -29,7 +29,7 @@ export {
   toggleBit,
   toHexBytes,
 } from "./bits";
-export { ipv4Broadcast, ipv4HostCount, ipv4Network } from "./broadcast";
+export { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {
   type CovCase,
@@ -64,6 +64,14 @@ export {
   readTimes,
 } from "./polling";
 export { mulberry32 } from "./rng";
+export {
+  applyScale,
+  fitsRegister,
+  float32Registers,
+  REGISTER_BITS,
+  rawForScale,
+  registerRange,
+} from "./scale";
 export {
   getsPerHour,
   getTimes,

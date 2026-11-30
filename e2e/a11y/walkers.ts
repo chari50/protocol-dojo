@@ -89,6 +89,52 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- 入門 units 1-4 to 1-6
+  register: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // ＋ until the first task (the value at ×0.1) is done, then ×1, then float32.
+      const count = page.getByTestId("task-count");
+      for (let i = 0; i < 40 && !(await count.textContent())?.startsWith("1"); i++)
+        await page.getByRole("button", { name: "レジスタの整数を1増やす" }).click();
+      await expect(count).toContainText("1 / 3");
+      await page.locator(".rg-form").nth(0).click();
+      await page.locator(".rg-form").nth(2).click();
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  subnet: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      for (const n of [0, 1]) {
+        await page.locator(".sn-prefix .rg-form").nth(n).click();
+        await page.locator(".sn-send").click();
+      }
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  roles: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // Try the choices in turn until every card is sorted.
+      for (let guard = 0; guard < 40 && (await page.locator(".pr-done").count()) === 0; guard++) {
+        const ask = await page.getByTestId("ro-card").textContent();
+        const picks = page.locator(".pr-pick");
+        for (let i = 0; i < (await picks.count()); i++) {
+          await picks.nth(i).click();
+          if ((await page.locator(".pr-done").count()) > 0) break;
+          if ((await page.getByTestId("ro-card").textContent()) !== ask) break;
+        }
+      }
+      await expect(page.locator(".pr-done")).toBeVisible();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
 };
 
 async function predictFirst(page: Page) {

@@ -40,6 +40,18 @@ export function ipv4HostCount(cidr: string): number {
   return 2 ** (32 - prefix) - 2;
 }
 
+/**
+ * Whether a broadcast sent on `cidr` reaches the host `ip` (unit 1-5): the host must be on
+ * the same network, i.e. "ip/prefix" has the same network as `cidr`. The network and
+ * broadcast addresses themselves are not hosts.
+ */
+export function ipv4Reaches(cidr: string, ip: string): boolean {
+  const { base, prefix } = parseCidr(cidr);
+  const n = parseIpv4(ip);
+  const size = 2 ** (32 - prefix);
+  return n > base && n < base + size - 1;
+}
+
 /** The network written in canonical form: "192.0.2.77/24" → "192.0.2.0/24". */
 export function ipv4Network(cidr: string): string {
   const { base, prefix } = parseCidr(cidr);

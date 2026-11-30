@@ -1,0 +1,15 @@
+{
+  "id": "T1-REGISTER-01",
+  "version": 1,
+  "theme": 1,
+  "word": {
+    "ja": "レジスタ",
+    "en": "register",
+    "spec_id": "Input Registers・Holding Registers（16-bit word）"
+  },
+  "definition": "Modbus の機器が値を入れておく 16ビットの入れ物。1つに入るのは 0〜65535 の整数で、小数はそのままでは入らない。",
+  "field_example": "23.5℃ は、整数の 235 を入れて倍率 ×0.1 で読むか、レジスタを2つ使う float32 で運ぶ。どちらの形か・倍率はいくつかは、機器のレジスタ表に書かれている。",
+  "ai_mistake": "float32（2レジスタ）の点を1つ目のレジスタだけで読んだり、倍率 ×0.1 の点を倍率なしで読んだりして、レジスタ表の型と倍率を確かめずに設定を書く。",
+  "ai_rule": "Modbus の点を読む設定を書くときは、レジスタ表の型（何レジスタ使うか）と倍率を点ごとに確かめて書くこと。資料に型や倍率がなければ推測せず質問すること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.3（Input/Holding Registers は 16-bit word）"
+}
