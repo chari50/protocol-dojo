@@ -20,12 +20,17 @@ const UNITS = [SAMPLE, unit("1-1", 1), unit("1-2", 1)];
 const NOW = new Date("2026-11-30T12:00:00+09:00");
 
 let n = 0;
-const ev = (type: LearnerEvent["type"], ts: string, payload: Record<string, unknown> = {}): LearnerEvent => ({
+const ev = (
+  type: LearnerEvent["type"],
+  ts: string,
+  payload: Record<string, unknown> = {},
+  unit_id: string | null = null,
+): LearnerEvent => ({
   schema_v: SCHEMA_V,
   event_id: `e${++n}`,
   device_id: "d",
   seq: n,
-  unit_id: null,
+  unit_id,
   item_id: null,
   variant_id: null,
   content_ver: null,
@@ -52,11 +57,16 @@ describe("HomeView", () => {
     expect(text).toContain("到達の目安：1-1 でできること");
     expect(text).toContain("この数字は増えるだけで、減ることはありません。");
     expect(el.querySelector(".bld .vh")?.textContent).toBe("5区間中0区間開通。いまは全体像");
-    expect(el.querySelector(".primary")?.textContent).toContain("続き：1-1");
+    expect(el.querySelector(".primary")?.textContent).toContain("次：1-1");
     expect(el.querySelector(".primary")?.getAttribute("href")).toBe("#/u/1-1");
     expect(text).toContain("8つのテーマ");
     expect(text).toContain("残り5テーマを見る");
     expect(text).not.toMatch(FORBIDDEN);
+  });
+
+  it("says 続き only for a unit that was started and not finished", () => {
+    const el = mount(UNITS, [ev("unit_started", "2026-11-30T09:00:00+09:00", {}, "1-1")]);
+    expect(el.querySelector(".primary")?.textContent).toContain("続き：1-1");
   });
 
   it("counts totals from events", () => {
@@ -72,7 +82,7 @@ describe("HomeView", () => {
     const el = mount(UNITS, [ev("quick_done", "2026-11-01T09:00:00+09:00")]);
     expect(el.textContent).not.toMatch(FORBIDDEN);
     expect(el.textContent).not.toMatch(/\d+日/);
-    expect(el.querySelector(".primary")?.textContent).toContain("続き：1-1");
+    expect(el.querySelector(".primary")?.textContent).toContain("次：1-1");
   });
 
   it("shows a friendly empty state when only the hidden sample exists", () => {

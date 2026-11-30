@@ -228,7 +228,9 @@ export function HomeView({ units, events, now, extra }: Props) {
             {unit ? (
               <a class="primary" href={href.unit(unit.id)}>
                 <span class="txt">
-                  <span class="k">続き：{unit.id}</span>
+                  <span class="k">
+                    {inner.kind === "resume" ? "続き" : "次"}：{unit.id}
+                  </span>
                   <span class="ttl">{unit.title}</span>
                 </span>
                 <span class="min">約{unit.minutes}分</span>

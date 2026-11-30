@@ -14,7 +14,7 @@ test.describe("home at 320px", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     const primary = page.locator(".home-dock .primary");
     if ((await primary.count()) > 0) {
-      await expect(primary).toContainText("続き：");
+      await expect(primary).toContainText(/(続き|次)：/);
       await expect(primary).toBeInViewport({ ratio: 1 });
       const box = await primary.boundingBox();
       expect(box && box.height >= 44 && box.width >= 44).toBe(true);
