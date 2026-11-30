@@ -11,7 +11,14 @@ import { SECTION_TITLES, type Unit } from "./schema";
  * - HTML comments (notes for authors) are left out.
  * - A unit without questions (no "- [x]" anywhere: u0, the sample) is printed without
  *   section headings, since it is read straight through.
+ * - A unit with questions starts with SHEET_ORDER_NOTE: a sheet shows every section at
+ *   once, and a later section (the 用語 question) can give an earlier answer away.
+ * - `touch` is the 触る screen as text (what the learner reads there before 確認: the
+ *   words, the controls, the replies). It goes at the end of the 触る section, so the
+ *   sheet asks about what the learner has actually seen.
  */
+export const SHEET_ORDER_NOTE = "> 上の節から順に解き、下の節を先に読まないでください。";
+
 export const SHEET_HIDDEN_FIELDS = [
   "答え",
   "正しい指示",
@@ -53,11 +60,15 @@ const hasAnswers = (src: string) => /^\s*- \[[xX]\] /m.test(src);
 export function questionSheet(
   unit: Pick<Unit, "id" | "title" | "sections">,
   vars: Readonly<Record<string, string>> = {},
+  touch = "",
 ): string {
   const parts = [`# ${unit.id} ${unit.title}`];
   const headed = SECTION_TITLES.some((t) => hasAnswers(unit.sections[t]));
+  if (headed) parts.push(SHEET_ORDER_NOTE);
   for (const title of SECTION_TITLES) {
-    const text = sheetSection(unit.sections[title], vars);
+    let text = sheetSection(unit.sections[title], vars);
+    if (title === "触る" && touch.trim() !== "")
+      text = text === "" ? touch.trim() : `${text}\n\n${touch.trim()}`;
     if (text === "") continue;
     parts.push(headed ? `## ${title}\n\n${text}` : text);
   }

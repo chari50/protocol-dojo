@@ -41,8 +41,9 @@ export function ipv4HostCount(cidr: string): number {
 }
 
 /**
- * Whether a broadcast sent on `cidr` reaches the host `ip` (unit 1-5): the host must be on
- * the same network, i.e. "ip/prefix" has the same network as `cidr`. The network and
+ * Whether the host `ip` takes a broadcast sent on `cidr` as its own (unit 1-5). The signal
+ * reaches every device on the same switch, but a host keeps it only when it is on the same
+ * network (RFC 1122 §3.2.1.3), i.e. "ip/prefix" has the same network as `cidr`. The network and
  * broadcast addresses themselves are not hosts.
  */
 export function ipv4Reaches(cidr: string, ip: string): boolean {

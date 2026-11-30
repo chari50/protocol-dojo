@@ -99,3 +99,42 @@ export function subnetProgress(actions: readonly Record<string, unknown>[]): Sub
   }
   return { prefix, sentAt, sent, done: PREFIXES.every((p) => sent.includes(p)) };
 }
+
+/** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
+export const subnetWords = (v: Pick<SubnetVariant, "base">): [string, string][] => [
+  ["ゲートウェイ", "この画面のゲートウェイは、1-1 の中継機です（ルーターのことではありません）。"],
+  [
+    "IPアドレス",
+    `ネットにつながる機械1台ごとの住所です。この画面の機器は ${v.base}. のあとの数だけが違います。`,
+  ],
+  [
+    "サブネット",
+    "同じネットとみなす住所の範囲です。/ のあとの数は、住所の頭の何ビットがそろっているかを表します。数が大きいほど、範囲はせまくなります。",
+  ],
+  [
+    "放送（ブロードキャスト）",
+    "範囲のいちばん後ろの住所（放送の宛先）に1回で送る知らせです。同じスイッチの機器には信号が着き、同じサブネットの機器だけが受け取ります。",
+  ],
+];
+
+/** What the 触る screen says after a broadcast at each length (for the question sheet). */
+export function subnetSentText(v: Pick<SubnetVariant, "base">, prefix: Prefix): string {
+  const r = reach(v.base, prefix);
+  const hit = r.devices.filter((d) => d.hit);
+  return `範囲は ${r.net}（最大 ${r.hosts}台）。受け取ったのは ${hit.map((d) => `.${d.host}`).join("・")} です。`;
+}
+
+/** The 触る screen as text for `npm run sheet` (ことば, the controls, what each broadcast shows). */
+export function subnetSheetTouch(v: SubnetVariant): string {
+  return [
+    "画面の文（触るで学習者が読むもの）:",
+    "",
+    ...subnetWords(v).map(([dt, dd]) => `- ${dt}: ${dd}`),
+    "",
+    `画面: 長さの切り替え（${PREFIXES.map((p) => `/${p}`).join("・")}）、表示（範囲・放送の宛先・最大の台数）、「放送を送る」ボタン、同じ線につながったゲートウェイ（.${GW_HOST}）と5台の機器（${DEVICE_HOSTS.map((h) => `.${h}`).join("・")}）の絵。最初は /24 です。「放送を送る」を押すと、受け取った機器に線が引かれ、「/24 では、5台のうち N台が受け取りました。」と出ます。両方の長さで送ると次へ進めます。`,
+    "",
+    "送った長さごとに一覧に出る文:",
+    "",
+    ...PREFIXES.map((p) => `- /${p}: 「${subnetSentText(v, p)}」`),
+  ].join("\n");
+}

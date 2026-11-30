@@ -1,39 +1,39 @@
-import { toHexBytes } from "../../../engine";
 import { Icon } from "../../parts/Icon";
 import { useLog } from "../../shell/log-context";
 import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { drillState } from "./drill/state";
 import {
+  EDGE_TEXT,
   FORM_LABEL,
   FORMS,
   type Form,
   REGISTER_MAX,
-  REGISTER_MAX_SCALED,
   REGISTER_VARIANTS,
+  REGISTER_WORDS,
   type RegisterVariant,
-  readAs,
+  readText,
   registerProgress,
+  registerSheetTouch,
   registerVars,
   TASKS,
-  type Task,
+  taskText,
 } from "./register-variants";
 import "./intro.css";
 
 /**
- * Unit 1-4 「レジスタに入る値・入らない値」: one register (a whole number 0–65535) read
- * at ×1 or ×0.1, and a float32 that takes two registers. Each change records the
+ * Unit 1-4 「レジスタと小数」: one register (16 bits, read as a whole number 0–65535)
+ * read at ×1 or ×0.1, and a float32 that takes two registers. Each change records the
  * register and the form (sim_action `register`); every reading comes from src/engine/scale.ts.
  */
 
 type P = DrillProps<RegisterVariant>;
 
-/** A register as a box with its whole number (and its two bytes in hex, from 1-3). */
-function Box({ label, raw, dim }: { label: string; raw: number | null; dim?: boolean }) {
+/** A register as a box with its whole number. */
+function Box({ label, raw }: { label: string; raw: number | null }) {
   return (
-    <div class={`rg-box${dim ? " dim" : ""}`}>
+    <div class="rg-box">
       <span class="rg-blab">{label}</span>
       <span class="rg-raw">{raw === null ? "？" : raw}</span>
-      <span class="rg-hex">{raw === null ? "16ビット" : toHexBytes(raw, 2)}</span>
     </div>
   );
 }
@@ -52,12 +52,12 @@ function RegisterList() {
       </thead>
       <tbody>
         <tr>
-          <th scope="row">還気温度</th>
+          <th scope="row">還気温度（部屋から戻る空気）</th>
           <td>整数（1レジスタ）</td>
           <td>×0.1</td>
         </tr>
         <tr>
-          <th scope="row">給気温度</th>
+          <th scope="row">給気温度（吹き出す空気）</th>
           <td>float32（2レジスタ）</td>
           <td>―</td>
         </tr>
@@ -112,7 +112,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
     send(next, n.form);
   };
   const isFloat = prog.form === "float";
-  const reading = isFloat ? v.value : readAs(prog.raw, prog.form as Exclude<Form, "float">);
+  const reading = isFloat ? String(v.value) : readText(prog.raw, prog.form as Exclude<Form, "float">);
   const said = isFloat
     ? `float32 です。レジスタ2つ（${v.words[0]} と ${v.words[1]}）を組み合わせて ${v.value}${v.unit} と読みます。`
     : `レジスタは ${prog.raw}、倍率 ${FORM_LABEL[prog.form]} で ${reading}${v.unit} と読みます。`;
@@ -121,7 +121,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       <div class="controller">
         <div class="ctl-head">
           <span>レジスタ</span>
-          <span class="proto">0〜{REGISTER_MAX} の整数</span>
+          <span class="proto">16ビットの入れ物</span>
         </div>
         <div class="rg-row">
           {isFloat ? (
@@ -173,11 +173,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           ))}
         </fieldset>
         <p class="rg-edge" data-testid="edge">
-          {prog.atEdge === "max"
-            ? `これ以上は入りません。レジスタ1つの最大は ${REGISTER_MAX} です。`
-            : prog.atEdge === "min"
-              ? "0 より小さい数は、この読み方では入りません。"
-              : ""}
+          {prog.atEdge ? EDGE_TEXT[prog.atEdge] : ""}
         </p>
       </div>
       <span class="vh" aria-live="polite">
@@ -187,39 +183,18 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
   );
 }
 
-function taskText(t: Task, v: RegisterVariant): { title: string; done: string } {
-  if (t === "make")
-    return {
-      title: `倍率 ×0.1 で、読む値を ${v.value}${v.unit} にする`,
-      done: `レジスタには整数の ${v.raw} が入っています。${v.value} は入っていません。`,
-    };
-  if (t === "x1")
-    return {
-      title: "そのまま、倍率を ×1 に切り替える",
-      done: `同じ ${v.raw} でも、×1 なら ${readAs(v.raw, "x1")}${v.unit} と読めてしまいます。倍率は、レジスタの中ではなく、機器のレジスタ表に書かれています。`,
-    };
-  return {
-    title: "float32 に切り替える",
-    done: `小数を 32ビットで表すので、レジスタを2つ使います。1つ目の ${v.words[0]} だけでは ${v.value} になりません。中のビットの決まりは 4-5 で学びます。`,
-  };
-}
-
 function Touch({ s }: P) {
   const v = s.variant;
   const prog = registerProgress(s.actions, v);
   return (
     <>
       <dl class="p1-points" aria-label="ことば">
-        <div>
-          <dt>レジスタ</dt>
-          <dd>
-            Modbus の機器が値を入れておく、16ビットの入れ物です。1つに入るのは 0〜{REGISTER_MAX} の整数です。
-          </dd>
-        </div>
-        <div>
-          <dt>倍率</dt>
-          <dd>整数を読むときに掛ける数です。×0.1 なら、入る範囲は 0〜{REGISTER_MAX_SCALED} になります。</dd>
-        </div>
+        {REGISTER_WORDS.map(([dt, dd]) => (
+          <div key={dt}>
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
       </dl>
       <div class="wo-tried-h">
         <span>ためすこと</span>
@@ -255,6 +230,7 @@ defineDrill<RegisterVariant>({
   vars: registerVars,
   Stage,
   Touch,
+  sheetTouch: registerSheetTouch,
   touchGate: (s) =>
     registerProgress(s.actions, s.variant).done
       ? { ok: true, hint: "3つともためしました" }

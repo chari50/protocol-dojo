@@ -1,5 +1,5 @@
 /**
- * Unit 1-6 「だれが話しかけるか」: five ways of getting a value, sorted by who speaks
+ * Unit 1-6 「だれが話しかけるか」: five exchanges, sorted by who speaks
  * first (the gateway or the device) and what carries it (TCP or UDP). The port shown
  * after both picks is the number registered at IANA for that protocol; the texts say
  * which side opens the receiving port.
@@ -69,7 +69,7 @@ export const ROLE_CARDS: readonly RoleCard[] = [
     device: "制御盤",
     first: "gw",
     carry: "udp",
-    port: "UDP 47808（制御盤の側の受け口）",
+    port: "UDP 47808（ふつうは両方の側がこの番号）",
     roleNote:
       "値を読むときは、ゲートウェイが問い合わせます。BACnet では、機器のほうから知らせる読み方もあり、2-2 で学びます。",
     carryNote: "BACnet/IP は UDP で運びます。",
@@ -173,4 +173,38 @@ export function rolesVars(v: RolesVariant): Record<string, string> {
         ? `${right}です。${c.device}は、問い合わせが来るまで待っていて、来たら答えます。話しかける側をクライアント、答える側をサーバーと呼びます。`
         : `${right}です。Trap は、機器のほうから先に送る知らせです。ゲートウェイは受け口を開けて待っています。`,
   };
+}
+
+/** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
+export const ROLE_WORDS: readonly [string, string][] = [
+  ["クライアント", "先に話しかける（問い合わせる）側です。"],
+  ["サーバー", "受け口を開けて待ち、問い合わせに答える側です。"],
+  ["TCP", "接続を作り、届いたかを確かめながら送る運び方です。"],
+  ["UDP", "届いたかを確かめずに送る運び方です。"],
+  ["ポート番号", "1台の中の受け口の番号です。IPアドレスが住所なら、ポート番号は窓口の番号です。"],
+];
+
+/** Shown when all five cards are sorted (the 用語's word appears here first, L-013). */
+export const ROLES_DONE =
+  "届いたかを確かめる TCP と、確かめない UDP。この2つは、IP の上で値を運ぶ運び方です。";
+
+/**
+ * The 触る screen as text for `npm run sheet`: ことば, each card's scene and the replies
+ * the screen gives (a wrong pick only says to choose again; the right one adds the note).
+ */
+export function rolesSheetTouch(): string {
+  return [
+    "画面の文（触るで学習者が読むもの）:",
+    "",
+    ...ROLE_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
+    "",
+    "カードは次の順に1枚ずつ出ます。まず「先に話しかけるのは？」（ゲートウェイ／相手の機器）、次に「運び方は？」（TCP／UDP）を選びます。違うときは理由を1文で言い「もう一度選びましょう。」と返り、同じカードで選び直します。合うと、次の文が出ます。",
+    "",
+    ...ROLE_CARDS.map(
+      (c, i) =>
+        `${i + 1}. ${c.scene} → 「そうです。${c.roleNote}」「そうです。${c.carryNote}」 受け口: ${c.port}`,
+    ),
+    "",
+    `5枚とも終えると: 「5つのやりとりを振り分けました。${ROLES_DONE}」`,
+  ].join("\n");
 }

@@ -11,13 +11,16 @@ import {
   SUBNET_VARIANTS,
   type SubnetVariant,
   subnetProgress,
+  subnetSentText,
+  subnetSheetTouch,
   subnetVars,
+  subnetWords,
 } from "./subnet-variants";
 import "./intro.css";
 
 /**
  * Unit 1-5 「IPアドレスと届く範囲」: the gateway and five devices on one wire. Switch the
- * subnet between /24 and /26, send a broadcast, and see which devices it reaches. Each
+ * subnet between /24 and /26, send a broadcast, and see which devices take it as their own. Each
  * switch and send is a sim_action `subnet`; who is reached comes from src/engine/broadcast.ts.
  */
 
@@ -33,12 +36,12 @@ function Wire({ base, prefix, shown }: { base: string; prefix: Prefix | null; sh
       ? `ゲートウェイ ${base}.${GW_HOST} のサブネットは ${r.net}。放送の宛先 ${r.broadcast} に送ると、${r.devices
           .filter((d) => d.hit)
           .map((d) => d.ip)
-          .join("・")} に届き、${
+          .join("・")} が受け取り、${
           r.devices
             .filter((d) => !d.hit)
             .map((d) => d.ip)
             .join("・") || "なし"
-        } には届きません。`
+        } は信号が着いても受け取りません。`
       : `ゲートウェイ ${base}.${GW_HOST} のサブネットは ${r.net}。まだ放送を送っていません。`
     : `ゲートウェイ ${base}.${GW_HOST} と、5台の機器が同じ線につながっています。`;
   return (
@@ -149,7 +152,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       </div>
       <Wire base={v.base} prefix={prog.prefix} shown={shown} />
       <p class="sn-fb" data-testid="sn-fb" aria-live="polite">
-        {shown ? `/${prog.prefix} では、5台のうち ${hit}台に届きました。` : ""}
+        {shown ? `/${prog.prefix} では、5台のうち ${hit}台が受け取りました。` : ""}
       </p>
     </div>
   );
@@ -161,25 +164,12 @@ function Touch({ s }: P) {
   return (
     <>
       <dl class="p1-points" aria-label="ことば">
-        <div>
-          <dt>IPアドレス</dt>
-          <dd>
-            ネットにつながる機械1台ごとの住所です。この画面の機器は {v.base}. のあとの数だけが違います。
-          </dd>
-        </div>
-        <div>
-          <dt>サブネット</dt>
-          <dd>
-            同じネットとみなす住所の範囲です。/
-            のあとの数は、住所の頭の何ビットがそろっているかを表します。数が大きいほど、範囲はせまくなります。
-          </dd>
-        </div>
-        <div>
-          <dt>放送</dt>
-          <dd>
-            ブロードキャストとも言います。範囲のいちばん後ろの住所（放送の宛先）に1回送ると、同じサブネットの全部の機器に届きます。
-          </dd>
-        </div>
+        {subnetWords(v).map(([dt, dd]) => (
+          <div key={dt}>
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
       </dl>
       <div class="wo-tried-h">
         <span>放送を送った長さ</span>
@@ -190,8 +180,6 @@ function Touch({ s }: P) {
       <ol class="nc-list" aria-label="放送を送った長さ">
         {PREFIXES.map((x) => {
           const on = prog.sent.includes(x);
-          const r = reach(v.base, x);
-          const hit = r.devices.filter((d) => d.hit);
           return (
             <li key={x} class={`${on ? "ok" : ""}${!on && prog.prefix === x ? " now" : ""}`} data-prefix={x}>
               <span class="mk">
@@ -200,9 +188,7 @@ function Touch({ s }: P) {
               <span>
                 <b>/{x} で放送を送る</b>
                 <span class="tx">
-                  {on
-                    ? `範囲は ${r.net}（最大 ${r.hosts}台）。届いたのは ${hit.map((d) => `.${d.host}`).join("・")} です。`
-                    : `/${x} に切り替えて、「放送を送る」を押しましょう。`}
+                  {on ? subnetSentText(v, x) : `/${x} に切り替えて、「放送を送る」を押しましょう。`}
                 </span>
               </span>
             </li>
@@ -220,6 +206,7 @@ defineDrill<SubnetVariant>({
   vars: subnetVars,
   Stage,
   Touch,
+  sheetTouch: subnetSheetTouch,
   touchGate: (s) =>
     subnetProgress(s.actions).done
       ? { ok: true, hint: "2つの長さで放送を送りました" }

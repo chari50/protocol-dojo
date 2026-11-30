@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
+import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { findTerm } from "../../../core/glossary";
 import {
   allOn,
@@ -62,7 +63,19 @@ const UNITS = [
 ] as const;
 
 /** Words that let a learner spot the wrong claim without understanding it. */
-const ABSOLUTE = ["すべて", "全て", "必ず", "ゼロ", "だけ", "どれも", "絶対", "常に", "一切", "決して"];
+const ABSOLUTE = [
+  "すべて",
+  "全て",
+  "必ず",
+  "ゼロ",
+  "だけ",
+  "どれも",
+  "絶対",
+  "常に",
+  "一切",
+  "決して",
+  ...ABSOLUTE_NEGATIVES,
+];
 
 describe.each(UNITS)("入門 unit $id", ({ id, sim, variants, vars }) => {
   const unit = read(id);

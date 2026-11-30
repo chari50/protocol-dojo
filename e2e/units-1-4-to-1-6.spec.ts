@@ -70,7 +70,7 @@ test.describe("units 1-4 to 1-6", () => {
     await expect(page.getByText("温度の 23.5℃ は、レジスタ1つにそのまま入る？")).toBeVisible();
     await predict(page, "そのまま入る", "そのままでは入りません。");
     await expect(page.getByTestId("raw")).toHaveText("230");
-    await expect(page.getByTestId("reading")).toHaveText("23℃");
+    await expect(page.getByTestId("reading")).toHaveText("23.0℃");
     // ×1 first does not count: the value has to be made at ×0.1.
     await page.getByRole("button", { name: "×1", exact: true }).click();
     await expect(page.getByTestId("reading")).toHaveText("230℃");
@@ -81,7 +81,6 @@ test.describe("units 1-4 to 1-6", () => {
       await plus(page).click();
     }
     await expect(page.getByTestId("reading")).toHaveText("23.5℃");
-    await expect(page.locator(".rg-hex")).toHaveText("00 EB");
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
     await page.getByRole("button", { name: "×1", exact: true }).click();
     await expect(page.getByTestId("reading")).toHaveText("235℃");
@@ -96,7 +95,7 @@ test.describe("units 1-4 to 1-6", () => {
     await check(page, /×0.1 を掛けて 23.5℃/, /1つ目のレジスタを読めば/, "2つのレジスタを続けて読み");
     await term(
       page,
-      "Modbus の機器が、値を 16ビットの整数で入れておく入れ物を、何と呼ぶでしょう？",
+      "Modbus の機器が、値を 16ビットずつ入れておく入れ物を、何と呼ぶでしょう？",
       "これをレジスタと呼びます。",
       "バイト",
       "レジスタ",
@@ -105,19 +104,22 @@ test.describe("units 1-4 to 1-6", () => {
 
     // ---- 1-5: the subnet and the broadcast
     await expect(page).toHaveURL(/#\/u\/1-5$/);
-    await expect(page.getByText("192.0.2.0/24 で放送を送ると、最大何台に届くでしょう？")).toBeVisible();
+    await expect(page.getByText("192.0.2.0/24 のサブネットに、機器は最大何台置けるでしょう？")).toBeVisible();
     await predict(page, "24台", "最大 254台です。");
     await expect(page.getByTestId("net")).toHaveText("192.0.2.0/24");
     await page.locator(".sn-send").click();
-    await expect(page.getByTestId("sn-fb")).toContainText("5台のうち 5台に届きました");
+    await expect(page.getByTestId("sn-fb")).toContainText("5台のうち 5台が受け取りました");
     await expect(next(page)).toBeDisabled();
     await page.getByRole("button", { name: "/26", exact: true }).click();
     await expect(page.getByTestId("bcast")).toHaveText("192.0.2.63");
     await expect(page.getByTestId("hosts")).toHaveText("62台");
     await expect(page.getByTestId("sn-fb")).toHaveText("");
     await page.locator(".sn-send").click();
-    await expect(page.getByTestId("sn-fb")).toContainText("5台のうち 2台に届きました");
-    await expect(page.locator(".nc-net svg")).toHaveAttribute("aria-label", /192\.0\.2\.200 には届きません/);
+    await expect(page.getByTestId("sn-fb")).toContainText("5台のうち 2台が受け取りました");
+    await expect(page.locator(".nc-net svg")).toHaveAttribute(
+      "aria-label",
+      /192\.0\.2\.200 は信号が着いても受け取りません/,
+    );
     await expect(page.getByTestId("sent-count")).toContainText("2 / 2");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
@@ -125,8 +127,8 @@ test.describe("units 1-4 to 1-6", () => {
     await check(
       page,
       /放送の宛先は、192\.0\.2\.63/,
-      /192\.0\.2\.200 の機器にも届きます/,
-      "192.0.2.0〜192.0.2.63",
+      /192\.0\.2\.200 の機器も自分あてとして受け取ります/,
+      "自分あてではないとして捨てます",
     );
     await term(
       page,
@@ -173,10 +175,15 @@ test.describe("units 1-4 to 1-6", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(page, /ゲートウェイが Get を送り/, /送り直す方法はありません/, "Get を送り直せます");
+    await check(
+      page,
+      /ゲートウェイが Get を送り/,
+      /UDP が同じ Get を送り直します/,
+      "Get を送ったゲートウェイのアプリ",
+    );
     await term(
       page,
-      "届いたかを確かめながら送る送り方と、確かめずに送る送り方の2つを、何と呼ぶでしょう？",
+      "届いたかを確かめながら送る運び方と、確かめずに送る運び方の2つを、何と呼ぶでしょう？",
       "これを TCP と UDPと呼びます。",
       "ポート番号",
       "TCP と UDP",
