@@ -163,9 +163,18 @@ type Win = Window & { __pdCoveredBy: (el: Element) => string };
  */
 export async function notObscured(page: Page): Promise<string[]> {
   const out: string[] = [];
+  // Blurring alone keeps Chromium's sequential focus starting point at the last
+  // control a scenario clicked. Focus a non-tabbable sentinel at the very start of the
+  // open modal (or the document) so the first Tab lands on the first control.
   await page.evaluate(() => {
     (document.activeElement as HTMLElement | null)?.blur();
     window.scrollTo(0, 0);
+    const root = document.querySelector<HTMLElement>("dialog[open]") ?? document.body;
+    const s = document.createElement("span");
+    s.tabIndex = -1;
+    s.dataset.pdFocusStart = "";
+    root.prepend(s);
+    s.focus({ preventScroll: true });
   });
   const seen = new Set<string>();
   for (let i = 0; i < 60; i++) {
@@ -181,6 +190,9 @@ export async function notObscured(page: Page): Promise<string[]> {
     seen.add(r.id);
     if (r.by) out.push(`focused ${r.name} is under .${r.by}`);
   }
+  await page.evaluate(() => {
+    for (const el of document.querySelectorAll("[data-pd-focus-start]")) el.remove();
+  });
   const cells = await page.evaluate(
     ({ ATTENTION, FIXED_BARS }) => {
       const res: string[] = [];
