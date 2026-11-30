@@ -126,3 +126,40 @@
 .rd-tried tr.now th {
   box-shadow: inset 3px 0 0 var(--accent);
 }
+
+/* 2-2: guess before the result is shown */
+.rd-guess {
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--muted);
+}
+.rd-guess-q {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.rd-guess .wo-pair {
+  margin-top: 0;
+}
+.rd-guess-a {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.rd-guess-a small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.rd-guess-a.ok .icon {
+  color: var(--accent);
+}
+.rd-guess-a.ng .icon {
+  color: var(--ink-2);
+}

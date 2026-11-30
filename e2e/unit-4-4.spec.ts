@@ -10,19 +10,19 @@ const events = (page: Page) =>
 const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
 
 async function predict(page: Page) {
-  await page.getByRole("button", { name: "16ビットの数字が2つ並んでいる" }).click();
+  await page.getByRole("button", { name: "機器ごとに違う" }).click();
   await page.getByRole("button", { name: "確信ありで決定" }).click();
-  await expect(page.locator(".wo-reveal")).toContainText("16ビットのレジスタが2つです");
+  await expect(page.locator(".wo-reveal")).toContainText("機器ごとに違います");
   await expect(next(page)).toBeEnabled();
   await next(page).click();
   await expect(page.locator(".step-kicker")).toContainText("2 / 4");
 }
 
-test.describe("unit 1-4", () => {
+test.describe("unit 4-4", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
   test("completes all 4 steps from empty storage and adds the term", async ({ page }) => {
-    await page.goto("./#/u/1-4");
+    await page.goto("./#/u/4-4");
     await expect(page.getByText("1 / 4")).toBeVisible();
     await expect(page.getByText("この5分で学ぶこと")).toBeVisible();
     await expect(page.getByText("採点はしません。外れても大丈夫、そのほうが記憶に残ります")).toBeVisible();
@@ -41,16 +41,20 @@ test.describe("unit 1-4", () => {
     await expect(next(page)).toBeEnabled();
     await next(page).click();
 
-    // Check: find the wrong statement; the correct instruction appears under it.
+    // Check: no statement can be called wrong from this answer alone; the answer is a whole answer.
     await expect(page.locator(".step-kicker")).toContainText("3 / 4");
     await expect(page.getByText("誤っている説明はどれでしょう？")).toBeVisible();
+    await expect(page.getByText("40001")).toHaveCount(0);
     await expect(next(page)).toBeDisabled();
-    await page.getByRole("button", { name: /40001 と 40002/ }).click();
-    await expect(page.getByText("その説明は合っています。", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: /1つ目のレジスタを上位のワードにして/ }).click();
+    await expect(page.getByText("誤りとは言い切れません", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "誤りはない" }).click();
+    await expect(page.getByText("「誤りはない」とも言い切れません", { exact: false })).toBeVisible();
     await expect(next(page)).toBeDisabled();
-    await page.getByRole("button", { name: /そのまま結合すればよいです/ }).click();
-    await expect(page.getByText("正しい指示", { exact: true })).toBeVisible();
-    await expect(page.locator(".wo-stmt.is-wrong mark")).toHaveCount(2);
+    await page.getByRole("button", { name: "この情報では決められない" }).click();
+    await expect(page.getByText("答えは「この情報では決められない」です。", { exact: false })).toBeVisible();
+    await expect(page.locator(".wo-fix-do mark")).toHaveCount(2);
+    await expect(page.locator(".wo-fix")).toContainText("Modbus V1.1b3 §4.2");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
@@ -68,7 +72,7 @@ test.describe("unit 1-4", () => {
     await expect(page.getByText("用語集に追加")).toBeVisible();
     await expect(page.locator(".tp-name")).toHaveText("これをワード順と呼びます。");
     await expect(
-      page.getByText("これで、AIが「そのままつなげばよい」と答えたときに、誤りを指摘できます。"),
+      page.getByText("これで、AIがワード順を確かめずに2つのレジスタをつなげたときに、誤りを指摘できます。"),
     ).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);
 
@@ -87,12 +91,13 @@ test.describe("unit 1-4", () => {
     expect(a?.height).toBeCloseTo(b?.height ?? 0, 0);
     await done.click();
     await expect(page).toHaveURL(/#\/$/);
-    const completed = (await events(page)).find((e) => e.type === "unit_completed" && e.unit_id === "1-4");
-    expect(completed?.payload.next_preview_unit).toBe("1-5");
+    const completed = (await events(page)).find((e) => e.type === "unit_completed" && e.unit_id === "4-4");
+    // 4-5 does not exist yet: the preview is stored, the home ignores it until it does.
+    expect(completed?.payload.next_preview_unit).toBe("4-5");
   });
 
   test("「次へ」 on the touch step waits for the right order or all 4 tried", async ({ page }) => {
-    await page.goto("./#/u/1-4");
+    await page.goto("./#/u/4-4");
     await predict(page);
     await expect(page.locator(".wo-tried-h")).toContainText("1 / 4");
     await expect(next(page)).toBeDisabled();
@@ -110,7 +115,7 @@ test.describe("unit 1-4", () => {
   });
 
   test("a reload mid-unit resumes on the same step", async ({ page }) => {
-    await page.goto("./#/u/1-4");
+    await page.goto("./#/u/4-4");
     await predict(page);
     await page.getByRole("button", { name: "次の並べ方" }).click();
     await page.reload();
@@ -119,11 +124,9 @@ test.describe("unit 1-4", () => {
     await expect(page.locator('.wo-tried li[data-order="BADC"]')).toHaveClass(/now/);
     await expect(next(page)).toBeDisabled();
     // The prediction is remembered too.
-    await expect(
-      page.getByText("あなたの予想：16ビットの数字が2つ並んでいる", { exact: false }),
-    ).toBeVisible();
+    await expect(page.getByText("あなたの予想：機器ごとに違う", { exact: false })).toBeVisible();
     await page.goto("./#/");
-    await page.goto("./#/u/1-4");
+    await page.goto("./#/u/4-4");
     await expect(page.locator(".step-kicker")).toContainText("触る");
   });
 });

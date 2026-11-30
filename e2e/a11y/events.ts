@@ -13,8 +13,8 @@ export function makeEvents(
     unit_id: e.unit_id ?? null,
     item_id: null,
     variant_id: null,
-    // 2: theme-1 ids are in the current numbering (older events are read as 1-1 → 1-4 and so on)
-    content_ver: e.unit_id ? 2 : null,
+    // 3: ids are in the current numbering (older events are read as 1-1 → 1-4 → 4-4 and so on)
+    content_ver: e.unit_id ? 3 : null,
     type: e.type,
     payload: e.payload ?? {},
     // Just now, one second apart: the home treats a long gap differently (おかえり).
@@ -37,7 +37,7 @@ export const atStep = (unitId: string, step: number) =>
 /** Two glossary terms learned (the word-order term and one more). */
 export const someTerms = () =>
   makeEvents([
-    { type: "term_added", unit_id: "1-4", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } },
+    { type: "term_added", unit_id: "4-4", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } },
     { type: "term_added", unit_id: "2-2", payload: { term_id: "T2-COV-01", mode: "chip" } },
   ]);
 

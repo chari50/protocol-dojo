@@ -61,7 +61,7 @@ describe("add to home screen guidance", () => {
 
 describe("cue (きっかけ)", () => {
   it("is offered once, after the given first unit is completed", () => {
-    const first = "1-4";
+    const first = "1-7";
     expect(shouldOfferCue([], first)).toBe(false);
     expect(shouldOfferCue([ev("unit_completed", "u0")], first)).toBe(false);
     const done = [ev("unit_started", first), ev("unit_completed", first)];
@@ -73,19 +73,21 @@ describe("cue (きっかけ)", () => {
     // completing it again later does not bring it back
     expect(shouldOfferCue([...done, ev("trigger_skipped"), ev("unit_completed", first)], first)).toBe(false);
     // another unit does not count, and there is nothing to offer without a first unit
-    expect(shouldOfferCue([ev("unit_completed", "1-5")], first)).toBe(false);
+    expect(shouldOfferCue([ev("unit_completed", "1-8")], first)).toBe(false);
     expect(shouldOfferCue(done, undefined)).toBe(false);
   });
 
   it("follows the first required unit in course order, not a fixed id", () => {
     expect(firstCourseUnit(units)?.id).toBe(units.find((u) => u.required && !u.hidden)?.id);
+    // Until 1-1..1-6 exist, the course starts at 1-7 (4-4 comes after theme 2).
+    expect(firstCourseUnit(units)?.id).toBe(units.some((u) => u.id === "1-1") ? "1-1" : "1-7");
     const shaped = [
       { id: "u0", required: false, hidden: true },
       { id: "1-1", required: true, hidden: false },
-      { id: "1-4", required: true, hidden: false },
+      { id: "1-7", required: true, hidden: false },
     ];
     expect(firstCourseUnit(shaped)?.id).toBe("1-1");
-    expect(firstCourseUnit(shaped.slice(2))?.id).toBe("1-4");
+    expect(firstCourseUnit(shaped.slice(2))?.id).toBe("1-7");
     expect(firstCourseUnit([shaped[0] as (typeof shaped)[number]])).toBeUndefined();
   });
 

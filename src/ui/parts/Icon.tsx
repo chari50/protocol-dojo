@@ -98,7 +98,7 @@ const ICONS = {
   "play_circle-fill": playCircleFill,
   route,
   schedule,
-  // 1-4 (word order)
+  // 4-4 (word order)
   add,
   cancel,
   cloud,
@@ -125,7 +125,7 @@ const ICONS = {
   "play_arrow-fill": playArrowFill,
   "skip_next-fill": skipNextFill,
   "skip_previous-fill": skipPreviousFill,
-  // 1-7 (netcheck)
+  // 1-9 (netcheck)
   edit_off: editOff,
   lightbulb,
   skip_next: skipNext,

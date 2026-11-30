@@ -84,6 +84,9 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
 
   // 6. Warnings: shape of a 5-minute unit.
   checkShape(unit, ctx.seenAbbreviations, result.warnings);
+
+  // 7. Warnings: answer cues (an absolute word in the answer, the 予想 answer in the goal).
+  result.warnings.push(...checkAnswerCues(unit));
   return result;
 }
 
@@ -267,6 +270,39 @@ function checkShape(unit: Unit, seen: Set<string>, warnings: string[]): void {
   } else if (holdouts > 1) {
     warnings.push(`holdout: true の版が ${holdouts} 個あります。1つだけにしてください。`);
   }
+}
+
+// ---------------------------------------------------------------- answer cues
+
+/**
+ * Words that give a wrong statement away without knowing the subject ("all", "always",
+ * "never", "enough", "not needed", "harmless", "only"). The answer of 確認 (the item
+ * marked "- [x]") should not contain them; write the mistake as a concrete fact instead.
+ */
+export const ABSOLUTE_WORDS = ["すべて", "必ず", "絶対", "ゼロ", "十分", "不要", "無害", "だけ"] as const;
+
+const markedItems = (src: string): string[] =>
+  src
+    .split(/\r?\n/)
+    .map((l) => /^\s*- \[x\] (.+)$/.exec(l)?.[1]?.trim())
+    .filter((x): x is string => Boolean(x));
+
+/** Warnings for the cues a learner can answer from without the unit. */
+export function checkAnswerCues(unit: Pick<Unit, "goal" | "sections">): string[] {
+  const out: string[] = [];
+  for (const item of markedItems(unit.sections.確認)) {
+    const hits = ABSOLUTE_WORDS.filter((w) => item.includes(w));
+    if (hits.length > 0)
+      out.push(
+        `確認の答えに「${hits.join("・")}」が入っています。言い切りの語で答えがわかってしまうので、具体的な誤りにしてください。`,
+      );
+  }
+  const goal = unit.goal ?? "";
+  for (const item of markedItems(unit.sections.問い)) {
+    if ([...item].length >= 2 && goal.includes(item))
+      out.push(`goal に予想の答え「${item}」が入っています。答えがわからない書き方にしてください。`);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- 用語

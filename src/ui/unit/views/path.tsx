@@ -254,6 +254,4 @@ defineDrill<PathVariant>({
     pathProgress(s.actions).done
       ? { ok: true, hint: "3つの区間と outbox を見ました" }
       : { ok: false, hint: "区間A〜C と outbox を押すと次へ進めます" },
-  undecidable:
-    "実は、この情報で決められます。さっき見た3つの区間の役目と、ゲートウェイの中の outbox を思い出してください。",
 });

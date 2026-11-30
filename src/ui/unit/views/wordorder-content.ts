@@ -1,10 +1,18 @@
 import type { SectionTitle } from "../../../content";
-import { type Block, type Choice, parseBlock, parseTermSection, type TermContent } from "./drill/content";
+import {
+  type Block,
+  type CheckContent,
+  type Choice,
+  parseBlock,
+  parseCheck,
+  parseTermSection,
+  type TermContent,
+} from "./drill/content";
 
 export { type Block, type Choice, parseBlock };
 
 /**
- * Reads the four sections of a word-order unit (content/units/1-4.md) into the parts the
+ * Reads the four sections of a word-order unit (content/units/4-4.md) into the parts the
  * view shows. The convention is written at the top of that file:
  *   - "- item" lists, "- [x] item" marks the right one (in 確認: the wrong statement)
  *   - "> 見出し: 本文" fixed fields (答え・質問・正しい指示・解説・できること・明日の問い)
@@ -15,7 +23,7 @@ export { type Block, type Choice, parseBlock };
 export interface WordorderContent {
   predict: { question: string; options: Choice[]; answer: string };
   touch: { instruction: string };
-  check: { question: string; asked: string; statements: Choice[]; fix: string; explain: string };
+  check: CheckContent;
   term: TermContent;
 }
 
@@ -33,7 +41,6 @@ function oneCorrect(list: Choice[], what: string): Choice[] {
 export function parseWordorderContent(sections: Record<SectionTitle, string>): WordorderContent {
   const q = parseBlock(sections.問い);
   const t = parseBlock(sections.触る);
-  const c = parseBlock(sections.確認);
   return {
     predict: {
       question: need(q.paras[0], "問い"),
@@ -41,13 +48,7 @@ export function parseWordorderContent(sections: Record<SectionTitle, string>): W
       answer: need(q.fields.答え, "答え"),
     },
     touch: { instruction: need(t.paras[0], "触る") },
-    check: {
-      question: need(c.paras[0], "確認の問い"),
-      asked: need(c.fields.質問, "質問"),
-      statements: oneCorrect(c.list, "確認"),
-      fix: need(c.fields.正しい指示, "正しい指示"),
-      explain: need(c.fields.解説, "解説"),
-    },
+    check: parseCheck(sections.確認, "wordorder"),
     term: parseTermSection(sections.用語),
   };
 }

@@ -18,7 +18,8 @@
     "test": "vitest run",
     "check:content": "tsx scripts/check-content.ts",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run check:content && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run check:content && npm run test",
+    "sheet": "tsx scripts/sheet.ts"
   },
   "dependencies": {
     "@fontsource/dotgothic16": "5.3.1",

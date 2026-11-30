@@ -128,13 +128,13 @@ describe("「AIに渡す」 export", () => {
     );
     expect(cardMarkdown(get("T2-COV-01"))).toBe(
       [
-        "<!-- T2-COV-01 v3 -->",
+        "<!-- T2-COV-01 v4 -->",
         "### 変化通知 / Change of Value / SubscribeCOV・lifetime・COV_Increment",
         "- 定義: 値が決めた幅(COV_Increment)以上変わったときだけ、機器のほうから知らせてくる読み方。",
-        "- 設備の例: AHU-1の還気温度を0.5℃幅で購読すると、22.0→22.3の変化は届かない。",
+        "- 設備の例: AHU-1の還気温度の機器のCOV_Incrementが0.5℃なら、22.0→22.3の変化は届かない。幅は機器の設定で、ゲートウェイからは読んで確かめる。",
         "- AIがよく間違える点: 「COVなら取りこぼしゼロ」と書く。実際は購読に期限(lifetime)があり、切れると黙って通知が止まる。機器がCOVに対応していないこともある。",
-        "- 【AIへの規則】COVを使うなら、機器が対応しているかを確認し、lifetimeと期限前の再購読、取りこぼしに気づくための低頻度ポーリングの併用を明記すること。対応が不明なら質問すること。",
-        "- 出典: ANSI/ASHRAE 135 BACnet §13.14(SubscribeCOV)",
+        "- 【AIへの規則】COVを使うなら、機器が対応しているかと設定されたCOV_Incrementを確かめ、lifetimeと期限前の再購読、取りこぼしに気づくための低頻度ポーリングの併用を明記すること。COV_Incrementを書き換える手順は提案しないこと。対応が不明なら質問すること。",
+        "- 出典: ANSI/ASHRAE 135 BACnet(SubscribeCOV・COV_Increment。節番号は原文で確かめてから書く)",
       ].join("\n"),
     );
   });

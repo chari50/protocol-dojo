@@ -160,6 +160,4 @@ defineDrill<ProtocolsVariant>({
     matchProgress(s.actions).done
       ? { ok: true, hint: "5つの機器を組み合わせました" }
       : { ok: false, hint: "5つの機器を組み合わせると次へ進めます" },
-  undecidable:
-    "実は、この情報で決められます。さっき組み合わせたとき、メーカー独自の盤がどう読めたかを思い出してください。",
 });

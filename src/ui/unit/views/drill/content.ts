@@ -1,8 +1,8 @@
 import type { SectionTitle } from "../../../../content";
 
 /**
- * Reads the four sections of a drill unit (1-5, 1-6, 1-7) into the parts the shared
- * steps show. Same body syntax as 1-4 (see the comment at the top of content/units/1-4.md):
+ * Reads the four sections of a drill unit (1-7, 1-8, 1-9) into the parts the shared
+ * steps show. Same body syntax as 4-4 (see the comment at the top of content/units/4-4.md):
  *   - "- item" lists, "- [x] item" marks the right one (in 確認: the wrong claim)
  *   - "> 見出し: 本文" fixed fields
  *   - {name} placeholders are filled per variant; ==word== highlights.
@@ -57,8 +57,76 @@ export interface TermContent {
 export interface DrillContent {
   predict: { question: string; options: Choice[]; answer: string };
   touch: { instruction: string };
-  check: { question: string; asked: string; statements: Choice[]; fix: string; explain: string };
+  check: CheckContent;
   term: TermContent;
+}
+
+/**
+ * Whole-answer options of 確認: list items with one of these exact labels are shown as
+ * buttons below the AI answer instead of as statements of it. [x] on one of them makes
+ * it the answer (nothing in the AI answer is wrong, or it cannot be decided).
+ */
+export const WHOLE_ANSWERS = {
+  誤りはない: "none",
+  この情報では決められない: "undecidable",
+  足りないものがある: "missing",
+} as const;
+
+export type WholeLabel = keyof typeof WHOLE_ANSWERS;
+
+export const isWholeLabel = (text: string): text is WholeLabel => Object.hasOwn(WHOLE_ANSWERS, text);
+
+export interface WholeChoice extends Choice {
+  text: WholeLabel;
+  id: (typeof WHOLE_ANSWERS)[WholeLabel];
+}
+
+/** Statements and whole answers, split from the 確認 list (order kept within each). */
+export function splitWhole(list: readonly Choice[]): { statements: Choice[]; whole: WholeChoice[] } {
+  const statements: Choice[] = [];
+  const whole: WholeChoice[] = [];
+  for (const c of list) {
+    if (isWholeLabel(c.text)) whole.push({ ...c, text: c.text, id: WHOLE_ANSWERS[c.text] });
+    else statements.push(c);
+  }
+  return { statements, whole };
+}
+
+export interface CheckContent {
+  question: string;
+  asked: string;
+  /** The AI answer's statements; [x] (correct) marks the wrong one. */
+  statements: Choice[];
+  /** Whole-answer options below the AI answer; [x] when the answer is one of them. */
+  whole: WholeChoice[];
+  fix: string;
+  explain: string;
+  /**
+   * 「> 決められないとき:」 (optional): the reply to 「この情報では決められない」 when that is
+   * not the answer, naming what in the question decides it. Without it a generic reply is used.
+   */
+  undecidable?: string;
+}
+
+/**
+ * The 確認 section: a question, 「> 質問:」, the AI answer as a list (plus whole answers),
+ * 「> 正しい指示:」 and 「> 解説:」. Exactly one item of the whole list carries [x].
+ */
+export function parseCheck(src: string, who = ""): CheckContent {
+  const c = parseBlock(src);
+  const p = who ? `${who}: ` : "";
+  oneCorrect(c.list, `${p}確認`);
+  const { statements, whole } = splitWhole(c.list);
+  if (statements.length < 2) throw new Error(`${p}「確認」のAIの回答は2つ以上にしてください`);
+  return {
+    question: need(c.paras[0], `${p}確認の問い`),
+    asked: need(c.fields.質問, `${p}質問`),
+    statements,
+    whole,
+    fix: need(c.fields.正しい指示, `${p}正しい指示`),
+    explain: need(c.fields.解説, `${p}解説`),
+    ...(c.fields.決められないとき ? { undecidable: c.fields.決められないとき } : {}),
+  };
 }
 
 function need<T>(v: T | undefined, what: string): T {
@@ -99,7 +167,6 @@ export function parseTermSection(src: string): TermContent {
 export function parseDrillContent(sections: Record<SectionTitle, string>): DrillContent {
   const q = parseBlock(sections.問い);
   const t = parseBlock(sections.触る);
-  const c = parseBlock(sections.確認);
   return {
     predict: {
       question: need(q.paras[0], "問い"),
@@ -107,13 +174,7 @@ export function parseDrillContent(sections: Record<SectionTitle, string>): Drill
       answer: need(q.fields.答え, "答え"),
     },
     touch: { instruction: need(t.paras[0], "触る") },
-    check: {
-      question: need(c.paras[0], "確認の問い"),
-      asked: need(c.fields.質問, "質問"),
-      statements: oneCorrect(c.list, "確認"),
-      fix: need(c.fields.正しい指示, "正しい指示"),
-      explain: need(c.fields.解説, "解説"),
-    },
+    check: parseCheck(sections.確認),
     term: parseTermSection(sections.用語),
   };
 }

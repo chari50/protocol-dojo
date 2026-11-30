@@ -27,9 +27,9 @@ function store() {
 }
 
 const UNITS = [
-  { id: "1-5", sim: "address", variants: ADDRESS_VARIANTS },
-  { id: "1-6", sim: "payload", variants: PAYLOAD_VARIANTS },
-  { id: "1-7", sim: "netcheck", variants: NETCHECK_VARIANTS },
+  { id: "1-7", sim: "address", variants: ADDRESS_VARIANTS },
+  { id: "1-8", sim: "payload", variants: PAYLOAD_VARIANTS },
+  { id: "1-9", sim: "netcheck", variants: NETCHECK_VARIANTS },
 ] as const;
 
 describe.each(UNITS)("unit $id content", ({ id, sim, variants }) => {
@@ -51,6 +51,8 @@ describe.each(UNITS)("unit $id content", ({ id, sim, variants }) => {
   it("has 3–4 claims with one wrong, and versions matching the frontmatter", () => {
     expect(c.check.statements.length).toBeGreaterThanOrEqual(3);
     expect(c.check.statements.length).toBeLessThanOrEqual(4);
+    expect(c.check.whole.length).toBeGreaterThanOrEqual(1);
+    expect([...c.check.statements, ...c.check.whole].filter((x) => x.correct)).toHaveLength(1);
     expect(c.check.question).toContain(`誤っている${unit.claim_noun}はどれでしょう？`);
     expect(unit.variants?.map((v) => v.id)).toEqual(variants.map((v) => v.id));
     expect(variants.filter((v) => v.holdout)).toHaveLength(1);
@@ -89,7 +91,7 @@ const VARS = {
     point_id: v.pointId,
     value: v.shown,
     unit: v.unit,
-    ts: v.ts,
+    gateway_ts: v.gatewayTs,
     clock: v.clock,
   }),
   netcheck: (v: (typeof NETCHECK_VARIANTS)[number]) => ({
@@ -100,7 +102,7 @@ const VARS = {
 };
 
 describe("versions are computed by the engine", () => {
-  it("1-5 addresses", () => {
+  it("1-7 addresses", () => {
     const a = ADDRESS_VARIANTS[0];
     expect(a?.wire).toBe(100);
     expect(a?.object).toBe("analog-input,3");
@@ -110,16 +112,16 @@ describe("versions are computed by the engine", () => {
     expect(ADDRESS_VARIANTS[2]?.nodeId).toBe("ns=4;i=6012");
     for (const v of ADDRESS_VARIANTS) expect(Object.keys(v.addresses)).toEqual([...PROTOCOLS]);
   });
-  it("1-6 payloads", () => {
+  it("1-8 payloads", () => {
     const a = PAYLOAD_VARIANTS[0];
     expect(a?.shown).toBe("23.5");
-    expect(a?.ts).toBe("2026-11-30T13:05:00+09:00");
-    expect(PAYLOAD_VARIANTS[1]?.ts).toBe("2026-12-01T08:40:00+09:00");
+    expect(a?.gatewayTs).toBe("2026-11-30T13:05:00+09:00");
+    expect(PAYLOAD_VARIANTS[1]?.gatewayTs).toBe("2026-12-01T08:40:00+09:00");
     expect(fieldsFor(0)).toEqual(["value"]);
-    expect(fieldsFor(4)).toEqual(["value", "point_id", "unit", "ts"]);
+    expect(fieldsFor(4)).toEqual(["value", "point_id", "unit", "gateway_ts"]);
     expect(fieldsFor(9)).toHaveLength(4);
   });
-  it("1-7 networks", () => {
+  it("1-9 networks", () => {
     expect(NETCHECK_VARIANTS.map((v) => [v.broadcast, v.hosts])).toEqual([
       ["192.0.2.255", 254],
       ["198.51.100.127", 126],
@@ -130,7 +132,7 @@ describe("versions are computed by the engine", () => {
 });
 
 describe("drill state", () => {
-  const u = "1-5";
+  const u = "1-7";
   it("starts fresh per attempt and rotates learning versions, never the holdout", () => {
     expect(variantForAttempt(ADDRESS_VARIANTS, 0).id).toBe("1-2-a");
     expect(variantForAttempt(ADDRESS_VARIANTS, 3).id).toBe("1-2-c");

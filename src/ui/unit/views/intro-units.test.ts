@@ -200,6 +200,13 @@ describe("1-3 bits", () => {
     expect(BITS_VARIANTS[0]?.targetHex).toEqual(["00 FF", "01 00"]);
   });
 
+  it("states the byte order in the 確認, and the 決められない reply points to it (judge (2)-5)", () => {
+    const c = parseDrillContent(read("1-3").sections);
+    expect(c.check.asked).toContain("前のバイトが上位");
+    expect(c.check.undecidable).toContain("前のバイトが上位");
+    expect(c.check.whole.map((w) => w.text)).toEqual(["誤りはない", "この情報では決められない"]);
+  });
+
   it("reaches the targets in order and reads payloads defensively", () => {
     const targets = [255, 256];
     expect(bitsProgress([{ action: "bits", value: 256 }], targets).reached).toBe(0);

@@ -219,6 +219,4 @@ defineDrill<BitsVariant>({
     bitsProgress(s.actions, s.variant.targets).done
       ? { ok: true, hint: "2つの値を作りました" }
       : { ok: false, hint: "目標の値を2つ作ると次へ進めます" },
-  undecidable:
-    "実は、この情報で決められます。資料に「前のバイトが上位」とあります。並び順が書かれていなければ、資料で確かめます。",
 });

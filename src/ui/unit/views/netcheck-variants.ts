@@ -1,7 +1,7 @@
 import { ipv4Broadcast, ipv4HostCount, ipv4Network } from "../../../engine";
 
 /**
- * Versions of 1-7 (差し替え版): only the site network changes. Addresses are from the
+ * Versions of 1-9 (差し替え版): only the site network changes. Addresses are from the
  * documentation ranges (RFC 5737); the broadcast address and host count come from
  * src/engine/broadcast.ts.
  */
