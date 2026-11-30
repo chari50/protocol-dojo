@@ -6,6 +6,7 @@ import {
   CARDS,
   type CardKey,
   matchProgress,
+  PROTO_KEYS,
   PROTO_ORDER,
   PROTOCOLS_VARIANTS,
   PROTOS,
@@ -32,7 +33,9 @@ function Tiles({ matched, now }: { matched: Partial<Record<CardKey, ProtoKey>>; 
         return (
           <li key={c.key} class={`${m ? "ok" : ""}${now === c.key ? " now" : ""}`} data-card={c.key}>
             <b>{c.name}</b>
-            <span class={m === "via" ? "pr-via" : "pr-proto"}>{m ? PROTOS[m].name : "？"}</span>
+            <span class={m === "via" ? "pr-via" : "pr-proto"}>
+              {m ? (PROTOS[m].tile ?? PROTOS[m].name) : "？"}
+            </span>
           </li>
         );
       })}
@@ -77,22 +80,27 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
             <span>{card.what}</span>
           </p>
           <fieldset class="pr-picks" aria-label={`${card.name}を読むことば`}>
-            {PROTO_ORDER.map((k) => (
-              <button
-                key={k}
-                type="button"
-                class={`pr-pick${k === "via" ? " via" : ""}`}
-                onClick={() => pick(k)}
-              >
+            {PROTO_KEYS.map((k) => (
+              <button key={k} type="button" class="pr-pick" onClick={() => pick(k)}>
                 {PROTOS[k].name}
               </button>
             ))}
+            {/* Not a fifth protocol: kept apart, in its own row. */}
+            <span class="pr-or" aria-hidden="true">
+              4つのどれでもないとき
+            </span>
+            <button type="button" class="pr-pick via" onClick={() => pick("via")}>
+              {PROTOS.via.name}
+            </button>
           </fieldset>
         </div>
       ) : (
         <p class="pr-done">
           <Icon name="check_circle-fill" />
-          5つの機器を、すべて組み合わせました。
+          <span>
+            5つの機器を、すべて組み合わせました。
+            <small>この単元では「ことば」と呼びますが、正式にはプロトコルと言います。</small>
+          </span>
         </p>
       )}
       <p class="pr-fb" aria-live="polite" data-testid="pr-fb">
@@ -130,9 +138,7 @@ function Touch({ s }: P) {
               <span>
                 <b>{PROTOS[k].name}</b>
                 <span class="tx">
-                  {on
-                    ? `決めたところ: ${PROTOS[k].by}。${PROTOS[k].where}。`
-                    : "合う機器を選ぶと、説明が出ます。"}
+                  {on ? `${PROTOS[k].by}。${PROTOS[k].where}。` : "合う機器を選ぶと、説明が出ます。"}
                 </span>
               </span>
             </li>

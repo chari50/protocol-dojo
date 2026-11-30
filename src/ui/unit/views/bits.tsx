@@ -13,7 +13,10 @@ import "./intro.css";
 
 type P = DrillProps<BitsVariant>;
 
+/** Names used in the switches' accessible names (kept short and stable). */
 const BYTE_NAMES = ["前のバイト", "後ろのバイト"] as const;
+/** What is shown: the 確認 says the first byte is the upper one, so the picture says it too. */
+const BYTE_LABELS = ["前のバイト（上位）", "後ろのバイト（下位）"] as const;
 
 /** The 16 switches as a small picture (steps 1, 3 and 4). */
 function Strip({ value }: { value: number }) {
@@ -23,7 +26,7 @@ function Strip({ value }: { value: number }) {
     <div class="bt-strip" aria-hidden="true">
       {BYTE_NAMES.map((name, b) => (
         <div key={name} class="bt-sbyte">
-          <span class="bt-bname">{name}</span>
+          <span class="bt-bname">{BYTE_LABELS[b]}</span>
           <span class="bt-cells">
             {sw.slice(b * 8, b * 8 + 8).map((on, k) => (
               <i key={k} class={on ? "on" : ""}>
@@ -50,8 +53,8 @@ function Panel({ value, onToggle }: { value: number; onToggle: (index: number) =
       {BYTE_NAMES.map((name, b) => (
         <fieldset key={name} class="bt-byte" aria-label={`${name}（8ビット）`}>
           <span class="bt-bname">
-            {name}
-            {b === 0 ? <small>（後ろのバイトの256倍の重み）</small> : null}
+            {BYTE_LABELS[b]}
+            {b === 0 ? <small>いちばん右が 256</small> : null}
           </span>
           {[0, 1].map((nib) => (
             <div key={nib} class="bt-nib">
@@ -73,7 +76,7 @@ function Panel({ value, onToggle }: { value: number; onToggle: (index: number) =
                     {/* The name starts with where the switch is; the visible 0/1 (and weight) follow (L-202). */}
                     <span class="vh">{`${name}の左から${nib * 4 + k + 1}番目のビット（重み ${w}）`}</span>
                     <span class="b">{on ? "1" : "0"}</span>
-                    {b === 1 ? <span class="w">{w}</span> : null}
+                    <span class="w">{w}</span>
                   </button>
                 );
               })}
@@ -156,7 +159,10 @@ function Touch({ s }: P) {
       <dl class="p1-points" aria-label="ことば">
         <div>
           <dt>ビット</dt>
-          <dd>0 か 1 かを表す、スイッチ1つ分です。左へ1つ進むごとに、重みが2倍になります。</dd>
+          <dd>
+            0 か 1
+            かを表す、スイッチ1つ分です。行の中では、左へ1つ進むごとに重みが2倍になります。上の行は、すぐ下の行の16倍です。
+          </dd>
         </div>
         <div>
           <dt>バイト</dt>
@@ -214,5 +220,5 @@ defineDrill<BitsVariant>({
       ? { ok: true, hint: "2つの値を作りました" }
       : { ok: false, hint: "目標の値を2つ作ると次へ進めます" },
   undecidable:
-    "実は、この情報で決められます。さっきのスイッチで、前のバイトと後ろのバイトの重みの違いを思い出してください。",
+    "実は、この情報で決められます。資料に「前のバイトが上位」とあります。並び順が書かれていなければ、資料で確かめます。",
 });

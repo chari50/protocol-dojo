@@ -6,11 +6,12 @@ import { allOn, hexBytesToNumber, toHexBytes } from "../../../engine";
 import { getUnitView } from "../registry";
 import { BITS_VARIANTS, bitsProgress, bitsVars } from "./bits-variants";
 import { parseDrillContent } from "./drill/content";
-import { PATH_TARGETS, PATH_VARIANTS, pathProgress, pathVars } from "./path-variants";
+import { PATH_TARGET_TEXT, PATH_TARGETS, PATH_VARIANTS, pathProgress, pathVars } from "./path-variants";
 import {
   CARDS,
   judge,
   matchProgress,
+  PROTO_KEYS,
   PROTOCOLS_VARIANTS,
   PROTOS,
   protocolsVars,
@@ -106,6 +107,12 @@ describe("1-1 path", () => {
     expect(PATH_TARGETS).toEqual(["A", "B", "C", "outbox"]);
   });
 
+  it("does not promise that the outbox never loses a value (retention and size caps)", () => {
+    const outbox = PATH_TARGET_TEXT.outbox.role;
+    expect(outbox).toContain("上限");
+    expect(outbox).not.toContain("そのため、切れていた間の値も失われません");
+  });
+
   it("counts each target once, keeps the last tap, and ignores broken payloads", () => {
     const p = pathProgress([
       { action: "look", target: "B" },
@@ -135,6 +142,21 @@ describe("1-2 protocols", () => {
     if (!vendor) throw new Error("no vendor");
     expect(judge(vendor, "via")).toBe("best");
     expect(verdictText(vendor, "bacnet")).toContain("そのまま読めません");
+  });
+
+  it("takes Modbus as the PLC's common protocol and OPC UA as also fine (judge (2)-3)", () => {
+    const plc = CARDS.find((c) => c.key === "plc");
+    if (!plc) throw new Error("no plc");
+    expect(judge(plc, "modbus")).toBe("best");
+    expect(judge(plc, "opcua")).toBe("ok");
+    // The two descriptions no longer say the same thing.
+    expect(PROTOS.modbus.where).not.toBe(PROTOS.opcua.where);
+    expect(PROTOS.modbus.where).toContain("PLC");
+  });
+
+  it("keeps 「どれでもない」 apart from the four protocols", () => {
+    expect(PROTO_KEYS).toEqual(["bacnet", "modbus", "opcua", "snmp"]);
+    expect(PROTOS.via.name).toBe("どれでもない（変換器が要る）");
   });
 
   it("says 「多い」, never 「必ず」", () => {

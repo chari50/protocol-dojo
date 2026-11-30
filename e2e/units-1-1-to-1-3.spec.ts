@@ -69,9 +69,9 @@ test.describe("units 1-1 to 1-3", () => {
     await expect(next(page)).toBeDisabled();
     for (const [btn, has] of [
       ["区間A", "電線で制御盤"],
-      ["区間B", "許可が要ります"],
-      ["区間C", "HTTPS"],
-      ["outbox", "失われません"],
+      ["区間B", "許可を取ってから"],
+      ["区間C", "本物のクラウドかを確かめ"],
+      ["outbox", "上限があり"],
     ] as const) {
       await expect(next(page)).toBeDisabled();
       await page.getByRole("button", { name: new RegExp(`^${btn}`) }).click();
@@ -82,7 +82,7 @@ test.describe("units 1-1 to 1-3", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(page, "設計", /電線で制御盤へ伝わり/, /許可を取らず/, "outbox");
+    await check(page, "設計", /電線で制御盤へ伝え/, /送れなかった値は捨てて/, "outbox");
     await term(
       page,
       "現場の機器から値を読み、クラウドが受け取れる形に直して送る機器を、何と呼ぶでしょう？",
@@ -103,7 +103,7 @@ test.describe("units 1-1 to 1-3", () => {
     for (const [card, pick] of [
       ["空調の制御盤", "BACnet"],
       ["電力量計", "Modbus"],
-      ["工場の装置の PLC", "OPC UA"],
+      ["工場の装置の PLC", "Modbus"],
       ["UPS", "SNMP"],
     ] as const) {
       await expect(next(page)).toBeDisabled();
@@ -114,8 +114,13 @@ test.describe("units 1-1 to 1-3", () => {
     await expect(page.getByTestId("pr-card")).toContainText("メーカー独自の盤");
     await page.getByRole("button", { name: "BACnet", exact: true }).click();
     await expect(page.getByTestId("pr-fb")).toContainText("ではそのまま読めません");
-    await page.getByRole("button", { name: "変換器越し", exact: true }).click();
+    await page.getByRole("button", { name: "どれでもない（変換器が要る）", exact: true }).click();
     await expect(page.locator(".pr-done")).toBeVisible();
+    // The name used by the 用語 step is given here, so the 用語 is recall, not elimination.
+    await expect(page.locator(".pr-done")).toContainText("正式にはプロトコルと言います");
+    await expect(page.locator('.nc-list li[data-proto="modbus"] .tx')).toContainText(
+      "作ったところ: Modicon 社",
+    );
     await expect(page.getByTestId("match-count")).toContainText("5 / 5");
     await expect(page.locator('.nc-list li[data-proto="bacnet"] .tx')).toContainText("ASHRAE");
     expect(await noHorizontalScroll(page)).toBe(true);
@@ -143,6 +148,10 @@ test.describe("units 1-1 to 1-3", () => {
     await predict(page, "255", "255 です。");
     await expect(page.getByTestId("dec")).toHaveText("0");
     await expect(page.getByTestId("hex")).toHaveText("00 00");
+    // The upper byte shows its weights too (32768 … 256), and both bytes say which is upper.
+    await expect(page.locator(".bt-byte").first()).toContainText("前のバイト（上位）");
+    await expect(page.locator(".bt-byte").first().locator(".bt-sw .w").last()).toHaveText("256");
+    await expect(page.locator(".bt-byte").first().locator(".bt-sw .w").first()).toHaveText("32768");
     // Target 1: 00 FF — the 8 switches of the second byte.
     for (let i = 1; i <= 8; i++) {
       await expect(next(page)).toBeDisabled();
@@ -164,7 +173,7 @@ test.describe("units 1-1 to 1-3", () => {
     await check(page, "説明", /16文字で数を書きます/, /65280 です/, "255");
     await term(
       page,
-      "0〜9 と A〜F を使い、1バイトを2文字で書く数の書き方を、何と呼ぶでしょう？",
+      "0〜9 と A〜F の16文字で数を書く書き方（1バイトはちょうど2文字）を、何と呼ぶでしょう？",
       "これを16進数と呼びます。",
       "10進数",
       "16進数",

@@ -7,34 +7,41 @@
 
 export type ProtoKey = "bacnet" | "modbus" | "opcua" | "snmp" | "via";
 
-export const PROTOS: Record<ProtoKey, { name: string; by: string; where: string }> = {
+/**
+ * `by` is the whole 「決めたところ／作ったところ」 phrase (Modbus was made by one company and
+ * is now published by an organization). `tile` is the short name on the small device tiles.
+ */
+export const PROTOS: Record<ProtoKey, { name: string; tile?: string; by: string; where: string }> = {
   bacnet: {
     name: "BACnet",
-    by: "ASHRAE（アメリカの空調の学会）",
+    by: "決めたところ: ASHRAE（アメリカの空調の学会）",
     where: "ビルの空調・照明の監視で多い",
   },
   modbus: {
     name: "Modbus",
-    by: "Modbus Organization（もとは機器メーカーの Modicon 社）",
-    where: "電力量計や工場の機器で多い",
+    by: "作ったところ: Modicon 社（1979年）。いまは Modbus Organization が公開",
+    where: "電力量計や、工場の装置（PLC）で多い",
   },
   opcua: {
     name: "OPC UA",
-    by: "OPC Foundation（工場の自動化の団体）",
-    where: "工場の装置で多い",
+    by: "決めたところ: OPC Foundation（工場の自動化の団体）",
+    where: "新しい工場の装置や、装置の値をまとめて出すサーバーで多い",
   },
   snmp: {
     name: "SNMP",
-    by: "IETF（インターネットの決まりを作る団体）",
-    where: "UPS やネットワークの機器で多い",
+    by: "決めたところ: IETF（インターネットの決まりを作る団体）",
+    where: "ネットワーク管理カード付きの UPS や、ネットワークの機器で多い",
   },
   via: {
-    name: "変換器越し",
-    by: "メーカーが自社の機器用に用意",
+    name: "どれでもない（変換器が要る）",
+    tile: "変換器",
+    by: "決めたところ: なし（メーカーごとの方式を、メーカーの変換器で標準のことばに直す）",
     where: "4つのどれでも、そのままでは読めない盤",
   },
 };
 
+/** The four protocols, then the 「どれでもない」 choice in its own row. */
+export const PROTO_KEYS: readonly ProtoKey[] = ["bacnet", "modbus", "opcua", "snmp"];
 export const PROTO_ORDER: readonly ProtoKey[] = ["bacnet", "modbus", "opcua", "snmp", "via"];
 
 export type CardKey = "ahu" | "meter" | "plc" | "ups" | "vendor";
@@ -45,6 +52,8 @@ export interface DeviceCard {
   what: string;
   best: ProtoKey;
   alsoOk: readonly ProtoKey[];
+  /** A short field note added to the feedback once the card is matched. */
+  note?: string;
 }
 
 export const CARDS: readonly DeviceCard[] = [
@@ -61,13 +70,15 @@ export const CARDS: readonly DeviceCard[] = [
     what: "使った電気の量を測る機器です。",
     best: "modbus",
     alsoOk: ["bacnet"],
+    note: "多くは RS-485 の Modbus RTU で、ネットワーク越しに読むには変換器が要ることがあります。",
   },
   {
     key: "plc",
     name: "工場の装置の PLC",
     what: "PLC は、工場の機械を決めた順番どおりに動かす制御装置です。",
-    best: "opcua",
-    alsoOk: ["modbus"],
+    best: "modbus",
+    alsoOk: ["opcua"],
+    note: "メーカーごとのことばで話す PLC も多くあります。OPC UA は、新しい機種や、値をまとめて出すサーバーで使います。",
   },
   {
     key: "ups",
@@ -75,6 +86,7 @@ export const CARDS: readonly DeviceCard[] = [
     what: "UPS は、停電のときに電池から電気を送り続ける装置です。",
     best: "snmp",
     alsoOk: [],
+    note: "SNMP で読めるのは、ネットワーク管理カード付きの UPS です。",
   },
   {
     key: "vendor",
@@ -103,8 +115,9 @@ export function verdictText(card: DeviceCard, pick: ProtoKey): string {
       ? "そうです。この盤は4つのことばを話せないので、メーカーの変換器を通して読みます。"
       : `この盤はメーカー独自の話し方なので、${p} ではそのまま読めません。`;
   }
-  if (v === "best") return `そうです。${card.name}は ${best} で読めるものが多いです。`;
-  if (v === "ok") return `${p} で読める${card.name}もあります。いちばんよく見るのは ${best} です。`;
+  const note = card.note ?? "";
+  if (v === "best") return `そうです。${card.name}は ${best} で読めるものが多いです。${note}`;
+  if (v === "ok") return `${p} で読める${card.name}もあります。いちばんよく見るのは ${best} です。${note}`;
   if (pick === "via") return `${card.name}は、ふつうは4つのことばのどれかで読めます。もう一度選びましょう。`;
   return `${card.name}で ${p} は多くありません。もう一度選びましょう。`;
 }
