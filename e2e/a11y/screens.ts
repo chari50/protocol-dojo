@@ -154,14 +154,21 @@ export const SCREENS: Screen[] = [
     primary: ".home-dock .primary",
   },
   {
-    name: "home (in progress, 30秒 and theme list open)",
+    name: "30秒だけ (#/quick)",
+    path: "#/quick",
+    seed: () => progressLog(),
+    ready: async (page) => {
+      await expect(page.locator(".rv h1")).toBeVisible();
+    },
+  },
+  {
+    name: "home (in progress, theme list open)",
     path: "#/",
     seed: () => progressLog(),
     ready: async (page) => {
       await expect(page.locator(".home-dock .primary").first()).toContainText("続き");
     },
     act: async (page) => {
-      await page.getByRole("button", { name: "30秒だけ" }).click();
       await page.getByRole("button", { name: /残り\d+テーマを見る/ }).click();
       await page.evaluate(() => window.scrollTo(0, 0));
     },

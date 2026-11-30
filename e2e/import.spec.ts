@@ -87,6 +87,8 @@ test("a link made on one device imports on another, and can be undone", async ({
   await b.getByRole("button", { name: "取り込む" }).click();
   await expect(b.getByText(`${sent}件の記録を追加しました`)).toBeVisible();
   await b.goto("./#/");
+  // Let the import screen unmount first; two hash changes in one frame would reuse it.
+  await expect(b.getByRole("heading", { name: "取り込みました" })).toHaveCount(0);
   await b.goto(link);
   await expect(b.getByText("追加する記録は0件です")).toBeVisible();
   await expect(b.getByText("すべてこの端末に取り込み済みです")).toBeVisible();
