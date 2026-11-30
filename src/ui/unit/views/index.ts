@@ -7,3 +7,6 @@ import "./trap";
 import "./address";
 import "./payload";
 import "./netcheck";
+import "./path";
+import "./protocols";
+import "./bits";

@@ -1,0 +1,15 @@
+{
+  "id": "T1-PROTOCOL-01",
+  "version": 1,
+  "theme": 1,
+  "word": {
+    "ja": "プロトコル",
+    "en": "protocol",
+    "spec_id": "BACnet・Modbus・OPC UA・SNMP"
+  },
+  "definition": "機器どうしが値をやり取りするための決まりごと。設備では BACnet・Modbus・OPC UA・SNMP がよく使われ、機器の種類ごとに多いものが違う。",
+  "field_example": "空調の制御盤は BACnet、電力量計は Modbus、UPS は SNMP で読めるものが多い。メーカー独自の盤は、メーカーの変換器を通して読む。",
+  "ai_mistake": "「中央監視につながっていれば、どの機器も BACnet で直接読める」と書き、機器ごとにプロトコルが違うことや、メーカーの変換器の向こうにある機器を見落とす。",
+  "ai_rule": "機器ごとに、どのプロトコルで読めるかを機器の資料で確かめてから設定を書くこと。中央監視の画面に出ていることを、同じプロトコルで直接読める根拠にしないこと。資料がなければ推測せず質問すること。",
+  "source": "ANSI/ASHRAE 135（BACnet）・Modbus Application Protocol Specification V1.1b3・OPC 10000（OPC UA）・RFC 3416（SNMP）"
+}

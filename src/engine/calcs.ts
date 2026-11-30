@@ -22,6 +22,7 @@ import {
   formatOid,
   modbusWireAddress,
 } from "./address";
+import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount } from "./broadcast";
 import { isoWithOffset } from "./payload";
 import { READING_CALCS } from "./reading-calcs";
@@ -73,6 +74,10 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   broadcast: (input) => ipv4Broadcast(str(input, "network")),
   hosts: (input) => ipv4HostCount(str(input, "network")),
   iso_ts: (input) => isoWithOffset(num(input, "epoch_ms"), num(input, "offset_min")),
+  hex_to_dec: (input) => hexBytesToNumber(str(input, "hex")),
+  dec_to_hex: (input) => toHexBytes(num(input, "value"), num(input, "bytes")),
+  all_on: (input) => allOn(num(input, "bits")),
+  bit_patterns: (input) => bitPatterns(num(input, "bits")),
 };
 
 /** Default relative tolerance when none is given (absorbs float printing only). */
