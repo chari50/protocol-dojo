@@ -6,6 +6,7 @@ describe("routes", () => {
     expect(parseRoute("")).toEqual({ name: "home" });
     expect(parseRoute("#/")).toEqual({ name: "home" });
     expect(parseRoute("#/glossary")).toEqual({ name: "glossary" });
+    expect(parseRoute(href.quick())).toEqual({ name: "quick" });
     expect(parseRoute(href.unit("1-1"))).toEqual({ name: "unit", id: "1-1" });
     expect(parseRoute("#/nope")).toEqual({ name: "notfound", hash: "/nope" });
   });

@@ -55,10 +55,15 @@ export const computedSchema = z.object({
 /** A knob: its name, or an object with at least an `id` (views may add more keys). */
 export const knobSchema = z.union([z.string().min(1), z.looseObject({ id: z.string().min(1) })]);
 
-/** A question version. `holdout: true` marks the one held back from practice. */
+/**
+ * A question version. `holdout: true` marks the one held back from practice.
+ * `protocol` overrides the unit's protocol for this version (spaced review uses a
+ * version in another protocol as the 「別プロトコル」 question of the same axis).
+ */
 export const variantSchema = z.looseObject({
   id: z.string().min(1),
   holdout: z.boolean().optional(),
+  protocol: z.string().min(1).optional(),
 });
 
 export const unitFrontmatterSchema = z.object({
@@ -74,8 +79,20 @@ export const unitFrontmatterSchema = z.object({
   sim: z.string().min(1),
   /** Scaffolding level: U1 worked example ... U5 procedure/instruction. */
   form: z.enum(["U1", "U2", "U3", "U4", "U5"]),
-  /** Question ids reused by spaced review. */
+  /**
+   * Question ids reused by spaced review (src/core/progress/review.ts). The unit's sim
+   * may render an id as its own question (registerReviewQuestion); any other id is
+   * asked as the 確認 question again.
+   */
   review_q: z.array(z.string().min(1)).min(1),
+  /**
+   * Concept axis for spaced review, e.g. "wordorder" or "missed-change". Units that
+   * share an axis but differ in `protocol` are mixed into each other's later reviews,
+   * and a correct answer in another protocol earns ● (習熟). Defaults to the unit id.
+   */
+  axis: z.string().min(1).optional(),
+  /** The protocol the unit's questions are about, e.g. "modbus", "bacnet", "snmp", "opcua". */
+  protocol: z.string().min(1).optional(),
   claim_noun: claimNounSchema,
   /** 「この5分で学ぶこと」: one sentence. */
   goal: z.string().min(1).max(80),
