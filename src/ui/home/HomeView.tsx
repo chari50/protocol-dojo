@@ -244,10 +244,10 @@ export function HomeView({ units, events, now, extra }: Props) {
                 <span class="min">約5分</span>
               </button>
             ) : null}
-            <button class="quick" type="button" onClick={() => setQuickMsg(true)}>
+            <a class="quick" href={href.quick()}>
               <Icon name="timer" />
               30秒だけ
-            </button>
+            </a>
           </div>
         </div>
       </section>
