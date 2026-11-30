@@ -53,9 +53,9 @@ export const FORECASTS: readonly ForecastQuestion[] = [
     id: "f6-outbox",
     theme: 6,
     question: "回線が切れていた間の値は、どう扱うのがよいでしょう？",
-    choices: ["送れなかった値は捨てる", "端末にためて、つながったら送る", "わからない"],
+    choices: ["送れなかった値は捨てる", "ゲートウェイにためて、つながったら送る", "わからない"],
     answer: 1,
-    explain: "送る前に端末にためておけば、回線が戻ったときに、抜けなく送り直せます。",
+    explain: "送る前にゲートウェイの中にためておけば、回線が戻ったときに、抜けなく送り直せます。",
   },
   {
     id: "f7-series",
