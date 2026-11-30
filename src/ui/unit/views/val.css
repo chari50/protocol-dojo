@@ -59,6 +59,12 @@
 .qv-done {
   margin-top: 10px;
 }
+.qv-recall {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
 
 /* ---- 5-2 */
 .ts-times {

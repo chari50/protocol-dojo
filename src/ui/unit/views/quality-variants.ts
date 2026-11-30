@@ -101,8 +101,8 @@ export const sentFor = (v: QualityVariant, fault: Fault, mode: SendMode): SentIt
 
 export const FAULT_LABEL: Record<Fault, string> = {
   none: "正常",
-  sensor: "センサーの線を切る",
-  comm: "通信の線を切る",
+  sensor: "センサーの配線を切る",
+  comm: "制御盤との通信を切る",
 };
 
 export const MODE_LABEL: Record<SendMode, string> = {
@@ -167,8 +167,10 @@ export function qualityProgress(actions: readonly Record<string, unknown>[]): Qu
 export const QUALITY_WORDS: readonly [string, string][] = [
   [
     "品質（quality）",
-    "値と一緒に送る、その値を使ってよいかの印です。この製品の送る形（json_v1）では good・uncertain・bad・comm_error の4つです。",
+    "値と一緒に送る、その値を使ってよいかの印です。この製品の送る形では good・uncertain・bad・comm_error の4つです。",
   ],
+  ["good", "読めて、そのまま使ってよい値です。"],
+  ["uncertain", "値は来たが、確かさが落ちている値です（OPC UA の Uncertain）。"],
   ["comm_error", "返事が来ず、読めなかった回です。"],
   ["bad", "返事は来たが、機器が「この値は使えない」と知らせた回です。"],
   ["null", "値がないことを表す JSON の書き方です。0 とは違います。"],
@@ -178,23 +180,27 @@ export const QUALITY_WORDS: readonly [string, string][] = [
 export function taskText(t: Task, v: QualityVariant): { title: string; done: string } {
   if (t === "comm_fill")
     return {
-      title: `通信の線を切る（送り方: ${MODE_LABEL.fill}）`,
+      title: `${FAULT_LABEL.comm}（送り方: ${MODE_LABEL.fill}）`,
       done: `切れていた ${hiddenFailures(v.values, v.faultFrom, "comm", "fill")} 回とも、前回の ${v.lastGood}${v.unitLabel} が届きました。グラフは平らに続き、読めていないことが分かりません。`,
     };
   if (t === "comm_quality")
     return {
       title: `送り方を「${MODE_LABEL.quality}」に切り替える`,
-      done: "読めなかった回は value が null、quality が comm_error で届きました。グラフに切れ目ができ、通信が切れていたと分かります。",
+      done: "読めなかった回は value が null、quality が comm_error で届きました。このグラフは null を切れ目として描くので、切れ目ができ、通信が切れていたと分かります。",
     };
   return {
     title: `${FAULT_LABEL.sensor}（送り方: ${MODE_LABEL.quality}）`,
-    done: "制御盤は返事をしますが、OPC UA の StatusCode で「この値は使えない（Bad）」と知らせ、値は null です。quality が bad なので、通信の切れ目（comm_error）と見分けられます。",
+    done: "この制御盤は、センサーの断線を OPC UA の StatusCode（Bad）で知らせる作りです。ゲートウェイは value を null、quality を bad にして送ります。断線しても Good のまま振り切れた値（−50℃ など）を返す機器や、Modbus のように品質の欄がない読み方もあります。",
   };
 }
 
 /** Shown when the three tasks are done. */
 export const QUALITY_DONE =
-  "値に品質（quality）と時刻を添えると、読めた値・通信が切れた回・機器が異常を知らせた回を、クラウドで見分けられます。";
+  "値に品質（quality）を添えると、読めた値・通信が切れた回・機器が異常を知らせた回を、クラウドで見分けられます。時刻（gateway_ts）は次の単元で確かめます。";
+
+/** Under the JSON: a reminder of 1-8 for newcomers, and what gateway_ts holds here. */
+export const JSON_RECALL =
+  "1-8 で組んだ送るデータ（point_id・value・unit・gateway_ts）に、quality を足した形です。gateway_ts は、読みに行った時刻です。";
 
 /** The graph as one sentence (its accessible name, and the question sheet). */
 export function graphText(v: QualityVariant, items: readonly SentItem[]): string {
@@ -220,13 +226,31 @@ export function qualitySheetTouch(v: QualityVariant): string {
     `場面: 冷凍機 R-1 の制御盤から、ゲートウェイが OPC UA で${v.point}を1分ごとに読み、クラウドのグラフに出します（${t[0]}〜${t.at(-1)}）。故障は ${t[v.faultFrom]} から起きます。`,
     `ボタン: 故障（${Object.values(FAULT_LABEL).join("・")}）、送り方（${Object.values(MODE_LABEL).join("・")}）。最初は「正常」「前回の値で埋める」です。下に、グラフと、最後に送った1件の JSON が出ます。`,
     "",
-    "ためすこと（この順に数えます。できると下の文が出ます）:",
+    "最初の画面の「最後に送った1件」:",
     "",
-    ...TASKS.map((k, i) => {
-      const x = taskText(k, v);
-      return `${i + 1}. ${x.title} → 「${x.done}」`;
+    "```json",
+    lastItemJson(v, "none", "fill"),
+    "```",
+    "",
+    `JSON の下の一言: 「${JSON_RECALL}」`,
+    "",
+    "ためすこと（この順に数えます）:",
+    "",
+    ...TASKS.map((k, i) => `${i + 1}. ${taskText(k, v).title}`),
+    "",
+    "ためしたあとに出る文（その手順をためすまでは出ません。上から順に解き、先に読まないでください）:",
+    "",
+    ...TASKS.flatMap((k, i) => {
+      const st = TASK_STATE[k];
+      return [
+        `${i + 1}. 「${taskText(k, v).done}」 このときの「最後に送った1件」:`,
+        "",
+        "```json",
+        lastItemJson(v, st.fault, st.mode),
+        "```",
+        "",
+      ];
     }),
-    "",
     `3つとも終えると: 「${QUALITY_DONE}」`,
   ].join("\n");
 }

@@ -27,7 +27,7 @@ import "./val.css";
 
 /**
  * Unit 5-2 「3つの時刻」: change how long a value waited in the outbox and watch the three
- * times (sim_action `wait`), then say for three ways of reading whether the device's time
+ * times (sim_action `wait`), then say for four ways of reading whether the device's time
  * comes with the value (sim_action `brings`).
  */
 
@@ -226,5 +226,5 @@ defineDrill<TimesVariant>({
   touchGate: (s) =>
     timesProgress(s.actions, s.variant).done
       ? { ok: true, hint: "3つの時刻を確かめました" }
-      : { ok: false, hint: "待った時間を変え、3枚のカードに答えると次へ進めます" },
+      : { ok: false, hint: "待った時間を変え、4枚のカードに答えると次へ進めます" },
 });

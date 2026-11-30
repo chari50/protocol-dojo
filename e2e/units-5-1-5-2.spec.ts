@@ -58,18 +58,20 @@ test.describe("units 5-1 and 5-2", () => {
 
     // ---- 5-1: cut the line, then send null with a quality
     await expect(
-      page.getByText("読めない間は前回の値を送る作りです。4分間通信が切れたら、グラフは？"),
+      page.getByText("前回の値で埋める作り。制御盤との通信が4分切れたらクラウドで気づける？"),
     ).toBeVisible();
-    await predict(page, "線がそこで途切れる", "前回の値のまま平らに続きます。");
+    await predict(page, "線が途切れて気づける", "気づけません。");
     const json = page.getByTestId("last-item");
     await expect(json).toContainText('"value": 7.6');
     await expect(json).not.toContainText("quality");
+    // A reminder of 1-8's JSON for newcomers.
+    await expect(page.getByTestId("json-recall")).toContainText("1-8 で組んだ送るデータ");
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     // Adding the quality first does not count: the tasks go in order.
     await page.getByRole("button", { name: "品質を付ける", exact: true }).click();
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     await page.getByRole("button", { name: "前回の値で埋める", exact: true }).click();
-    await page.getByRole("button", { name: "通信の線を切る", exact: true }).click();
+    await page.getByRole("button", { name: "制御盤との通信を切る", exact: true }).click();
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
     await expect(json).toContainText('"value": 7.4');
     await expect(json).not.toContainText("quality");
@@ -84,7 +86,7 @@ test.describe("units 5-1 and 5-2", () => {
       /値なし（comm_error）/,
     );
     await expect(next(page)).toBeDisabled();
-    await page.getByRole("button", { name: "センサーの線を切る", exact: true }).click();
+    await page.getByRole("button", { name: "センサーの配線を切る", exact: true }).click();
     await expect(json).toContainText('"quality": "bad"');
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     // The name the 用語 step asks for is given here (L-013).
@@ -104,8 +106,10 @@ test.describe("units 5-1 and 5-2", () => {
 
     // ---- 5-2: the outbox wait moves only received_ts; which protocols bring a time
     await expect(page).toHaveURL(/#\/u\/5-2$/);
-    await expect(page.getByText("outbox に60分たまった値。受けた時刻と読んだ時刻の差は？")).toBeVisible();
-    await predict(page, "ほぼ同じ（数秒）", "約60分です。");
+    await expect(
+      page.getByText("outbox で60分待った値。クラウドが受けたのは、読んだ何分あと？"),
+    ).toBeVisible();
+    await predict(page, "ほぼ同じ（数秒）", "約60分あとです。");
     const row = (k: string) => page.locator(`[data-ts="${k}"]`);
     await expect(row("source_ts")).toContainText("10:04:30");
     await expect(row("gateway_ts")).toContainText("10:05:00");
@@ -119,8 +123,9 @@ test.describe("units 5-1 and 5-2", () => {
     await expect(page.locator('.nc-list li[data-task="wait"] .tx')).toContainText("1時間0分2秒 あと");
     for (const [proto, wrong, right, has] of [
       ["OPC UA の Read", "時刻は来ない", "日時が来る", "SourceTimestamp"],
-      ["Modbus の読み取り", "日時が来る", "時刻は来ない", "時刻の欄はありません"],
       ["SNMP の Trap", "日時が来る", "起動からの時間が来る", "sysUpTime.0"],
+      ["保持レジスタを読む機能コード 03", "日時が来る", "時刻は来ない", "時刻の欄はありません"],
+      ["SNMP の Get", "起動からの時間が来る", "時刻は来ない", "Response"],
     ] as const) {
       await expect(next(page)).toBeDisabled();
       await expect(page.getByTestId("ts-card")).toContainText(proto);
@@ -129,8 +134,8 @@ test.describe("units 5-1 and 5-2", () => {
       await page.getByRole("button", { name: right, exact: true }).click();
       await expect(page.getByTestId("ts-fb")).toContainText(has);
     }
-    await expect(page.locator(".pr-done")).toContainText("source_ts・gateway_ts");
-    await expect(page.getByTestId("task-count")).toContainText("4 / 4");
+    await expect(page.locator(".pr-done")).toContainText("gateway_ts");
+    await expect(page.getByTestId("task-count")).toContainText("5 / 5");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
@@ -139,13 +144,13 @@ test.describe("units 5-1 and 5-2", () => {
       page,
       "説明",
       /SourceTimestamp は、source_ts/,
-      /received_ts を測った時刻として/,
+      /その値の時刻として DB/,
       "クラウドが受けた時刻",
     );
     await term(
       page,
-      "機器が値に付けた時刻と、ゲートウェイが値を手にした時刻。送るデータでのこの2つの名前を、何と呼ぶでしょう？",
-      "これを source_ts・gateway_tsと呼びます。",
+      "機器が値に付けた時刻と、ゲートウェイが読んだ時刻。送るデータでは、この2つの時刻を何という名前で書くでしょう？",
+      "これを source_ts・gateway_ts と呼びます。",
       "received_ts",
       "source_ts・gateway_ts",
     );
@@ -173,8 +178,8 @@ test.describe("units 5-1 and 5-2", () => {
 
   test("a reload mid-unit keeps the switches", async ({ page }) => {
     await page.goto("./#/u/5-1");
-    await predict(page, "わからない", "前回の値のまま平らに続きます。");
-    await page.getByRole("button", { name: "通信の線を切る", exact: true }).click();
+    await predict(page, "わからない", "気づけません。");
+    await page.getByRole("button", { name: "制御盤との通信を切る", exact: true }).click();
     await page.getByRole("button", { name: "品質を付ける", exact: true }).click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");

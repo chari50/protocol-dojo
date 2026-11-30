@@ -88,13 +88,13 @@ describe.each(UNITS)("theme-5 unit $id", ({ id, sim, variants, vars }) => {
   it("asks for the term first, and shows the word on the 触る screen before (L-013)", () => {
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
-    expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
+    expect(c.term.question).toMatch(/(何と呼ぶ|何という名前で書く)でしょう？$/);
     expect(c.term.question).not.toContain(c.term.word);
-    expect(c.term.name).toMatch(new RegExp(`${c.term.word}と呼びます。$`));
+    expect(c.term.name).toMatch(new RegExp(`${c.term.word} ?と呼びます。$`));
     const [q, t] = [QUALITY_VARIANTS[0], TIMES_VARIANTS[0]];
     if (!q || !t) throw new Error("no variant");
     const sheet = id === "5-1" ? qualitySheetTouch(q) : timesSheetTouch(t);
-    expect(sheet).toContain(c.term.word);
+    for (const part of c.term.word.split("・")) expect(sheet).toContain(part);
   });
 
   it("fills every placeholder for every version", () => {
@@ -139,6 +139,23 @@ describe("5-1 quality", () => {
     expect(qualityProgress([{ action: "fault" }, { nonsense: 1 }]).reached).toBe(0);
   });
 
+  it("puts the JSON sent into the sheet, and the texts shown after a task below the tasks", () => {
+    const v = QUALITY_VARIANTS[0];
+    if (!v) throw new Error("no variant");
+    const sheet = qualitySheetTouch(v);
+    expect(sheet).toContain(lastItemJson(v, "none", "fill"));
+    expect(sheet).toContain(lastItemJson(v, "comm", "quality"));
+    const after = sheet.indexOf("ためしたあとに出る文");
+    expect(after).toBeGreaterThan(sheet.indexOf(`3. ${taskText("sensor_quality", v).title}`));
+    expect(sheet.indexOf(taskText("comm_fill", v).done)).toBeGreaterThan(after);
+    const t = TIMES_VARIANTS[0];
+    if (!t) throw new Error("no variant");
+    const ts = timesSheetTouch(t);
+    const chosen = ts.indexOf("選んだあとに出る文");
+    expect(chosen).toBeGreaterThan(ts.indexOf("機器が付けた時刻は、値と一緒に来る？"));
+    for (const c of TS_CARDS) expect(ts.indexOf(c.note)).toBeGreaterThan(chosen);
+  });
+
   it("says null is not 0, and names the product's four qualities", () => {
     const words = Object.fromEntries(QUALITY_WORDS);
     expect(words.null).toContain("0 とは違います");
@@ -166,12 +183,25 @@ describe("5-2 timestamps", () => {
     expect(c.asked).toContain("1時間");
   });
 
-  it("only OPC UA brings a date; Modbus brings none; a Trap brings the uptime", () => {
+  it("only OPC UA brings a date; Modbus and the SNMP Get bring none; a Trap brings the uptime", () => {
     expect(Object.fromEntries(TS_CARDS.map((c) => [c.key, c.brings]))).toEqual({
       opcua: "date",
       modbus: "none",
+      snmpget: "none",
       trap: "uptime",
     });
+  });
+
+  it("has more cards than answers, the Trap not last, and never calls a Trap a reply (2-3)", () => {
+    expect(TS_CARDS.length).toBeGreaterThan(new Set(TS_CARDS.map((c) => c.brings)).size);
+    expect(TS_CARDS.at(-1)?.key).not.toBe("trap");
+    const trap = TS_CARDS.find((c) => c.key === "trap");
+    expect(trap?.retry).not.toContain("返事");
+    expect(trap?.retry).toContain("知らせ");
+    for (const c of TS_CARDS) expect(c.note).not.toContain("管理部");
+    // 機能コード is introduced by 3-2; here it is always said with what it reads.
+    expect(TS_CARDS.find((c) => c.key === "modbus")?.proto).toContain("保持レジスタを読む機能コード 03");
+    expect(TS_CARDS.map((c) => c.note).join("")).not.toContain("FC03");
   });
 
   it("asks the cards only after the wait, in order, reading payloads defensively", () => {
@@ -184,20 +214,23 @@ describe("5-2 timestamps", () => {
         { action: "brings", card: "modbus", pick: "none" }, // not the card asked
         { action: "brings", card: "opcua", pick: "none" },
         { action: "brings", card: "opcua", pick: "date" },
-        { action: "brings", card: "modbus", pick: "none" },
-        { action: "wait", wait: 7 },
         { action: "brings", card: "trap", pick: "uptime" },
+        { action: "wait", wait: 7 },
+        { action: "brings", card: "modbus", pick: "none" },
+        { action: "brings", card: "snmpget", pick: "none" },
       ],
       v,
     );
-    expect(p.sorted).toEqual(["opcua", "modbus", "trap"]);
+    expect(p.sorted).toEqual(["opcua", "trap", "modbus", "snmpget"]);
     expect(p.wait).toBe(60);
     expect(p.done).toBe(true);
   });
 
-  it("defines gateway_ts as the time the gateway got the value, as 1-8 and 2-3 use it", () => {
+  it("defines gateway_ts as the read time, as 1-8, 2-3 and 5-1 use it", () => {
     const words = Object.fromEntries(TIMES_WORDS);
+    expect(words.gateway_ts).toContain("ゲートウェイが読んだ（読みに行った）時刻");
     expect(words.gateway_ts).toContain("Trap ならゲートウェイに届いた時刻");
+    expect(words.gateway_ts).toContain("読めなかった回も");
     expect(words.received_ts).toContain("クラウドが受けた時刻");
     expect(words.source_ts).toContain("SourceTimestamp");
   });

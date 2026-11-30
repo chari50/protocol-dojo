@@ -3,7 +3,7 @@ import { formatGap, isoWithOffset, threeTimes, threeTimesIso, tsGapSeconds } fro
 /**
  * Unit 5-2 「3つの時刻」: one value read over OPC UA waits in the outbox while the line to
  * the cloud (区間C) is cut. The learner changes the wait and sees the three times move, then
- * says for three ways of reading whether the device's own time comes with the value.
+ * says for four ways of reading whether the device's own time comes with the value.
  * Every time and gap comes from src/engine/timestamps.ts; only the inputs are written here.
  *
  * BACnet's ReadProperty is left out of the cards until ASHRAE 135 is checked in the
@@ -75,7 +75,11 @@ export interface TimeRow {
 export function timeRows(v: TimesVariant, wait: number): TimeRow[] {
   const t = threeTimesIso(threeTimes(v.readAt, v.sourceAgeS, wait, SEND_S), v.offsetMin);
   const rows: [TimeRow["key"], string, string][] = [
-    ["source_ts", "装置が付けた（SourceTimestamp）", t.source_ts ?? ""],
+    [
+      "source_ts",
+      `機器が付けた（SourceTimestamp。${formatGap(v.sourceAgeS)}前に値が変わり、その後は同じ値）`,
+      t.source_ts ?? "",
+    ],
     ["gateway_ts", "ゲートウェイが読んだ", t.gateway_ts],
     ["received_ts", "クラウドが受けた", t.received_ts],
   ];
@@ -86,7 +90,7 @@ export function timeRows(v: TimesVariant, wait: number): TimeRow[] {
     clock: iso.slice(11, 19),
     fromRead:
       key === "gateway_ts"
-        ? "ほかの時刻をはかる基準"
+        ? "この時刻との差を出します"
         : `読んだ時刻から ${formatGap(tsGapSeconds(t.gateway_ts, iso))}`,
   }));
 }
@@ -124,31 +128,47 @@ export const BRINGS_LABEL: Record<Brings, string> = {
 };
 
 export interface TsCard {
-  key: "opcua" | "modbus" | "trap";
+  key: "opcua" | "trap" | "modbus" | "snmpget";
   proto: string;
   brings: Brings;
   /** Said once picked right. */
   note: string;
+  /** Said after a wrong pick: what to think about (a Trap is a notice, not a reply). */
+  retry: string;
 }
 
+/**
+ * Four cards for three answers, so the last card cannot be found by elimination
+ * (persona check of 5-2). The Trap is not last for the same reason.
+ */
 export const TS_CARDS: readonly TsCard[] = [
   {
     key: "opcua",
     proto: "OPC UA の Read",
     brings: "date",
-    note: "OPC UA の値（DataValue）には、値の出どころが付けた SourceTimestamp と、サーバーが付けた ServerTimestamp が入ります。SourceTimestamp を source_ts にできます。",
-  },
-  {
-    key: "modbus",
-    proto: "Modbus の読み取り（FC03）",
-    brings: "none",
-    note: "FC03 の応答は、機能コード・バイト数・レジスタの値で、時刻の欄はありません。source_ts はなく、ゲートウェイが読んだ時刻（gateway_ts）を使います。",
+    note: "サーバーが付けていれば、値（DataValue）に SourceTimestamp が入ります（付けないサーバーもあり、そのときは空です）。SourceTimestamp を source_ts にできます。",
+    retry: "OPC UA の Read の返事（DataValue）に何が入っているかを考えて、もう一度選びましょう。",
   },
   {
     key: "trap",
     proto: "SNMP の Trap",
     brings: "uptime",
-    note: "Trap の1つ目の変数は sysUpTime.0 で、機器の管理部が起動してからの時間（1/100秒）です。日時ではないので、ゲートウェイに届いた時刻を gateway_ts にします。",
+    note: "SNMPv2c の Trap の1つ目の変数は sysUpTime.0 で、機器の SNMP の管理機能（エージェント）が起動・再初期化してからの時間（1/100秒）です。日時ではないので、ゲートウェイに届いた時刻を gateway_ts にします。",
+    retry: "Trap（機器から届く知らせ）に何が入っているかを考えて、もう一度選びましょう。",
+  },
+  {
+    key: "modbus",
+    proto: "Modbus の読み取り（保持レジスタを読む機能コード 03）",
+    brings: "none",
+    note: "保持レジスタを読む機能コード 03 の応答は、機能コード・バイト数・レジスタの値で、時刻の欄はありません。source_ts は空（null）にし、ゲートウェイが読んだ時刻（gateway_ts）を使います。",
+    retry: "Modbus の応答に何が入っているかを考えて、もう一度選びましょう。",
+  },
+  {
+    key: "snmpget",
+    proto: "SNMP の Get（ポーリング）",
+    brings: "none",
+    note: "Get の返事（Response）には、問い合わせた変数とその値が入り、時刻の欄はありません。ゲートウェイが読んだ時刻を gateway_ts にします。",
+    retry: "Get の返事（Response）に何が入っているかを考えて、もう一度選びましょう。",
   },
 ];
 
@@ -193,7 +213,7 @@ export function timesProgress(
 
 export function bringsFeedback(last: NonNullable<TimesProgress["last"]>): string {
   if (last.right) return `そうです。${last.card.note}`;
-  return `${last.card.proto}の返事に何が入っているかを考えて、もう一度選びましょう。`;
+  return last.card.retry;
 }
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
@@ -202,7 +222,10 @@ export const TIMES_WORDS: readonly [string, string][] = [
     "source_ts",
     "機器（値の出どころ）が値に付けた時刻です。OPC UA では SourceTimestamp で、値か状態が最後に変わった時刻を表します。",
   ],
-  ["gateway_ts", "ゲートウェイが値を手にした時刻です。読んだ時刻、Trap ならゲートウェイに届いた時刻です。"],
+  [
+    "gateway_ts",
+    "ゲートウェイが読んだ（読みに行った）時刻です。Trap ならゲートウェイに届いた時刻です。読めなかった回も、読みに行った時刻を入れます。",
+  ],
   ["received_ts", "クラウドが受けた時刻です。outbox で待った分だけ遅れます。"],
 ];
 
@@ -213,7 +236,7 @@ export const waitTaskText = (v: TimesVariant) => ({
 
 /** Shown when everything is done (the 用語's word appears here first, L-013). */
 export const TIMES_DONE =
-  "値が生まれた・読まれた時刻が source_ts・gateway_ts、クラウドに着いた時刻が received_ts です。";
+  "機器が付けた時刻（値か状態が最後に変わった時刻）が source_ts、ゲートウェイが読んだ時刻が gateway_ts、クラウドが受けた時刻が received_ts です。";
 
 /** The 触る screen as text for `npm run sheet`. */
 export function timesSheetTouch(v: TimesVariant): string {
@@ -227,10 +250,16 @@ export function timesSheetTouch(v: TimesVariant): string {
     "",
     "ためすこと（この順）:",
     "",
-    `1. ${waitTaskText(v).title} → 「${waitTaskText(v).done}」`,
-    `2. カードが1枚ずつ出ます。「機器が付けた時刻は、値と一緒に来る？」に ${Object.values(BRINGS_LABEL).join("／")} から選びます。違うときは「（そのやりとり）の返事に何が入っているかを考えて、もう一度選びましょう。」と返ります。合うと次の文が出ます。`,
-    ...TS_CARDS.map((c) => `   - ${c.proto} → 「そうです。${c.note}」`),
+    `1. ${waitTaskText(v).title}`,
+    `2. そのあと、カードが1枚ずつ出ます（${TS_CARDS.length}枚。選ぶ答えは ${Object.keys(BRINGS_LABEL).length}つなので、同じ答えになるカードもあります）。それぞれ「機器が付けた時刻は、値と一緒に来る？」に ${Object.values(BRINGS_LABEL).join("／")} から選びます。`,
+    ...TS_CARDS.map((c, i) => `   ${i + 1}枚目: ${c.proto}`),
     "",
-    `全部終えると: 「${TIMES_DONE}」`,
+    "選んだあとに出る文（そのカードで選ぶまでは出ません。上から順に解き、先に読まないでください）:",
+    "",
+    `- 1 を終えると: 「${waitTaskText(v).done}」`,
+    ...TS_CARDS.map(
+      (c) => `- ${c.proto}: 違う答えを選ぶと「${c.retry}」、合う答えを選ぶと「そうです。${c.note}」`,
+    ),
+    `- 全部終えると: 「${TIMES_DONE}」`,
   ].join("\n");
 }

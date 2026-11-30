@@ -7,6 +7,7 @@ import { drillState } from "./drill/state";
 import {
   FAULT_LABEL,
   graphText,
+  JSON_RECALL,
   lastItemJson,
   MODE_LABEL,
   QUALITY_DONE,
@@ -192,6 +193,9 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
         <figcaption class="cap">最後に送った1件</figcaption>
         {lastItemJson(v, prog.fault, prog.mode)}
       </figure>
+      <p class="qv-recall" data-testid="json-recall">
+        {JSON_RECALL}
+      </p>
       <span
         class="vh"
         aria-live="polite"
