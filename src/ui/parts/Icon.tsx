@@ -2,41 +2,71 @@
 // To add an icon: import its file here and add it to ICONS.
 
 import add from "@material-symbols/svg-400/rounded/add.svg?raw";
+import arrowDropDown from "@material-symbols/svg-400/rounded/arrow_drop_down.svg?raw";
 import arrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg?raw";
 import cancel from "@material-symbols/svg-400/rounded/cancel.svg?raw";
 import check from "@material-symbols/svg-400/rounded/check.svg?raw";
 import checkCircleFill from "@material-symbols/svg-400/rounded/check_circle-fill.svg?raw";
 import close from "@material-symbols/svg-400/rounded/close.svg?raw";
 import cloud from "@material-symbols/svg-400/rounded/cloud.svg?raw";
+import cloudUpload from "@material-symbols/svg-400/rounded/cloud_upload.svg?raw";
+import contentCopy from "@material-symbols/svg-400/rounded/content_copy.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
+import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
+import download from "@material-symbols/svg-400/rounded/download.svg?raw";
+import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
 import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
 import howToVoteFill from "@material-symbols/svg-400/rounded/how_to_vote-fill.svg?raw";
 import info from "@material-symbols/svg-400/rounded/info.svg?raw";
+import locationOnFill from "@material-symbols/svg-400/rounded/location_on-fill.svg?raw";
 import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
 import menuBookFill from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
+import militaryTech from "@material-symbols/svg-400/rounded/military_tech.svg?raw";
+import monitoring from "@material-symbols/svg-400/rounded/monitoring.svg?raw";
+import playCircleFill from "@material-symbols/svg-400/rounded/play_circle-fill.svg?raw";
 import playlistAdd from "@material-symbols/svg-400/rounded/playlist_add.svg?raw";
 import priorityHigh from "@material-symbols/svg-400/rounded/priority_high.svg?raw";
 import remove from "@material-symbols/svg-400/rounded/remove.svg?raw";
+import route from "@material-symbols/svg-400/rounded/route.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
+import sensors from "@material-symbols/svg-400/rounded/sensors.svg?raw";
+import share from "@material-symbols/svg-400/rounded/share.svg?raw";
 import smartToy from "@material-symbols/svg-400/rounded/smart_toy.svg?raw";
+import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
+import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
+import travelExplore from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
+import trendingFlat from "@material-symbols/svg-400/rounded/trending_flat.svg?raw";
+import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
+import verifiedUser from "@material-symbols/svg-400/rounded/verified_user.svg?raw";
 import wbTwilight from "@material-symbols/svg-400/rounded/wb_twilight.svg?raw";
 
 const ICONS = {
+  arrow_drop_down: arrowDropDown,
   arrow_forward: arrowForward,
+  "check_circle-fill": checkCircleFill,
+  check,
   close,
+  cloud_upload: cloudUpload,
   contrast,
+  "flag-fill": flagFill,
+  content_copy: contentCopy,
+  devices,
+  download,
   home,
   "home-fill": homeFill,
+  "location_on-fill": locationOnFill,
   menu_book: menuBook,
   "menu_book-fill": menuBookFill,
+  military_tech: militaryTech,
+  monitoring,
+  "play_circle-fill": playCircleFill,
+  route,
   schedule,
   // 1-1 (word order)
   add,
   cancel,
-  check,
-  "check_circle-fill": checkCircleFill,
   cloud,
   help,
   "how_to_vote-fill": howToVoteFill,
@@ -46,6 +76,14 @@ const ICONS = {
   remove,
   smart_toy: smartToy,
   wb_twilight: wbTwilight,
+  sensors,
+  straighten,
+  timer,
+  travel_explore: travelExplore,
+  trending_flat: trendingFlat,
+  verified_user: verifiedUser,
+  share,
+  upload_file: uploadFile,
 } as const;
 
 export type IconName = keyof typeof ICONS;

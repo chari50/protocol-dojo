@@ -1,0 +1,15 @@
+{
+  "id": "T2-POLLING-01",
+  "version": 1,
+  "theme": 2,
+  "word": {
+    "ja": "ポーリング",
+    "en": "polling",
+    "spec_id": "周期読み出し(ReadProperty・Read Holding Registers・GetRequest)"
+  },
+  "definition": "決まった間隔で、こちらから値を読みに行く読み方。値が変わっていなくても読む。",
+  "field_example": "還気温度を60秒ごとに読むと、20秒だけ続いた温度の山は記録に残らないことがある。",
+  "ai_mistake": "「1秒ごとに読めば確実」と書き、機器が答えられる速さや、同じ回線に流れる量を考えない。",
+  "ai_rule": "ポーリング間隔は、値が変わる速さと機器が受けられる負荷から決め、その根拠を書くこと。間隔より短い変化は見えないことを明記すること。機器の応答時間や同時に読む点数が分からなければ質問すること。",
+  "source": "ANSI/ASHRAE 135 BACnet §15.5(ReadProperty)・Modbus Application Protocol Specification V1.1b3 §6.3(Read Holding Registers)"
+}

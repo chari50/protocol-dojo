@@ -1,0 +1,15 @@
+{
+  "id": "T2-TRAP-01",
+  "version": 1,
+  "theme": 2,
+  "word": {
+    "ja": "Trap",
+    "en": "SNMP Trap",
+    "spec_id": "SNMPv2-Trap-PDU(UDP 162番)"
+  },
+  "definition": "機器が異常などを自分から送ってくるSNMPの通知。受け取った側は確認の返事を返さない。",
+  "field_example": "UPSが「バッテリー低下」のTrapを1回だけ送り、途中で落ちると、ゲートウェイには何も届かない。",
+  "ai_mistake": "「Trapを受けていれば監視は十分」と書く。UDPで確認の返事がないので、届かなかったことに気づけない。",
+  "ai_rule": "Trapを使うなら、取りこぼしに気づくための定期的なGET(ポーリング)の併用と、UDP 162番の待ち受け設定を明記すること。確認の返事が必要なら、機器がInformに対応しているかを質問すること。",
+  "source": "RFC 3416 §4.2.6(SNMPv2-Trap-PDU)・RFC 3417 §3(UDPの162番)"
+}

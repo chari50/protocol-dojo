@@ -1,0 +1,98 @@
+/* #import screen and the 「別の端末に引き継ぐ」 card. Colours come only from tokens.css. */
+.import-card,
+.share {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-1);
+}
+.import-card {
+  margin-top: 16px;
+}
+.share {
+  margin: 24px 0 16px;
+}
+.share h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.share h2 .icon {
+  color: var(--accent);
+}
+.import-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.import-count {
+  font-size: 17px;
+  font-weight: 700;
+}
+.import-count .mono {
+  font-size: 22px;
+  color: var(--accent);
+  margin: 0 2px;
+}
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.import-actions .btn {
+  flex: 1 1 140px;
+}
+.import-status {
+  border-radius: var(--r-s);
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 14px;
+}
+.import-status.error {
+  background: var(--danger-soft);
+}
+.import-status.error strong {
+  color: var(--danger);
+}
+.import-link {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 13px;
+}
+.import-file {
+  position: relative;
+}
+.import-file:focus-within {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 3px;
+}
+.import-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.import-status a.btn {
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The heading gets focus only so screen readers announce the new state; no ring for that. */
+#import-h:focus {
+  outline: none;
+}
+.import-card .mono {
+  margin: 0 2px;
+}

@@ -1,0 +1,15 @@
+{
+  "id": "T3-OBJECT-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "オブジェクト",
+    "en": "BACnet object",
+    "spec_id": "オブジェクト種別とインスタンス番号(analog-input,3 など)"
+  },
+  "definition": "BACnet機器の中で、値1つ分をまとめたもの。種別とインスタンス番号の組で指し、いまの値はPresent_Valueに入っている。",
+  "field_example": "還気温度が analog-input 3 なら、読むのは (analog-input,3) の Present_Value。",
+  "ai_mistake": "「オブジェクト名で指定して読めばよい」と書く。ReadPropertyで指すのは種別と番号で、名前は現場で付け替えられることがある。",
+  "ai_rule": "BACnetの点は、機器のインスタンス番号・オブジェクト種別・インスタンス番号・プロパティの4つで書くこと。点の一覧(EDEファイルなど)がなければ推測せず、入手方法を質問すること。",
+  "source": "ANSI/ASHRAE 135 BACnet §12(オブジェクト)・§15.5(ReadProperty)"
+}
