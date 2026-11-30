@@ -45,7 +45,13 @@ const STEPS: readonly { at: number; table: Readonly<Record<string, string>> }[] 
 const CURRENT = RENUMBERED_AT_2;
 
 /** Payload fields that hold a unit id (see the payload notes in ./types.ts). */
-const UNIT_FIELDS = ["next_preview_unit", "item_unit"] as const;
+const UNIT_FIELDS = ["next_preview_unit", "item_unit", "to_unit"] as const;
+
+/** unit_started.return_to: { unit_id, step } (段階2), a unit id one level down. */
+const returnToId = (p: Record<string, unknown> | undefined): unknown => {
+  const r = p?.return_to;
+  return r && typeof r === "object" ? (r as Record<string, unknown>).unit_id : undefined;
+};
 
 /** Units of theme 1 and theme 4: the themes whose ids changed meaning in some step. */
 const RENUMBERED_THEMES = /^[14]-\d$/;
@@ -78,6 +84,14 @@ export function readLegacy(e: LearnerEvent): LearnerEvent {
       payload[k] = to;
     }
   }
+  const back = returnToId(payload);
+  if (typeof back === "string") {
+    const to = renumber(back, ver);
+    if (to !== back) {
+      if (payload === e.payload) payload = { ...e.payload };
+      payload.return_to = { ...(payload.return_to as Record<string, unknown>), unit_id: to };
+    }
+  }
   const unitId = e.unit_id === null ? null : renumber(e.unit_id, ver);
   if (unitId === e.unit_id && payload === e.payload) return e;
   return { ...e, unit_id: unitId, payload };
@@ -91,7 +105,7 @@ export function readLegacy(e: LearnerEvent): LearnerEvent {
  */
 export function stampContentVer(e: NewEvent): number | null {
   const v = e.content_ver ?? null;
-  const ids = [e.unit_id, ...UNIT_FIELDS.map((k) => e.payload?.[k])];
+  const ids = [e.unit_id, ...UNIT_FIELDS.map((k) => e.payload?.[k]), returnToId(e.payload)];
   const touches = ids.some((id) => typeof id === "string" && RENUMBERED_THEMES.test(id));
   if (!touches) return v;
   return v === null || v < CURRENT ? CURRENT : v;

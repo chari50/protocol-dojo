@@ -1,0 +1,102 @@
+/* 「戻る」 after a wrong 確認 and the 「◯-◯ の確認に戻る」 band. Colours come only from tokens.css. */
+.bt {
+  margin: 16px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.bt-h {
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.bt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.bt-row {
+  display: grid;
+  gap: 6px;
+}
+.bt-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.bt-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+/* The three choices have the same size: 「このまま続ける」 is never smaller (D-1). */
+.bt-btn {
+  min-height: 48px;
+  width: 100%;
+  font-size: 14px;
+  padding: 8px 10px;
+  color: var(--ink);
+  text-decoration: none;
+  text-align: center;
+}
+.bt-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bt-later {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bt-go {
+  margin-top: 12px;
+}
+.bt-src {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bt-src a {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* The band on the unit the learner went back to. */
+.rb {
+  margin: 0 12px 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  /* --accent-line is 1.54:1 on the page: under the 3:1 a UI edge needs (L-201, L-263). */
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.rb-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  flex: 1 1 12em;
+}
+.rb-link {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: var(--accent);
+  border-color: var(--accent);
+  text-decoration: none;
+}

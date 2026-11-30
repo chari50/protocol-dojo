@@ -31,7 +31,11 @@ export type EventType =
   // つまずきから戻る仕組み, 段階1 (curriculum 0-3). Recorded only: they never move a
   // concept's state, a schedule, ◐● or a total (looking a word up must cost nothing).
   | "primer_seen" // payload: { concept_id: string; from_unit: string; step: "predict" | "touch" | "check" | "term" } — a 前提カード opened from 「使う言葉」
-  | "term_peeked"; // payload: { term_id?: string; concept_id: string; step: … } — a dotted word in a unit's text tapped
+  | "term_peeked" // payload: { term_id?: string; concept_id: string; step: … } — a dotted word in a unit's text tapped
+  // つまずきから戻る仕組み, 段階2 (curriculum 0-3; src/core/progress/backtrack.ts). Recorded
+  // only, like 段階1: they never move a concept's state, a schedule, ◐● or a total.
+  | "backtrack_offered" // payload: { from_step: "check"; concepts: string[]; to_unit?: string } — words shown after a wrong 確認 answer; to_unit is the first unit link shown
+  | "backtrack_taken"; // payload: { from_step: "check"; concept_id: string; to: "primer" | "unit"; to_unit?: string } — 「30秒で確かめる」 or 「1-7 へ」 followed
 
 /*
  * Optional payload fields read by the home (src/core/progress/next-step.ts):
@@ -42,6 +46,10 @@ export type EventType =
  *                                    read with the event's content_ver). Older events only
  *                                    have `answer` ("statement-<n>" or a whole answer id);
  *                                    src/content/concepts.ts checkChoiceIndex reads both.
+ * - unit_started.via?: "backtrack" and unit_started.return_to?: { unit_id: string; step: 1|2|3|4 }
+ *                                    → the unit was opened from a 「戻る」 link (段階2); the
+ *                                    band leads back to return_to. Nothing reads them for
+ *                                    progress (returnTarget reads backtrack_taken).
  * - term_added.term_id             → distinct ids count toward 「用語」.
  * - unit_completed / sim_action: next_preview_unit?: string — the unit id shown as
  *   tomorrow's question. The home reads it from the latest such event of the unit
