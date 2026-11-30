@@ -418,6 +418,7 @@ html:has(.home-dock) {
   font-variant-numeric: tabular-nums;
 }
 .quick {
+  text-decoration: none;
   flex: none;
   width: 68px;
   min-height: 64px;

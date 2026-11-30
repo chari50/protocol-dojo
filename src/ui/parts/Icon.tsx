@@ -26,6 +26,7 @@ import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
 import howToVoteFill from "@material-symbols/svg-400/rounded/how_to_vote-fill.svg?raw";
 import info from "@material-symbols/svg-400/rounded/info.svg?raw";
 import iosShare from "@material-symbols/svg-400/rounded/ios_share.svg?raw";
+import lightbulb from "@material-symbols/svg-400/rounded/lightbulb.svg?raw";
 import locationOnFill from "@material-symbols/svg-400/rounded/location_on-fill.svg?raw";
 import lunchDining from "@material-symbols/svg-400/rounded/lunch_dining.svg?raw";
 import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
@@ -40,6 +41,7 @@ import route from "@material-symbols/svg-400/rounded/route.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
 import sensors from "@material-symbols/svg-400/rounded/sensors.svg?raw";
 import share from "@material-symbols/svg-400/rounded/share.svg?raw";
+import skipNext from "@material-symbols/svg-400/rounded/skip_next.svg?raw";
 import smartToy from "@material-symbols/svg-400/rounded/smart_toy.svg?raw";
 import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
 import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
@@ -48,6 +50,7 @@ import travelExplore from "@material-symbols/svg-400/rounded/travel_explore.svg?
 import trendingFlat from "@material-symbols/svg-400/rounded/trending_flat.svg?raw";
 import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
 import verifiedUser from "@material-symbols/svg-400/rounded/verified_user.svg?raw";
+import visibility from "@material-symbols/svg-400/rounded/visibility.svg?raw";
 import wbTwilight from "@material-symbols/svg-400/rounded/wb_twilight.svg?raw";
 
 const ICONS = {
@@ -100,6 +103,9 @@ const ICONS = {
   verified_user: verifiedUser,
   share,
   upload_file: uploadFile,
+  lightbulb,
+  skip_next: skipNext,
+  visibility,
 } as const;
 
 export type IconName = keyof typeof ICONS;

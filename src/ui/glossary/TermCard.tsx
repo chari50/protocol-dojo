@@ -1,13 +1,15 @@
+import type { ComponentChildren } from "preact";
 import type { GlossaryEntry } from "../../core/glossary";
 
 /** One learned term: the word, the AI's usual mistake and the rule up front; the rest under 「詳しく」. */
-export function TermCard({ entry }: { entry: GlossaryEntry }) {
+export function TermCard({ entry, mark }: { entry: GlossaryEntry; mark?: ComponentChildren }) {
   const h = `gl-${entry.id}`;
   return (
     <article class="gl-card" aria-labelledby={h} data-term-id={entry.id}>
       <div class="gl-word">
         <h2 id={h}>{entry.word.ja}</h2>
         <span lang="en">{entry.word.en}</span>
+        {mark}
       </div>
       <div class="gl-mistake">
         <p class="gl-label">AIがよく間違える点</p>
