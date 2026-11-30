@@ -23,7 +23,7 @@ npm run e2e        # ビルドして Playwright で画面を確かめる
 | `src/content/`       | 単元 Markdown の書式（zod）と読み込み                                                              |
 | `content/units/`     | 単元ファイル。1単元 = 1ファイル                                                                    |
 | `src/engine/`        | 正解の数値を出す計算（純関数）。教材に数値を手書きしない                                           |
-| `src/ui/shell/`      | 外枠・ルーティング（`#/`・`#/u/<単元>`・`#/glossary`）                                             |
+| `src/ui/shell/`      | 外枠・ルーティング（`#/`・`#/u/<単元>`・`#/glossary`・`#import=…`）                                |
 | `src/ui/unit/`       | 単元画面の枠（上のステージ＋下の引き出し＋固定の「次へ」）と、単元の種類ごとのビュー（`views/`）   |
 | `src/ui/theme/`      | 色・文字・余白のトークン。色はここだけに書く                                                       |
 
