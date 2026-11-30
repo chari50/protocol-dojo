@@ -1,0 +1,15 @@
+{
+  "id": "T5-QUALITY-01",
+  "version": 1,
+  "theme": 5,
+  "word": {
+    "ja": "品質（quality）",
+    "en": "quality",
+    "spec_id": "OPC UA StatusCode（Good・Uncertain・Bad）"
+  },
+  "definition": "値と一緒に送る、その値を使ってよいかの印。正しく読めた値か、通信が切れて読めなかった回か、機器が異常を知らせた回かを見分ける。",
+  "field_example": "facility-point-gateway の送る形（json_v1）では good・uncertain・bad・comm_error の4つ。読めなかった回は value を null、quality を comm_error にして送る。",
+  "ai_mistake": "読めなかった回に前回の値を入れ、quality を付けずに送る設計を出す。クラウドでは正常な値と見分けがつかず、グラフが平らに続く。",
+  "ai_rule": "クラウドへ送るデータには、値・quality・時刻を組にして入れること。読めなかった回は値を null にし、quality で理由（comm_error・bad）を示すこと。前回の値で埋めないこと。",
+  "source": "OPC 10000-4 v1.05.07 §7.38（StatusCode）・§7.11.1（DataValue）、facility-point-gateway docs/contract/json_v1.schema.json"
+}

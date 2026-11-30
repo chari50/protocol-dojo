@@ -1,0 +1,143 @@
+/* Theme 5 (品質と時刻): 5-1 the cloud's graph, 5-2 the three times.
+   Colours only via tokens; the rest reuses intro.css (rg-forms, pr-picks, nc-list). */
+
+/* ---- 5-1 */
+.qv-modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.qv-graph {
+  margin: 0;
+  padding: 8px 10px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.qv-graph .cap {
+  font-size: 12px;
+  color: var(--muted);
+}
+.qv-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.qv-line {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+.qv-dot {
+  fill: var(--signal);
+}
+.qv-band {
+  fill: var(--warn-soft);
+}
+.qv-cut {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.qv-x {
+  fill: var(--warn);
+  font-size: 16px;
+  font-weight: 700;
+}
+.qv-q {
+  fill: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.qv-t {
+  fill: var(--ink-2);
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.qv-words div {
+  grid-template-columns: 8.5em minmax(0, 1fr);
+}
+.qv-done {
+  margin-top: 10px;
+}
+.qv-recall {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* ---- 5-2 */
+.ts-times {
+  margin: 0 0 8px;
+}
+.ts-times .cap {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--ctl-label);
+}
+.ts-times dl {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.ts-times dl div {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.ts-times dt {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ts-times dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.ts-clock {
+  font-family: var(--f-mono);
+  font-size: 15px;
+  color: var(--ink);
+}
+.ts-gap {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+.ts-picks .pr-pick {
+  flex-basis: 100%;
+}
+.ts-check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.ts-check li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.ts-check b {
+  font-family: var(--f-mono);
+  color: var(--ink);
+}

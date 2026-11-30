@@ -64,6 +64,22 @@ export {
   readsPerHour,
   readTimes,
 } from "./polling";
+export {
+  FAULTS,
+  type Fault,
+  hiddenFailures,
+  QUALITIES,
+  type Quality,
+  qualityOf,
+  type ReadResult,
+  readPoint,
+  SEND_MODES,
+  type SendMode,
+  type SentItem,
+  sendItem,
+  sendSeries,
+  sentText,
+} from "./quality";
 export { mulberry32 } from "./rng";
 export {
   applyScale,
@@ -73,6 +89,13 @@ export {
   rawForScale,
   registerRange,
 } from "./scale";
+export {
+  formatGap,
+  type ThreeTimes,
+  threeTimes,
+  threeTimesIso,
+  tsGapSeconds,
+} from "./timestamps";
 export {
   getsPerHour,
   getTimes,

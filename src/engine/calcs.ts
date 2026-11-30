@@ -26,8 +26,18 @@ import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { busyWari } from "./incident";
 import { isoWithOffset } from "./payload";
+import {
+  FAULTS,
+  type Fault,
+  hiddenFailures,
+  SEND_MODES,
+  type SendMode,
+  sendSeries,
+  sentText,
+} from "./quality";
 import { READING_CALCS } from "./reading-calcs";
 import { applyScale, float32Registers, rawForScale, registerRange } from "./scale";
+import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
 
 export type CalcInput = Record<string, unknown>;
@@ -87,7 +97,43 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   all_on: (input) => allOn(num(input, "bits")),
   bit_patterns: (input) => bitPatterns(num(input, "bits")),
   busy_wari: (input) => busyWari(num(input, "requests"), num(input, "interval"), num(input, "seconds")),
+  sent_item: (input) => {
+    const { values, from, fault, mode } = qualityInput(input);
+    const i = num(input, "index");
+    const item = sendSeries(values, from, fault, mode)[i];
+    if (!item) throw new RangeError(`index ${i} は values の外です`);
+    return sentText(item);
+  },
+  hidden_failures: (input) => {
+    const { values, from, fault, mode } = qualityInput(input);
+    return hiddenFailures(values, from, fault, mode);
+  },
+  ts_gap: (input) => formatGap(tsGapSeconds(str(input, "from"), str(input, "to"))),
+  received_ts: (input) => {
+    const at = Date.parse(str(input, "read_at"));
+    if (Number.isNaN(at)) throw new TypeError("read_at は RFC 3339 の時刻で書いてください");
+    const t = threeTimes(at, null, num(input, "outbox_min"), num(input, "send_s"));
+    return threeTimesIso(t, num(input, "offset_min")).received_ts;
+  },
 };
+
+function qualityInput(input: CalcInput): { values: number[]; from: number; fault: Fault; mode: SendMode } {
+  const values = input.values;
+  if (!Array.isArray(values) || !values.every((x) => typeof x === "number"))
+    throw new TypeError("values は数値の配列で書いてください");
+  const fault = str(input, "fault");
+  const mode = str(input, "mode");
+  if (!(FAULTS as readonly string[]).includes(fault))
+    throw new TypeError(`fault は ${FAULTS.join("・")} のどれかです`);
+  if (!(SEND_MODES as readonly string[]).includes(mode))
+    throw new TypeError(`mode は ${SEND_MODES.join("・")} のどれかです`);
+  return {
+    values: values as number[],
+    from: num(input, "fault_from"),
+    fault: fault as Fault,
+    mode: mode as SendMode,
+  };
+}
 
 /** Default relative tolerance when none is given (absorbs float printing only). */
 export const DEFAULT_TOLERANCE = 1e-9;
