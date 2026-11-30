@@ -1,0 +1,375 @@
+<title>一点通し デザイン5案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@500;700&family=IBM+Plex+Sans+JP:wght@400;600&family=Shippori+Mincho:wght@600;800&family=Noto+Sans+JP:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<!--
+  PROTOTYPE (throwaway). Question: "What should the learning app look like?"
+  Five structurally different variants of the home screen + one 5-minute unit, switchable with the
+  floating bar at the bottom (or the left/right arrow keys). The variant lives in the URL hash (#A..#E)
+  so a link to one variant is shareable. Same content in every variant; only structure and look differ.
+  Run: open this file in a browser (no build step).
+-->
+<style>
+:root{
+  --bg:#f5f5f2; --fg:#1b1d20; --muted:#62666d; --line:#d7d6d0; --card:#ffffff; --sunk:#ecebe6;
+  --acc:#1c5fb8; --acc-fg:#ffffff; --ok:#2b7a3d; --ok-soft:#dff0e2; --ng:#b42318; --ng-soft:#fbe4e1; --hl:#8a5a00; --hl-soft:#fbefd8;
+  --bar-bg:#111316; --bar-fg:#f4f4f4;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141619; --fg:#e7e6e2; --muted:#a3a7ad; --line:#353a40; --card:#1d2024; --sunk:#262a2f;
+  --acc:#7eaaf0; --acc-fg:#0d1a2e; --ok:#7fcc8e; --ok-soft:#1b3323; --ng:#f2877b; --ng-soft:#3d1f1c; --hl:#e9b65c; --hl-soft:#3a2d15;
+  --bar-bg:#f4f4f4; --bar-fg:#111316; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141619; --fg:#e7e6e2; --muted:#a3a7ad; --line:#353a40; --card:#1d2024; --sunk:#262a2f;
+  --acc:#7eaaf0; --acc-fg:#0d1a2e; --ok:#7fcc8e; --ok-soft:#1b3323; --ng:#f2877b; --ng-soft:#3d1f1c; --hl:#e9b65c; --hl-soft:#3a2d15;
+  --bar-bg:#f4f4f4; --bar-fg:#111316; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-size:16px;line-height:1.7;word-break:auto-phrase;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 110px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+#app{max-width:560px;margin:0 auto;min-height:70vh}
+.proto-note{max-width:560px;margin:0 auto 12px;font-size:.78rem;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
+/* ---------- switcher (not part of the design) ---------- */
+.sw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:6px;background:var(--bar-bg);color:var(--bar-fg);border-radius:999px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.28);font-family:system-ui,sans-serif;max-width:calc(100vw - 24px)}
+.sw button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--bar-fg);font-size:1.2rem}
+.sw .lbl{font-size:.82rem;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sw .lbl b{font-family:"JetBrains Mono",monospace}
+.sw .home{width:auto;border-radius:999px;padding:0 12px;font-size:.78rem;border:1px solid currentColor;height:32px}
+
+/* ================= A 路線図 ================= */
+.vA{font-family:"BIZ UDPGothic",system-ui,sans-serif;--line-c:#1c5fb8}
+.vA .sign{background:#14223b;color:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.vA .sign small{color:#9fb6dd;font-size:.72rem;letter-spacing:.1em}
+.vA .sign b{font-size:1.15rem}
+.vA .sign .next{display:flex;gap:8px;align-items:center;font-size:.8rem;color:#ffd27a}
+.vA .metro{position:relative;margin:18px 0 0;padding-left:34px;display:flex;flex-direction:column;gap:0}
+.vA .metro::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:6px;border-radius:3px;background:linear-gradient(var(--line-c) 0 30%, var(--line) 30%)}
+.vA .st{position:relative;display:flex;flex-direction:column;padding:10px 0 14px;min-height:56px}
+.vA .st::before{content:"";position:absolute;left:-29px;top:14px;width:16px;height:16px;border-radius:50%;background:var(--card);border:4px solid var(--line)}
+.vA .st.done::before{border-color:var(--line-c);background:var(--line-c)}
+.vA .st.cur::before{border-color:var(--line-c);width:22px;height:22px;left:-32px;top:11px;box-shadow:0 0 0 5px color-mix(in srgb,var(--line-c) 25%,transparent)}
+.vA .st b{font-size:1rem}
+.vA .st span{font-size:.78rem;color:var(--muted)}
+.vA .st .badge{font-size:.7rem;color:var(--line-c);font-weight:700}
+.vA .go{width:100%;min-height:58px;border-radius:12px;border:0;background:var(--line-c);color:#fff;font-weight:700;font-size:1.02rem;margin-top:8px}
+.vA .stops{display:flex;align-items:center;margin:14px 0}
+.vA .stops i{flex:1;height:4px;background:var(--line)}
+.vA .stops i.on{background:var(--line-c)}
+.vA .stops b{width:14px;height:14px;border-radius:50%;border:3px solid var(--line);background:var(--card);flex:none}
+.vA .stops b.on{border-color:var(--line-c);background:var(--line-c)}
+.vA .stops-l{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:-8px}
+.vA .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vA{--line-c:#7eaaf0}}
+:root[data-theme="dark"] .vA{--line-c:#7eaaf0}
+
+/* ================= B 会話 ================= */
+.vB{font-family:"Zen Maru Gothic",system-ui,sans-serif}
+.vB .inbox{display:flex;flex-direction:column;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.vB .th{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%}
+.vB .th:last-child{border-bottom:0}
+.vB .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:.9rem}
+.vB .av.s{background:#3f7d5a} .vB .av.k{background:#a35b2c} .vB .av.me{background:var(--acc)}
+.vB .th b{display:block;font-size:.95rem}
+.vB .th span{font-size:.82rem;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vB .unread{background:var(--acc);color:var(--acc-fg);border-radius:999px;font-size:.7rem;padding:1px 8px}
+.vB .chat{display:flex;flex-direction:column;gap:10px}
+.vB .msg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.vB .msg .av{width:32px;height:32px;font-size:.72rem;flex:none}
+.vB .bub{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:.95rem}
+.vB .msg.me{align-self:flex-end;flex-direction:row-reverse}
+.vB .msg.me .bub{background:var(--acc);color:var(--acc-fg);border-color:var(--acc);border-radius:18px 18px 6px 18px}
+.vB .who{font-size:.7rem;color:var(--muted);margin:0 0 2px 40px}
+.vB .replies{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.vB .replies button{border:1.5px solid var(--acc);color:var(--acc);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-size:.88rem}
+.vB .att{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--sunk);padding:10px;display:flex;flex-direction:column;gap:8px;width:100%}
+.vB .day{align-self:center;font-size:.7rem;color:var(--muted);background:var(--sunk);border-radius:999px;padding:2px 10px}
+.vB .pin{border:1.5px dashed var(--hl);background:var(--hl-soft);border-radius:14px;padding:10px 14px;font-size:.88rem}
+
+/* ================= C 実験台 ================= */
+.vC{font-family:"IBM Plex Sans JP",system-ui,sans-serif;--inst:#0e1a17;--inst-fg:#c8f7e6;--inst-dim:#5f8f80;--glow:#4be0b0;--amber:#ffbf47}
+.vC .hdr{display:flex;justify-content:space-between;align-items:baseline;font-size:.78rem;color:var(--muted);font-family:"JetBrains Mono",monospace;letter-spacing:.06em}
+.vC .plant{background:var(--inst);color:var(--inst-fg);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;font-family:"JetBrains Mono",monospace}
+.vC .duct{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.vC .eq{border:1px solid #24423a;border-radius:8px;padding:8px 4px;text-align:center;font-size:.66rem;color:var(--inst-dim);display:flex;flex-direction:column;gap:4px;align-items:center}
+.vC .eq.lit{border-color:var(--glow);color:var(--inst-fg)}
+.vC .eq i{width:10px;height:10px;border-radius:50%;background:#24423a}
+.vC .eq.lit i{background:var(--glow);box-shadow:0 0 8px var(--glow)}
+.vC .eq.now{border-color:var(--amber);color:var(--amber)} .vC .eq.now i{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.vC .exp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.vC .exp button{min-height:48px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-fg);padding:0 16px;font-weight:600}
+.vC .bench{position:sticky;top:0;z-index:5;background:var(--inst);color:var(--inst-fg);border-radius:0 0 14px 14px;padding:12px 14px;margin:-16px -16px 0;font-family:"JetBrains Mono",monospace;display:flex;flex-direction:column;gap:8px}
+.vC .readout{display:flex;justify-content:space-between;align-items:baseline}
+.vC .readout .big{font-size:2rem;font-weight:600;color:var(--glow)}
+.vC .readout .big.bad{color:#ff7a6b}
+.vC .regrow{display:flex;gap:6px;font-size:.78rem}
+.vC .regrow span{border:1px solid #24423a;border-radius:6px;padding:2px 8px}
+.vC .regrow span.hot{border-color:var(--amber);color:var(--amber)}
+.vC .knobs{display:flex;gap:8px;align-items:center}
+.vC .knobs button{width:44px;height:44px;border-radius:10px;border:1px solid #2f5a4e;background:#14261f;color:var(--inst-fg);font-size:1.1rem}
+.vC .knobs b{flex:1;text-align:center;letter-spacing:.2em}
+.vC .tabs{display:flex;gap:4px;margin:14px 0 10px}
+.vC .tabs span{flex:1;text-align:center;font-size:.76rem;padding:6px 0;border-bottom:3px solid var(--line);color:var(--muted)}
+.vC .tabs span.on{border-color:var(--acc);color:var(--fg);font-weight:600}
+.vC .drawer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+
+/* ================= D ノート ================= */
+.vD{font-family:"Noto Sans JP",system-ui,sans-serif;--ink:#2a2622;--paper:#fbfaf6;--rule:#d9d3c7;--red:#a8321f}
+.vD .book{background:var(--paper);color:var(--ink);border-radius:4px;padding:24px 20px;box-shadow:0 1px 0 var(--rule),0 8px 30px rgba(0,0,0,.06)}
+.vD h1,.vD h2,.vD .ser{font-family:"Shippori Mincho",serif}
+.vD h1{font-size:1.7rem;margin:0 0 4px;font-weight:800}
+.vD .toc{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column}
+.vD .toc li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.vD .toc .no{font-family:"Shippori Mincho",serif;font-size:1.3rem;color:var(--red)}
+.vD .toc b{font-family:"Shippori Mincho",serif;font-size:1.05rem}
+.vD .toc span{font-size:.78rem;color:#7b736a;display:block}
+.vD .toc .mk{font-size:.72rem;color:var(--red);writing-mode:horizontal-tb}
+.vD .shiori{display:inline-block;background:var(--red);color:#fff;font-size:.72rem;padding:2px 8px;border-radius:0 0 4px 4px;vertical-align:top}
+.vD .readbtn{margin-top:18px;width:100%;min-height:52px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;font-family:"Shippori Mincho",serif;font-size:1.05rem;font-weight:800}
+.vD article{display:flex;flex-direction:column;gap:16px;font-size:1rem;line-height:1.95}
+.vD article h2{font-size:1.45rem;line-height:1.5;margin:0}
+.vD .kicker{font-size:.74rem;letter-spacing:.2em;color:var(--red)}
+.vD .fig{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;display:flex;flex-direction:column;gap:10px}
+.vD .fig .cap{font-size:.78rem;color:#7b736a}
+.vD .ex{background:#f2eee5;border-left:4px solid var(--red);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.vD .ex .h{font-family:"Shippori Mincho",serif;font-weight:800;color:var(--red)}
+.vD .margin{font-size:.82rem;border:1px solid var(--rule);padding:10px 12px;background:#fffdf7}
+.vD .margin b{font-family:"Shippori Mincho",serif}
+.vD .inline-opt{display:flex;flex-direction:column;gap:6px}
+.vD .inline-opt button{text-align:left;background:transparent;border:0;border-bottom:1px dotted var(--rule);padding:8px 2px;min-height:44px;color:var(--ink)}
+.vD .inline-opt button.sel{color:var(--red);font-weight:700}
+.vD .seen{opacity:.35}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vD{--ink:#ebe5da;--paper:#1f1d1a;--rule:#4a443b;--red:#e8806d}}
+:root[data-theme="dark"] .vD{--ink:#ebe5da;--paper:#1f1d1a;--rule:#4a443b;--red:#e8806d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .vD .ex{background:#2a2621} :root:not([data-theme="light"]) .vD .margin{background:#24211d}}
+:root[data-theme="dark"] .vD .ex{background:#2a2621} :root[data-theme="dark"] .vD .margin{background:#24211d}
+
+/* ================= E カードの束 ================= */
+.vE{font-family:"M PLUS Rounded 1c",system-ui,sans-serif;--e1:#ff8a4c;--e2:#3b82f6;--e3:#10b981}
+.vE .stack{position:relative;height:420px;margin-top:20px}
+.vE .stack .c{position:absolute;left:0;right:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.vE .stack .c.b2{top:24px;transform:scale(.9);background:var(--sunk);height:360px}
+.vE .stack .c.b1{top:12px;transform:scale(.95);background:color-mix(in srgb,var(--e2) 25%,var(--card));height:370px}
+.vE .stack .c.top{top:0;height:380px;background:var(--e2);color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.vE .c .tag{font-size:.78rem;opacity:.85;font-weight:800;letter-spacing:.06em}
+.vE .c .big{font-size:1.6rem;font-weight:800;line-height:1.35}
+.vE .c .meta{margin-top:auto;display:flex;justify-content:space-between;font-size:.84rem;opacity:.9}
+.vE .cta{width:100%;min-height:64px;border:0;border-radius:20px;background:var(--fg);color:var(--bg);font-weight:800;font-size:1.1rem}
+.vE .totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.vE .totals div{background:var(--card);border-radius:16px;padding:10px;text-align:center;border:1px solid var(--line)}
+.vE .totals b{display:block;font-size:1.4rem;font-weight:800}
+.vE .totals span{font-size:.7rem;color:var(--muted)}
+.vE .prog{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-bottom:16px}
+.vE .prog i{display:block;height:100%;background:var(--e1);border-radius:4px;transition:width .2s}
+.vE .full{min-height:440px;border-radius:28px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line)}
+.vE .full .big{font-size:1.45rem;font-weight:800;line-height:1.45}
+.vE .pick{display:flex;flex-direction:column;gap:10px}
+.vE .pick button{min-height:60px;border-radius:18px;border:2px solid var(--line);background:var(--bg);text-align:left;padding:10px 16px;font-weight:500;font-size:1rem}
+.vE .pick button.sel{border-color:var(--e2);background:color-mix(in srgb,var(--e2) 14%,var(--bg))}
+.vE .huge{font-size:2.6rem;font-weight:800;text-align:center;font-family:"JetBrains Mono",monospace}
+.vE .bigbtn{margin-top:auto;min-height:64px;border-radius:20px;border:0;background:var(--e1);color:#1b1d20;font-weight:800;font-size:1.08rem}
+.vE .dial{display:flex;align-items:center;justify-content:center;gap:16px}
+.vE .dial button{width:60px;height:60px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:1.4rem}
+.vE .dial b{font-size:1.4rem;letter-spacing:.2em;font-family:"JetBrains Mono",monospace}
+
+/* ---------- shared small parts ---------- */
+.opt{display:flex;flex-direction:column;gap:8px}
+.opt button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:left;padding:8px 14px}
+.opt button.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.regs{display:flex;flex-direction:column;gap:6px;background:var(--sunk);border-radius:10px;padding:10px;font-family:"JetBrains Mono",monospace;font-size:.85rem}
+.regs div{display:flex;justify-content:space-between;background:var(--card);border-radius:6px;padding:4px 10px;border-left:3px solid transparent}
+.regs div.hot{border-left-color:var(--hl);font-weight:600}
+.knob{display:flex;align-items:center;gap:10px}
+.knob button{width:48px;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:1.2rem}
+.knob b{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;letter-spacing:.15em}
+.out{font-family:"JetBrains Mono",monospace;font-size:1.5rem;text-align:center;padding:8px;border-radius:10px;background:var(--sunk)}
+.out.good{color:var(--ok)} .out.bad{color:var(--ng)}
+.field{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.lines{display:flex;flex-direction:column;gap:6px}
+.lines button{min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-align:left;padding:8px 12px;font-size:.92rem}
+.lines button.ng{border-color:var(--ng);background:var(--ng-soft)}
+.lines button.dim{opacity:.45}
+.fixed{font-size:.78rem;color:var(--muted)}
+.fb{border-radius:10px;padding:10px 12px;background:var(--ok-soft);font-size:.9rem}
+.fb b{color:var(--ok)}
+.fix{font-size:.86rem;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card)}
+.fix mark{background:var(--hl-soft);color:var(--hl);padding:0 2px}
+.json{font-family:"JetBrains Mono",monospace;font-size:.82rem;background:var(--sunk);border-radius:10px;padding:10px 12px;white-space:pre;overflow-x:auto}
+.json .new{background:var(--hl-soft);color:var(--hl);border-radius:3px}
+.term{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:.9rem}
+.term b{display:block}
+.muted{color:var(--muted)}
+.row2{display:flex;gap:8px}.row2 button{flex:1}
+.btn{min-height:52px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-fg);font-weight:700;width:100%}
+.btn.ghost{background:transparent;border:1.5px solid var(--acc);color:var(--acc)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="proto-note" id="note">試作（捨てる前提）です。下の黒いバーの矢印、またはキーボードの ← → で5案を切り替えます。どの案も、ホーム画面から5分の単元を1つ最後まで操作できます。</div>
+<div id="app"></div>
+<div class="sw" role="toolbar" aria-label="デザイン案の切り替え（試作用）">
+  <button id="swPrev" aria-label="前の案">‹</button>
+  <span class="lbl" id="swLbl"></span>
+  <button id="swNext" aria-label="次の案">›</button>
+  <button class="home" id="swHome">ホームへ</button>
+</div>
+
+<script>
+/* ---------------- shared content (same in every variant) ---------------- */
+const C = {
+  q: 'クラウドの画面に 23.5℃。この数字、機器の中ではどんな形で入っている？',
+  opts: ['「23.5」という文字のまま', '16ビットの数字が2つ並んでいる', 'わからない'],
+  bytes: [0x41, 0xBC, 0x00, 0x00],
+  orders: [['ABCD',[0,1,2,3]],['CDAB',[2,3,0,1]],['BADC',[1,0,3,2]],['DCBA',[3,2,1,0]]],
+  ai: ['40001 と 40002 を読みます。', 'Modbus はビッグエンディアンなので、そのまま結合すればよいです。', '結果を float として表示します。'],
+  wrong: 1,
+  why: '規格が決めているのは、箱1個の中の順番だけ。2個の並べ方は機器ごとに違います。',
+  fix: 'ワード順は<mark>仕様書で確認し、既知の値と照合</mark>してから採用すること',
+  term: ['ワード順 / word order', '2つの16bitの箱を1つの値に組むときの並べ方。機器ごとに違う。'],
+  can: 'これで、AIの「そのまま結合」を指摘できます。',
+  themes: [['旅','データの表し方と全体像'],['読み方','ポーリング・COV・Trap'],['発見','番地・NodeId・OID'],['型と単位','生の値と工学値'],['品質と時刻','Good・source_ts'],['送信','HTTPS・MQTT・outbox'],['活用','時系列DB'],['安全','総点検']],
+};
+const S = { screen: 'home', step: 0, pick: null, w: 1, line: null };
+function val(){ const dv = new DataView(new ArrayBuffer(4)); C.orders[S.w][1].forEach((k,i)=>dv.setUint8(i, C.bytes[k])); return dv.getFloat32(0); }
+function fmt(v){ const a = Math.abs(v); return (a !== 0 && (a < 1e-3 || a >= 1e6)) ? v.toExponential(2) : String(Math.round(v*100)/100); }
+function good(){ return Math.abs(val() - 23.4) < 1; }
+function reset(){ Object.assign(S, { screen:'home', step:0, pick:null, w:1, line:null }); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* shared mini parts (content only; each variant lays them out its own way) */
+const P = {
+  opts: (cls='opt') => `<div class="${cls}">${C.opts.map((o,i)=>`<button data-act="pick:${i}" class="${S.pick===i?'sel':''}">${esc(o)}</button>`).join('')}</div>`,
+  regs: () => `<div class="regs"><div class="hot"><span>40001</span><span>41 BC</span></div><div><span>40002</span><span>00 00</span></div></div>`,
+  knob: () => `<div class="knob" role="group" aria-label="ワード順"><button data-act="w-" aria-label="前の並び">−</button><b>${C.orders[S.w][0]}</b><button data-act="w+" aria-label="次の並び">+</button></div>`,
+  out: () => `<div class="out ${good()?'good':'bad'}" aria-live="polite">${fmt(val())}</div>`,
+  field: () => `<div class="field"><span>現場の携帯温度計</span><b>23.4℃</b></div><p class="muted" style="margin:0;font-size:.82rem">${good()?'実測と合う。この並びで採用。':'実測と合わない。この並びは違う。'}</p>`,
+  lines: () => `<div class="lines">${C.ai.map((l,i)=>`<button data-act="line:${i}" class="${S.line!==null && i===C.wrong ? 'ng' : (S.line!==null && i===S.line && i!==C.wrong ? 'dim':'')}">${esc(l)}</button>`).join('')}</div>`,
+  fb: () => S.line===C.wrong ? `<div class="fb"><b>そこです。</b>${C.why}</div><div class="fix">正しい指示：${C.fix}</div>` : (S.line!==null ? `<p class="muted" style="margin:0">その行は合っています。もう一度。</p>` : ''),
+  json: () => `<div class="json">{\n  "point_id": "AHU-1.RA-T",\n  <span class="new">"value": 23.5</span>\n}</div>`,
+  term: () => `<div class="term"><b>${C.term[0]}</b>${C.term[1]}</div>`,
+};
+
+/* ---------------- variants ---------------- */
+const V = {};
+
+V.A = { name: '路線図', render(){
+  if (S.screen === 'home') return `<div class="vA">
+    <div class="sign"><small>NEXT STATION ・ 約5分</small><b>旅① その23.5℃はどこから来た？</b><span class="next">この先　旅② 番地で呼ぶか名前で呼ぶか</span></div>
+    <div class="metro">${C.themes.map(([t,d],i)=>`<div class="st ${i===0?'cur':''}"><b>${t}</b><span>${d}</span>${i===0?'<span class="badge">いまここ</span>':''}</div>`).join('')}</div>
+    <button class="go" data-act="start">次の駅へ（約5分）</button></div>`;
+  const names = ['予想','触る','確認','用語'];
+  const stops = `<div class="stops">${names.map((n,i)=>`${i?`<i class="${i<=S.step?'on':''}"></i>`:''}<b class="${i<=S.step?'on':''}"></b>`).join('')}</div><div class="stops-l">${names.map(n=>`<span>${n}</span>`).join('')}</div>`;
+  const body = [
+    () => `<p style="margin:0;font-weight:700;font-size:1.1rem">${C.q}</p><p class="muted" style="margin:0;font-size:.8rem">採点しません。外れるほど覚えやすい。</p>${P.opts()}<button class="btn" data-act="next" ${S.pick===null?'disabled':''}>決定</button>`,
+    () => `<p style="margin:0">2つの箱をつなぐ<b>順番</b>を変えてみてください。</p>${P.regs()}${P.knob()}${P.out()}${P.field()}<button class="btn" data-act="next">次へ</button>`,
+    () => `<p style="margin:0;font-weight:700">後輩がAIに頼んだ結果です。誤りの行はどれ？</p>${P.lines()}<p class="fixed" style="margin:0">回答全体について：足りないものがある ／ この情報では決められない</p>${P.fb()}${S.line===C.wrong?'<button class="btn" data-act="next">次へ</button>':''}`,
+    () => `${P.json()}<p style="margin:0;font-weight:700">${C.can}</p>${P.term()}<p class="muted" style="margin:0;font-size:.82rem">明日の問い：その値、いつ測ったもの？</p><div class="row2"><button class="btn ghost" data-act="home">今日はここまで</button><button class="btn ghost" data-act="home">もう1駅</button></div>`,
+  ][S.step];
+  return `<div class="vA"><div class="sign"><small>旅① ・ ${names[S.step]}</small><b>その23.5℃はどこから来た？</b></div>${stops}<div class="panel">${body()}</div></div>`;
+}};
+
+V.B = { name: '会話', render(){
+  if (S.screen === 'home') return `<div class="vB">
+    <p style="margin:4px 0 10px;font-weight:700;font-size:1.2rem">トーク</p>
+    <div class="inbox">
+      <button class="th" data-act="start"><span class="av s">先輩</span><span><b>先輩エンジニア</b><span>クラウドに 23.5℃ って出てるけど、これ機器の中ではどうなってると思う？</span></span><span class="unread">新着</span></button>
+      <button class="th" data-act="start"><span class="av k">後輩</span><span><b>後輩</b><span>AIに頼んだら変な値が出たんですけど…</span></span><span class="muted" style="font-size:.72rem">昨日</span></button>
+      <button class="th" data-act="start"><span class="av me">メモ</span><span><b>自分の用語メモ</b><span>5語 ・ AIに渡す</span></span><span></span></button>
+    </div>
+    <p class="muted" style="font-size:.8rem;margin-top:10px">1つの会話が1単元（約5分）。続きはいつでも同じ場所から。</p></div>`;
+  const m = (who, html, me=false) => `<div class="msg ${me?'me':''}">${me?'':`<span class="av ${who}">${who==='s'?'先輩':'後輩'}</span>`}<div class="bub">${html}</div></div>`;
+  let h = `<div class="day">今日</div>` + m('s', C.q);
+  if (S.step === 0) h += `<div class="replies">${C.opts.map((o,i)=>`<button data-act="pick:${i}">${esc(o)}</button>`).join('')}</div>`;
+  if (S.step >= 1){ h += m('', esc(C.opts[S.pick ?? 1]), true) + m('s', '答えは触ってみると分かるよ。2つの箱をつなぐ順番を変えてみて。') + `<div class="att">${P.regs()}${P.knob()}${P.out()}${P.field()}</div>`; }
+  if (S.step === 1) h += `<div class="replies"><button data-act="next">${good()?'23.5 になった':'変な値のまま…'}、次へ</button></div>`;
+  if (S.step >= 2){ h += m('', good()?'並べ方で全然違う値になるんですね':'並べ方で値が変わりますね', true) + `<div class="who">後輩</div>` + m('k', 'AIにこう言われたんですけど、どこかおかしいですか？') + `<div class="att"><span class="muted" style="font-size:.74rem">AI の回答（誤りの行をタップ）</span>${P.lines()}<span class="fixed">回答全体について：足りないものがある ／ この情報では決められない</span></div>`; if (S.line!==null) h += P.fb(); }
+  if (S.step === 2 && S.line === C.wrong) h += `<div class="replies"><button data-act="next">後輩に返信する</button></div>`;
+  if (S.step >= 3){ h += m('', '2行目。ワード順は仕様書と実測で確かめてから、とAIに伝えて。', true) + m('s', 'いいね。今日の言葉をメモに貼っておくよ。') + `<div class="pin"><b>${C.term[0]}</b><br>${C.term[1]}</div>` + P.json() + `<div class="replies"><button data-act="home">今日はここまで</button><button data-act="home">次の会話へ</button></div>`; }
+  return `<div class="vB"><div class="chat">${h}</div></div>`;
+}};
+
+V.C = { name: '実験台', render(){
+  if (S.screen === 'home') return `<div class="vC">
+    <div class="hdr"><span>BUILDING-1 ・ AHU-1</span><span>開通 1/5</span></div>
+    <div class="plant" style="margin-top:8px">
+      <span style="font-size:.7rem;color:var(--inst-dim)">現場からクラウドまで</span>
+      <div class="duct">${['現場','GW','outbox','送信','DB'].map((n,i)=>`<div class="eq ${i===0?'lit':''} ${i===1?'now':''}"><i></i>${n}</div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;font-size:.78rem"><span>RA-T 還気温度</span><span style="color:var(--glow)">23.5 ℃</span></div>
+    </div>
+    <div class="exp" style="margin-top:12px"><span><b>今日の実験</b><br><span class="muted" style="font-size:.84rem">2つの箱をつなぐ順番 ・ 約5分</span></span><button data-act="start">始める</button></div>
+    <p class="muted" style="font-size:.8rem;margin-top:10px">機器の値はいつも画面の上に出たまま。下の引き出しだけが進みます。</p></div>`;
+  const tabs = ['予想','触る','確認','用語'];
+  const bench = `<div class="bench"><div class="readout"><span style="font-size:.72rem;color:var(--inst-dim)">AHU-1 RA-T ・ ${C.orders[S.w][0]}</span><span class="big ${good()?'':'bad'}">${fmt(val())}</span></div>
+    <div class="regrow"><span class="hot">40001: 41 BC</span><span>40002: 00 00</span><span style="margin-left:auto;color:var(--inst-dim)">実測 23.4℃</span></div>
+    ${S.step===1?`<div class="knobs"><button data-act="w-" aria-label="前の並び">−</button><b>${C.orders[S.w][0]}</b><button data-act="w+" aria-label="次の並び">+</button></div>`:''}</div>`;
+  const body = [
+    () => `<p style="margin:0;font-weight:600">${C.q}</p>${P.opts()}<button class="btn" data-act="next" ${S.pick===null?'disabled':''}>決定</button>`,
+    () => `<p style="margin:0">上の実験台の <b>− / +</b> で、箱をつなぐ順番を変えてみてください。表示と実測（23.4℃）が合う並びはどれ？</p><p class="muted" style="margin:0;font-size:.84rem">${good()?'合いました。':'まだ合っていません。'}</p><button class="btn" data-act="next">次へ</button>`,
+    () => `<p style="margin:0;font-weight:600">AIの回答の誤りの行は？</p>${P.lines()}${P.fb()}${S.line===C.wrong?'<button class="btn" data-act="next">次へ</button>':''}`,
+    () => `<p style="margin:0;font-weight:600">${C.can}</p>${P.term()}${P.json()}<div class="row2"><button class="btn ghost" data-act="home">ここまで</button><button class="btn ghost" data-act="home">次の実験</button></div>`,
+  ][S.step];
+  return `<div class="vC">${bench}<div class="tabs">${tabs.map((t,i)=>`<span class="${i===S.step?'on':''}">${t}</span>`).join('')}</div><div class="drawer">${body()}</div></div>`;
+}};
+
+V.D = { name: 'ノート', render(){
+  if (S.screen === 'home') return `<div class="vD"><div class="book">
+    <div class="kicker">一点通し ・ 目次</div><h1>一つの点を、クラウドまで</h1><p style="margin:0;font-size:.9rem;color:#7b736a">AHU-1 の還気温度をたどる、8章41節の読みもの。</p>
+    <ol class="toc">${C.themes.map(([t,d],i)=>`<li><span class="no">${['一','二','三','四','五','六','七','八'][i]}</span><span><b>${t}</b><span>${d}</span></span>${i===0?'<span class="shiori">しおり</span>':''}</li>`).join('')}</ol>
+    <button class="readbtn" data-act="start">しおりから読む（第一章 一節・約5分）</button></div></div>`;
+  const sec = (n, html) => `<section class="${n < S.step ? 'seen' : ''}" style="display:flex;flex-direction:column;gap:12px">${html}</section>`;
+  let h = `<div class="kicker">第一章 旅 ・ 一節</div><h2>その23.5℃は、どこから来たのか</h2>`;
+  h += sec(0, `<p style="margin:0">クラウドの画面に 23.5℃ と出ている。読み進める前に、ひとつ予想してほしい。この数字は、機器の中でどんな形をしているだろう。</p>${P.opts('inline-opt')}${S.step===0?`<button class="readbtn" style="margin:0" data-act="next" ${S.pick===null?'disabled':''}>予想して読み進める</button>`:''}`);
+  if (S.step >= 1) h += sec(1, `<p style="margin:0">機器の中には、16ビットの箱が2つ並んでいるだけだ。ゲートウェイがそれをつなげて1つの数にする。図のつまみで、つなぐ順番を変えてみよう。</p><div class="fig">${P.regs()}${P.knob()}${P.out()}${P.field()}<span class="cap">図1　つなぐ順番と、読める値</span></div><div class="margin"><b>欄外</b>　ワード順：2つの箱の並べ方。機器ごとに違う。</div>${S.step===1?'<button class="readbtn" style="margin:0" data-act="next">演習へ</button>':''}`);
+  if (S.step >= 2) h += sec(2, `<div class="ex"><span class="h">演習</span><span>後輩がAIに頼んだ結果。誤りの行に印をつけよ。</span>${P.lines()}${P.fb()}</div>${S.step===2 && S.line===C.wrong?'<button class="readbtn" style="margin:0" data-act="next">節のまとめへ</button>':''}`);
+  if (S.step >= 3) h += sec(3, `<h2 style="font-size:1.1rem">この節で得た言葉</h2>${P.term()}<p style="margin:0">${C.can}</p>${P.json()}<p style="margin:0;font-size:.86rem;color:#7b736a">次の節の問い：その値、いつ測ったものか。</p><button class="readbtn" style="margin:0" data-act="home">しおりを挟んで閉じる</button>`);
+  return `<div class="vD"><div class="book"><article>${h}</article></div></div>`;
+}};
+
+V.E = { name: 'カードの束', render(){
+  if (S.screen === 'home') return `<div class="vE">
+    <p style="margin:0;font-weight:800;font-size:1.2rem">今日の1枚</p>
+    <div class="stack"><div class="c b2"></div><div class="c b1"></div>
+      <div class="c top"><span class="tag">旅 ・ 1枚目 ・ 約5分</span><span class="big">その23.5℃は<br>どこから<br>来た？</span><span class="meta"><span>4ステップ</span><span>次の束：読み方</span></span></div></div>
+    <button class="cta" data-act="start">めくる</button>
+    <div class="totals"><div><b>4</b><span>見抜いた誤り</span></div><div><b>3</b><span>直した誤り</span></div><div><b>5</b><span>ためた用語</span></div></div></div>`;
+  const pct = [25,50,75,100][S.step];
+  const body = [
+    () => `<span class="muted" style="font-weight:800;font-size:.8rem">予想</span><span class="big">${C.q}</span><div class="pick">${C.opts.map((o,i)=>`<button data-act="pick:${i}" class="${S.pick===i?'sel':''}">${esc(o)}</button>`).join('')}</div><button class="bigbtn" data-act="next" ${S.pick===null?'disabled':''}>これでいく</button>`,
+    () => `<span class="muted" style="font-weight:800;font-size:.8rem">触る</span><span class="big">つなぐ順番を回す</span><div class="huge" style="color:${good()?'var(--ok)':'var(--ng)'}">${fmt(val())}</div><div class="dial"><button data-act="w-" aria-label="前の並び">−</button><b>${C.orders[S.w][0]}</b><button data-act="w+" aria-label="次の並び">+</button></div>${P.field()}<button class="bigbtn" data-act="next">次へ</button>`,
+    () => `<span class="muted" style="font-weight:800;font-size:.8rem">見抜く</span><span class="big" style="font-size:1.2rem">AIの誤りの行をタップ</span>${P.lines()}${P.fb()}${S.line===C.wrong?'<button class="bigbtn" data-act="next">次へ</button>':''}`,
+    () => `<span class="muted" style="font-weight:800;font-size:.8rem">できた</span><span class="big">${C.can}</span>${P.term()}<span class="muted" style="font-size:.86rem">用語が1つ増えました（全部で6語）</span><button class="bigbtn" data-act="home">束を閉じる</button>`,
+  ][S.step];
+  return `<div class="vE"><div class="prog"><i style="width:${pct}%"></i></div><div class="full">${body()}</div></div>`;
+}};
+
+/* ---------------- switcher ---------------- */
+const KEYS = Object.keys(V);
+let cur = (location.hash.match(/^#([A-E])$/) || [,'A'])[1];
+function render(){
+  document.getElementById('app').innerHTML = V[cur].render();
+  document.getElementById('swLbl').innerHTML = `<b>${cur}</b> ${V[cur].name}`;
+  if (location.hash !== '#'+cur) history.replaceState(null, '', '#'+cur);
+}
+function setVariant(k){ cur = k; render(); window.scrollTo({top:0}); }
+document.getElementById('swPrev').onclick = () => setVariant(KEYS[(KEYS.indexOf(cur)+KEYS.length-1)%KEYS.length]);
+document.getElementById('swNext').onclick = () => setVariant(KEYS[(KEYS.indexOf(cur)+1)%KEYS.length]);
+document.getElementById('swHome').onclick = () => { reset(); render(); window.scrollTo({top:0}); };
+addEventListener('keydown', e => { if (e.target.closest('input,textarea,[contenteditable]')) return; if (e.key==='ArrowLeft') document.getElementById('swPrev').click(); if (e.key==='ArrowRight') document.getElementById('swNext').click(); });
+addEventListener('hashchange', () => { const m = location.hash.match(/^#([A-E])$/); if (m && m[1] !== cur) setVariant(m[1]); });
+document.getElementById('app').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const [a, arg] = b.dataset.act.split(':');
+  if (a === 'start'){ S.screen = 'unit'; S.step = 0; }
+  else if (a === 'pick'){ S.pick = +arg; if (cur === 'B'){ S.step = 1; } }
+  else if (a === 'next'){ S.step = Math.min(3, S.step+1); }
+  else if (a === 'w+'){ S.w = (S.w+1)%4; }
+  else if (a === 'w-'){ S.w = (S.w+3)%4; }
+  else if (a === 'line'){ S.line = +arg; }
+  else if (a === 'home'){ reset(); }
+  render();
+  if (a === 'next' || a === 'start' || (a==='pick' && cur==='B')) { if (cur==='B' || cur==='D') window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'}); else window.scrollTo({top:0}); }
+});
+render();
+</script>

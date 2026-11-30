@@ -1,0 +1,1389 @@
+<!doctype html>
+<!-- PROTOTYPE (throwaway): variant E カードの束 -->
+<!--
+THIRD-PARTY ASSETS
+- Lucide icons (lucide-static) v0.460.0 — ISC License — https://lucide.dev
+  Source tarball: https://registry.npmjs.org/lucide-static/-/lucide-static-0.460.0.tgz
+  Path data copied verbatim for: arrow-right, arrow-left, minus, plus, check, x, timer, book-open-text, eye, house,
+  sparkles, thermometer, circle-help, moon, sun, sun-moon, bot, rotate-ccw, building-2, router, inbox, send,
+  database, clock, circle-check. (Portions derived from Feather, MIT License.)
+- Open Peeps by Pablo Stanley — CC0 1.0 — https://www.openpeeps.com/
+  Parts taken verbatim from @dicebear/open-peeps v9.2.2 (design files CC0 1.0, code MIT):
+  https://registry.npmjs.org/@dicebear/open-peeps/-/open-peeps-9.2.2.tgz
+  Assembled from the package's own body + head "short2" + face "smile" parts, at its own offsets, unmodified.
+- Google Fonts (SIL Open Font License 1.1), loaded from fonts.googleapis.com:
+  Zen Kaku Gothic New, Noto Sans JP, JetBrains Mono — https://fonts.google.com
+- All equipment illustrations (air handling unit, laptop dashboard, controller, gateway, outbox, antenna,
+  time-series DB, binder, spec sheet) are original inline SVG drawn for this prototype.
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>プロトコル道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E9EDF0; --bg-2:#DFE5E9;
+  --surface:#FFFFFF; --surface-2:#F4F6F8; --surface-3:#EBEFF2;
+  --ink:#10161C; --ink-2:#434E59; --ink-3:#5F6A75;
+  --line:#D6DCE1; --line-2:#C3CBD2;
+  --accent:#0A7A5E; --accent-strong:#06614A; --accent-ink:#FFFFFF; --accent-soft:#DDF2EA; --accent-line:#9FD8C4;
+  --warm:#E98A2C; --warm-ink:#8F4A08; --warm-soft:#FCEBD8; --warm-line:#F2BE86; --on-warm:#1D1206;
+  --bad:#B42318; --bad-soft:#FDECEA; --bad-line:#F3B2AA;
+  --mark:#FFE08A; --mark-ink:#10161C;
+  --shadow-card: 0 1px 0 rgba(16,22,28,.04), 0 10px 30px -12px rgba(16,22,28,.22), 0 2px 6px rgba(16,22,28,.05);
+  --shadow-stack: 0 6px 18px -10px rgba(16,22,28,.25);
+  --shadow-lift: 0 16px 34px -14px rgba(16,22,28,.45);
+  --focus: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent);
+  /* device */
+  --dev-1:#F3F5F7; --dev-2:#DCE2E7; --dev-edge:#B9C3CB; --dev-hi:rgba(255,255,255,.85);
+  --rail:#2A333B; --rail-ink:#AFC0CB;
+  --screw:#AEB8C1; --screw-slot:#7D8893;
+  --wire-1:#C0392B; --wire-2:#1F5F99; --wire-3:#3A3A3A;
+  /* screens */
+  --screen:#0E1A22; --screen-ink:#E8FFF7; --screen-dim:#8FB6A9; --glow:#5BF0C2; --glow-dim:#2E7F69; --led:#36E39F; --seg-off:rgba(91,240,194,.09);
+  --peep-bg:#D7EAF3;
+  /* illustration materials */
+  --sky-1:#DCEBF2; --sky-2:#F1F6F8;
+  --gd-t:#CFDAD5; --gd-l:#B4C2BC; --gd-r:#9AAAA3;
+  --bd-t:#F2F4F6; --bd-l:#D5DCE2; --bd-r:#B3BEC8;
+  --win:#8FB8CF; --win-2:#6C98B2;
+  --st-t:#E3E8EC; --st-l:#C2CCD4; --st-r:#97A4AF;
+  --st2-t:#CBD4DB; --st2-l:#AAB6C0; --st2-r:#85939F;
+  --dk-t:#4A5560; --dk-l:#36404A; --dk-r:#262E36;
+  --ac-t:#5FC7A6; --ac-l:#139A76; --ac-r:#0B7258;
+  --wm-t:#FFC27A; --wm-l:#EE9136; --wm-r:#C46F1C;
+  --pp-t:#FFFFFF; --pp-l:#E9EEF2; --pp-r:#D2DAE1;
+  --coil:#4E9BB8; --copper:#C9783A; --filter:#F3E6C8; --edge:#FFFFFF;
+  --shadow-ill: rgba(20,40,50,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0B0F13; --bg-2:#10161B;
+    --surface:#151B21; --surface-2:#1B232A; --surface-3:#222B33;
+    --ink:#EDF2F5; --ink-2:#B3BEC8; --ink-3:#93A0AB;
+    --line:#26313A; --line-2:#36434E;
+    --accent:#3DD1A3; --accent-strong:#62E0B8; --accent-ink:#04241A; --accent-soft:#12352B; --accent-line:#1F6B55;
+    --warm:#F5A04B; --warm-ink:#FFC48A; --warm-soft:#3A2814; --warm-line:#7A4B1C; --on-warm:#1D1206;
+    --bad:#FF8A7A; --bad-soft:#3A1A17; --bad-line:#7A2C24;
+    --mark:#F5C451; --mark-ink:#1A1200;
+    --shadow-card: 0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -16px rgba(0,0,0,.7), 0 2px 6px rgba(0,0,0,.35);
+    --shadow-stack: 0 8px 20px -10px rgba(0,0,0,.7);
+    --shadow-lift: 0 18px 38px -14px rgba(0,0,0,.85);
+    --dev-1:#2A333C; --dev-2:#1E252C; --dev-edge:#3A4752; --dev-hi:rgba(255,255,255,.07);
+    --rail:#0A0F13; --rail-ink:#8EA1AE;
+    --screw:#56636E; --screw-slot:#2D363F;
+    --wire-1:#D9584A; --wire-2:#3D86C6; --wire-3:#7B858E;
+    --screen:#071015; --screen-ink:#E8FFF7; --screen-dim:#86AFA2; --glow:#5BF0C2; --glow-dim:#2A7A63; --led:#3CF2A8; --seg-off:rgba(91,240,194,.07);
+    --peep-bg:#9CC6D8;
+    --sky-1:#122029; --sky-2:#18242C;
+    --gd-t:#26343A; --gd-l:#1C282D; --gd-r:#141E22;
+    --bd-t:#3B4651; --bd-l:#2B343D; --bd-r:#1F262D;
+    --win:#F3C46C; --win-2:#B98A3A;
+    --st-t:#5A6772; --st-l:#45515B; --st-r:#323C45;
+    --st2-t:#4C5862; --st2-l:#3B464F; --st2-r:#2B343C;
+    --dk-t:#2C353E; --dk-l:#20282F; --dk-r:#171D23;
+    --ac-t:#3FC79E; --ac-l:#1A8F6D; --ac-r:#106A51;
+    --wm-t:#FFB867; --wm-l:#DB7F27; --wm-r:#A85D17;
+    --pp-t:#D9E0E6; --pp-l:#B8C2CB; --pp-r:#97A3AE;
+    --coil:#3C88A6; --copper:#C47A40; --filter:#BFB08E; --edge:#FFFFFF;
+    --shadow-ill: rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#0B0F13; --bg-2:#10161B;
+    --surface:#151B21; --surface-2:#1B232A; --surface-3:#222B33;
+    --ink:#EDF2F5; --ink-2:#B3BEC8; --ink-3:#93A0AB;
+    --line:#26313A; --line-2:#36434E;
+    --accent:#3DD1A3; --accent-strong:#62E0B8; --accent-ink:#04241A; --accent-soft:#12352B; --accent-line:#1F6B55;
+    --warm:#F5A04B; --warm-ink:#FFC48A; --warm-soft:#3A2814; --warm-line:#7A4B1C; --on-warm:#1D1206;
+    --bad:#FF8A7A; --bad-soft:#3A1A17; --bad-line:#7A2C24;
+    --mark:#F5C451; --mark-ink:#1A1200;
+    --shadow-card: 0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -16px rgba(0,0,0,.7), 0 2px 6px rgba(0,0,0,.35);
+    --shadow-stack: 0 8px 20px -10px rgba(0,0,0,.7);
+    --shadow-lift: 0 18px 38px -14px rgba(0,0,0,.85);
+    --dev-1:#2A333C; --dev-2:#1E252C; --dev-edge:#3A4752; --dev-hi:rgba(255,255,255,.07);
+    --rail:#0A0F13; --rail-ink:#8EA1AE;
+    --screw:#56636E; --screw-slot:#2D363F;
+    --wire-1:#D9584A; --wire-2:#3D86C6; --wire-3:#7B858E;
+    --screen:#071015; --screen-ink:#E8FFF7; --screen-dim:#86AFA2; --glow:#5BF0C2; --glow-dim:#2A7A63; --led:#3CF2A8; --seg-off:rgba(91,240,194,.07);
+    --peep-bg:#9CC6D8;
+    --sky-1:#122029; --sky-2:#18242C;
+    --gd-t:#26343A; --gd-l:#1C282D; --gd-r:#141E22;
+    --bd-t:#3B4651; --bd-l:#2B343D; --bd-r:#1F262D;
+    --win:#F3C46C; --win-2:#B98A3A;
+    --st-t:#5A6772; --st-l:#45515B; --st-r:#323C45;
+    --st2-t:#4C5862; --st2-l:#3B464F; --st2-r:#2B343C;
+    --dk-t:#2C353E; --dk-l:#20282F; --dk-r:#171D23;
+    --ac-t:#3FC79E; --ac-l:#1A8F6D; --ac-r:#106A51;
+    --wm-t:#FFB867; --wm-l:#DB7F27; --wm-r:#A85D17;
+    --pp-t:#D9E0E6; --pp-l:#B8C2CB; --pp-r:#97A3AE;
+    --coil:#3C88A6; --copper:#C47A40; --filter:#BFB08E; --edge:#FFFFFF;
+    --shadow-ill: rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","IPAGothic",system-ui,sans-serif;
+  font-size:16px; line-height:1.7; letter-spacing:.01em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  min-height:100vh; overflow-x:hidden;
+  line-break:strict; word-break:auto-phrase;
+}
+/* phrase-aware wrapping: Chromium uses auto-phrase; elsewhere headings only break at <wbr> */
+.ph{word-break:keep-all; overflow-wrap:anywhere}
+.disp{font-family:"Zen Kaku Gothic New","Noto Sans JP","Hiragino Sans","IPAGothic",sans-serif; letter-spacing:0; font-feature-settings:"palt"}
+.mono{font-family:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; font-variant-numeric:tabular-nums; letter-spacing:0}
+.nw{white-space:nowrap}
+button{font:inherit; color:inherit}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- shell ---------- */
+.shell{max-width:1240px;margin:0 auto;padding:0 16px env(safe-area-inset-bottom)}
+.topbar{display:flex;align-items:center;gap:8px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand-mark{width:30px;height:30px;flex:none}
+.brand-name{font-weight:900;font-size:19px;line-height:1}
+.brand-kana{font-size:11px;color:var(--ink-3);letter-spacing:.08em;line-height:1;margin-top:4px}
+.iconbtn{
+  min-width:44px;height:44px;border-radius:14px;border:1px solid transparent;background:transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;cursor:pointer;color:var(--ink-2);
+  transition:background .18s ease, color .18s ease, transform .15s ease;
+}
+.iconbtn:hover{background:var(--surface-2);color:var(--ink)}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn .lbl{font-size:13px;font-weight:500}
+:focus-visible{outline:none}
+button:focus-visible,[tabindex]:focus-visible{box-shadow:var(--focus);border-radius:14px}
+
+.layout{display:block}
+.stage{display:none}
+.deck-col{position:relative;max-width:480px;margin:0 auto;padding-bottom:28px}
+
+@media (min-width:1000px){
+  .shell{padding:0 40px}
+  .topbar{height:76px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:48px;align-items:start;padding-top:4px}
+  .stage{display:block;position:sticky;top:20px}
+  .deck-col{margin:0;max-width:none}
+  .only-mobile{display:none !important}
+}
+@media (max-width:999px){ .only-desk{display:none !important} }
+
+/* ---------- desktop stage (reacts to the current screen) ---------- */
+.pane{display:none}
+.pane.on{display:block;animation:fade .24s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stage-hd{font-size:13px;color:var(--ink-3);letter-spacing:.12em;font-weight:700}
+.stage-title{font-size:36px;line-height:1.3;font-weight:900;margin:8px 0 6px;max-width:16em;text-wrap:balance}
+.stage-sub{color:var(--ink-2);margin:0 0 18px;max-width:36em}
+.stage-art{position:relative;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,var(--sky-2),var(--sky-1));border:1px solid var(--line)}
+.stage-art > svg{display:block;width:100%;height:auto;max-height:470px}
+.stage-labels{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:13px;color:var(--ink-2);padding:0 0 14px;margin-top:-6px}
+.stage-labels span{position:relative}
+.stage-labels .done{color:var(--ink);font-weight:700}
+.stage-labels .here{color:var(--warm-ink);font-weight:700}
+.stage-labels small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
+.stage-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px}
+.panel h3{margin:0 0 10px;font-size:13px;color:var(--ink-3);letter-spacing:.1em;font-weight:700}
+.terms{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.terms li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.terms li.new{background:var(--accent-soft);border-color:var(--accent-line);color:var(--ink);font-weight:700}
+.stage-cap{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.stage-cap .big{font-size:22px;font-weight:700;color:var(--ink)}
+.stage-cap .big sup{font-size:.55em}
+
+/* ---------- deck ---------- */
+.deck{position:relative}
+.card{position:relative;background:var(--surface);border-radius:28px;box-shadow:var(--shadow-card);border:1px solid var(--line);overflow:hidden}
+.screen{display:none}
+.screen.on{display:block}
+.enter{animation:deal-in .24s cubic-bezier(.2,.8,.2,1) both}
+.leave{animation:deal-out .2s cubic-bezier(.4,0,.8,.4) both}
+@keyframes deal-in{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes deal-out{to{opacity:0;transform:translate(-30px,-14px) rotate(-4deg) scale(.98)}}
+
+.art{position:relative;background:linear-gradient(180deg,var(--sky-2) 0%,var(--sky-1) 100%);border-bottom:1px solid var(--line);overflow:hidden}
+.art > svg{display:block;width:100%}
+.art .chip{position:absolute;left:14px;top:12px;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:var(--surface);color:var(--ink-2);border:1px solid var(--line);line-height:1.5}
+.chip .i{width:14px;height:14px}
+.body{padding:18px 20px 20px}
+@media (min-width:400px){.body{padding:20px 22px 22px}}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--accent-strong);display:flex;align-items:center;gap:8px}
+.h1{font-size:24px;line-height:1.45;font-weight:700;margin:8px 0 14px;letter-spacing:-.02em}
+.h2{font-size:21px;line-height:1.5;font-weight:700;margin:6px 0 12px;letter-spacing:-.015em}
+.muted{color:var(--ink-3);font-size:14px}
+
+/* buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:12px 18px;
+  border-radius:16px;border:1.5px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;
+  transition:transform .15s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
+  text-align:center;line-height:1.35;
+}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 8px 20px -10px var(--accent)}
+.btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2);min-height:44px;font-weight:500}
+.btn.ghost:hover{background:var(--surface-2);color:var(--ink)}
+.btn.locked{background:transparent;border:1.5px dashed var(--line-2);color:var(--ink-3);cursor:not-allowed;box-shadow:none;font-weight:500;font-size:15px}
+.btn.locked:active{transform:none}
+.btn .sub{display:block;font-size:12px;font-weight:500;opacity:.85}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dock{
+  position:sticky;bottom:0;z-index:5;padding:14px 20px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg, color-mix(in srgb,var(--surface) 0%, transparent), var(--surface) 30%);
+  margin-top:-6px;
+}
+@media (min-width:400px){.dock{padding-left:22px;padding-right:22px}}
+
+/* ---------- home ---------- */
+.reason{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin:0 0 12px;font-size:15px;line-height:1.4}
+.reason .i{color:var(--accent-strong);width:18px;height:18px}
+.reason small{font-size:12px;color:var(--ink-3)}
+.route{padding:10px 10px 8px;border-bottom:1px solid var(--line);background:var(--surface)}
+.rt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.rt::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:2px;background:var(--line-2)}
+.rt::after{content:"";position:absolute;left:10%;width:var(--rt-done,0%);top:15px;height:2px;background:var(--accent);transition:width .25s ease}
+.rt li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.3;color:var(--ink-3);white-space:nowrap}
+.rt .ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1.5px solid var(--line-2);color:var(--ink-3)}
+.rt .ic .i{width:16px;height:16px}
+.rt li.done .ic{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rt li.done{color:var(--ink-2)}
+.rt li.here .ic{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--warm)}
+.rt li.here{color:var(--ink);font-weight:700}
+.rt-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-2);margin:8px 4px 0;line-height:1.4}
+.rt-meta b{color:var(--ink)}
+.rt-meta .today{color:var(--warm-ink);font-weight:700;white-space:nowrap}
+.today .art > svg{height:160px}
+.today .art .chip{left:auto;right:14px}
+@media (min-width:1000px){ .today .art > svg{height:210px} }
+.today .h2{margin-bottom:14px}
+.done-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--accent-soft);border-radius:999px;padding:2px 8px 2px 6px;margin-left:auto;letter-spacing:0}
+.done-badge .i{width:14px;height:14px}
+.cta{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;text-align:left;width:100%;
+  min-height:76px;padding:14px 14px 14px 18px;border-radius:20px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;
+  box-shadow:0 12px 26px -12px var(--accent);transition:transform .15s ease, background .18s ease;
+}
+.cta:hover{background:var(--accent-strong)}
+.cta:active{transform:scale(.985)}
+.cta .k{font-size:12px;font-weight:700;letter-spacing:.06em;opacity:.9}
+.cta .t{font-size:18px;font-weight:700;line-height:1.4;grid-column:1;text-wrap:balance}
+.cta .go{grid-row:1 / span 3;grid-column:2;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--accent-ink) 16%,transparent);display:flex;align-items:center;justify-content:center}
+.cta .m{font-size:12px;opacity:.9;display:flex;align-items:center;gap:4px}
+.cta .m .i{width:14px;height:14px}
+.quick{margin-top:4px}
+
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 6px}
+.tot{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px}
+.tot .n{font-size:28px;font-weight:700;line-height:1.1}
+.tot .l{font-size:12px;color:var(--ink-2);line-height:1.35;margin-top:4px;white-space:nowrap}
+.tot.bump .n{animation:bump .25s ease}
+@keyframes bump{50%{transform:translateY(-3px);color:var(--accent-strong)}}
+.totals-note{font-size:12px;color:var(--ink-3);margin:2px 4px 8px}
+
+.themes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.themes li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.themes .no{font-size:12px;width:22px;height:22px;border-radius:7px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;color:var(--ink-2)}
+.themes .nm{display:block;font-weight:700;font-size:15px;line-height:1.35}
+.themes .ds{display:block;font-size:12px;color:var(--ink-3);line-height:1.45}
+.themes li.cur{border-color:var(--accent-line);background:var(--accent-soft)}
+.themes li.cur .no{background:var(--accent);color:var(--accent-ink)}
+.stage .themes{grid-template-columns:repeat(4,1fr)}
+.stage .themes li{flex-direction:column;gap:6px}
+.sec-h{font-size:13px;color:var(--ink-3);letter-spacing:.1em;font-weight:700;margin:20px 4px 10px}
+
+/* ---------- unit header ---------- */
+.unit-hd{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.steps{display:flex;gap:6px;flex:1}
+.steps i{flex:1;height:6px;border-radius:99px;background:var(--line-2);transition:background .25s ease}
+.steps i.done{background:var(--accent)}
+.steps i.cur{background:linear-gradient(90deg,var(--accent) 50%,var(--line-2) 50%)}
+.step-lbl{font-size:13px;color:var(--ink-2);white-space:nowrap}
+
+/* ---------- step 1 ---------- */
+#art1 > svg{height:200px}
+.opts{display:grid;gap:10px;margin:4px 0 12px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 14px;text-align:left;border-radius:16px;
+  border:1.5px solid var(--line-2);background:var(--surface);cursor:pointer;font-weight:500;line-height:1.45;
+  transition:border-color .18s ease, background .18s ease, transform .15s ease;
+}
+.opt:hover{background:var(--surface-2)}
+.opt:active{transform:scale(.99)}
+.opt .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-2);flex:none;display:flex;align-items:center;justify-content:center;transition:all .18s ease}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed="true"] .dot{border-color:var(--accent);background:var(--accent)}
+.opt[aria-pressed="true"] .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent-ink)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-2);background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:0 0 4px}
+.note .i{width:16px;height:16px;margin-top:3px;color:var(--ink-3)}
+.committed{font-size:14px;color:var(--ink-2);padding:12px 14px;border-radius:14px;background:var(--surface-2);margin-top:12px;display:none}
+.committed.on{display:block;animation:deal-in .22s ease both}
+
+/* ---------- step 2: the controller IS the control ---------- */
+.guess{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--ink-2);padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);margin:0 0 10px}
+.guess .i{width:16px;height:16px;margin-top:2px;color:var(--accent-strong)}
+.guess.miss .i{color:var(--warm-ink)}
+.guess b{color:var(--ink)}
+#s-2 .h2{font-size:19px;margin:4px 0 12px}
+.device{
+  position:relative;border-radius:22px;padding:12px 14px 10px;
+  background:linear-gradient(180deg,var(--dev-1),var(--dev-2));
+  border:1px solid var(--dev-edge);
+  box-shadow:inset 0 1px 0 var(--dev-hi), var(--shadow-lift);
+}
+.device .screw{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--screw);box-shadow:inset 0 -1px 1px var(--screw-slot)}
+.device .screw::after{content:"";position:absolute;left:2px;right:2px;top:4px;height:2px;background:var(--screw-slot);transform:rotate(35deg)}
+.device .s1{left:9px;top:9px}.device .s2{right:9px;top:9px}.device .s3{left:9px;bottom:9px}.device .s4{right:9px;bottom:9px}
+.plate{display:flex;align-items:center;gap:8px;margin:0 12px 10px;font-size:11px;color:var(--ink-3);letter-spacing:.06em;line-height:1.3}
+.plate b{color:var(--ink-2);font-weight:700}
+.plate .led{width:8px;height:8px;border-radius:50%;background:var(--led);box-shadow:0 0 6px var(--led);margin-left:auto;flex:none}
+.plate .led.b{animation:blink 1.4s steps(2,jump-none) infinite}
+.rail{position:relative;height:86px;border-radius:14px;background:var(--rail);box-shadow:inset 0 3px 8px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.06)}
+.rail-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin:4px 6px 0;line-height:1.3}
+.tray{
+  position:absolute;top:8px;left:8px;width:calc(50% - 14px);height:70px;border-radius:11px;padding:4px 0 0;
+  transition:transform .18s cubic-bezier(.3,.7,.3,1);
+  box-shadow:0 4px 0 rgba(0,0,0,.25), inset 0 1px 0 var(--dev-hi);
+}
+.tray.t1{background:var(--accent-soft);border:1.5px solid var(--accent-line)}
+.tray.t2{background:var(--warm-soft);border:1.5px solid var(--warm-line)}
+.tray.at2{transform:translateX(calc(100% + 12px))}
+.tray .addr{display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:11px;line-height:1.4;color:var(--ink-2)}
+.tray .addr b{font-weight:700;color:var(--ink)}
+.tray .bys{position:relative;margin:3px 6px 0;height:40px}
+.byte{
+  position:absolute;left:0;top:0;width:calc(50% - 3px);height:40px;border-radius:8px;
+  display:flex;align-items:baseline;justify-content:center;gap:3px;padding-top:6px;
+  background:var(--surface);border:1px solid var(--line-2);box-shadow:0 2px 0 var(--line-2);
+  font-size:19px;font-weight:700;line-height:1;transition:transform .18s cubic-bezier(.3,.7,.3,1)
+}
+.byte.at2{transform:translateX(calc(100% + 6px))}
+.byte small{font-family:"Noto Sans JP",sans-serif;font-size:10px;font-weight:700;color:var(--ink-3)}
+.ctrl{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin:12px 0 10px}
+.hw{
+  width:56px;height:56px;border-radius:50%;border:1px solid var(--dev-edge);cursor:pointer;color:var(--ink);
+  background:radial-gradient(circle at 50% 35%,var(--surface) 0%,var(--surface-3) 100%);
+  box-shadow:0 4px 0 var(--dev-edge), 0 8px 14px -8px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;transition:transform .12s ease, box-shadow .12s ease
+}
+.hw:active{transform:translateY(3px);box-shadow:0 1px 0 var(--dev-edge), 0 3px 6px -4px rgba(0,0,0,.5)}
+.hw .i{width:22px;height:22px}
+button.hw:focus-visible{border-radius:50%}
+.ord{text-align:center;line-height:1.2}
+.ord .lab{font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.ord .val{font-size:28px;font-weight:700;letter-spacing:.14em;margin-left:.14em}
+.ord .val .a{color:var(--accent-strong)} .ord .val .c{color:var(--warm-ink)}
+.lcd{position:relative;border-radius:12px;padding:8px 10px 6px;background:var(--screen);box-shadow:inset 0 2px 10px rgba(0,0,0,.6), 0 0 0 4px var(--dk-l)}
+.lcd .lab{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.06em;color:var(--screen-dim);line-height:1.3}
+.lcd svg{display:block;width:100%;height:auto;margin-top:2px}
+.lcd .on{fill:var(--glow);filter:drop-shadow(0 0 2.5px var(--glow))}
+.lcd .off{fill:var(--seg-off)}
+.lcd .unit{fill:var(--screen-dim);font-family:"Noto Sans JP",sans-serif;font-weight:700}
+.lcd.tick svg{animation:tick .18s ease-out}
+@keyframes tick{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+.lcd.match{box-shadow:inset 0 2px 10px rgba(0,0,0,.6), 0 0 0 4px var(--accent)}
+.sci{font-size:13px;color:var(--ink-2);margin:6px 4px 0;line-height:1.5;min-height:1.5em}
+.sci .v{font-weight:700;color:var(--ink);font-size:15px}
+.sci sup{font-size:.7em;line-height:0}
+.sci .u{margin-left:.2em}
+.terminal{display:block;width:100%;height:26px;margin-top:8px}
+.compare{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2)}
+.compare .th{width:40px;height:40px;border-radius:12px;background:var(--warm-soft);color:var(--warm-ink);display:flex;align-items:center;justify-content:center;flex:none}
+.compare .tx{flex:1;min-width:0;line-height:1.3}
+.compare .tx small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.compare .tx b{font-size:18px}
+.verdict{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap;display:flex;align-items:center;gap:4px;transition:background .18s ease,color .18s ease}
+.verdict .i{width:15px;height:15px}
+.verdict.ok{background:var(--accent);color:var(--accent-ink)}
+.verdict.ng{background:var(--bad-soft);color:var(--bad)}
+.event{font-size:14px;line-height:1.6;margin:10px 2px 0;min-height:0}
+.event:empty{display:none}
+.event.good{color:var(--accent-strong);font-weight:700;padding:10px 12px;border-radius:12px;background:var(--accent-soft);animation:deal-in .22s ease both}
+.event.warn{color:var(--warm-ink);font-weight:700;padding:10px 12px;border-radius:12px;background:var(--warm-soft);animation:deal-in .22s ease both}
+
+/* ---------- step 3: the chat on a laptop screen ---------- */
+.laptop{margin:4px 0 12px}
+.lid{border-radius:18px 18px 6px 6px;background:var(--dk-l);padding:10px 8px 8px;position:relative;box-shadow:var(--shadow-lift)}
+.lid::before{content:"";position:absolute;left:50%;top:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--dk-t)}
+.scr{border-radius:10px;background:var(--surface);padding:10px 10px 12px}
+.base{height:10px;margin:0 -10px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,var(--st-t),var(--st-l));position:relative}
+.base::after{content:"";position:absolute;left:50%;top:0;width:60px;margin-left:-30px;height:4px;border-radius:0 0 6px 6px;background:var(--st-l)}
+.msg{display:flex;gap:8px;align-items:flex-end;margin:0 0 10px}
+.msg.me{flex-direction:row-reverse}
+.av{width:40px;height:40px;border-radius:50%;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.av.peep{background:var(--peep-bg)}
+.av.peep svg{width:100%;height:100%;display:block}
+.av.bot{background:var(--surface-3);color:var(--ink-2)}
+.av.bot .i{width:18px;height:18px}
+.bub{font-size:14px;line-height:1.55;padding:8px 12px;border-radius:16px;max-width:82%}
+.me .bub{background:var(--accent-soft);border-bottom-right-radius:4px}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);margin:0 0 6px;line-height:1.3}
+.who .av{width:28px;height:28px}
+.who .av .i{width:15px;height:15px}
+.ai{flex:1;min-width:0;border-radius:16px;border-top-left-radius:4px;background:var(--surface-2);padding:6px}
+.typing{display:flex;gap:4px;padding:10px 8px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:dot 1s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-3px);opacity:.4}}
+.line{
+  position:relative;display:block;width:100%;text-align:left;padding:9px 10px 9px 12px;margin:0;min-height:48px;border-radius:12px;border:1.5px solid transparent;
+  background:transparent;cursor:pointer;font-size:15px;line-height:1.6;transition:border-color .18s ease, background .18s ease, transform .15s ease, opacity .2s ease;
+}
+.line + .line{margin-top:2px}
+.line:hover{background:var(--surface);border-color:var(--line-2)}
+.line:active{transform:scale(.99)}
+.line.wait{opacity:0;transform:translateY(4px);pointer-events:none}
+.line .ln{font-size:11px;color:var(--ink-3);margin-right:6px}
+.line.nope{animation:nope .25s ease}
+@keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.line.hit{background:var(--bad-soft);border-color:var(--bad-line);box-shadow:inset 4px 0 0 var(--bad);padding-left:16px}
+.line .tag{display:none;font-size:11px;font-weight:700;color:var(--surface);background:var(--bad);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.line.hit .tag{display:inline}
+.line.hit .ln{display:none}
+.line.hit .bad-ph{text-decoration:underline wavy var(--bad);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.inline-fix{display:none;font-size:13px;line-height:1.6;color:var(--ink-2);margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--bad-line)}
+.line.hit .inline-fix{display:block}
+.inline-fix b{color:var(--ink)}
+.inline-fix .to{background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:0 3px;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.whole-h{font-size:12px;color:var(--ink-3);margin:2px 2px 6px;letter-spacing:.04em}
+.whole{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 8px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:15px;padding:10px 14px;text-align:left;line-height:1.4;transition:background .18s ease, border-color .18s ease}
+.whole .i{width:18px;height:18px;color:var(--ink-3)}
+.whole:hover{background:var(--surface-2)}
+.whole.nope{animation:nope .25s ease}
+.hint{font-size:14px;color:var(--ink-2);margin:4px 2px 0}
+.hint:empty{display:none}
+.reveal{display:none;margin-top:12px}
+.reveal.on{display:block;animation:deal-in .24s ease both}
+.so{font-size:17px;font-weight:700;line-height:1.65;margin:0 0 12px}
+.fix{border-radius:18px;border:1.5px solid var(--accent-line);background:var(--accent-soft);padding:14px 16px}
+.fix .lab{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent-strong);display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.fix .lab .i{width:15px;height:15px}
+.fix p{margin:0 0 12px;font-size:16px;line-height:1.8;font-weight:500}
+mark{background:var(--mark);color:var(--mark-ink);padding:1px 3px;border-radius:5px;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.adopt{min-height:48px;font-size:15px}
+.adopt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* ---------- step 4 ---------- */
+.json{border-radius:18px;background:var(--screen);color:var(--screen-ink);padding:14px 16px;font-size:14px;line-height:1.8;margin:4px 0 14px;overflow-wrap:anywhere}
+.json .k{color:var(--coil)}.json .s{color:var(--wm-t)}.json .n{color:var(--glow)}.json .p{color:var(--screen-dim)}
+.json .newf{display:inline;background:color-mix(in srgb,var(--glow) 14%,transparent);border-radius:6px;box-shadow:0 0 0 2px color-mix(in srgb,var(--glow) 40%,transparent);padding:0 4px}
+.json .newf.grow{animation:grow .24s ease both}
+@keyframes grow{from{opacity:0;background:color-mix(in srgb,var(--glow) 45%,transparent)}to{opacity:1}}
+.json .tagn{font-family:"Noto Sans JP",sans-serif;font-size:11px;color:var(--glow);margin-left:6px}
+.can{font-size:20px;font-weight:700;line-height:1.55;margin:0 0 10px}
+.vs{font-size:14px;line-height:1.6;color:var(--ink-2);margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.vs b{color:var(--ink)}
+.gcard-wrap{position:relative;display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;margin:0 0 8px}
+@media (min-width:1000px){ .gcard-wrap{grid-template-columns:1fr} .gcard-wrap .binder-slot{display:none} }
+.gcard{position:relative;border-radius:18px;padding:14px 16px;background:var(--surface);border:1.5px solid var(--line-2);box-shadow:var(--shadow-stack);transition:opacity .25s ease}
+.gcard .w{font-size:20px;font-weight:700;line-height:1.3}
+.gcard .en{font-size:13px;color:var(--ink-3);margin-left:6px;font-weight:500}
+.gcard p{margin:6px 0 0;font-size:14px;line-height:1.65;color:var(--ink-2)}
+.gcard .tab{position:absolute;right:14px;top:-1px;width:30px;height:8px;border-radius:0 0 6px 6px;background:var(--accent)}
+.gcard.filed{opacity:.8}
+.gcard .stamp{position:absolute;right:10px;bottom:-12px;display:none;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--accent-strong);background:var(--surface);border:1.5px solid var(--accent);border-radius:8px;padding:2px 8px;transform:rotate(-4deg)}
+.gcard .stamp .i{width:14px;height:14px}
+.gcard.filed .stamp{display:inline-flex;animation:stamp .22s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{from{transform:rotate(-4deg) scale(1.6);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+.ghost-card{position:fixed;z-index:50;pointer-events:none;margin:0}
+.binder{width:92px;height:auto;display:block}
+.stage .binder{width:180px}
+.filed-msg{font-size:13px;color:var(--accent-strong);font-weight:700;display:flex;align-items:center;gap:6px;min-height:1.6em;margin:10px 0 0;opacity:0;transition:opacity .2s ease}
+.filed-msg.on{opacity:1}
+.filed-msg .i{width:15px;height:15px}
+.tomorrow{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line);margin:10px 0 4px}
+.tomorrow .i{color:var(--warm-ink)}
+.tomorrow small{display:block;font-size:12px;color:var(--ink-3)}
+.tomorrow b{font-size:17px}
+
+/* desktop panes */
+.spec-scene{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:end;padding:28px 28px 0}
+.peep-big svg{display:block;width:100%;height:auto}
+.peep-say{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.6;margin-bottom:8px}
+.sheet{background:var(--pp-t);color:var(--ink);border-radius:6px;padding:18px 20px;box-shadow:var(--shadow-lift);transform:rotate(-1.5deg);margin-bottom:28px;font-size:14px;line-height:1.6}
+.sheet h4{margin:0 0 8px;font-size:13px;letter-spacing:.08em;color:var(--ink-3)}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}
+.sheet td,.sheet th{border-bottom:1px solid var(--line-2);padding:5px 4px;text-align:left}
+.sheet th{font-size:11px;color:var(--ink-3);font-weight:700}
+.sheet .hl{background:var(--mark);color:var(--mark-ink);border-radius:4px;padding:0 4px;font-weight:700}
+:root[data-theme="dark"] .sheet{background:var(--surface-2)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .sheet{background:var(--surface-2)} }
+.binder-scene{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:center;padding:28px}
+
+/* quick */
+.flip{perspective:1200px;margin:6px 0 14px}
+.flip-in{position:relative;height:190px;transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;border:1.5px solid var(--line-2);background:var(--surface);backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;padding:18px 20px;box-shadow:var(--shadow-stack)}
+.face.back{transform:rotateY(180deg);background:var(--accent-soft);border-color:var(--accent-line)}
+.face .q{font-size:22px;font-weight:700;line-height:1.4}
+.face small{color:var(--ink-3);font-size:13px}
+
+/* ---------- illustration classes ---------- */
+.fT,.fL,.fR{stroke:none}
+.edge{fill:none;stroke:var(--edge);stroke-opacity:.55;stroke-width:.9;stroke-linejoin:round}
+.m-gd .fT{fill:var(--gd-t)} .m-gd .fL{fill:var(--gd-l)} .m-gd .fR{fill:var(--gd-r)}
+.m-bd .fT{fill:var(--bd-t)} .m-bd .fL{fill:var(--bd-l)} .m-bd .fR{fill:var(--bd-r)}
+.m-st .fT{fill:var(--st-t)} .m-st .fL{fill:var(--st-l)} .m-st .fR{fill:var(--st-r)}
+.m-st2 .fT{fill:var(--st2-t)} .m-st2 .fL{fill:var(--st2-l)} .m-st2 .fR{fill:var(--st2-r)}
+.m-dk .fT{fill:var(--dk-t)} .m-dk .fL{fill:var(--dk-l)} .m-dk .fR{fill:var(--dk-r)}
+.m-ac .fT{fill:var(--ac-t)} .m-ac .fL{fill:var(--ac-l)} .m-ac .fR{fill:var(--ac-r)}
+.m-wm .fT{fill:var(--wm-t)} .m-wm .fL{fill:var(--wm-l)} .m-wm .fR{fill:var(--wm-r)}
+.m-pp .fT{fill:var(--pp-t)} .m-pp .fL{fill:var(--pp-l)} .m-pp .fR{fill:var(--pp-r)}
+.m-dk .edge{stroke-opacity:.18}
+.ao{fill:url(#ao);pointer-events:none}
+.shadow{fill:var(--shadow-ill)}
+.win{fill:var(--win)} .win2{fill:var(--win-2)}
+.ill-text{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700}
+.ill-jp{font-family:"Noto Sans JP","IPAGothic",sans-serif;font-weight:700}
+
+/* ambient motion */
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flow{stroke-dasharray:3 7;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.blink{animation:blink 1.4s steps(2,jump-none) infinite}
+.blink.b2{animation-duration:.9s;animation-delay:.3s}
+.blink.b3{animation-duration:2.1s}
+@keyframes blink{0%{opacity:1}50%{opacity:.15}100%{opacity:1}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{from{opacity:.7;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
+.drift{animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(18px)}}
+.glowtxt{filter:drop-shadow(0 0 3px var(--glow))}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .spin,.flow,.blink,.pulse,.float,.drift,.typing i,.plate .led.b{animation:none !important}
+  .pulse{opacity:0}
+  .flip-in{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- icon sprite: Lucide v0.460.0 (ISC), path data verbatim -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+    <linearGradient id="caseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--st-t)"/><stop offset="1" stop-color="var(--st-l)"/></linearGradient>
+    <linearGradient id="innerG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dk-r)"/><stop offset="1" stop-color="var(--dk-l)"/></linearGradient>
+    <radialGradient id="glowR"><stop offset="0" stop-color="var(--glow)" stop-opacity=".55"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+  </defs>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M16 12h2"/><path d="M16 8h2"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/><path d="M6 12h2"/><path d="M6 8h2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-sunmoon" viewBox="0 0 24 24"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-router" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6.01 18H6"/><path d="M10.01 18H10"/><path d="M15 10v4"/><path d="M17.84 7.17a4 4 0 0 0-5.66 0"/><path d="M20.66 4.34a8 8 0 0 0-11.31 0"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+<!-- Open Peeps (Pablo Stanley, CC0 1.0) via @dicebear/open-peeps 9.2.2 — unmodified parts -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="peep" viewBox="0 0 704 704" fill="none"><g fill-rule="evenodd" clip-rule="evenodd"><path d="M705.3 1074a2351.1 2351.1 0 0 1-15.6-101c-1-7.7-2.5-16.4 2.7-22 7.3-8 14-14.8 14.8-26.2.8-10.7-2.8-22.4-5-32.8a809.4 809.4 0 0 0-17.3-64.7c-6.6-21.7-13.9-43.2-21.3-64.6-6.9-20-13.5-40.3-22.5-59.5-17-36.5-46-63.5-81.6-81.6-9-4.5-27-20.5-36.3-24-8.5-3.4-8.5 6.3-16.9 2.6-6.7-2.9-13-6.7-16.7-13.2-4-7-14.3-16.9-15.9-25-3.3-17.4.3-32.2-12-45.3a90 90 0 0 0-41.1-23.8c-33.7-9.3-78.5-2.8-98.8 28.5-9.7 14.9-13 33-26.2 45.1-11.4 10.7-8.8 18-23.6 23.4-.9.3-23.6-4.5-24.4-4.2-16.2-3.5-31.7 6.2-46.5 11.8a325.4 325.4 0 0 0-63 32.3 399.2 399.2 0 0 0-102.3 98.5 482.5 482.5 0 0 0-76.4 161c-1.7 6.4-3.5 13-1.5 19.4 1.7 5.3 5.4 9.2 9.8 12.4 6 4.3 18 7 17.7 15.7-.1 6.6-2.4 13.5-3.5 20-1.3 7.7-2.3 15.5-3.4 23.2-4.8 35.4-8.6 71-10.3 106.6a920 920 0 0 0-.5 106c.1 2.3.8 4.5 2 6.2-1 .4-1.2 2.4.1 2.7l2.7.5a12 12 0 0 0 7 2.4l5.5.2c19.3 4 38.6 7.9 58.1 10.8 23.8 3.5 47.6 6.3 71.5 8.7 49.2 4.8 98 3.2 147.1.6a1877 1877 0 0 1 147.4-2c49.2 1.4 98.4 3.5 147.6 4.4 55 1 110-.5 164.8-5 7.5-.5 12.2-6.5 10.7-14-8.9-44.7-19-89.1-27-134Z" fill="#edb98a"/><path d="m201 597.5 1.2-.4c14.5-5.7 29.6-14.8 45.4-11.4.5-.2 10.8 1.9 17.9 3.2l-6.7 7L247 598c40.7 67.1 88.8 100.7 144.3 100.7 55.5 0 97.7-33.6 126.4-100.7l4-1c.4 0 1 .2 1.5.4 9.3 3.6 27.4 19.6 36.3 24.1 35.6 18 64.5 45 81.6 81.6 8.7 18.6 15.2 38 21.8 57.5l.7 2c7.4 21.4 14.7 43 21.3 64.6 6.3 20.4 12 41 16.6 61.8l.7 2.9c2.2 10.4 5.8 22 5 32.8a29 29 0 0 1-3 10.7l-80.4 29 38.4 261.3c-35.1 1.5-70.3 2-105.5 1.3-49.2-.9-98.4-3-147.6-4.3-47.7-1.2-95.3-.7-143 1.7l-12 .6a946.3 946.3 0 0 1-139.5-1l-3.1-.3v-38.3l16.3-212.9-83-15.6-81.3-39.5a21.7 21.7 0 0 1-5.6-8.8c-1.9-6-.5-12 1-18l.5-1.3a492.8 492.8 0 0 1 76.4-161A399.3 399.3 0 0 1 138 629.7c19.8-13 40.9-23.9 63-32.3Z" fill="#78b5ce"/><path d="M232.2 584.6c5.1-.3 10.3.6 15.4 1 .4.1.6.8 0 .9-9 1.9-18 4.5-26.9 7.1l-3.8 1.2c-10 3-19.8 6-29.6 10-19.4 7.9-37.8 18.5-54.8 30.8C67.2 682.8 20 754.3-9.9 828.3a526 526 0 0 0-24.3 77c-.4 1.6-2 5.4-1 7 .7 1.3 3.6 2.1 5 2.9l4.5 2.3 25.2 12.9 2.3 1.1c38 18.6 78.4 34.4 121 35.5l.4-3.7a342 342 0 0 1 9.9-60c.3-1 1.6-.6 1.7.3 3 23.1 2 46.4 1 69.7-1.8 41-4.3 82.2-6.5 123.3-1.2 20.6-2.6 41-3.9 61.7-1.3 20.5-1.7 41.6-4.7 62-.6 4.6-6 7-10 6.6-4.4-.5-7.9-4.5-8-9 0-11.9 1.5-24 2.4-35.8l2.5-33.8c3.1-41.1 6.8-82.2 10.2-123.3a4771 4771 0 0 1 3.8-43.7C76.4 979.8 34.2 963-6.1 943.5c-.6 13.2-2 26.5-3.4 39.6-3.8 36.8-7.1 73.6-9.6 110.5a2254.2 2254.2 0 0 0-4.2 92.7l-.2 7c0 4.4-.5 8.5-4.3 11.7-3.7 3.3-8.9 3.5-12.6 0-5-4.6-4.2-10.9-4-17.1a1675.6 1675.6 0 0 1 1.8-47.2 1321 1321 0 0 1 10.5-109.5l2-14c3.5-26 7.5-52.7 15.5-77.9-3.1-1.5-6.2-3-9.3-4.7-5.5-2.7-11.2-5.4-16.6-8.4-4.2-2.5-7.9-5.8-9-10.8-1.4-5.5.6-11.5 2-16.9v-.4a502 502 0 0 1 26.6-80 523.2 523.2 0 0 1 67.8-117 353.8 353.8 0 0 1 88.7-83.3 239 239 0 0 1 53.8-25.7 142.6 142.6 0 0 1 42.8-7.5Zm90.1-66c6-6.5 18.1.2 15.2 8.8a108.2 108.2 0 0 1-34.7 52A79.4 79.4 0 0 1 247 598l1.7 2.4a321.1 321.1 0 0 0 46.1 52.6c36 31.2 84.8 48 132 36 37.1-9.4 69.8-38.8 79.4-76.2-1.3.6-3 .9-4.8.5-7.7-1.7-15.3-9.8-20.3-15.6-5.3-6.3-9.5-13-12.6-20.7-5.6-14-7.4-32.1.3-45.7 1-1.7 3-.7 3.3 1l.3 2.5c1.5 12.7 3.3 25 9.3 36.6a76 76 0 0 0 18.2 23.1c2.6 2 5.8 3.6 8.1 6l.5.4c.6-5 4.1-7.3 7.6-7.2 3.3.2 7.3 1.6 8.8 2.3l.1.1a341 341 0 0 1 65.1 42 259 259 0 0 1 88.4 129c7.5 25.3 11.8 51.4 16.3 77.4l2.8 16c4.2 23.9 8.9 48.4 18.4 70.7 2.5 5.7.6 11.1-5.5 13.4A1493 1493 0 0 1 688 953c3.7 16 6 32.5 8.7 48.5 6 34.1 13.2 68 19.4 102 3.2 17.5 6.1 35 9.3 52.3l4.7 25.2 2.4 13.6.1.7c.5 2.4 1 4.9.4 7.3-.8 2.7-2.9 4.6-4.8 6.6-1.6 1.6-3.8 1.6-5.7.7l-.7-.3c-3.4-1.6-6-3.2-7.3-7-.7-2.5-1-5.2-1.5-7.7a3535.6 3535.6 0 0 1-7.8-43.6l-1.6-9.1c-5.2-31.4-10.2-62.9-12.8-94.5-1-14-2.3-28.1-3.5-42.2l-.9-10.5c-1.1-13.3-2.5-27-2.7-40.5l-4.5 1.6L657 964c-5.5 2-12.5 6-18.4 5.2-2.9-.3-5-1.2-6.8-2.9 2 28.8 4.8 57.4 8.5 86a1965.7 1965.7 0 0 0 22 135c.6 3.2 1.4 6.4 1.9 9.6.5 3.7-.5 5.9-2.5 9-1.7 2.4-5 3.7-7.8 2-3.6-2.3-5.5-4.3-6.5-8.4-1-3.7-1.6-7.6-2.3-11.4a1654.2 1654.2 0 0 1-11.4-65.2c-7.8-52-12.7-104.4-15.2-156.8a1388 1388 0 0 1-1.4-77.8c0-13.3.5-26.6 1.4-39.9 1-13.4 3-26.5 4.8-39.8 0-.5.7-.5.7 0 .8 14.9 2.1 29.8 2.8 44.7.6 14.3.9 28.5 1.4 42.8.6 18.7 1.5 37.5 2.7 56.2a9.6 9.6 0 0 1 8.5-3.1c4.7-1 9.7-3.4 14.1-5l16.8-5.5 26.4-8.7a679 679 0 0 1-18-80.8l-2-12.3c-4-24.2-8.5-48.5-15.8-72a229.8 229.8 0 0 0-34.8-68.2 370.2 370.2 0 0 0-52.7-55.3C557 627 539.7 614 523 600c.1.9.2 2 0 3-3.5 25.9-17 50-35.8 67.9-37.7 36-93.6 43.4-142 26.5-46.7-16.3-88-55-102.6-102.8-.3-.8.8-1 1.3-.5l2.4 3.3c0-.4.2-.9.7-1a129 129 0 0 0 46.6-29.2 100.2 100.2 0 0 0 21.3-33.3l.4-1c1.7-5 3.2-10.2 7-14.2Z" fill="#000"/></g><g transform="matrix(.99789 0 0 1 156 62)"><g fill-rule="evenodd" clip-rule="evenodd"><path d="M405.3 225.3c11.3-8.2-5.6-35-11.4-43l-15-31.4c.6-8.5-7.8-16.1-16-13.5-7.2-5.2-19.3-2.7-23 5.4-79.4-34.6-216.8-20.2-224 86.5-15.3 30.4-30.5 61-44.2 92.3-18.9 1-28 24-16.8 38.9 1.5 24 16.8 26 37.2 25 8.2 2 16.7 3.2 22.9 9.6a68.5 68.5 0 0 1 10.9 16.7 204.4 204.4 0 0 0 56.4 69.3c38 28.3 89.2 48.7 136.4 34.9 101.6-39.9 121.6-199.3 86.6-290.7Z" fill="#edb98a"/><path d="M193.3 70c66.4-15.4 141 5.3 187 56.2a8 8 0 0 1 0 11.3l4 3.3c1.3 1.1 1.1 3.5 0 4.7-1.2 1.2-3.7 1.4-4.8 0l-1.6-2-2.4-3.2-2.8 1c14 9.4 25.8 21.8 33.8 36.8a183.9 183.9 0 0 1 17.9 51.4c6.4 32 7.3 64.9 6.5 97.4v1.8c-1.2 39.3-5 79.2-21.6 115.3-13.2 29-36.8 55.5-66.4 68.2-17 7.3-35.4 10.4-54 9.1-9.7-.7-19.4-2.2-28.9-4.6l-2.3-.5a79 79 0 0 1-25-9.7c-7.6-5-2.5-15.2 5.9-14 10 1.6 19.7 5.8 29.6 8 9.8 2 19.7 3.2 29.7 3 17.7-.6 33.9-6 48.5-16 56-37.7 62.8-113.7 64.2-175 .7-30-.4-60.5-7.3-89.8-6.6-28.2-18-56-34.2-80a42.2 42.2 0 0 1-10.9 2.8c-6.7 4-14.8 4.2-22.6 4.2h-1a275 275 0 0 1-24.4-1.2c-28.6-2.6-58-9-86.9-5l-1.1.3c-11.9 1.7-26.6 5.5-35.3 14-9.4 9.2-3 26.6 4.4 32.1 4.8 3.6 6.3 11.7 0 15-12.5 6.4-42.7 2.8-46 6.4-4.1 4.2-3.8 10.7-4 16.2v.4c-.4 15.7 0 31.4 1.3 47 1.3 15.2 4.2 30.4 4.9 45.6.2 5-5.9 6.5-9.2 3.8-.6-.6-1.3-1-2-1.5-6-4.3-12.8-6-20.1-7.2-.4 0-.7-.3-1-.5v-.1l-.8.6c1.5 1.9 2.8 4 3.9 6.4.2.5-.3 1.1-.8.8a44.9 44.9 0 0 0-32.9-6.2c-10.5 2.2-20 8.9-23 19.6a33.3 33.3 0 0 0 5.6 29.1c9.3 12 24.6 11 38.3 11.5 2.7 0 5.6 1.4 6.9 4 1.5 3 1.4 5 0 8a5 5 0 0 1-.7 1.2l3.3 3 3.6 3.7a277.3 277.3 0 0 1 26.6 31.1l.6.8c7.1 9.7 14.5 23.8 26.9 27 4.2 1 8.2 3 9.4 7.6 1.3 4.6-1.7 9-5.7 11-7 3.3-15.7-.6-21.4-4.8-12.3-9-20.3-23.9-28-37l-2-3.5c-3.9-6.7-7.7-13.5-11-20.6-1.8-4-3.8-8-5.5-12a42 42 0 0 1-1.4-3.7l-1.6.2c-16.5 1-35.5-1.5-47.5-14-16.4-17.3-18.4-48.2.3-64.7a36 36 0 0 1 6.6-4.6 73.3 73.3 0 0 1-7.2-18.3c-2.3-9-3.7-18.2-4.3-27.4a183 183 0 0 1 5.4-56.5c16.5-66.5 67-121.6 134.5-137.3ZM73.7 346c-3.2-19 34.7-5 43-3.6h.2c9.5 1.3 4.2 18-5.1 13l-.3-.2c-5-2.9-10.6-5-16-7.4l-1-.5c-4.3-2-18.2-11-19.7-1.3 0 .5-1 .5-1 0Z" fill="#000"/></g></g><g transform="translate(315 248)"><path fill-rule="evenodd" clip-rule="evenodd" d="M146.6 241a40.7 40.7 0 0 1-17.1-13.2c-1.5-2-2-4.2-1.6-6.2a8.9 8.9 0 0 1 9.6-7.2c1.9.3 3.7 1.3 5.2 3.5l.3.4a27 27 0 0 0 10 8.3c3.6 1.8 7.8 2.6 12.1 2.1 8.3-1 14-5.4 20-11.4l2.2-2.3c.5-.8 1.1-1.2 1.9-1.5a4 4 0 0 1 4.6 1.6c.4.7.7 1.5.6 2.5a25.7 25.7 0 0 1-8.5 16.2c-5.1 4.9-12 8.2-18.4 9.4-7.1 1.3-14.4.4-21-2.3Zm24.2-96.6c7.6 4.6 19 15.3 11 26.6-9.6 10-23.4-1.4-30.2-6.6-6.3-4-13.3 6.3-7.5 11 49 36.3 69-29.8 30.5-36.4-4.2-.8-5.8 4-3.8 5.4ZM83 102c.8-10.3 16.6-12.7 18.1-2.4a42 42 0 0 1-4.3 25.9c-4 7.9-14 4.2-14.7-3-1-9.7.3-14 .9-20.5Zm120-4.5c2.2-3 5.4-4.9 9.2-3.8 11.9 3.5 8.4 20.4 4.2 28.6-2.3 4.4-9.6 5.6-12.9 1.6-5.4-6.4-8-19.1-1.1-25.5l.6-1ZM96.6 56.8l1.9-.3c5.8-1 13-2 17.1 2.7 2.2 2.5 3 7 0 9.4-5.1 4.2-10.8 2.6-17 3-5.1.2-10 1-14.9 2.5C73 77 64.2 82.8 55 88.9c-1.2.8-2.4-.7-1.9-1.8a59.3 59.3 0 0 1 26-24.1 64 64 0 0 1 17.5-6.2Zm95.6-4.6 1.4.3c15.7 3.2 36 9.8 43.4 25.1.3 2.2 0 2.7-.3 3-.2.3-.4.7-1.4 1A36 36 0 0 1 226 78l-2.8-1.4a77.7 77.7 0 0 0-10.1-4.3c-7.5-2.4-15.1-4.1-23-5a9.4 9.4 0 0 1-4.5-1.8 7 7 0 0 1-2.6-4 7 7 0 0 1 .8-5.8 7.4 7.4 0 0 1 3.6-3.1c1.5-.6 3.2-.8 4.9-.4Z" fill="#000"/></g><g transform="translate(279 400)"></g><g transform="translate(179 343)"></g><g transform="translate(203 303)"></g></symbol>
+</svg>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true">
+        <polygon points="15,2 27,9 15,16 3,9" fill="var(--ac-t)"/>
+        <polygon points="3,9 15,16 15,28 3,21" fill="var(--ac-l)"/>
+        <polygon points="27,9 15,16 15,28 27,21" fill="var(--ac-r)"/>
+        <circle cx="15" cy="9" r="2.6" fill="var(--warm)"/>
+      </svg>
+      <div><div class="brand-name disp">プロトコル道場</div></div>
+    </div>
+    <button class="iconbtn" id="homeBtn" type="button" hidden aria-label="ホームへ戻る"><svg class="i"><use href="#i-house"/></svg><span class="lbl">ホーム</span></button>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="表示テーマ：端末に合わせる"><svg class="i"><use href="#i-sunmoon"/></svg></button>
+  </header>
+
+  <div class="layout">
+    <!-- ===== desktop stage: follows the current screen ===== -->
+    <aside class="stage" aria-label="いまの画面の補足">
+      <div class="pane on" data-pane="home">
+        <div class="stage-hd">テーマ 1 / 8 ・ 旅</div>
+        <h1 class="stage-title disp ph">ひとつの温度が、<wbr>クラウドに<wbr>届くまで。</h1>
+        <p class="stage-sub">AHU-1 の還気温度は、ふだん 22℃ 前後。現場の機器から、ゲートウェイ、outbox、送信を通って時系列DBへ。5分ずつ、1区間ずつ確かめます。</p>
+        <div class="stage-art" id="stageJourney"></div>
+        <h2 class="sec-h">8つのテーマ</h2>
+        <ol class="themes" id="themesD"></ol>
+      </div>
+      <div class="pane" data-pane="1">
+        <div class="stage-hd">旅① ・ 1 / 4 予想</div>
+        <h2 class="stage-title disp ph">画面の 23.5℃ は、<wbr>どこかで<wbr>組み立てられた数字。</h2>
+        <p class="stage-sub">クラウドのダッシュボードは、送られてきた値を表示しているだけ。その値は、屋上の空調機のコントローラの中で、別の形をしています。</p>
+        <div class="stage-art" id="stageDash"></div>
+      </div>
+      <div class="pane" data-pane="2">
+        <div class="stage-hd">旅① ・ 2 / 4 触る</div>
+        <h2 class="stage-title disp ph">制御盤の中の、<wbr>2つの箱。</h2>
+        <p class="stage-sub">コントローラは温度を 40001 と 40002 の2つのレジスタ（16ビットの箱）に入れています。どちらを先に並べるかで、まったく違う数字になります。</p>
+        <div class="stage-art" id="stageCtrl"></div>
+        <div class="stage-cap" aria-hidden="true"><svg class="i"><use href="#i-eye"/></svg><span>いまの並べ方 <b class="mono" id="capOrd">CDAB</b> で読むと</span><span class="big mono" id="capVal" style="margin-left:auto"></span></div>
+      </div>
+      <div class="pane" data-pane="3">
+        <div class="stage-hd">旅① ・ 3 / 4 確認</div>
+        <h2 class="stage-title disp ph">後輩は、<wbr>この1枚を見ずに<wbr>AIに頼んだ。</h2>
+        <div class="stage-art">
+          <div class="spec-scene">
+            <div>
+              <div class="peep-say">AIに頼んだら、すぐ書いてくれました。</div>
+              <div class="peep-big"><svg viewBox="40 0 640 704" role="img" aria-label="後輩の人物イラスト"><use href="#peep" width="704" height="704"/></svg></div>
+            </div>
+            <div class="sheet" aria-label="機器の仕様書（抜粋）">
+              <h4>AHU-1 コントローラ仕様書（抜粋）</h4>
+              <table>
+                <tr><th>番地</th><th>内容</th><th>型</th></tr>
+                <tr><td class="mono">40001–40002</td><td>還気温度</td><td class="mono">FLOAT32</td></tr>
+                <tr><td class="mono">40003–40004</td><td>給気温度</td><td class="mono">FLOAT32</td></tr>
+              </table>
+              <p style="margin:10px 0 0">ワード順：<span class="hl nw">上位ワードが先（ABCD）</span><br><span style="font-size:12px;color:var(--ink-3)">※ 機器によって異なります。</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane" data-pane="4">
+        <div class="stage-hd">旅① ・ 4 / 4 用語と完了</div>
+        <h2 class="stage-title disp ph">用語帳に、<wbr>1枚ふえる。</h2>
+        <div class="stage-art"><div class="binder-scene"><div id="binderD"></div><div><div class="panel"><h3>用語帳 <span class="mono termCount">5</span></h3><ul class="terms termList"></ul></div><div class="panel" style="margin-top:12px"><h3>新しいページ</h3><div class="disp" style="font-size:20px;font-weight:700">ワード順 <span style="font-size:13px;color:var(--ink-3);font-weight:500">word order</span></div><p style="margin:4px 0 0;color:var(--ink-2);font-size:15px">2つの16bitの箱を1つの値に組むときの並べ方。機器ごとに違う。</p></div></div></div></div>
+      </div>
+      <div class="pane" data-pane="quick">
+        <div class="stage-hd">30秒だけ</div>
+        <h2 class="stage-title disp ph">思い出すだけで、<wbr>用語は残る。</h2>
+        <div class="panel"><h3>用語帳 <span class="mono termCount">5</span></h3><ul class="terms termList"></ul></div>
+      </div>
+    </aside>
+
+    <!-- ===== deck ===== -->
+    <main class="deck-col">
+      <div class="deck" id="deck">
+
+        <!-- HOME -->
+        <section class="screen on" id="s-home" aria-labelledby="homeTitle">
+          <h1 class="sr" id="homeTitle">ホーム</h1>
+          <div class="reason">
+            <svg class="i"><use href="#i-sparkles"/></svg>
+            <span><small>あなたの理由</small>　<b>AIに正しく指示したい</b></span>
+          </div>
+
+          <div class="card today" id="todayCard">
+            <div class="route only-mobile" id="route">
+              <ol class="rt" aria-hidden="true" id="rtList"></ol>
+              <div class="rt-meta"><b id="rtDone">5区間中 1区間 完了</b><span class="today" id="rtToday">今日は：現場の機器の中</span></div>
+              <p class="sr" id="rtSr">現場から時系列DBまで5区間のうち1区間完了。今日は現場の機器の中を見ます。</p>
+            </div>
+            <div class="art" id="todayArt"><span class="chip"><svg class="i"><use href="#i-thermo"/></svg><span id="todayChip">AHU-1 還気温度</span></span></div>
+            <div class="body">
+              <div class="eyebrow"><span id="todayEyebrow">旅 ・ データの表し方と全体像</span><span class="done-badge" id="doneBadge" hidden><svg class="i"><use href="#i-circle-check"/></svg>旅① 完了</span></div>
+              <p class="h2 disp ph" id="todayHead">屋上の空調機が<wbr>測った温度。<br>画面には <span class="mono nw">23.5℃</span>。</p>
+              <button class="cta" type="button" id="startBtn">
+                <span class="k" id="ctaK">続き：旅①</span>
+                <span class="t disp ph" id="ctaT">その<span class="nw">23.5℃</span>は<wbr>どこから来た？</span>
+                <span class="m"><svg class="i"><use href="#i-timer"/></svg>約5分</span>
+                <span class="go"><svg class="i"><use href="#i-arrow-right"/></svg></span>
+              </button>
+              <button class="btn ghost quick" type="button" id="quickBtn"><svg class="i" style="width:16px;height:16px"><use href="#i-timer"/></svg>30秒だけ</button>
+            </div>
+          </div>
+
+          <div class="totals" aria-label="これまでの記録">
+            <div class="tot" id="tot-seen"><div class="n mono">4</div><div class="l">見抜いた誤り</div></div>
+            <div class="tot" id="tot-fixed"><div class="n mono">3</div><div class="l">直した誤り</div></div>
+            <div class="tot" id="tot-terms"><div class="n mono">5</div><div class="l">用語</div></div>
+          </div>
+          <p class="totals-note">記録はふえるだけ。休んでも減りません。</p>
+
+          <div class="only-mobile">
+            <h2 class="sec-h">8つのテーマ</h2>
+            <ol class="themes" id="themesM"></ol>
+          </div>
+        </section>
+
+        <!-- STEP 1 -->
+        <section class="screen" id="s-1" aria-labelledby="q1">
+          <div class="unit-hd"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="step-lbl">1 / 4 予想 ・ 30秒</span></div>
+          <div class="card">
+            <div class="art only-mobile" id="art1"><span class="chip"><svg class="i"><use href="#i-eye"/></svg>クラウドの画面</span></div>
+            <div class="body">
+              <div class="eyebrow">予想</div>
+              <h2 class="h1 disp ph" id="q1">クラウドの画面に <span class="mono nw">23.5℃</span>。<wbr>この数字、<wbr>機器の中では<wbr>どんな形で<wbr>入っている？</h2>
+              <div class="opts" role="group" aria-label="選択肢">
+                <button class="opt" type="button" data-opt="0" aria-pressed="false"><span class="dot"></span><span class="ph">『23.5』という<wbr>文字のまま</span></button>
+                <button class="opt" type="button" data-opt="1" aria-pressed="false"><span class="dot"></span><span class="ph"><span class="nw">16ビット</span>の数字が<wbr>2つ並んでいる</span></button>
+                <button class="opt" type="button" data-opt="2" aria-pressed="false"><span class="dot"></span>わからない</button>
+              </div>
+              <p class="note"><svg class="i"><use href="#i-help"/></svg>採点しません。外れるほど覚えやすい</p>
+              <div class="committed" id="committed" aria-live="polite"></div>
+            </div>
+            <div class="dock">
+              <div class="row2" id="commitRow">
+                <button class="btn primary" type="button" data-conf="sure" disabled>確信ありで決定</button>
+                <button class="btn" type="button" data-conf="maybe" disabled>たぶんで決定</button>
+              </div>
+              <button class="btn primary" type="button" id="next1" hidden>機器の中を見にいく<svg class="i"><use href="#i-arrow-right"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="screen" id="s-2" aria-labelledby="q2">
+          <div class="unit-hd"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="step-lbl">2 / 4 触る ・ 3分</span></div>
+          <div class="card">
+            <div class="body">
+              <div class="guess" id="guess" hidden></div>
+              <div class="eyebrow">触る ・ AHU-1 のコントローラ</div>
+              <h2 class="h2 disp ph" id="q2"><span class="nw">16ビット</span>の箱が2つ。<wbr>並べ替えて <span class="nw">23.5℃</span> を<wbr>組み立てよう。</h2>
+
+              <div class="device" role="group" aria-label="コントローラのパネル">
+                <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+                <div class="plate"><b>AHU-1</b> コントローラ ・ Modbus<span class="led b"></span></div>
+                <div class="rail" id="rail" aria-hidden="true">
+                  <div class="tray t1" id="tray1"><div class="addr"><b class="mono">40001</b><span>箱1</span></div><div class="bys"><div class="byte mono" id="bA">41<small>A</small></div><div class="byte mono" id="bB">BC<small>B</small></div></div></div>
+                  <div class="tray t2" id="tray2"><div class="addr"><b class="mono">40002</b><span>箱2</span></div><div class="bys"><div class="byte mono" id="bC">00<small>C</small></div><div class="byte mono" id="bD">00<small>D</small></div></div></div>
+                </div>
+                <div class="rail-cap" aria-hidden="true"><span>先に読む</span><span>あとに読む</span></div>
+                <div class="ctrl">
+                  <button class="hw" type="button" id="ordMinus" aria-label="前の並べ方"><svg class="i"><use href="#i-minus"/></svg></button>
+                  <div class="ord"><div class="lab">ワード順</div><div class="val mono" id="ordVal">CDAB</div></div>
+                  <button class="hw" type="button" id="ordPlus" aria-label="次の並べ方"><svg class="i"><use href="#i-plus"/></svg></button>
+                </div>
+                <div class="lcd" id="lcd">
+                  <div class="lab"><span>組み立てた値</span><span>float32</span></div>
+                  <div id="seg"></div>
+                </div>
+                <p class="sci" aria-live="polite" aria-atomic="true"><span class="sr" id="liveOrd"></span><span id="sci"></span></p>
+                <svg class="terminal" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true" id="terminal"></svg>
+              </div>
+
+              <div class="compare">
+                <span class="th"><svg class="i"><use href="#i-thermo"/></svg></span>
+                <span class="tx"><small>現場の携帯温度計</small><b class="mono">23.4℃</b></span>
+                <span class="verdict ng" id="verdict"><svg class="i"><use href="#i-x"/></svg>実測と合わない</span>
+              </div>
+              <p class="event" id="event2" aria-live="polite"></p>
+            </div>
+            <div class="dock">
+              <button class="btn" type="button" id="next2"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="screen" id="s-3" aria-labelledby="q3">
+          <div class="unit-hd"><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="step-lbl">3 / 4 確認 ・ 1分</span></div>
+          <div class="card">
+            <div class="body">
+              <div class="eyebrow">確認</div>
+              <h2 class="h2 disp ph" id="q3">後輩が<wbr>AIに頼んだ<wbr>結果です。<wbr>誤りの行は<wbr>どれ？</h2>
+              <div class="laptop">
+                <div class="lid"><div class="scr">
+                  <div class="msg me">
+                    <span class="av peep" aria-hidden="true"><svg viewBox="110 40 500 500"><use href="#peep" width="704" height="704"/></svg></span>
+                    <div class="bub">AHU-1 の還気温度を Modbus で読むコードを書いて。</div>
+                  </div>
+                  <div class="who"><span class="av bot" aria-hidden="true"><svg class="i"><use href="#i-bot"/></svg></span>AIの回答 ・ 行をタップ</div>
+                  <div class="msg">
+                    <div class="ai" id="ai">
+                      <div class="typing" id="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+                      <button class="line" type="button" data-line="1"><span class="tag">誤り</span><span class="ln mono">1</span>40001 と 40002 を読みます。</button>
+                      <button class="line" type="button" data-line="2"><span class="tag">誤り</span><span class="ln mono">2</span>Modbus はビッグエンディアンなので、<span class="bad-ph">そのまま結合すればよい</span>です。<span class="inline-fix">直すなら：<b>「そのまま」</b>→<span class="to">「仕様書で確認し、既知の値と照合してから」</span></span></button>
+                      <button class="line" type="button" data-line="3"><span class="tag">誤り</span><span class="ln mono">3</span>結果を float として表示します。</button>
+                    </div>
+                  </div>
+                </div></div>
+                <div class="base"></div>
+              </div>
+              <div class="whole-h">回答全体について</div>
+              <button class="whole" type="button" data-whole="1"><svg class="i"><use href="#i-help"/></svg>足りないものがある</button>
+              <button class="whole" type="button" data-whole="2"><svg class="i"><use href="#i-help"/></svg>この情報では決められない</button>
+              <p class="hint" id="hint" aria-live="polite"></p>
+              <div class="reveal" id="reveal">
+                <p class="so disp ph">そこです。<wbr>規格が決めているのは、<wbr>箱1個の中の<wbr>順番だけ。<wbr>2個の並べ方は<wbr>機器ごとに<wbr>違います。</p>
+                <div class="fix">
+                  <div class="lab"><svg class="i"><use href="#i-check"/></svg>直した指示</div>
+                  <p>ワード順は<mark>仕様書で確認し</mark>、<mark>既知の値と照合してから</mark>採用すること</p>
+                  <button class="btn adopt" type="button" id="adopt" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg><span>この指示で後輩に返す</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="dock">
+              <button class="btn locked" type="button" id="next3" aria-disabled="true">誤りの行を選ぶと進めます</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4 -->
+        <section class="screen" id="s-4" aria-labelledby="q4">
+          <div class="unit-hd"><div class="steps" aria-hidden="true" id="steps4"><i></i><i></i><i></i><i></i></div><span class="step-lbl">4 / 4 用語と完了 ・ 30秒</span></div>
+          <div class="card">
+            <div class="body">
+              <div class="eyebrow"><svg class="i" style="width:15px;height:15px"><use href="#i-sparkles"/></svg>旅① 完了</div>
+              <div class="json mono" aria-label="クラウドへ送られるデータ">
+                <span class="p">{</span><br>
+                &nbsp;&nbsp;<span class="k">"point_id"</span><span class="p">:</span> <span class="s">"AHU-1.RA-T"</span><span class="p">,</span><br>
+                &nbsp;&nbsp;<span class="newf" id="newf"><span class="k">"value"</span><span class="p">:</span> <span class="n">23.5</span></span><span class="tagn">← 今日ふえた</span><br>
+                <span class="p">}</span>
+              </div>
+              <h2 class="can disp ph" id="q4">これで、<wbr>AIの『そのまま結合』を<wbr>指摘できます。</h2>
+              <p class="vs" id="vs"></p>
+              <div class="gcard-wrap">
+                <div class="gcard" id="gcard">
+                  <span class="tab"></span>
+                  <div class="w disp">ワード順<span class="en">word order</span></div>
+                  <p>2つの16bitの箱を1つの値に組むときの並べ方。機器ごとに違う。</p>
+                  <span class="stamp"><svg class="i"><use href="#i-check"/></svg>用語帳に追加済み</span>
+                </div>
+                <div class="binder-slot" id="binderM"></div>
+              </div>
+              <div class="filed-msg" id="filed" aria-live="polite"><svg class="i"><use href="#i-check"/></svg><span>用語帳に入りました（<span class="mono termCount">6</span>語）</span></div>
+              <div class="tomorrow">
+                <svg class="i"><use href="#i-clock"/></svg>
+                <span><small>明日の問い</small><b class="disp">その値、いつ測ったもの？</b></span>
+              </div>
+            </div>
+            <div class="dock">
+              <div class="row2">
+                <button class="btn" type="button" data-finish="rest">今日はここまで</button>
+                <button class="btn" type="button" data-finish="more">もう1つ</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUICK 30s -->
+        <section class="screen" id="s-quick" aria-labelledby="qq">
+          <div class="unit-hd"><span class="step-lbl" style="flex:1">30秒だけ ・ 用語をひとつ思い出す</span></div>
+          <div class="card">
+            <div class="body">
+              <div class="eyebrow">30秒だけ</div>
+              <h2 class="h2 disp ph" id="qq">カードをめくる前に、<wbr>頭の中で<wbr>説明してみよう。</h2>
+              <div class="flip" id="flip">
+                <div class="flip-in">
+                  <div class="face"><small>用語</small><div class="q disp">レジスタ</div><small>register</small></div>
+                  <div class="face back"><small>答え</small><div class="q disp ph" style="font-size:18px">機器の中の、<wbr>16ビットの数字が入る<wbr>番地つきの箱。</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="dock">
+              <button class="btn primary" type="button" id="flipBtn"><svg class="i"><use href="#i-rotate"/></svg><span>めくる</span></button>
+              <button class="btn ghost" type="button" data-finish="rest" style="margin-top:6px">ホームへ</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Illustration kit (original artwork). Light from upper-left.
+   ========================================================= */
+const C=0.8660254, S=0.5;
+const P=(x,y,z)=>[(x-y)*C,(x+y)*S-z];
+const pts=a=>a.map(p=>P(...p).map(n=>n.toFixed(2)).join(',')).join(' ');
+function box(x,y,z,w,d,h,m,opt={}){
+  const T=[[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]];
+  const L=[[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]];
+  const R=[[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]];
+  const ao=opt.ao===false?'':`<polygon class="ao" points="${pts(L)}"/><polygon class="ao" points="${pts(R)}"/>`;
+  return `<g class="m-${m}"><polygon class="fR" points="${pts(R)}"/><polygon class="fL" points="${pts(L)}"/>${ao}<polygon class="fT" points="${pts(T)}"/><polyline class="edge" points="${pts([[x,y+d,z],[x,y+d,z+h],[x+w,y+d,z+h],[x+w,y,z+h]])}"/></g>`;
+}
+const mL=(x,y,z)=>{const [a,b]=P(x,y,z);return `matrix(${C},${S},0,1,${a.toFixed(2)},${b.toFixed(2)})`};
+const mR=(x,y,z)=>{const [a,b]=P(x,y,z);return `matrix(${C},${-S},0,1,${a.toFixed(2)},${b.toFixed(2)})`};
+const mT=(x,y,z)=>{const [a,b]=P(x,y,z);return `matrix(${C},${S},${-C},${S},${a.toFixed(2)},${b.toFixed(2)})`};
+function cyl(x,y,z,r,h,m){
+  const [cx,cyT]=P(x,y,z+h), [,cyB]=P(x,y,z); const rx=r*1.2247, ry=r*0.7071;
+  return `<g class="m-${m}"><path class="fR" d="M${cx-rx},${cyT} L${cx-rx},${cyB} A${rx},${ry} 0 0 0 ${cx+rx},${cyB} L${cx+rx},${cyT} Z"/>
+    <path class="fL" d="M${cx-rx},${cyT} L${cx-rx},${cyB} A${rx},${ry} 0 0 0 ${cx},${cyB+ry} L${cx},${cyT+ry} A${rx},${ry} 0 0 1 ${cx-rx},${cyT} Z"/>
+    <ellipse class="fT" cx="${cx}" cy="${cyT}" rx="${rx}" ry="${ry}"/></g>`;
+}
+
+/* ---------- AHU on the roof: 3/4 elevation with a cutaway (HOME card) ---------- */
+function ahuStrip(o={}){
+  const s=[]; const dx=20, dy=-15;           // depth offset for the oblique 3/4 view
+  const face=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+  const top=(x,y,w,f)=>`<polygon points="${x},${y} ${x+w},${y} ${x+w+dx},${y+dy} ${x+dx},${y+dy}" fill="${f}"/>`;
+  const side=(x,y,h,f)=>`<polygon points="${x},${y} ${x+dx},${y+dy} ${x+dx},${y+h+dy} ${x},${y+h}" fill="${f}"/>`;
+  // distant skyline + drifting clouds
+  s.push(`<g opacity=".55"><rect x="-10" y="92" width="40" height="50" fill="var(--bd-l)"/><rect x="34" y="76" width="30" height="66" fill="var(--bd-r)"/><rect x="350" y="84" width="34" height="58" fill="var(--bd-l)"/><rect x="384" y="100" width="40" height="42" fill="var(--bd-r)"/></g>`);
+  s.push(`<g class="drift" opacity=".8"><ellipse cx="70" cy="26" rx="24" ry="7" fill="var(--pp-t)"/><ellipse cx="86" cy="22" rx="14" ry="7" fill="var(--pp-t)"/><ellipse cx="300" cy="16" rx="20" ry="6" fill="var(--pp-t)"/></g>`);
+  // roof deck
+  s.push(`<rect x="-20" y="138" width="460" height="40" fill="var(--gd-t)"/><rect x="-20" y="138" width="460" height="2" fill="var(--gd-l)"/><rect x="-20" y="160" width="460" height="20" fill="var(--bd-l)"/><rect x="-20" y="160" width="460" height="2" fill="var(--bd-t)"/>`);
+  // shadow
+  s.push(`<polygon points="86,140 336,140 372,122 120,122" class="shadow"/>`);
+  // return-air duct: rises from the roof (left) and enters the AHU
+  s.push(face(22,92,34,48,'var(--st2-l)')+side(56,92,48,'var(--st2-r)'));
+  s.push(face(22,64,72,34,'var(--st2-l)')+top(22,64,72,'var(--st2-t)'));
+  s.push(`<rect x="22" y="94" width="34" height="3" fill="var(--st2-r)" opacity=".6"/><rect x="52" y="64" width="2" height="34" fill="var(--st2-r)" opacity=".5"/>`);
+  // AHU base rail
+  s.push(face(88,128,248,8,'var(--dk-l)')+side(336,128,8,'var(--dk-r)'));
+  // AHU casing
+  const X=92,Y=44,W=240,H=86;
+  s.push(`<rect x="${X}" y="${Y}" width="${W}" height="${H}" fill="url(#caseG)"/>`+top(X,Y,W,'var(--st-t)')+side(X+W,Y,H,'var(--st-r)'));
+  // top panel seams + pipes to the coil
+  [150,210,270].forEach(x=>s.push(`<line x1="${x}" y1="${Y}" x2="${x+dx}" y2="${Y+dy}" stroke="var(--st-l)" stroke-width="1"/>`));
+  s.push(`<path d="M186,${Y-6} v-34 M196,${Y-10} v-30" stroke="var(--copper)" stroke-width="4" stroke-linecap="round"/><path d="M186,${Y-6} v-34" stroke="var(--wm-t)" stroke-width="1" opacity=".6"/>`);
+  // end louvers on the right side
+  for(let i=0;i<7;i++) s.push(`<polygon points="${X+W+3},${Y+10+i*9} ${X+W+dx-3},${Y+10+i*9+dy+2} ${X+W+dx-3},${Y+13+i*9+dy+2} ${X+W+3},${Y+13+i*9}" fill="var(--st2-r)"/>`);
+  // cutaway window
+  const cx=102,cy=54,cw=220,ch=66;
+  s.push(`<rect x="${cx-2}" y="${cy-2}" width="${cw+4}" height="${ch+4}" rx="3" fill="var(--st-t)"/><rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="2" fill="url(#innerG)"/>`);
+  s.push(`<polygon points="${cx},${cy} ${cx+cw},${cy} ${cx+cw-8},${cy+6} ${cx+8},${cy+6}" fill="var(--dk-r)" opacity=".7"/>`);
+  // damper louvers
+  s.push(`<rect x="108" y="58" width="20" height="58" rx="1.5" fill="none" stroke="var(--st-l)" stroke-width="2"/>`);
+  for(let i=0;i<6;i++) s.push(`<line x1="111" y1="${66+i*8.6}" x2="125" y2="${61+i*8.6}" stroke="var(--st-t)" stroke-width="3" stroke-linecap="round"/>`);
+  // filter (pleated)
+  let zz='M140,60'; for(let i=0;i<14;i++) zz+=` L${i%2?140:152},${60+(i+1)*4}`;
+  s.push(`<rect x="137" y="58" width="18" height="60" rx="1" fill="var(--filter)" opacity=".35"/><path d="${zz}" fill="none" stroke="var(--filter)" stroke-width="2" stroke-linejoin="round"/>`);
+  // cooling coil: fins + copper headers
+  s.push(`<rect x="166" y="58" width="34" height="60" fill="var(--coil)" opacity=".25"/>`);
+  for(let i=0;i<16;i++) s.push(`<line x1="${168+i*2}" y1="59" x2="${168+i*2}" y2="117" stroke="var(--coil)" stroke-width="1"/>`);
+  for(let j=0;j<5;j++) s.push(`<line x1="166" y1="${64+j*12}" x2="200" y2="${64+j*12}" stroke="var(--copper)" stroke-width="1.6"/>`);
+  // fan (plug fan) with motor
+  s.push(`<circle cx="250" cy="87" r="27" fill="var(--dk-l)" stroke="var(--st-l)" stroke-width="3"/><circle cx="250" cy="87" r="22" fill="var(--dk-r)"/>`);
+  s.push(`<g class="spin"><g transform="translate(250 87)">${[0,60,120,180,240,300].map(a=>`<path d="M0,0 C5,-5 9,-15 3,-19 C-2,-20 -3,-8 0,0Z" fill="var(--st-t)" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="var(--st-l)"/></g></g>`);
+  s.push(`<rect x="284" y="98" width="16" height="18" rx="2" fill="var(--st-r)"/><rect x="286" y="101" width="12" height="2" fill="var(--st-t)"/><rect x="286" y="106" width="12" height="2" fill="var(--st-t)"/>`);
+  // airflow
+  s.push(`<path class="flow" d="M30,81 H104 M130,81 H222 M278,81 H320" stroke="var(--glow)" stroke-width="1.6" fill="none" opacity=".85"/>`);
+  // supply duct out the right end, down into the roof
+  s.push(face(352,64,30,26,'var(--st2-l)')+top(352,64,30,'var(--st2-t)'));
+  s.push(face(366,90,16,48,'var(--st2-l)')+side(382,90,48,'var(--st2-r)'));
+  // controller cabinet
+  s.push(face(396,98,24,40,'var(--dk-l)')+top(396,98,24,'var(--dk-t)'));
+  s.push(`<circle class="blink" cx="402" cy="106" r="1.8" fill="var(--led)"/><circle class="blink b2" cx="408" cy="106" r="1.8" fill="var(--warm)"/>`);
+  // the return-air temperature sensor on the duct
+  s.push(`<circle class="pulse" cx="68" cy="58" r="11" fill="none" stroke="var(--warm)" stroke-width="1.8"/>`);
+  s.push(`<rect x="66" y="58" width="4" height="8" fill="var(--st-r)"/><rect x="60" y="48" width="16" height="11" rx="2" fill="var(--wm-l)"/><rect x="60" y="48" width="16" height="4" rx="2" fill="var(--wm-t)"/>`);
+  // tag
+  if(o.clock){
+    s.push(`<g class="float"><line x1="68" y1="46" x2="68" y2="34" stroke="var(--warm)" stroke-width="1.2" stroke-dasharray="2 2"/><rect x="28" y="12" width="98" height="24" rx="12" fill="var(--warm)"/><g transform="translate(36 16) scale(.66)" fill="none" stroke="var(--on-warm)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></g><text x="56" y="28" font-size="11.5" class="ill-jp" fill="var(--on-warm)">いつの値？</text></g>`);
+  } else {
+    s.push(`<g class="float"><line x1="68" y1="46" x2="68" y2="34" stroke="var(--warm)" stroke-width="1.2" stroke-dasharray="2 2"/><rect x="30" y="12" width="92" height="24" rx="12" fill="var(--warm)"/><text x="76" y="28.5" text-anchor="middle" font-size="12" class="ill-text" fill="var(--on-warm)">RA-T 23.5℃</text></g>`);
+  }
+  return s.join('');
+}
+
+/* ---------- Cloud dashboard on a laptop (STEP 1) ---------- */
+function dash(){
+  return `
+  <g class="drift" opacity=".7"><ellipse cx="40" cy="30" rx="22" ry="6" fill="var(--pp-t)"/><ellipse cx="360" cy="40" rx="26" ry="7" fill="var(--pp-t)"/></g>
+  <rect x="-20" y="170" width="440" height="40" fill="var(--pp-l)"/><rect x="-20" y="170" width="440" height="2" fill="var(--pp-t)"/>
+  <ellipse cx="200" cy="172" rx="150" ry="5" class="shadow"/>
+  <!-- plant -->
+  <path d="M36,144 h28 l-4,26 h-20z" fill="var(--wm-l)"/><rect x="34" y="140" width="32" height="6" rx="2" fill="var(--wm-t)"/>
+  <ellipse cx="42" cy="122" rx="8" ry="18" fill="var(--ac-l)" transform="rotate(-20 42 122)"/><ellipse cx="58" cy="118" rx="8" ry="20" fill="var(--ac-t)" transform="rotate(18 58 118)"/><ellipse cx="50" cy="112" rx="6" ry="20" fill="var(--ac-r)"/>
+  <!-- mug -->
+  <rect x="340" y="146" width="22" height="24" rx="3" fill="var(--st-t)"/><path d="M362,152 h4 a6,6 0 0 1 0,12 h-4" fill="none" stroke="var(--st-l)" stroke-width="3"/><rect x="340" y="146" width="22" height="4" rx="2" fill="var(--st-l)"/>
+  <!-- laptop -->
+  <rect x="92" y="8" width="216" height="152" rx="9" fill="var(--dk-l)"/><circle cx="200" cy="13" r="1.6" fill="var(--dk-t)"/>
+  <rect x="100" y="17" width="200" height="136" rx="3" fill="var(--surface)"/>
+  <rect x="100" y="17" width="200" height="17" rx="3" fill="var(--surface-2)"/>
+  <circle cx="108" cy="25.5" r="2" fill="var(--line-2)"/><circle cx="115" cy="25.5" r="2" fill="var(--line-2)"/><circle cx="122" cy="25.5" r="2" fill="var(--line-2)"/>
+  <text x="132" y="29" font-size="8" class="ill-jp" fill="var(--ink-3)">設備ダッシュボード</text>
+  <rect x="108" y="42" width="118" height="102" rx="6" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="116" y="58" font-size="9.5" class="ill-jp" fill="var(--ink-2)">AHU-1 還気温度</text>
+  <text x="116" y="96" font-size="34" class="ill-text" fill="var(--ink)">23.5</text><text x="196" y="96" font-size="15" class="ill-jp" fill="var(--ink-2)">℃</text>
+  <circle cx="119" cy="108" r="2.6" fill="var(--accent)"/><text x="125" y="111" font-size="8" class="ill-jp" fill="var(--ink-3)">更新 10:42</text>
+  <path d="M116,134 L128,130 L138,132 L150,126 L162,128 L174,123 L186,125 L198,119 L212,121" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle class="blink" cx="212" cy="121" r="2.6" fill="var(--accent)"/>
+  <rect x="234" y="42" width="58" height="48" rx="6" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="240" y="56" font-size="7.5" class="ill-jp" fill="var(--ink-3)">給気温度</text><text x="240" y="78" font-size="16" class="ill-text" fill="var(--ink-2)">16.2</text>
+  <rect x="234" y="96" width="58" height="48" rx="6" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="240" y="110" font-size="7.5" class="ill-jp" fill="var(--ink-3)">外気温度</text><text x="240" y="132" font-size="16" class="ill-text" fill="var(--ink-2)">11.8</text>
+  <path d="M68,160 H332 L344,169 H56 Z" fill="var(--st-t)"/><path d="M56,169 H344 L341,173 H59 Z" fill="var(--st-l)"/><rect x="176" y="160" width="48" height="3" rx="1.5" fill="var(--st-l)"/>`;
+}
+
+/* ---------- Controller panel, isometric (desktop STEP 2) ---------- */
+function controller(){
+  const s=[];
+  s.push(box(-96,-66,-8,212,124,8,'gd'));
+  s.push(`<polygon class="shadow" points="${pts([[-70,-50,0],[70,-50,0],[86,40,0],[-54,40,0]])}"/>`);
+  s.push(box(-80,-56,0,150,16,150,'st'));
+  s.push(box(-72,-40,96,134,3,6,'st2'));
+  s.push(box(-72,-40,40,134,3,6,'st2'));
+  for(let i=0;i<12;i++) s.push(box(-68+i*6,-40,30,5,7,14,i%3===0?'wm':'st'));
+  const cx=-60,cy=-40,cz=70,cw=72,cd=22,ch=58;
+  s.push(box(cx,cy,cz,cw,cd,ch,'dk'));
+  let f=`<g transform="${mL(cx,cy+cd,cz+ch)}">`;
+  f+=`<rect x="5" y="5" width="${cw-10}" height="34" rx="2.5" fill="var(--screen)" stroke="var(--glow-dim)" stroke-width=".8"/>`;
+  f+=`<rect x="5" y="5" width="${cw-10}" height="34" rx="2.5" fill="url(#glowR)" opacity=".5"/>`;
+  f+=`<text x="9" y="18" font-size="6.4" class="ill-text" fill="var(--screen-dim)">40001</text><text x="${cw-8}" y="18" text-anchor="end" font-size="9" class="ill-text glowtxt" fill="var(--glow)">41BC</text>`;
+  f+=`<text x="9" y="33" font-size="6.4" class="ill-text" fill="var(--screen-dim)">40002</text><text x="${cw-8}" y="33" text-anchor="end" font-size="9" class="ill-text glowtxt" fill="var(--glow)">0000</text>`;
+  f+=`<circle class="blink" cx="10" cy="46" r="1.8" fill="var(--led)"/><circle class="blink b2" cx="16" cy="46" r="1.8" fill="var(--led)"/><circle cx="22" cy="46" r="1.8" fill="var(--warm)"/><circle class="blink b3" cx="28" cy="46" r="1.8" fill="var(--led)"/>`;
+  f+='</g>'; s.push(f);
+  s.push(`<g transform="${mR(cx+cw,cy+cd,cz+ch)}"><rect x="5" y="30" width="10" height="8" rx="1" fill="var(--screen)"/><rect class="blink b2" x="6" y="28" width="3" height="1.6" fill="var(--led)"/></g>`);
+  for(let i=0;i<3;i++){ s.push(box(20+i*14,-40,cz,12,20,46,'pp')); const lp=P(20+i*14+3,-20,cz+40); s.push(`<circle class="blink ${['','b2','b3'][i]}" cx="${lp[0]}" cy="${lp[1]}" r="1.4" fill="var(--led)"/>`); }
+  const a=P(cx+cw,cy+10,cz+26), b=P(82,30,20);
+  const d=`M${a[0]},${a[1]} C${a[0]+30},${a[1]+10} ${a[0]+30},${a[1]+80} ${(a[0]+b[0])/2+10},${b[1]+30} S${b[0]-16},${b[1]+8} ${b[0]},${b[1]}`;
+  s.push(`<path d="${d}" fill="none" stroke="var(--ac-l)" stroke-width="3.2" stroke-linecap="round"/><path class="flow" d="${d}" fill="none" stroke="var(--glow)" stroke-width="1.2" opacity=".9"/>`);
+  s.push(`<polygon class="shadow" points="${pts([[96,20,0],[112,20,0],[112,50,0],[96,50,0]])}"/>`);
+  s.push(box(70,20,0,26,30,22,'pp'));
+  s.push(`<g transform="${mL(70,50,22)}"><rect x="4" y="5" width="18" height="3" rx="1.5" fill="var(--pp-r)"/><circle class="blink" cx="6" cy="14" r="1.6" fill="var(--led)"/><circle class="blink b2" cx="11" cy="14" r="1.6" fill="var(--led)"/></g>`);
+  s.push(`<g transform="${mT(70,20,22)}"><text x="4" y="17" font-size="6" class="ill-text" fill="var(--pp-r)">GW</text></g>`);
+  return s.join('');
+}
+
+/* ---------- Journey panorama (desktop HOME) ---------- */
+function journey(here){
+  const parts=[]; const W=700,H=250,base=176,xs=[70,210,350,490,630];
+  const at=(i,inner,dy=0)=>`<g transform="translate(${xs[i]} ${base+dy})">${inner}</g>`;
+  parts.push(`<rect x="14" y="${base-4}" width="672" height="48" rx="24" fill="var(--gd-r)"/><rect x="14" y="${base-10}" width="672" height="48" rx="24" fill="var(--gd-t)"/>`);
+  const cable=`M70,${base+18} C140,${base+40} 160,${base+6} 210,${base+18} S300,${base+38} 350,${base+18} S440,${base+2} 490,${base+16} S590,${base+40} 630,${base+18}`;
+  parts.push(`<path d="${cable}" fill="none" stroke="var(--gd-r)" stroke-width="5" stroke-linecap="round"/>`);
+  parts.push(`<path d="M70,${base+18} C110,${base+30} 130,${base+24} 140,${base+20}" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>`);
+  parts.push(`<path class="flow" d="${cable}" fill="none" stroke="var(--surface)" stroke-width="1.6" opacity=".9"/>`);
+  let b=[];
+  b.push(`<polygon class="shadow" points="${pts([[20,-20,0],[44,-20,0],[44,20,0],[20,20,0]])}"/>`);
+  b.push(box(-22,-22,0,44,44,74,'bd'));
+  let wl=`<g transform="${mL(-22,22,74)}">`; for(let f=0;f<4;f++)for(let c=0;c<3;c++) wl+=`<rect x="${6+c*13}" y="${8+f*16}" width="8" height="10" class="${(f+c)%3?'win2':'win'}"/>`; wl+='</g>'; b.push(wl);
+  let wr=`<g transform="${mR(22,22,74)}">`; for(let f=0;f<4;f++)for(let c=0;c<3;c++) wr+=`<rect x="${6+c*13}" y="${8+f*16}" width="8" height="10" class="win2" opacity=".75"/>`; wr+='</g>'; b.push(wr);
+  b.push(box(-14,-8,74,28,14,12,'st'));
+  b.push(`<g transform="${mT(-14,-8,86)}"><circle cx="20" cy="7" r="5" fill="var(--dk-r)"/><g class="spin"><g transform="translate(20 7)"><rect x="-1" y="-4.5" width="2" height="9" fill="var(--st-t)"/><rect x="-4.5" y="-1" width="9" height="2" fill="var(--st-t)"/></g></g></g>`);
+  const sp=P(-10,6,80); b.push(`<circle cx="${sp[0]}" cy="${sp[1]}" r="2.4" fill="var(--warm)"/><circle class="pulse" cx="${sp[0]}" cy="${sp[1]}" r="7" fill="none" stroke="var(--warm)" stroke-width="1.4"/>`);
+  parts.push(at(0,b.join('')));
+  let g=[];
+  g.push(`<polygon class="shadow" points="${pts([[14,-14,0],[30,-14,0],[30,14,0],[14,14,0]])}"/>`);
+  g.push(box(-16,-14,0,30,28,46,'st'));
+  g.push(`<g transform="${mL(-16,14,46)}"><rect x="4" y="6" width="22" height="12" rx="1.5" fill="var(--screen)"/><text x="15" y="15" text-anchor="middle" font-size="6" class="ill-text" fill="var(--glow)">GW</text><circle class="blink" cx="7" cy="25" r="1.6" fill="var(--led)"/><circle class="blink b2" cx="12" cy="25" r="1.6" fill="var(--led)"/><circle class="blink b3" cx="17" cy="25" r="1.6" fill="var(--warm)"/></g>`);
+  g.push(`<g transform="${mR(14,14,46)}"><rect x="6" y="8" width="16" height="2" fill="var(--st-l)"/><rect x="6" y="13" width="16" height="2" fill="var(--st-l)"/><rect x="6" y="18" width="16" height="2" fill="var(--st-l)"/></g>`);
+  parts.push(at(1,g.join('')));
+  let ob=[];
+  ob.push(`<polygon class="shadow" points="${pts([[18,-16,0],[34,-16,0],[34,16,0],[18,16,0]])}"/>`);
+  ob.push(box(-18,-16,0,36,32,8,'pp'));
+  for(let i=0;i<4;i++) ob.push(box(-12+i,-10,8+i*4,24,20,1.5,i%2?'pp':'st'));
+  ob.push(box(-18,-16,0,36,3,24,'pp')); ob.push(box(-18,-16,0,3,32,24,'pp')); ob.push(box(-18,13,0,36,3,16,'pp')); ob.push(box(15,-16,0,3,32,16,'pp'));
+  ob.push(`<g transform="${mL(-18,16,16)}"><text x="18" y="11" text-anchor="middle" font-size="6" class="ill-text" fill="var(--pp-r)">OUT</text></g>`);
+  parts.push(at(2,ob.join(''),6));
+  let an=[];
+  an.push(box(-10,-10,0,20,20,10,'st')); an.push(box(-2.5,-2.5,10,5,5,60,'st2')); an.push(box(-6,-6,70,12,12,4,'st'));
+  const tp=P(0,0,78);
+  an.push(`<circle cx="${tp[0]}" cy="${tp[1]}" r="3" fill="var(--warm)"/>`);
+  [14,24,34].forEach((r,i)=>an.push(`<path class="blink ${['','b2','b3'][i]}" d="M${tp[0]+r*.7},${tp[1]-r*.7} a${r},${r} 0 0 1 0,${r*1.4}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity=".8"/><path class="blink ${['','b2','b3'][i]}" d="M${tp[0]-r*.7},${tp[1]-r*.7} a${r},${r} 0 0 0 0,${r*1.4}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity=".8"/>`));
+  parts.push(at(3,an.join('')));
+  let db=[];
+  db.push(`<ellipse cx="18" cy="6" rx="26" ry="10" class="shadow"/>`);
+  db.push(cyl(0,0,0,20,16,'ac')); db.push(cyl(0,0,19,20,16,'ac')); db.push(cyl(0,0,38,20,16,'ac'));
+  const c0=P(0,0,0);
+  db.push(`<circle class="blink" cx="${c0[0]-14}" cy="${c0[1]-6}" r="1.6" fill="var(--glow)"/><circle class="blink b2" cx="${c0[0]-14}" cy="${c0[1]-25}" r="1.6" fill="var(--glow)"/>`);
+  const cl=P(0,0,86);
+  db.push(`<g class="float"><ellipse cx="${cl[0]-14}" cy="${cl[1]+4}" rx="16" ry="10" fill="var(--pp-l)"/><ellipse cx="${cl[0]+4}" cy="${cl[1]-4}" rx="18" ry="14" fill="var(--pp-t)"/><ellipse cx="${cl[0]+20}" cy="${cl[1]+5}" rx="13" ry="9" fill="var(--pp-l)"/><rect x="${cl[0]-26}" y="${cl[1]+4}" width="56" height="10" rx="5" fill="var(--pp-t)"/></g>`);
+  parts.push(at(4,db.join('')));
+  // "today" pin above the stop being taught
+  const pinY=[base-112,base-70,base-50,base-104,base-104][here], px=xs[here];
+  parts.push(`<g class="float"><path d="M${px},${pinY} c-10,-10 -13,-15 -13,-22 a13,13 0 1 1 26,0 c0,7 -3,12 -13,22z" fill="var(--warm)"/><circle cx="${px}" cy="${pinY-22}" r="5" fill="var(--surface)"/></g>`);
+  return `<svg viewBox="0 20 ${W} ${H-20}" role="img" aria-label="現場の建物、ゲートウェイ、outbox、送信アンテナ、時系列DBが1本のケーブルでつながっている絵。印は${['現場','ゲートウェイ','outbox','送信','時系列DB'][here]}" xmlns="http://www.w3.org/2000/svg">${parts.join('')}</svg>`;
+}
+
+/* ---------- Binder (front 3/4) ---------- */
+function binder(){
+  return `<svg class="binder" viewBox="0 0 112 128" role="img" aria-label="用語帳のバインダー" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="60" cy="121" rx="44" ry="5" class="shadow"/>
+    <path d="M18 14 h70 a6 6 0 0 1 6 6 v92 a6 6 0 0 1-6 6 h-70z" fill="var(--ac-r)"/>
+    <rect x="24" y="16" width="66" height="98" rx="3" fill="var(--pp-r)"/>
+    <rect x="22" y="13" width="66" height="98" rx="3" fill="var(--pp-l)"/>
+    <rect x="20" y="10" width="66" height="98" rx="3" fill="var(--pp-t)"/>
+    <rect x="30" y="24" width="40" height="4" rx="2" fill="var(--pp-r)"/><rect x="30" y="34" width="48" height="3" rx="1.5" fill="var(--pp-l)"/><rect x="30" y="42" width="44" height="3" rx="1.5" fill="var(--pp-l)"/>
+    <rect x="86" y="22" width="8" height="14" rx="2" fill="var(--warm)"/><rect x="86" y="40" width="8" height="14" rx="2" fill="var(--ac-t)"/><rect x="86" y="58" width="8" height="14" rx="2" fill="var(--pp-r)"/>
+    <path d="M8 10 h16 v104 h-16 a6 6 0 0 1-6-6 v-92 a6 6 0 0 1 6-6z" fill="var(--ac-l)"/>
+    ${[26,58,90].map(y=>`<path d="M14 ${y} q10 -7 14 0" fill="none" stroke="var(--st-l)" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <g transform="translate(66 96)"><circle r="13" fill="var(--accent)"/><text y="4.5" text-anchor="middle" font-size="12" class="ill-text termCount" fill="var(--accent-ink)">5</text></g>
+  </svg>`;
+}
+
+/* ---------- Terminal block strip on the device (decor) ---------- */
+function terminal(){
+  let s=`<rect x="0" y="4" width="300" height="18" rx="3" fill="var(--st2-l)"/>`;
+  for(let i=0;i<12;i++){const x=8+i*24; s+=`<rect x="${x}" y="6" width="18" height="14" rx="2" fill="var(--st-t)"/><circle cx="${x+9}" cy="13" r="4" fill="var(--screw)"/><line x1="${x+6}" y1="13" x2="${x+12}" y2="13" stroke="var(--screw-slot)" stroke-width="1.4" transform="rotate(40 ${x+9} 13)"/>`;}
+  s+=`<path d="M20,22 v4 M44,22 v4 M68,22 v4" stroke="var(--wire-1)" stroke-width="3"/><path d="M92,22 v4 M116,22 v4" stroke="var(--wire-2)" stroke-width="3"/><path d="M140,22 v4" stroke="var(--wire-3)" stroke-width="3"/>`;
+  return s;
+}
+
+/* ---------- 7-segment LCD ---------- */
+const SEG={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg','-':'g','E':'afged',' ':''};
+function segDigit(ch,dot,x){
+  const t=4.4,h=t/2;
+  const H=(x1,x2,y)=>`${x1},${y} ${x1+h},${y-h} ${x2-h},${y-h} ${x2},${y} ${x2-h},${y+h} ${x1+h},${y+h}`;
+  const V=(x,y1,y2)=>`${x},${y1} ${x+h},${y1+h} ${x+h},${y2-h} ${x},${y2} ${x-h},${y2-h} ${x-h},${y1+h}`;
+  const g={a:H(5,21,4),g:H(5,21,22),d:H(5,21,40),f:V(4,5,21),b:V(22,5,21),e:V(4,23,39),c:V(22,23,39)};
+  const lit=SEG[ch]||'';
+  let o=`<g transform="translate(${x} 0) skewX(-6)">`;
+  for(const k in g) o+=`<polygon points="${g[k]}" class="${lit.includes(k)?'on':'off'}"/>`;
+  o+=`<circle cx="26" cy="40" r="2.3" class="${dot?'on':'off'}"/></g>`;
+  return o;
+}
+function segString(v){
+  let s;
+  const a=Math.abs(v);
+  if(v!==0&&(a<1e-3||a>=1e6)){ const [m,e]=v.toExponential(2).split('e'); s=m+'E'+(+e); }
+  else s=String(+v.toPrecision(4));
+  const cells=[]; for(const ch of s){ if(ch==='.'&&cells.length){cells[cells.length-1].dot=true;} else cells.push({ch,dot:false}); }
+  while(cells.length<8) cells.unshift({ch:' ',dot:false});
+  return cells.slice(-8);
+}
+function segSvg(v){
+  const cells=segString(v); let o='';
+  cells.forEach((c,i)=>o+=segDigit(c.ch,c.dot,4+i*29));
+  return `<svg viewBox="0 -2 268 46" aria-hidden="true">${o}<text x="242" y="38" font-size="20" class="unit">℃</text></svg>`;
+}
+
+function mount(id,vb,inner,label,par='xMidYMid meet'){const el=document.getElementById(id); el.insertAdjacentHTML('beforeend',`<svg viewBox="${vb}" preserveAspectRatio="${par}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`);}
+const AHU_LABEL='屋上の空調機AHU-1。側面が切り欠きで、ダンパー、フィルター、冷却コイル、回るファンが見える。左の還気ダクトに温度センサーRA-Tがあり、23.5℃の札がついている';
+mount('todayArt','0 0 420 172',ahuStrip(),AHU_LABEL,'xMidYMax slice');
+mount('art1','0 -28 400 208',dash(),'机の上のノートPC。設備ダッシュボードに「AHU-1 還気温度 23.5℃」と大きく表示されている');
+document.getElementById('stageDash').innerHTML=`<svg viewBox="0 0 400 180" role="img" aria-label="ノートPCの設備ダッシュボードに AHU-1 還気温度 23.5℃" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%">${dash()}</svg>`;
+document.getElementById('stageCtrl').innerHTML=`<svg viewBox="-130 -170 260 230" role="img" aria-label="制御盤の中のコントローラ。表示窓に 40001 41BC と 40002 0000。LANケーブルがゲートウェイにつながる" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%">${controller()}</svg>`;
+document.getElementById('terminal').innerHTML=terminal();
+document.getElementById('binderM').innerHTML=binder();
+document.getElementById('binderD').innerHTML=binder();
+function fitSvg(svgEl,pad=12){ if(!svgEl||svgEl.dataset.fit) return; const b=svgEl.getBBox(); if(!b.width) return; svgEl.dataset.fit=1; svgEl.setAttribute('viewBox',`${(b.x-pad).toFixed(1)} ${(b.y-pad).toFixed(1)} ${(b.width+2*pad).toFixed(1)} ${(b.height+2*pad).toFixed(1)}`);}
+
+/* =========================================================
+   State (in-memory only)
+   ========================================================= */
+const state={screen:'home',opt:null,conf:null,ord:1,matched:false,warned:false,wrongCommit:false,found:false,adopted:false,done:false,unit:1,
+  totals:{seen:4,fixed:3,terms:5},
+  terms:['ポイント','レジスタ','16ビット','float32','ゲートウェイ']};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+const THEMES=[['旅','データの表し方と全体像'],['読み方','ポーリング・COV・Trap'],['発見','番地・NodeId・OID'],['型と単位','スケール・エンディアン・単位変換'],['品質と時刻','品質フラグ・タイムスタンプ'],['送信','HTTPS・MQTT・outbox'],['活用','時系列DB'],['安全','総点検']];
+const themesHtml=THEMES.map(([n,d],i)=>`<li class="${i===0?'cur':''}"><span class="no mono">${i+1}</span><span><span class="nm disp">${n}</span><span class="ds ph">${d.replace(/・/g,'・<wbr>').replace('データの表し方と全体像','データの<wbr>表し方と<wbr>全体像')}</span></span></li>`).join('');
+$('#themesM').innerHTML=themesHtml; $('#themesD').innerHTML=themesHtml;
+
+const STOPS=[['現場','i-building'],['ゲートウェイ','i-router'],['outbox','i-inbox'],['送信','i-send'],['時系列DB','i-database']];
+function renderRoute(){
+  const here=state.unit===1?0:1;
+  $('#rtList').innerHTML=STOPS.map(([n,ic],i)=>`<li class="${i<1?'done':''} ${i===here?'here':''}"><span class="ic"><svg class="i"><use href="#${i<1?'i-check':ic}"/></svg></span>${n}</li>`).join('');
+  $('#rtList').style.setProperty('--rt-done', here===0?'0%':'20%');
+  $('#rtToday').textContent= here===0?'今日は：現場の機器の中':'次は：ゲートウェイで時刻がつく';
+  $('#rtSr').textContent= here===0?'現場から時系列DBまで5区間のうち1区間完了。今日は現場の機器の中を見ます。':'5区間のうち1区間完了。旅①完了。次はゲートウェイで時刻がつくところ。';
+  $('#stageJourney').innerHTML=journey(here)+`<div class="stage-labels">${STOPS.map(([n],i)=>`<span class="${i<1?'done':''} ${i===here?'here':''}">${n}<small>${i===here?(here===0?'今日はここの機器の中':'次はここ'):(i<1?'完了':'')}&nbsp;</small></span>`).join('')}</div>`;
+}
+renderRoute();
+
+function renderTerms(){
+  $$('.termList').forEach(ul=>ul.innerHTML=state.terms.map((t,i)=>`<li class="${state.done&&t==='ワード順'?'new':''}">${t}</li>`).join(''));
+  $$('.termCount').forEach(el=>el.textContent=state.terms.length);
+}
+renderTerms();
+
+function setSteps(section,n,finished){
+  section.querySelectorAll('.steps i').forEach((el,i)=>{el.className= (i<n-1||finished)?'done':(i===n-1?'cur':'');});
+}
+
+function go(next){
+  const cur=$('#s-'+state.screen), nx=$('#s-'+next);
+  $('#homeBtn').hidden = next==='home';
+  const show=()=>{
+    cur.classList.remove('on','leave'); nx.classList.add('on');
+    if(!reduce.matches){nx.classList.remove('enter'); void nx.offsetWidth; nx.classList.add('enter');}
+    $$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===next));
+    fitSvg($('#stageCtrl svg'),10);
+    state.screen=next; window.scrollTo({top:0,behavior:'instant'});
+    const h=nx.querySelector('h1,h2'); if(h){h.setAttribute('tabindex','-1'); h.focus({preventScroll:true});}
+    if(['1','2','3','4'].includes(next)) setSteps(nx,+next,false);
+    if(next==='3') runTyping();
+    if(next==='4') runFinale();
+  };
+  if(reduce.matches){show();return;}
+  cur.classList.add('leave'); setTimeout(show,190);
+}
+
+/* theme toggle: system → light → dark */
+const themes=[['system','端末に合わせる','i-sunmoon'],['light','ライト','i-sun'],['dark','ダーク','i-moon']]; let ti=0;
+$('#themeBtn').addEventListener('click',()=>{ti=(ti+1)%3; const [k,l,ic]=themes[ti];
+  if(k==='system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',k);
+  $('#themeBtn').setAttribute('aria-label','表示テーマ：'+l); $('#themeBtn use').setAttribute('href','#'+ic);});
+$('#homeBtn').addEventListener('click',()=>go('home'));
+
+/* HOME */
+$('#startBtn').addEventListener('click',()=>{resetUnit(); go('1');});
+$('#quickBtn').addEventListener('click',()=>{$('#flip').classList.remove('on'); $('#flipBtn span').textContent='めくる'; go('quick');});
+$('#flipBtn').addEventListener('click',()=>{const f=$('#flip'); f.classList.toggle('on'); $('#flipBtn span').textContent=f.classList.contains('on')?'もう一度めくる':'めくる';});
+
+/* STEP 1 */
+const OPT_SHORT=['『23.5』という文字のまま','16ビットの数字が2つ','わからない'];
+$$('#s-1 .opt').forEach(b=>b.addEventListener('click',()=>{ if(state.conf) return;
+  state.opt=+b.dataset.opt; $$('#s-1 .opt').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  $$('#commitRow .btn').forEach(x=>x.disabled=false);}));
+$$('#commitRow .btn').forEach(b=>b.addEventListener('click',()=>{ state.conf=b.dataset.conf;
+  const c=$('#committed'); c.innerHTML=`<b>「${OPT_SHORT[state.opt]}」</b>を${state.conf==='sure'?'確信あり':'たぶん'}で決定しました。次で、機器の中を開けて確かめます。`; c.classList.add('on');
+  $('#commitRow').hidden=true; $('#next1').hidden=false; $('#next1').focus();}));
+$('#next1').addEventListener('click',()=>{renderGuess(); go('2');});
+function renderGuess(){
+  const g=$('#guess'); if(state.opt===null){g.hidden=true;return;}
+  const conf=state.conf==='sure'?'確信あり':'たぶん';
+  const hit=state.opt===1;
+  g.className='guess'+(hit?'':' miss');
+  g.innerHTML=`<svg class="i"><use href="#${hit?'i-circle-check':'i-help'}"/></svg><span>あなたの予想：<b>${OPT_SHORT[state.opt]}</b>（${conf}）→ ${hit?'<b>当たり。</b>中を見てみよう':'<b>実は</b>、16ビットの数字が2つ'}</span>`;
+  g.hidden=false;
+}
+
+/* STEP 2 — word order on the controller */
+const RAW=[0x41,0xBC,0x00,0x00];
+const ORDERS=[['ABCD',[0,1,2,3]],['CDAB',[2,3,0,1]],['BADC',[1,0,3,2]],['DCBA',[3,2,1,0]]];
+function f32(idx){const dv=new DataView(new ArrayBuffer(4)); idx.forEach((k,i)=>dv.setUint8(i,RAW[k])); return dv.getFloat32(0,false);}
+const MINUS='−', TH=' ';
+function sciHtml(v){ if(v===0) return '0';
+  const a=Math.abs(v);
+  if(a<1e-3||a>=1e6){const [m,e]=v.toExponential(2).split('e'); return m.replace('-',MINUS)+TH+'×'+TH+'10<sup>'+String(+e).replace('-',MINUS)+'</sup>';}
+  return String(+v.toPrecision(4)).replace('-',MINUS); }
+const isOk=v=>Math.abs(v-23.4)<1;
+function renderOrder(anim){
+  const [name,idx]=ORDERS[state.ord], v=f32(idx), ok=isOk(v);
+  $('#ordVal').innerHTML=[...name].map(ch=>`<span class="${'AB'.includes(ch)?'a':'c'}">${ch}</span>`).join('');
+  // trays & bytes slide into their reading positions
+  const pos=k=>idx.indexOf(k);
+  $('#tray1').classList.toggle('at2',pos(0)>=2); $('#tray2').classList.toggle('at2',pos(2)>=2);
+  $('#bA').classList.toggle('at2',pos(0)%2===1); $('#bB').classList.toggle('at2',pos(1)%2===1);
+  $('#bC').classList.toggle('at2',pos(2)%2===1); $('#bD').classList.toggle('at2',pos(3)%2===1);
+  $('#seg').innerHTML=segSvg(v);
+  $('#sci').innerHTML=`= <span class="v">${sciHtml(v)}</span><span class="u">℃</span>`;
+  $('#liveOrd').textContent='ワード順 '+name+'、値 ';
+  $('#capOrd').textContent=name; $('#capVal').innerHTML=sciHtml(v)+'<span style="font-size:.6em;margin-left:.2em">℃</span>';
+  const lcd=$('#lcd');
+  if(anim&&!reduce.matches){lcd.classList.remove('tick'); void lcd.offsetWidth; lcd.classList.add('tick');}
+  lcd.classList.toggle('match',ok);
+  const vd=$('#verdict'); vd.className='verdict '+(ok?'ok':'ng'); vd.innerHTML=`<svg class="i"><use href="#i-${ok?'check':'x'}"/></svg>${ok?'実測と合う':'実測と合わない'}`;
+  const ev=$('#event2');
+  if(ok && !state.matched){ state.matched=true; ev.className='event good'; ev.textContent=`見つけた。${name} の順で読むと 23.5℃。実測の 23.4℃ とほぼ同じです。`; }
+  else if(ok){ ev.className='event good'; ev.textContent=`${name} の順で 23.5℃。実測とほぼ同じ。`; }
+  else if(state.warned){ ev.className='event warn'; ev.textContent='実測23.4℃と比べると？ まだ離れています。'; }
+  else { ev.className='event'; ev.textContent=''; }
+  const nb=$('#next2');
+  if(ok){ nb.className='btn primary'; nb.innerHTML=`${name}で決める<svg class="i"><use href="#i-arrow-right"/></svg>`; }
+  else { nb.className='btn'; nb.innerHTML=`まだ合っていない — このまま進む`; }
+}
+$('#ordMinus').addEventListener('click',()=>{state.ord=(state.ord+3)%4; renderOrder(true);});
+$('#ordPlus').addEventListener('click',()=>{state.ord=(state.ord+1)%4; renderOrder(true);});
+$('#next2').addEventListener('click',()=>{
+  const ok=isOk(f32(ORDERS[state.ord][1]));
+  if(!ok && !state.warned){ state.warned=true; renderOrder(false); $('#event2').scrollIntoView({block:'nearest',behavior:reduce.matches?'auto':'smooth'}); return; }
+  state.wrongCommit=!ok; go('3');
+});
+
+/* STEP 3 — chat with typing reveal */
+let typingTimers=[];
+function runTyping(){
+  typingTimers.forEach(clearTimeout); typingTimers=[];
+  const lines=$$('#ai .line'), ty=$('#typing');
+  if(state.found||reduce.matches){ ty.hidden=true; lines.forEach(l=>l.classList.remove('wait')); return; }
+  ty.hidden=false; lines.forEach(l=>l.classList.add('wait'));
+  typingTimers.push(setTimeout(()=>{ty.hidden=true;},520));
+  lines.forEach((l,i)=>typingTimers.push(setTimeout(()=>l.classList.remove('wait'),520+i*260)));
+}
+$$('#s-3 .line, #s-3 .whole').forEach(b=>b.addEventListener('click',()=>{ if(state.found) return;
+  const right=b.dataset.line==='2';
+  if(right){ state.found=true; b.classList.add('hit'); b.setAttribute('aria-label','2行目：誤り。'+b.textContent.replace('誤り','').trim());
+    $('#hint').textContent=''; $('#reveal').classList.add('on');
+    const n=$('#next3'); n.className='btn primary'; n.removeAttribute('aria-disabled'); n.innerHTML='用語にする<svg class="i"><use href="#i-arrow-right"/></svg>';
+    setTimeout(()=>$('#reveal').scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'nearest'}),60); return; }
+  b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
+  $('#hint').textContent = b.dataset.whole ? 'おしい。この回答の中に、言い切ってしまっている行が1つあります。' : 'その行は正しいです。「そのまま」でよいのか、もう一度見てみよう。';
+}));
+$('#adopt').addEventListener('click',()=>{ state.adopted=!state.adopted; const a=$('#adopt'); a.setAttribute('aria-pressed',String(state.adopted)); a.querySelector('span').textContent=state.adopted?'この指示で返しました（直した誤り +1）':'この指示で後輩に返す'; });
+$('#next3').addEventListener('click',()=>{ if(!state.found){ const h=$('#hint'); h.textContent='先に、AIの回答から誤りの行を1つ選んでください。'; return; } go('4'); });
+
+/* STEP 4 — finale */
+function renderVs(){
+  const conf=state.conf==='sure'?'確信あり':'たぶん';
+  let t;
+  if(state.opt===1) t=`予想「16ビットの数字が2つ」（${conf}）→ <b>当たり</b>。${state.conf==='sure'?'確信どおりでした。':'次は確信ありで選べそうです。'}`;
+  else if(state.opt===0) t=`予想「文字のまま」（${conf}）→ <b>実は16ビットの数字が2つ</b>。${state.conf==='sure'?'確信して外れた分、いちばん残ります。':'外れた分、覚えやすいはず。'}`;
+  else t=`予想「わからない」→ <b>答えは16ビットの数字が2つ</b>。`;
+  if(state.wrongCommit) t+=' 触るでは並べ方が合わないまま進みました。正解は <b>ABCD</b>（23.5℃）です。';
+  $('#vs').innerHTML=t;
+}
+function runFinale(){
+  renderVs();
+  const nf=$('#newf'); nf.classList.remove('grow'); void nf.offsetWidth; nf.classList.add('grow');
+  const card=$('#gcard'), filed=$('#filed');
+  const binderEl=[...$$('.binder')].find(b=>b.getBoundingClientRect().width>0);
+  const fin=()=>{ if(!state.done){ state.done=true; state.terms.push('ワード順'); state.totals.terms++; state.totals.seen++; renderTerms(); }
+    card.classList.add('filed'); filed.classList.add('on'); setSteps($('#s-4'),4,true); };
+  if(state.done){ fin(); return; }
+  card.classList.remove('filed'); filed.classList.remove('on');
+  if(reduce.matches || !card.animate || !binderEl){ fin(); return; }
+  setTimeout(()=>{
+    const a=card.getBoundingClientRect(), b=binderEl.getBoundingClientRect();
+    const ghost=card.cloneNode(true); ghost.removeAttribute('id'); ghost.classList.add('ghost-card'); ghost.setAttribute('aria-hidden','true');
+    Object.assign(ghost.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});
+    document.body.appendChild(ghost);
+    const dx=(b.left+b.width*.55)-(a.left+a.width/2), dy=(b.top+b.height*.45)-(a.top+a.height/2);
+    const anim=ghost.animate([
+      {transform:'none',opacity:.95},
+      {transform:`translate(${dx*.4}px,${dy*.4-24}px) rotate(-6deg) scale(.7)`,opacity:.95,offset:.45},
+      {transform:`translate(${dx}px,${dy}px) rotate(-2deg) scale(.12)`,opacity:0}
+    ],{duration:600,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+    anim.onfinish=()=>{ ghost.remove(); fin(); binderEl.animate([{transform:'scale(1)'},{transform:'scale(1.08) rotate(-2deg)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'}); };
+  },600);
+}
+$$('[data-finish]').forEach(b=>b.addEventListener('click',()=>{
+  if(state.done && state.unit===1){
+    state.unit=2;
+    if(state.adopted) state.totals.fixed++;
+    $('#ctaK').textContent='続き：旅②'; $('#ctaT').innerHTML='その値、<wbr>いつ測ったもの？';
+    $('#todayEyebrow').textContent='旅 ・ ②'; $('#doneBadge').hidden=false;
+    $('#todayHead').innerHTML='<span class="nw">23.5℃</span> は、<wbr>いつの<wbr>23.5℃？<br>値には時刻がつきます。';
+    $('#todayChip').textContent='AHU-1 還気温度 ・ 時刻';
+    const art=$('#todayArt'); art.querySelector(':scope > svg[role=img]').remove();
+    mount('todayArt','0 0 420 172',ahuStrip({clock:true}),'屋上の空調機AHU-1。還気ダクトの温度センサーに「いつの値？」という時計の札がついている','xMidYMax slice');
+    renderRoute();
+  }
+  const t=state.totals; [['seen',t.seen],['fixed',t.fixed],['terms',t.terms]].forEach(([k,v])=>{const el=$('#tot-'+k); if(el.querySelector('.n').textContent!=String(v)){el.querySelector('.n').textContent=v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');}});
+  go('home');
+}));
+
+function resetUnit(){
+  state.opt=null; state.conf=null; state.ord=1; state.matched=false; state.warned=false; state.wrongCommit=false; state.found=false; state.adopted=false;
+  $$('#s-1 .opt').forEach(o=>o.setAttribute('aria-pressed','false'));
+  $$('#commitRow .btn').forEach(x=>x.disabled=true); $('#commitRow').hidden=false; $('#next1').hidden=true; $('#committed').classList.remove('on');
+  $$('#s-3 .line, #s-3 .whole').forEach(x=>{x.classList.remove('hit','nope'); x.removeAttribute('aria-label');});
+  $('#reveal').classList.remove('on'); $('#hint').textContent='';
+  const n=$('#next3'); n.className='btn locked'; n.setAttribute('aria-disabled','true'); n.textContent='誤りの行を選ぶと進めます';
+  $('#adopt').setAttribute('aria-pressed','false'); $('#adopt span').textContent='この指示で後輩に返す';
+  $('#gcard').classList.remove('filed'); $('#filed').classList.remove('on');
+  renderOrder(false);
+}
+renderOrder(false);
+</script>
+</body>
+</html>
