@@ -32,25 +32,6 @@ export interface Screen {
 
 const unitsDir = join(import.meta.dirname, "../../content/units");
 
-/** Units a learner can open: every content/units/*.md without `hidden: true`. */
-export const UNITS: Unit[] = readdirSync(unitsDir)
-  .filter((f) => f.endsWith(".md"))
-  .map((f) => parseUnit(`/content/units/${f}`, readFileSync(join(unitsDir, f), "utf8")))
-  .filter((u) => !u.hidden)
-  .sort((a, b) => courseOrder(a.id) - courseOrder(b.id));
-
-function courseOrder(id: string): number {
-  const [t, n] = id.split("-").map(Number);
-  return (t ?? 0) * 100 + (n ?? 0);
-}
-
-/**
- * The first two required units in course order. The app derives the first one the same
- * way (U0 leads into it, the きっかけ dialog follows it), so these screens keep working
- * when units are added in front.
- */
-const [FIRST, SECOND] = UNITS.filter((u) => u.required) as [Unit, Unit];
-
 /** Recommended order of unit ids ("1-2" before "1-10"), as src/content/load.ts sorts them. */
 export const byOrder = (a: Unit, b: Unit) => {
   const n = (id: string) => id.split("-").map(Number);
@@ -58,6 +39,20 @@ export const byOrder = (a: Unit, b: Unit) => {
   const [bt = 0, bu = 0] = n(b.id);
   return at * 100 + au - (bt * 100 + bu);
 };
+
+/** Units a learner can open: every content/units/*.md without `hidden: true`, in course order. */
+export const UNITS: Unit[] = readdirSync(unitsDir)
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => parseUnit(`/content/units/${f}`, readFileSync(join(unitsDir, f), "utf8")))
+  .filter((u) => !u.hidden)
+  .sort(byOrder);
+
+/**
+ * The first two required units in course order. The app derives the first one the same
+ * way (U0 leads into it, the きっかけ dialog follows it), so these screens keep working
+ * when units are added in front.
+ */
+const [FIRST, SECOND] = UNITS.filter((u) => u.required) as [Unit, Unit];
 
 const STEP_NAMES = ["予想", "触る", "確認", "用語と完了"];
 
