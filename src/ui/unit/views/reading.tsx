@@ -18,7 +18,7 @@ import "./reading.css";
  * Shared view for theme 2 (読み方): units 2-1 polling, 2-2 COV, 2-3 Trap.
  * Each sim supplies its versions, its one knob, an engine run per setting and the
  * timeline; the four steps (予想・触る・確認・用語と完了) are the same for all three.
- * The drawer reuses the 1-1 classes (wordorder.css) so the units look alike.
+ * The drawer reuses the 1-4 classes (wordorder.css) so the units look alike.
  */
 export interface TriedCell {
   text: string;
@@ -443,8 +443,14 @@ export function registerReadingView<V extends ReadingVariant, R>(def: ReadingSim
           <span class="nwtag">← 今日ふえた</span>
           {"\n}"}
         </figure>
-        <p class="wo-q wo-name">{y.intro}</p>
-        <TermPicker termId={def.termId} choices={y.choices} unitId={unit.id} onAdded={onAdded} />
+        <p class="wo-q wo-name">{y.question}</p>
+        <TermPicker
+          termId={def.termId}
+          choices={y.choices}
+          name={y.name}
+          unitId={unit.id}
+          onAdded={onAdded}
+        />
         {s.termAdded && (
           <div class="wo-end">
             <p class="wo-can">{y.canDo}</p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findUnit, units } from "../../content/load";
+import { findUnit, firstCourseUnit, units } from "../../content/load";
 import { type LearnerEvent, SCHEMA_V } from "../../core/log";
 import { nextStep } from "../../core/progress/next-step";
 import { isIphoneSafari, shouldShowAddToHome } from "./add-to-home";
@@ -60,17 +60,33 @@ describe("add to home screen guidance", () => {
 });
 
 describe("cue (きっかけ)", () => {
-  it("is offered once, after 1-1 is completed", () => {
-    expect(shouldOfferCue([])).toBe(false);
-    expect(shouldOfferCue([ev("unit_completed", "u0")])).toBe(false);
-    const done = [ev("unit_started", "1-1"), ev("unit_completed", "1-1")];
-    expect(shouldOfferCue(done)).toBe(true);
-    expect(shouldOfferCue([...done, ev("trigger_set", null, { cue: "lunch", label: "昼休みに" })])).toBe(
-      false,
-    );
-    expect(shouldOfferCue([...done, ev("trigger_skipped")])).toBe(false);
-    // completing 1-1 again later does not bring it back
-    expect(shouldOfferCue([...done, ev("trigger_skipped"), ev("unit_completed", "1-1")])).toBe(false);
+  it("is offered once, after the given first unit is completed", () => {
+    const first = "1-4";
+    expect(shouldOfferCue([], first)).toBe(false);
+    expect(shouldOfferCue([ev("unit_completed", "u0")], first)).toBe(false);
+    const done = [ev("unit_started", first), ev("unit_completed", first)];
+    expect(shouldOfferCue(done, first)).toBe(true);
+    expect(
+      shouldOfferCue([...done, ev("trigger_set", null, { cue: "lunch", label: "昼休みに" })], first),
+    ).toBe(false);
+    expect(shouldOfferCue([...done, ev("trigger_skipped")], first)).toBe(false);
+    // completing it again later does not bring it back
+    expect(shouldOfferCue([...done, ev("trigger_skipped"), ev("unit_completed", first)], first)).toBe(false);
+    // another unit does not count, and there is nothing to offer without a first unit
+    expect(shouldOfferCue([ev("unit_completed", "1-5")], first)).toBe(false);
+    expect(shouldOfferCue(done, undefined)).toBe(false);
+  });
+
+  it("follows the first required unit in course order, not a fixed id", () => {
+    expect(firstCourseUnit(units)?.id).toBe(units.find((u) => u.required && !u.hidden)?.id);
+    const shaped = [
+      { id: "u0", required: false, hidden: true },
+      { id: "1-1", required: true, hidden: false },
+      { id: "1-4", required: true, hidden: false },
+    ];
+    expect(firstCourseUnit(shaped)?.id).toBe("1-1");
+    expect(firstCourseUnit(shaped.slice(2))?.id).toBe("1-4");
+    expect(firstCourseUnit([shaped[0] as (typeof shaped)[number]])).toBeUndefined();
   });
 
   it("stores the preset label, or the typed text cut to the limit", () => {
@@ -128,11 +144,13 @@ describe("U0", () => {
     expect(isFirstVisit([ev("quick_done")])).toBe(false);
   });
 
-  it("after U0 the home suggests 1-1, and never suggests U0 itself", () => {
+  it("after U0 the home suggests the first unit, and never suggests U0 itself", () => {
     const now = new Date("2026-11-30T12:00:00+09:00");
+    const first = firstCourseUnit(units)?.id;
+    expect(first).toBeDefined();
     const s0 = nextStep([], units, now);
-    expect(s0.kind === "next" && s0.unit.id).toBe("1-1");
+    expect(s0.kind === "next" && s0.unit.id).toBe(first);
     const s1 = nextStep([ev("unit_started", "u0"), ev("unit_completed", "u0")], units, now);
-    expect(s1.kind === "next" && s1.unit.id).toBe("1-1");
+    expect(s1.kind === "next" && s1.unit.id).toBe(first);
   });
 });

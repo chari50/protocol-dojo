@@ -17,8 +17,8 @@ import "./wordorder.css";
 // Review questions of word-order units (おまけ・30秒).
 import "./wordorder-review";
 
-/** The unit 1-1 points to next (read by the home screen from a sim_action payload). */
-const NEXT_PREVIEW_UNIT = "1-2";
+/** The unit 1-4 points to next (read by the home screen from a sim_action payload). */
+const NEXT_PREVIEW_UNIT = "1-5";
 
 const contentCache = new WeakMap<Unit, WordorderContent>();
 function contentOf(unit: Unit): WordorderContent {
@@ -431,11 +431,12 @@ function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
         <span class="nwtag">← 今日ふえた</span>
         {"\n}"}
       </figure>
-      <p class="wo-q wo-name">{y.intro}</p>
+      <p class="wo-q wo-name">{y.question}</p>
       <TermPicker
         termId={unit.term_id}
         unitId={unit.id}
         choices={y.choices}
+        name={y.name}
         onAdded={() =>
           emit({
             type: "sim_action",

@@ -1,5 +1,5 @@
 /**
- * IPv4 broadcast scope (unit 1-4): a directed broadcast such as BACnet Who-Is sent to the
+ * IPv4 broadcast scope (unit 1-7): a directed broadcast such as BACnet Who-Is sent to the
  * subnet's broadcast address reaches every host on that subnet.
  */
 

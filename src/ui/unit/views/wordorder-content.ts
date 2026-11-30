@@ -4,7 +4,7 @@ import { type Block, type Choice, parseBlock, parseTermSection, type TermContent
 export { type Block, type Choice, parseBlock };
 
 /**
- * Reads the four sections of a word-order unit (content/units/1-1.md) into the parts the
+ * Reads the four sections of a word-order unit (content/units/1-4.md) into the parts the
  * view shows. The convention is written at the top of that file:
  *   - "- item" lists, "- [x] item" marks the right one (in 確認: the wrong statement)
  *   - "> 見出し: 本文" fixed fields (答え・質問・正しい指示・解説・できること・明日の問い)

@@ -29,7 +29,7 @@ async function seed(page: Page, rows: [string, string | null, number, Record<str
           unit_id,
           item_id: null,
           variant_id: null,
-          content_ver: 1,
+          content_ver: 2,
           type,
           payload: payload ?? {},
           device_ts: `${t}+09:00`,
@@ -56,13 +56,13 @@ const learned = (
 const BASE: [string, string | null, number, Record<string, unknown>?][] = [
   ["unit_started", "u0", 0],
   ["unit_completed", "u0", 1],
-  ...learned("1-1", "T4-WORDORDER-01", 2),
+  ...learned("1-4", "T4-WORDORDER-01", 2),
   ["trigger_set", null, 8, { cue: "commute", label: "通勤電車で" }],
-  ...learned("1-2", "T1-POINTADDR-01", 10),
-  // 1-3 was left at step 2
-  ["unit_started", "1-3", 20],
-  ["step_entered", "1-3", 20, { step: 1 }],
-  ["step_entered", "1-3", 21, { step: 2 }],
+  ...learned("1-5", "T1-POINTADDR-01", 10),
+  // 1-6 was left at step 2
+  ["unit_started", "1-6", 20],
+  ["step_entered", "1-6", 20, { step: 1 }],
+  ["step_entered", "1-6", 21, { step: 2 }],
 ];
 
 test.describe("おかえり", () => {
@@ -88,7 +88,7 @@ test.describe("おかえり", () => {
     await expect(page.getByText("ウォームアップ（記録に数えません）")).toBeVisible();
     await expect(page.locator(".wb-cue")).toContainText("通勤電車で");
     await expect(page.locator(".wb-next")).toContainText("さっきの問い");
-    await expect(page.locator(".wb-next")).toContainText("1-3");
+    await expect(page.locator(".wb-next")).toContainText("1-6");
 
     // the warm-up counts for nothing
     await page.locator(".rv-choice").first().click();
@@ -105,7 +105,7 @@ test.describe("おかえり", () => {
     expect(await bodyText(page)).not.toMatch(FORBIDDEN);
 
     // continue: the unit resumes at the head of the step it was left at
-    await page.getByRole("link", { name: /続き：1-3/ }).click();
+    await page.getByRole("link", { name: /続き：1-6/ }).click();
     await expect(page.locator(".unit")).toHaveAttribute("data-step", "2");
     await page.goto("./#/");
     await expect(page.locator(".home")).toBeVisible();
@@ -213,7 +213,7 @@ test.describe("ふりかえり日", () => {
     await page.clock.setSystemTime(T0 + 14 * DAY);
     await page.reload();
     await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
-    await page.getByRole("link", { name: /続き：1-3/ }).click();
+    await page.getByRole("link", { name: /続き：1-6/ }).click();
     await page.goto("./#/");
     await expect(page.locator(".home")).toBeVisible();
     await expect(page.locator('[data-card="reflection"]')).toHaveCount(0);

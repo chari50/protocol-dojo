@@ -79,7 +79,10 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
   // 4. Stated numbers must agree with the engine.
   checkComputed(unit, ctx.calcs, result);
 
-  // 5. Warnings: shape of a 5-minute unit.
+  // 5. The 用語 step must not show the answer above its chips.
+  result.failures.push(...checkTermSection(unit.sections.用語));
+
+  // 6. Warnings: shape of a 5-minute unit.
   checkShape(unit, ctx.seenAbbreviations, result.warnings);
   return result;
 }
@@ -264,6 +267,31 @@ function checkShape(unit: Unit, seen: Set<string>, warnings: string[]): void {
   } else if (holdouts > 1) {
     warnings.push(`holdout: true の版が ${holdouts} 個あります。1つだけにしてください。`);
   }
+}
+
+// ---------------------------------------------------------------- 用語
+
+/**
+ * A 用語 section with word chips ("- [x] 語") starts with a question that does not
+ * contain the word, and names the word in 「> 名前:」 (shown only after the pick).
+ * Sections without chips (u0, the sample) are not checked.
+ */
+export function checkTermSection(src: string): string[] {
+  const lines = src.split(/\r?\n/).map((l) => l.trim());
+  const word = lines.map((l) => /^- \[x\] (.+)$/.exec(l)?.[1]?.trim()).find(Boolean);
+  if (!word) return [];
+  const out: string[] = [];
+  const question = lines.find(
+    (l) => l !== "" && !l.startsWith("-") && !l.startsWith(">") && !l.startsWith("<!--"),
+  );
+  if (!question) out.push("用語の1行目に、語を答えてもらう問いを書いてください。");
+  else if (question.includes(word))
+    out.push(
+      `用語の1行目に答えの「${word}」が入っています。1行目は問いにして、名前は「> 名前:」に書いてください。`,
+    );
+  if (!lines.some((l) => /^>\s?名前[:：]\s*\S/.test(l)))
+    out.push(`用語に「> 名前:」がありません。「これを${word}と呼びます。」のように書いてください。`);
+  return out;
 }
 
 // ---------------------------------------------------------------- helpers

@@ -6,7 +6,7 @@ import { parseUnit } from "../../src/content/parse";
 import type { Unit } from "../../src/content/schema";
 import type { LearnerEvent } from "../../src/core/log";
 import { encodeEvents } from "../../src/core/log/import";
-import { after11, atStep, IPHONE_SAFARI, makeEvents, someTerms, U0_DONE } from "./events";
+import { afterFirst, atStep, IPHONE_SAFARI, makeEvents, someTerms, U0_DONE } from "./events";
 import { WALKERS } from "./walkers";
 
 /**
@@ -32,12 +32,6 @@ export interface Screen {
 
 const unitsDir = join(import.meta.dirname, "../../content/units");
 
-/** Units a learner can open: every content/units/*.md without `hidden: true`. */
-export const UNITS: Unit[] = readdirSync(unitsDir)
-  .filter((f) => f.endsWith(".md"))
-  .map((f) => parseUnit(`/content/units/${f}`, readFileSync(join(unitsDir, f), "utf8")))
-  .filter((u) => !u.hidden);
-
 /** Recommended order of unit ids ("1-2" before "1-10"), as src/content/load.ts sorts them. */
 export const byOrder = (a: Unit, b: Unit) => {
   const n = (id: string) => id.split("-").map(Number);
@@ -45,6 +39,20 @@ export const byOrder = (a: Unit, b: Unit) => {
   const [bt = 0, bu = 0] = n(b.id);
   return at * 100 + au - (bt * 100 + bu);
 };
+
+/** Units a learner can open: every content/units/*.md without `hidden: true`, in course order. */
+export const UNITS: Unit[] = readdirSync(unitsDir)
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => parseUnit(`/content/units/${f}`, readFileSync(join(unitsDir, f), "utf8")))
+  .filter((u) => !u.hidden)
+  .sort(byOrder);
+
+/**
+ * The first two required units in course order. The app derives the first one the same
+ * way (U0 leads into it, the きっかけ dialog follows it), so these screens keep working
+ * when units are added in front.
+ */
+const [FIRST, SECOND] = UNITS.filter((u) => u.required) as [Unit, Unit];
 
 const STEP_NAMES = ["予想", "触る", "確認", "用語と完了"];
 
@@ -77,10 +85,10 @@ const progressLog = (device?: string) =>
   makeEvents(
     [
       ...U0_DONE,
-      { type: "unit_started", unit_id: "1-1" },
-      { type: "step_entered", unit_id: "1-1", payload: { step: 1 } },
-      { type: "step_entered", unit_id: "1-1", payload: { step: 2 } },
-      { type: "term_added", unit_id: "1-1", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } },
+      { type: "unit_started", unit_id: FIRST.id },
+      { type: "step_entered", unit_id: FIRST.id, payload: { step: 1 } },
+      { type: "step_entered", unit_id: FIRST.id, payload: { step: 2 } },
+      { type: "term_added", unit_id: FIRST.id, payload: { term_id: FIRST.term_id, mode: "chip" } },
     ],
     device,
   );
@@ -96,18 +104,18 @@ const aged = (list: [Parameters<typeof makeEvents>[0][number], number][]) =>
       .replace("Z", "+00:00"),
   }));
 
-/** 1-1 learned and a cue chosen `days` ago; 1-2 left at step 2. */
+/** The first unit learned and a cue chosen `days` ago; the second left at step 2. */
 const awayLog = (days: number, recent = false) =>
   aged([
     ...U0_DONE.map((e) => [e, days] as [typeof e, number]),
-    [{ type: "unit_started", unit_id: "1-1" }, days],
-    [{ type: "check_answer", unit_id: "1-1", payload: { correct: true, fixed: true } }, days],
-    [{ type: "term_added", unit_id: "1-1", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } }, days],
-    [{ type: "unit_completed", unit_id: "1-1" }, days],
+    [{ type: "unit_started", unit_id: FIRST.id }, days],
+    [{ type: "check_answer", unit_id: FIRST.id, payload: { correct: true, fixed: true } }, days],
+    [{ type: "term_added", unit_id: FIRST.id, payload: { term_id: FIRST.term_id, mode: "chip" } }, days],
+    [{ type: "unit_completed", unit_id: FIRST.id }, days],
     [{ type: "trigger_set", payload: { cue: "commute", label: "通勤電車で" } }, days],
-    [{ type: "unit_started", unit_id: "1-2" }, days],
-    [{ type: "step_entered", unit_id: "1-2", payload: { step: 1 } }, days],
-    [{ type: "step_entered", unit_id: "1-2", payload: { step: 2 } }, days],
+    [{ type: "unit_started", unit_id: SECOND.id }, days],
+    [{ type: "step_entered", unit_id: SECOND.id, payload: { step: 1 } }, days],
+    [{ type: "step_entered", unit_id: SECOND.id, payload: { step: 2 } }, days],
     // opened again yesterday (so a ふりかえり日 is not also おかえり)
     ...(recent ? [[{ type: "quick_done" }, 1] as [{ type: "quick_done" }, number]] : []),
   ]);
@@ -205,8 +213,8 @@ const REFLECTION_SCREENS: Screen[] = [
     seed: () =>
       aged([
         ...U0_DONE.map((e) => [e, 1] as [typeof e, number]),
-        [{ type: "unit_started", unit_id: "1-1" }, 1],
-        [{ type: "unit_completed", unit_id: "1-1" }, 1],
+        [{ type: "unit_started", unit_id: FIRST.id }, 1],
+        [{ type: "unit_completed", unit_id: FIRST.id }, 1],
         [{ type: "trigger_skipped" }, 1],
         [{ type: "forecast_made", payload: { theme: 2, q: "f2-polling", choice: 0, sure: true } }, 1],
       ]),
@@ -235,14 +243,14 @@ export const SCREENS: Screen[] = [
     path: "#/u/u0",
     ready: async (page) => {
       await page.getByRole("button", { name: "次へ" }).click();
-      await expect(page.getByRole("button", { name: /1-1 を始める/ })).toBeVisible();
+      await expect(page.getByRole("button", { name: `${FIRST.id} を始める` })).toBeVisible();
     },
     primary: ".intro-go",
   },
   {
-    name: "cue dialog (after 1-1)",
+    name: "cue dialog (after the first unit)",
     path: "#/",
-    seed: after11,
+    seed: () => afterFirst(FIRST.id),
     ready: async (page) => {
       await expect(cueHeading(page)).toBeVisible();
     },
@@ -250,7 +258,7 @@ export const SCREENS: Screen[] = [
   {
     name: "cue dialog (自分で書く)",
     path: "#/",
-    seed: after11,
+    seed: () => afterFirst(FIRST.id),
     ready: async (page) => {
       await expect(cueHeading(page)).toBeVisible();
     },
@@ -262,7 +270,7 @@ export const SCREENS: Screen[] = [
   {
     name: "cue dialog (chosen)",
     path: "#/",
-    seed: after11,
+    seed: () => afterFirst(FIRST.id),
     ready: async (page) => {
       await expect(cueHeading(page)).toBeVisible();
     },
@@ -274,7 +282,7 @@ export const SCREENS: Screen[] = [
   {
     name: "add-to-home guide (iPhone Safari)",
     path: "#/",
-    seed: after11,
+    seed: () => afterFirst(FIRST.id),
     userAgent: IPHONE_SAFARI,
     ready: async (page) => {
       await expect(cueHeading(page)).toBeVisible();

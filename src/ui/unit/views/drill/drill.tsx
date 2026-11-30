@@ -14,10 +14,10 @@ import "../wordorder.css";
 import "./drill.css";
 
 /**
- * Shared steps for drill units (1-2, 1-3, 1-4): 予想 → 触る → 確認 → 用語と完了.
+ * Shared steps for drill units (1-5, 1-6, 1-7): 予想 → 触る → 確認 → 用語と完了.
  * A unit kind supplies its variants, the stage, the body of the 触る step and when
  * 「次へ」 is allowed there; 予想・確認・用語 are the same for every drill unit and follow
- * the 1-1 screens (the drawer reuses 1-1's wo-* styles).
+ * the 1-4 screens (the drawer reuses 1-4's wo-* styles).
  */
 export interface DrillProps<V extends DrillVariant> extends UnitViewProps {
   s: DrillState<V>;
@@ -336,11 +336,12 @@ function TermStep<V extends DrillVariant>(
   };
   return (
     <div class="wo-step">
-      <p class="wo-q wo-name">{y.intro}</p>
+      <p class="wo-q wo-name">{y.question}</p>
       <TermPicker
         termId={unit.term_id}
         unitId={unit.id}
         choices={y.choices}
+        name={y.name}
         onAdded={() =>
           emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
         }

@@ -30,7 +30,7 @@ export function HomeScreen() {
     window.scrollTo(0, 0);
   }, []);
   if (welcome) return <WelcomeBack units={units} find={findUnit} onClose={back} />;
-  // おまけ comes first; the one-time cue picker (after 1-1) follows on the home.
+  // おまけ comes first; the one-time cue picker (after the first unit) follows on the home.
   if (extra) return <ExtraReview units={units} find={findUnit} onDone={back} />;
 
   const now = new Date();

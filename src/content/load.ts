@@ -21,3 +21,14 @@ export const units: readonly Unit[] = Object.entries(files)
 export function findUnit(id: string): Unit | undefined {
   return units.find((u) => u.id === id);
 }
+
+/**
+ * The first unit of the course: the first visible, required unit in course order
+ * (u0 is the intro, not required). Derived from the files, so it moves when units
+ * are added or renumbered. Undefined while no such unit exists.
+ */
+export function firstCourseUnit<U extends Pick<Unit, "id" | "required" | "hidden">>(
+  list: readonly U[],
+): U | undefined {
+  return list.find((u) => u.required && !u.hidden);
+}

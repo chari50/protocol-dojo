@@ -9,7 +9,7 @@ import { fill, parseWordorderContent, splitMarks } from "./wordorder-content";
 import { canLeaveTouch, nextOrder, wordorderState } from "./wordorder-state";
 import { HOLDOUT_VARIANTS, LEARNING_VARIANTS, VARIANTS, variantForAttempt } from "./wordorder-variants";
 
-const src = readFileSync(new URL("../../../../content/units/1-1.md", import.meta.url), "utf8");
+const src = readFileSync(new URL("../../../../content/units/1-4.md", import.meta.url), "utf8");
 
 function store() {
   let t = Date.UTC(2026, 10, 30);
@@ -24,11 +24,11 @@ function store() {
   });
 }
 
-describe("1-1 content", () => {
-  const unit = parseUnit("1-1.md", src);
+describe("1-4 content", () => {
+  const unit = parseUnit("1-4.md", src);
 
   it("passes the schema and uses the wordorder view", () => {
-    expect(unit.id).toBe("1-1");
+    expect(unit.id).toBe("1-4");
     expect(unit.sim).toBe("wordorder");
     expect(unit.term_id).toBe("T4-WORDORDER-01");
     expect(unit.claim_noun).toBe("説明");
@@ -45,6 +45,9 @@ describe("1-1 content", () => {
     // TermPicker: 3 words, one of them the glossary word.
     expect(c.term.choices).toHaveLength(3);
     expect(c.term.word).toBe(findTerm(unit.term_id)?.word.ja);
+    expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
+    expect(c.term.question).not.toContain(c.term.word);
+    expect(c.term.name).toMatch(new RegExp(`^.*${c.term.word}.*と呼びます。$`));
     expect(c.term.canDo).toContain("誤りを指摘できます");
   });
 
@@ -63,7 +66,7 @@ describe("1-1 content", () => {
   });
 });
 
-describe("1-1 versions", () => {
+describe("1-4 versions", () => {
   it("has the base version, at least 2 replacements and a holdout", () => {
     expect(LEARNING_VARIANTS.length).toBeGreaterThanOrEqual(3);
     expect(HOLDOUT_VARIANTS.length).toBeGreaterThanOrEqual(1);
@@ -92,10 +95,10 @@ describe("1-1 versions", () => {
   });
 });
 
-describe("1-1 state from events", () => {
+describe("1-4 state from events", () => {
   it("walks the four steps and resumes on the same step", () => {
     const s = store();
-    const u = "1-1";
+    const u = "1-4";
     s.append({ type: "unit_started", unit_id: u });
     s.append({ type: "step_entered", unit_id: u, payload: { step: 1 } });
     expect(currentStep(s.all(), u)).toBe(1);
@@ -133,42 +136,42 @@ describe("1-1 state from events", () => {
     s.append({ type: "term_added", unit_id: u, payload: { term_id: "T4-WORDORDER-01", mode: "chip" } });
     expect(wordorderState(s.all(), u).termAdded).toBe(true);
 
-    s.append({ type: "unit_completed", unit_id: u, payload: { next_preview_unit: "1-2" } });
+    s.append({ type: "unit_completed", unit_id: u, payload: { next_preview_unit: "1-5" } });
     expect(isInProgress(s.all(), u)).toBe(false);
     expect(currentStep(s.all(), u)).toBe(1);
   });
 
   it("trying all four orders also opens 「次へ」", () => {
     const s = store();
-    s.append({ type: "unit_started", unit_id: "1-1" });
-    s.append({ type: "unit_completed", unit_id: "1-1" });
-    s.append({ type: "unit_started", unit_id: "1-1" });
-    const st0 = wordorderState(s.all(), "1-1");
+    s.append({ type: "unit_started", unit_id: "1-4" });
+    s.append({ type: "unit_completed", unit_id: "1-4" });
+    s.append({ type: "unit_started", unit_id: "1-4" });
+    const st0 = wordorderState(s.all(), "1-4");
     expect(st0.attempt).toBe(2);
     expect(st0.variant.id).toBe(variantForAttempt(2).id);
     // Visit every order except the matching one: 3 seen, still not allowed.
     for (const order of WORD_ORDERS.filter((x) => x !== st0.variant.deviceOrder)) {
-      s.append({ type: "sim_action", unit_id: "1-1", payload: { action: "order", order } });
+      s.append({ type: "sim_action", unit_id: "1-4", payload: { action: "order", order } });
     }
-    const st = wordorderState(s.all(), "1-1");
+    const st = wordorderState(s.all(), "1-4");
     expect(st.found).toBe(false);
     expect(st.seen).toHaveLength(3);
     expect(canLeaveTouch(st)).toBe(false);
     s.append({
       type: "sim_action",
-      unit_id: "1-1",
+      unit_id: "1-4",
       payload: { action: "order", order: st0.variant.deviceOrder },
     });
-    expect(canLeaveTouch(wordorderState(s.all(), "1-1"))).toBe(true);
+    expect(canLeaveTouch(wordorderState(s.all(), "1-4"))).toBe(true);
   });
 
   it("a new attempt starts fresh", () => {
     const s = store();
-    s.append({ type: "unit_started", unit_id: "1-1" });
-    s.append({ type: "prediction", unit_id: "1-1", payload: { choice: "0", sure: false } });
-    s.append({ type: "unit_completed", unit_id: "1-1" });
-    s.append({ type: "unit_started", unit_id: "1-1" });
-    expect(wordorderState(s.all(), "1-1").prediction).toBeNull();
+    s.append({ type: "unit_started", unit_id: "1-4" });
+    s.append({ type: "prediction", unit_id: "1-4", payload: { choice: "0", sure: false } });
+    s.append({ type: "unit_completed", unit_id: "1-4" });
+    s.append({ type: "unit_started", unit_id: "1-4" });
+    expect(wordorderState(s.all(), "1-4").prediction).toBeNull();
   });
 
   it("nextOrder wraps around both ways", () => {

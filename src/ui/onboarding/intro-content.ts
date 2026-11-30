@@ -10,7 +10,7 @@ export interface IntroContent {
   ahuHeading: string;
   /** Page 2 paragraphs. */
   ahuBody: string[];
-  /** The closing sentence that leads to 1-1. */
+  /** The closing sentence that leads to the first unit. */
   bridge: string;
 }
 

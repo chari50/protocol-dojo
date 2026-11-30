@@ -17,7 +17,7 @@ const events = (page: Page) =>
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-/** Seed a log in which U0 and 1-1 were just completed (once; reloads keep what the app wrote). */
+/** Seed a log in which U0 and 1-4 were just completed (once; reloads keep what the app wrote). */
 async function seedAfter11(page: Page) {
   await page.addInitScript((key) => {
     if (localStorage.getItem(key)) return;
@@ -30,7 +30,7 @@ async function seedAfter11(page: Page) {
       unit_id,
       item_id: null,
       variant_id: null,
-      content_ver: 1,
+      content_ver: 2,
       type,
       payload: {},
       device_ts: new Date(now - (10 - i) * 1000).toISOString(),
@@ -41,8 +41,8 @@ async function seedAfter11(page: Page) {
       JSON.stringify([
         mk(1, "unit_started", "u0"),
         mk(2, "unit_completed", "u0"),
-        mk(3, "unit_started", "1-1"),
-        mk(4, "unit_completed", "1-1"),
+        mk(3, "unit_started", "1-4"),
+        mk(4, "unit_completed", "1-4"),
       ]),
     );
   }, LOG_KEY);
@@ -52,7 +52,7 @@ const cueHeading = (page: Page) => page.getByRole("heading", { name: "次は、�
 const a2hsHeading = (page: Page) =>
   page.getByRole("heading", { name: "ホーム画面に追加すると、記録が消えにくくなります" });
 
-test("an empty app opens U0, and buttons alone lead into 1-1", async ({ page }) => {
+test("an empty app opens U0, and buttons alone lead into 1-4", async ({ page }) => {
   const external: string[] = [];
   page.on("request", (r) => {
     const u = new URL(r.url());
@@ -74,8 +74,8 @@ test("an empty app opens U0, and buttons alone lead into 1-1", async ({ page }) 
   await page.reload();
   await expect(page.getByRole("heading", { name: "これが空調機 AHU-1 です。" })).toBeVisible();
 
-  await page.getByRole("button", { name: /1-1 を始める/ }).click();
-  await expect(page).toHaveURL(/#\/u\/1-1$/);
+  await page.getByRole("button", { name: /1-4 を始める/ }).click();
+  await expect(page).toHaveURL(/#\/u\/1-4$/);
   await expect(page.getByText("1 / 4")).toBeVisible();
   const log = await events(page);
   expect(log.some((e) => e.type === "unit_completed" && e.unit_id === "u0")).toBe(true);
@@ -83,7 +83,7 @@ test("an empty app opens U0, and buttons alone lead into 1-1", async ({ page }) 
 
   // U0 does not come back on the home
   await page.goto("./#/");
-  await expect(page.locator(".home-dock .primary")).toContainText("1-1");
+  await expect(page.locator(".home-dock .primary")).toContainText("1-4");
 });
 
 test.describe("U0 at 320px", () => {
@@ -99,7 +99,7 @@ test.describe("U0 at 320px", () => {
   });
 });
 
-test.describe("after 1-1", () => {
+test.describe("after 1-4", () => {
   test("the cue picker shows once; a choice is stored and it does not come back", async ({ page }) => {
     await seedAfter11(page);
     await page.goto("./");
@@ -218,7 +218,7 @@ test.describe("screenshots", () => {
       await expect(p.getByRole("button", { name: "次へ" })).toBeVisible();
       await p.screenshot({ path: `${SHOTS}/u0-1-${scheme}.png` });
       await p.getByRole("button", { name: "次へ" }).click();
-      await expect(p.getByRole("button", { name: /1-1 を始める/ })).toBeVisible();
+      await expect(p.getByRole("button", { name: /1-4 を始める/ })).toBeVisible();
       await p.screenshot({ path: `${SHOTS}/u0-2-${scheme}.png` });
       await ctx.close();
 
