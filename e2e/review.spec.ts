@@ -41,6 +41,7 @@ const learned11 = (daysAgo: number): [string, string | null, number, Record<stri
   ["check_answer", "1-1", daysAgo, { correct: true, fixed: true }],
   ["term_added", "1-1", daysAgo, { term_id: "T4-WORDORDER-01", mode: "chip" }],
   ["unit_completed", "1-1", daysAgo],
+  ["trigger_skipped", null, daysAgo],
 ];
 
 /** Index of the right (or a wrong) choice of the shown review question. */
@@ -65,7 +66,11 @@ async function choiceIndex(page: Page, right: boolean): Promise<number> {
 test.describe("30秒だけ", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("from empty storage: one term, then it is recorded as 今日も触った", async ({ page }) => {
+  test("right after U0: one term, then it is recorded as 今日も触った", async ({ page }) => {
+    await seed(page, [
+      ["unit_started", "u0", 0],
+      ["unit_completed", "u0", 0],
+    ]);
     await page.goto("./");
     await page.getByRole("link", { name: "30秒だけ" }).click();
     await expect(page.getByRole("heading", { name: "この用語を説明できますか？" })).toBeVisible();

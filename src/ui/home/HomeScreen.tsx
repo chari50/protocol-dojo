@@ -1,6 +1,7 @@
 import { useCallback, useState } from "preact/hooks";
 import { findUnit, units } from "../../content/load";
 import { ShareProgress } from "../import/ShareProgress";
+import { CueDialog } from "../onboarding/CueDialog";
 import { ExtraReview, shouldOfferExtra } from "../review/ExtraReview";
 import { useEvents, useLog } from "../shell/log-context";
 import { HomeView } from "./HomeView";
@@ -18,6 +19,12 @@ export function HomeScreen() {
     setExtra(false);
     window.scrollTo(0, 0);
   }, []);
+  // おまけ comes first; the one-time cue picker (after 1-1) follows on the home.
   if (extra) return <ExtraReview units={units} find={findUnit} onDone={done} />;
-  return <HomeView units={units} events={events} now={new Date()} extra={<ShareProgress />} />;
+  return (
+    <>
+      <HomeView units={units} events={events} now={new Date()} extra={<ShareProgress />} />
+      <CueDialog />
+    </>
+  );
 }

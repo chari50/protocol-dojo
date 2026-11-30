@@ -2,26 +2,33 @@
 // To add an icon: import its file here and add it to ICONS.
 
 import add from "@material-symbols/svg-400/rounded/add.svg?raw";
+import air from "@material-symbols/svg-400/rounded/air.svg?raw";
 import arrowDropDown from "@material-symbols/svg-400/rounded/arrow_drop_down.svg?raw";
 import arrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg?raw";
+import bedtime from "@material-symbols/svg-400/rounded/bedtime.svg?raw";
 import cancel from "@material-symbols/svg-400/rounded/cancel.svg?raw";
 import check from "@material-symbols/svg-400/rounded/check.svg?raw";
 import checkCircleFill from "@material-symbols/svg-400/rounded/check_circle-fill.svg?raw";
 import close from "@material-symbols/svg-400/rounded/close.svg?raw";
 import cloud from "@material-symbols/svg-400/rounded/cloud.svg?raw";
 import cloudUpload from "@material-symbols/svg-400/rounded/cloud_upload.svg?raw";
+import coffee from "@material-symbols/svg-400/rounded/coffee.svg?raw";
 import contentCopy from "@material-symbols/svg-400/rounded/content_copy.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
+import deviceThermostat from "@material-symbols/svg-400/rounded/device_thermostat.svg?raw";
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
+import edit from "@material-symbols/svg-400/rounded/edit.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
 import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
 import howToVoteFill from "@material-symbols/svg-400/rounded/how_to_vote-fill.svg?raw";
 import info from "@material-symbols/svg-400/rounded/info.svg?raw";
+import iosShare from "@material-symbols/svg-400/rounded/ios_share.svg?raw";
 import lightbulb from "@material-symbols/svg-400/rounded/lightbulb.svg?raw";
 import locationOnFill from "@material-symbols/svg-400/rounded/location_on-fill.svg?raw";
+import lunchDining from "@material-symbols/svg-400/rounded/lunch_dining.svg?raw";
 import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
 import menuBookFill from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
 import militaryTech from "@material-symbols/svg-400/rounded/military_tech.svg?raw";
@@ -38,6 +45,7 @@ import skipNext from "@material-symbols/svg-400/rounded/skip_next.svg?raw";
 import smartToy from "@material-symbols/svg-400/rounded/smart_toy.svg?raw";
 import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
 import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
+import train from "@material-symbols/svg-400/rounded/train.svg?raw";
 import travelExplore from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
 import trendingFlat from "@material-symbols/svg-400/rounded/trending_flat.svg?raw";
 import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
@@ -46,6 +54,14 @@ import visibility from "@material-symbols/svg-400/rounded/visibility.svg?raw";
 import wbTwilight from "@material-symbols/svg-400/rounded/wb_twilight.svg?raw";
 
 const ICONS = {
+  air,
+  bedtime,
+  coffee,
+  device_thermostat: deviceThermostat,
+  edit,
+  ios_share: iosShare,
+  lunch_dining: lunchDining,
+  train,
   arrow_drop_down: arrowDropDown,
   arrow_forward: arrowForward,
   "check_circle-fill": checkCircleFill,
