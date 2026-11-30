@@ -6,6 +6,8 @@ import checkCircleFill from "@material-symbols/svg-400/rounded/check_circle-fill
 import close from "@material-symbols/svg-400/rounded/close.svg?raw";
 import cloudUpload from "@material-symbols/svg-400/rounded/cloud_upload.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
+import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
+import download from "@material-symbols/svg-400/rounded/download.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
 import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
@@ -22,6 +24,7 @@ import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
 import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
 import travelExplore from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
 import trendingFlat from "@material-symbols/svg-400/rounded/trending_flat.svg?raw";
+import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
 import verifiedUser from "@material-symbols/svg-400/rounded/verified_user.svg?raw";
 
 const ICONS = {
@@ -32,6 +35,8 @@ const ICONS = {
   cloud_upload: cloudUpload,
   contrast,
   "flag-fill": flagFill,
+  devices,
+  download,
   home,
   "home-fill": homeFill,
   "location_on-fill": locationOnFill,
@@ -48,6 +53,7 @@ const ICONS = {
   travel_explore: travelExplore,
   trending_flat: trendingFlat,
   verified_user: verifiedUser,
+  upload_file: uploadFile,
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import type { Unit } from "../../content/schema";
 import { THEMES } from "../../content/schema";
@@ -38,10 +39,12 @@ interface Props {
   units: readonly HomeUnit[];
   events: readonly LearnerEvent[];
   now: Date;
+  /** Shown below the theme list (e.g. 「別の端末で続ける」). */
+  extra?: ComponentChildren;
 }
 
 /** Home of prototype C. Everything shown is computed from `events` each render. */
-export function HomeView({ units, events, now }: Props) {
+export function HomeView({ units, events, now, extra }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [quickMsg, setQuickMsg] = useState(false);
 
@@ -214,6 +217,8 @@ export function HomeView({ units, events, now }: Props) {
             <Icon name="arrow_drop_down" />
           </button>
         </section>
+
+        {extra}
 
         <div class="home-dock">
           <p class="quick-msg" aria-live="polite">
