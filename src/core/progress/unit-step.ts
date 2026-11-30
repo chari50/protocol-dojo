@@ -12,7 +12,8 @@ export function currentStep(events: readonly LearnerEvent[], unitId: string): St
     if (e.unit_id !== unitId) continue;
     if (e.type === "unit_started" || e.type === "unit_completed") step = 1;
     else if (e.type === "step_entered") {
-      const s = Number(e.payload.step);
+      // Payloads come from storage, other tabs and imports: read them defensively.
+      const s = e.payload.step;
       if (s === 1 || s === 2 || s === 3 || s === 4) step = s;
     }
   }
