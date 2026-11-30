@@ -15,10 +15,16 @@ const WHOLE_ICONS: Record<WholeChoice["id"], IconName> = {
 };
 
 /** Feedback after a whole answer that is not the answer. */
-function wholeFeedback(id: WholeChoice["id"], answer: WholeChoice | undefined, noun: string): string {
+function wholeFeedback(
+  id: WholeChoice["id"],
+  answer: WholeChoice | undefined,
+  noun: string,
+  undecidable?: string,
+): string {
   if (id === "none" && answer?.id === "undecidable")
     return `「誤りはない」とも言い切れません。この情報だけで、どれが正しいか決められるか考えましょう。`;
   if (id === "none") return `誤っている${noun}が1つあります。1つずつ、触るで見たことと比べましょう。`;
+  if (id === "undecidable" && undecidable) return undecidable;
   if (id === "undecidable")
     return `実は、この情報で決められます。触るで見たことを思い出して、${noun}を1つずつ確かめましょう。`;
   return `惜しいです。はっきり誤っている${noun}が、ほかに1つあります。`;
@@ -83,7 +89,7 @@ export function CheckPanel({
     });
     if (!w.correct) {
       hint();
-      setFb(wholeFeedback(w.id, wholeAnswer, noun));
+      setFb(wholeFeedback(w.id, wholeAnswer, noun, c.undecidable));
     } else setFb("");
   };
   const fix = (

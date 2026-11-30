@@ -6,13 +6,20 @@ import { SECTION_TITLES, type Unit } from "./schema";
  * Pure: give it a parsed unit and the values for its {placeholders}.
  *
  * - "- [x]" (the answer mark) becomes a plain "- ".
- * - The fields that give the answer away are left out: 答え・正しい指示・解説・名前・できること.
+ * - The fields that give the answer away are left out: 答え・正しい指示・解説・決められないとき・名前・できること.
  * - {placeholders} are filled with `vars` (the first version's values); unknown ones stay.
  * - HTML comments (notes for authors) are left out.
  * - A unit without questions (no "- [x]" anywhere: u0, the sample) is printed without
  *   section headings, since it is read straight through.
  */
-export const SHEET_HIDDEN_FIELDS = ["答え", "正しい指示", "解説", "名前", "できること"] as const;
+export const SHEET_HIDDEN_FIELDS = [
+  "答え",
+  "正しい指示",
+  "解説",
+  "決められないとき",
+  "名前",
+  "できること",
+] as const;
 
 const HIDDEN = new RegExp(`^>\\s?(?:${SHEET_HIDDEN_FIELDS.join("|")})[:：]`);
 

@@ -1,5 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { UNITS } from "./a11y/screens";
+
+/** The term of the first unit of the course: what 30秒だけ shows right after U0. */
+const FIRST_TERM = UNITS.find((u) => u.required)?.term_id ?? "";
 
 type Ev = { type: string; unit_id: string | null; item_id: string | null; payload: Record<string, unknown> };
 const events = (page: Page) =>
@@ -67,7 +71,8 @@ async function choiceIndex(page: Page, right: boolean): Promise<number> {
 }
 
 test.describe("30秒だけ", () => {
-  test.use({ viewport: { width: 320, height: 640 } });
+  // The seeded events are in Asia/Tokyo; a browser in UTC would count days differently from 00:00 to 09:00 JST.
+  test.use({ viewport: { width: 320, height: 640 }, timezoneId: "Asia/Tokyo" });
 
   test("right after U0: one term, then it is recorded as 今日も触った", async ({ page }) => {
     await seed(page, [
@@ -85,7 +90,7 @@ test.describe("30秒だけ", () => {
     await expect(page.getByRole("heading", { name: "今日も触りました。" })).toBeVisible();
     const quick = (await events(page)).filter((e) => e.type === "quick_done");
     expect(quick).toHaveLength(1);
-    expect(quick[0]?.payload).toMatchObject({ review: false, term_id: "T1-POINTADDR-01" });
+    expect(quick[0]?.payload).toMatchObject({ review: false, term_id: FIRST_TERM });
     await page.getByRole("link", { name: "ホームへ戻る" }).click();
     await expect(page.locator(".home")).toBeVisible();
   });
@@ -126,7 +131,8 @@ test.describe("30秒だけ", () => {
 });
 
 test.describe("おまけ after a unit", () => {
-  test.use({ viewport: { width: 320, height: 640 } });
+  // The seeded events are in Asia/Tokyo; a browser in UTC would count days differently from 00:00 to 09:00 JST.
+  test.use({ viewport: { width: 320, height: 640 }, timezoneId: "Asia/Tokyo" });
 
   // 4-4 was learned 3 days ago (due), and a unit was just finished today.
   const rows = () => [

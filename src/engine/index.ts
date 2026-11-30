@@ -19,6 +19,16 @@ export {
   type ModbusWireAddress,
   modbusWireAddress,
 } from "./address";
+export {
+  allOn,
+  bitPatterns,
+  bitsToNumber,
+  bitWeight,
+  hexBytesToNumber,
+  numberToBits,
+  toggleBit,
+  toHexBytes,
+} from "./bits";
 export { ipv4Broadcast, ipv4HostCount, ipv4Network } from "./broadcast";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {

@@ -101,6 +101,11 @@ export interface CheckContent {
   whole: WholeChoice[];
   fix: string;
   explain: string;
+  /**
+   * 「> 決められないとき:」 (optional): the reply to 「この情報では決められない」 when that is
+   * not the answer, naming what in the question decides it. Without it a generic reply is used.
+   */
+  undecidable?: string;
 }
 
 /**
@@ -120,6 +125,7 @@ export function parseCheck(src: string, who = ""): CheckContent {
     whole,
     fix: need(c.fields.正しい指示, `${p}正しい指示`),
     explain: need(c.fields.解説, `${p}解説`),
+    ...(c.fields.決められないとき ? { undecidable: c.fields.決められないとき } : {}),
   };
 }
 
