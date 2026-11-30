@@ -18,6 +18,8 @@ import {
 } from "./wordorder-content";
 import { canLeaveTouch, nextOrder, type WordorderState, wordorderState } from "./wordorder-state";
 import "./wordorder.css";
+// Review questions of word-order units (おまけ・30秒).
+import "./wordorder-review";
 
 /** The unit 1-1 points to next (read by the home screen from a sim_action payload). */
 const NEXT_PREVIEW_UNIT = "1-2";

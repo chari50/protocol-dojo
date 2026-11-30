@@ -4,14 +4,16 @@ export type Route =
   | { name: "home" }
   | { name: "unit"; id: string }
   | { name: "glossary" }
+  | { name: "quick" }
   | { name: "import"; payload: string }
   | { name: "notfound"; hash: string };
 
-/** Hash routes: #/ , #/u/<unit id> , #/glossary , #import=<payload> . Unit ids never change once published. */
+/** Hash routes: #/ , #/u/<unit id> , #/glossary , #/quick (30秒だけ) , #import=<payload> . Unit ids never change once published. */
 export function parseRoute(hash: string): Route {
   const h = hash.replace(/^#/, "");
   if (h === "" || h === "/") return { name: "home" };
   if (h === "/glossary") return { name: "glossary" };
+  if (h === "/quick") return { name: "quick" };
   // #import=<payload> (a link from another device) or #import (choose a file)
   if (h === "import" || h.startsWith("import="))
     return { name: "import", payload: h.slice("import=".length) };
@@ -24,6 +26,7 @@ export const href = {
   home: () => "#/",
   unit: (id: string) => `#/u/${id}`,
   glossary: () => "#/glossary",
+  quick: () => "#/quick",
   import: (payload = "") => (payload ? `#import=${payload}` : "#import"),
 };
 
