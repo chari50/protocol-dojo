@@ -22,7 +22,7 @@ test.describe("home at 320px", () => {
       // Only the hidden sample unit exists: a friendly empty state instead.
       await expect(page.getByRole("heading", { name: "単元を準備しています" })).toBeInViewport();
     }
-    const quick = page.getByRole("button", { name: "30秒だけ" });
+    const quick = page.getByRole("link", { name: "30秒だけ" });
     await expect(quick).toBeInViewport({ ratio: 1 });
     const qb = await quick.boundingBox();
     expect(qb && qb.height >= 44 && qb.width >= 44).toBe(true);
@@ -65,10 +65,8 @@ test.describe("home at 320px", () => {
     expect(text).not.toMatch(FORBIDDEN);
   });
 
-  test("30秒だけ shows a temporary message; the theme list expands", async ({ page }) => {
+  test("the theme list expands", async ({ page }) => {
     await page.goto("./");
-    await page.getByRole("button", { name: "30秒だけ" }).click();
-    await expect(page.getByText("準備中です")).toBeVisible();
     const more = page.getByRole("button", { name: /残り\d+テーマを見る/ });
     await expect(more).toHaveAttribute("aria-expanded", "false");
     await more.click();

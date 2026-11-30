@@ -1,5 +1,8 @@
 import { useState } from "preact/hooks";
+import { units } from "../../content/load";
 import { findTerm, glossary, learnedEntries, learnedThemes } from "../../core/glossary";
+import { mastery } from "../../core/progress/review";
+import { MasteryLegend, MasteryMark } from "../review/MasteryMark";
 import { useEvents } from "../shell/log-context";
 import { href } from "../shell/router";
 import { ExportPanel } from "./ExportPanel";
@@ -49,10 +52,11 @@ export function GlossaryScreen() {
               <ExportPanel all={glossary} defaultThemes={learnedThemes(learned)} />
             </div>
           )}
+          <MasteryLegend />
           <ul class="gl-list">
             {learned.map((e) => (
               <li key={e.id}>
-                <TermCard entry={e} />
+                <TermCard entry={e} mark={<TermMastery termId={e.id} />} />
               </li>
             ))}
           </ul>
@@ -60,4 +64,11 @@ export function GlossaryScreen() {
       )}
     </section>
   );
+}
+
+/** The ○◐● of the unit that adds this term (computed from the log). */
+function TermMastery({ termId }: { termId: string }) {
+  const events = useEvents();
+  const unit = units.find((u) => u.term_id === termId && !u.hidden);
+  return unit ? <MasteryMark m={mastery(events, unit)} /> : null;
 }

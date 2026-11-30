@@ -15,9 +15,10 @@ export type EventType =
   | "hint_used" // payload: { level: 1|2|3 }
   | "term_added" // payload: { term_id: string; mode: "chip" | "typed" }
   | "unit_completed" // payload: {}
-  | "review_answer" // payload: { correct: boolean; sure?: boolean }
+  | "review_answer" // payload: { correct: boolean; sure?: boolean } (more fields below)
   | "quick_done" // payload: {}
-  | "trigger_set"; // payload: { cue: string }
+  | "trigger_set" // payload: { cue: string }
+  | "review_skipped"; // payload: {} — the learner skipped おまけ after a unit
 
 /*
  * Optional payload fields read by the home (src/core/progress/next-step.ts):
@@ -28,6 +29,14 @@ export type EventType =
  * - unit_completed / sim_action: next_preview_unit?: string — the unit id shown as
  *   tomorrow's question. The home reads it from the latest such event of the unit
  *   completed last and suggests that unit next (unless it is already completed).
+ *
+ * Payload fields of review_answer read by src/core/progress/review.ts. unit_id is the
+ * unit whose schedule moves, item_id the review_q id, variant_id the version shown.
+ * - correct: boolean, sure?: boolean, hinted?: boolean (a hinted answer never earns ◐ or ●)
+ * - item_unit?: string — the unit the question came from (another protocol's unit)
+ * - axis?: string, protocol?: string — of the question shown (● needs another protocol)
+ * - mode?: "extra" | "quick", due?: boolean
+ * quick_done payload (optional): { review?: boolean; term_id?: string }
  */
 
 export interface LearnerEvent {

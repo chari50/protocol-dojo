@@ -2,6 +2,7 @@ import type { LogStore } from "../../core/log";
 import { GlossaryScreen } from "../glossary/GlossaryScreen";
 import { HomeScreen } from "../home/HomeScreen";
 import { ImportScreen } from "../import/ImportScreen";
+import { QuickScreen } from "../review/QuickScreen";
 import { UnitScreen } from "../unit/UnitScreen";
 import { BottomTabs } from "./BottomTabs";
 import { LogProvider } from "./log-context";
@@ -20,6 +21,7 @@ export function App({ store }: { store: LogStore }) {
           <main class="main">
             {route.name === "home" && <HomeScreen />}
             {route.name === "glossary" && <GlossaryScreen />}
+            {route.name === "quick" && <QuickScreen />}
             {route.name === "import" && <ImportScreen key={route.payload} payload={route.payload} />}
             {route.name === "notfound" && (
               <section class="sheet" style={{ marginTop: 0 }}>
