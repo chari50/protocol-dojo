@@ -53,6 +53,11 @@ for (const mode of MODES) {
           const errors: string[] = [];
           page.on("pageerror", (e) => errors.push(e.message));
           await installHelpers(page);
+          if (s.userAgent) {
+            await page.addInitScript((ua) => {
+              Object.defineProperty(Navigator.prototype, "userAgent", { get: () => ua, configurable: true });
+            }, s.userAgent);
+          }
           const seed = s.seed ? await s.seed() : null;
           if (seed) {
             await page.addInitScript((log) => {

@@ -16,7 +16,8 @@ export function makeEvents(
     content_ver: e.unit_id ? 1 : null,
     type: e.type,
     payload: e.payload ?? {},
-    device_ts: new Date(Date.UTC(2026, 10, 30, 3, 0, i)).toISOString().replace("Z", "+00:00"),
+    // Just now, one second apart: the home treats a long gap differently (おかえり).
+    device_ts: new Date(Date.now() - (list.length - i) * 1000).toISOString().replace("Z", "+00:00"),
     tz: "Asia/Tokyo",
   }));
 }
@@ -38,3 +39,21 @@ export const someTerms = () =>
     { type: "term_added", unit_id: "1-1", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } },
     { type: "term_added", unit_id: "1-1", payload: { term_id: "T2-COV-01", mode: "chip" } },
   ]);
+
+/** U0 done: the home shows instead of U0. */
+export const U0_DONE = [
+  { type: "unit_started" as const, unit_id: "u0" },
+  { type: "unit_completed" as const, unit_id: "u0" },
+];
+
+/** U0 and 1-1 just completed: the home offers the きっかけ dialog. */
+export const after11 = () =>
+  makeEvents([
+    ...U0_DONE,
+    { type: "unit_started", unit_id: "1-1" },
+    { type: "unit_completed", unit_id: "1-1" },
+  ]);
+
+/** iPhone Safari (not from the home screen): the dialog adds the 「ホーム画面に追加」 guide. */
+export const IPHONE_SAFARI =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";

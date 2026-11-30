@@ -12,7 +12,7 @@ const TARGETS =
 /** The main action(s) of a screen: 48px tall, 8px clear of other targets. */
 const PRIMARY = ".btn.solid, .home-dock .primary, .nextbar .btn";
 /** Bars that stay on screen while the content scrolls under them. */
-const FIXED_BARS = ".nextbar, .home-dock, .tabs, .unitbar, .topbar";
+const FIXED_BARS = ".nextbar, .home-dock, .intro-dock, .tabs, .unitbar, .topbar";
 /** What the learner is told to look at: it must never sit under a fixed bar. */
 const ATTENTION = "[data-attention], .now, .is-wrong, .wo-compare, mark";
 
@@ -67,7 +67,7 @@ export async function tapTargets(page: Page): Promise<string[]> {
       );
       const out: string[] = [];
       // Content scrolls under a fixed bar; spacing only counts between targets that move together.
-      const bar = (el: Element) => el.closest(".nextbar, .home-dock, .tabs, .unitbar, .topbar");
+      const bar = (el: Element) => el.closest(".nextbar, .home-dock, .intro-dock, .tabs, .unitbar, .topbar");
       for (const el of all) {
         const r = el.getBoundingClientRect();
         const primary = el.matches(PRIMARY);
@@ -132,6 +132,8 @@ export async function icons(page: Page): Promise<string[]> {
 export async function installHelpers(page: Page): Promise<void> {
   await page.addInitScript((bars) => {
     (window as unknown as { __pdCoveredBy: (el: Element) => string }).__pdCoveredBy = (el) => {
+      // A modal dialog sits in the top layer, above every bar.
+      if (el.closest("dialog:modal")) return "";
       const r = el.getBoundingClientRect();
       let worst = 0;
       let by = "";
@@ -207,16 +209,16 @@ export async function primaryAction(page: Page, selector: string | undefined): P
     ({ selector }) => {
       const out: string[] = [];
       const short = window.innerHeight < 500;
-      for (const bar of document.querySelectorAll<HTMLElement>(".nextbar, .home-dock")) {
-        if (short && getComputedStyle(bar).position === "fixed")
+      for (const bar of document.querySelectorAll<HTMLElement>(".nextbar, .home-dock, .intro-dock")) {
+        if (short && ["fixed", "sticky"].includes(getComputedStyle(bar).position))
           out.push(`.${bar.className} is fixed on a ${window.innerHeight}px-high screen`);
       }
       if (!selector) return out;
       window.scrollTo(0, 0);
       const el = document.querySelector<HTMLElement>(selector);
       if (!el) return [...out, `no primary action ${selector}`];
-      const flows =
-        el.closest(".nextbar") && getComputedStyle(el.closest(".nextbar") as Element).position !== "fixed";
+      const bar = el.closest(".nextbar, .intro-dock");
+      const flows = bar !== null && getComputedStyle(bar).position === "static";
       if (flows) return out;
       const r = el.getBoundingClientRect();
       if (r.top < 0 || r.bottom > window.innerHeight || r.left < 0 || r.right > window.innerWidth)

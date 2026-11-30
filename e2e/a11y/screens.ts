@@ -6,7 +6,7 @@ import { parseUnit } from "../../src/content/parse";
 import type { Unit } from "../../src/content/schema";
 import type { LearnerEvent } from "../../src/core/log";
 import { encodeEvents } from "../../src/core/log/import";
-import { atStep, makeEvents, someTerms } from "./events";
+import { after11, atStep, IPHONE_SAFARI, makeEvents, someTerms, U0_DONE } from "./events";
 import { WALKERS } from "./walkers";
 
 /**
@@ -18,6 +18,8 @@ export interface Screen {
   name: string;
   /** Hash route, e.g. "#/glossary". */
   path: string;
+  /** Browser user agent, when the screen depends on it. */
+  userAgent?: string;
   /** Learner log to start from (empty when left out). */
   seed?: () => LearnerEvent[] | Promise<LearnerEvent[]>;
   /** Wait until the screen is shown. */
@@ -66,6 +68,7 @@ function unitScreens(u: Unit): Screen[] {
 const progressLog = (device?: string) =>
   makeEvents(
     [
+      ...U0_DONE,
       { type: "unit_started", unit_id: "1-1" },
       { type: "step_entered", unit_id: "1-1", payload: { step: 1 } },
       { type: "step_entered", unit_id: "1-1", payload: { step: 2 } },
@@ -74,10 +77,77 @@ const progressLog = (device?: string) =>
     device,
   );
 
+const cueHeading = (page: Page) => page.getByRole("heading", { name: "次は、いつ開きますか？" });
+
 export const SCREENS: Screen[] = [
+  {
+    name: "U0 page 1 (empty storage)",
+    path: "#/",
+    ready: async (page) => {
+      await expect(page.getByRole("heading", { name: "この建物の屋上に、空調機があります。" })).toBeVisible();
+    },
+    primary: ".intro-go",
+  },
+  {
+    name: "U0 page 2 (#/u/u0)",
+    path: "#/u/u0",
+    ready: async (page) => {
+      await page.getByRole("button", { name: "次へ" }).click();
+      await expect(page.getByRole("button", { name: /1-1 を始める/ })).toBeVisible();
+    },
+    primary: ".intro-go",
+  },
+  {
+    name: "cue dialog (after 1-1)",
+    path: "#/",
+    seed: after11,
+    ready: async (page) => {
+      await expect(cueHeading(page)).toBeVisible();
+    },
+  },
+  {
+    name: "cue dialog (自分で書く)",
+    path: "#/",
+    seed: after11,
+    ready: async (page) => {
+      await expect(cueHeading(page)).toBeVisible();
+    },
+    act: async (page) => {
+      await page.getByRole("button", { name: "自分で書く" }).click();
+      await page.getByLabel("いつ・何のあとに開きますか").fill("朝の点検のあと");
+    },
+  },
+  {
+    name: "cue dialog (chosen)",
+    path: "#/",
+    seed: after11,
+    ready: async (page) => {
+      await expect(cueHeading(page)).toBeVisible();
+    },
+    act: async (page) => {
+      await page.getByRole("button", { name: "昼休みに" }).click();
+      await expect(page.getByText("次に開くきっかけを「昼休みに」にしました。")).toBeVisible();
+    },
+  },
+  {
+    name: "add-to-home guide (iPhone Safari)",
+    path: "#/",
+    seed: after11,
+    userAgent: IPHONE_SAFARI,
+    ready: async (page) => {
+      await expect(cueHeading(page)).toBeVisible();
+    },
+    act: async (page) => {
+      await page.getByRole("button", { name: "昼休みに" }).click();
+      await expect(
+        page.getByRole("heading", { name: "ホーム画面に追加すると、記録が消えにくくなります" }),
+      ).toBeVisible();
+    },
+  },
   {
     name: "home (empty)",
     path: "#/",
+    seed: () => makeEvents(U0_DONE),
     ready: async (page) => {
       await expect(page.locator(".bld .vh")).toBeAttached();
     },
