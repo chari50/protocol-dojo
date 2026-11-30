@@ -29,6 +29,7 @@ import help from "@material-symbols/svg-400/rounded/help.svg?raw";
 import history from "@material-symbols/svg-400/rounded/history.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
 import homeFill from "@material-symbols/svg-400/rounded/home-fill.svg?raw";
+import hourglassEmpty from "@material-symbols/svg-400/rounded/hourglass_empty.svg?raw";
 import howToVoteFill from "@material-symbols/svg-400/rounded/how_to_vote-fill.svg?raw";
 import info from "@material-symbols/svg-400/rounded/info.svg?raw";
 import iosShare from "@material-symbols/svg-400/rounded/ios_share.svg?raw";
@@ -45,6 +46,7 @@ import playArrowFill from "@material-symbols/svg-400/rounded/play_arrow-fill.svg
 import playCircleFill from "@material-symbols/svg-400/rounded/play_circle-fill.svg?raw";
 import playlistAdd from "@material-symbols/svg-400/rounded/playlist_add.svg?raw";
 import priorityHigh from "@material-symbols/svg-400/rounded/priority_high.svg?raw";
+import radioButtonUnchecked from "@material-symbols/svg-400/rounded/radio_button_unchecked.svg?raw";
 import remove from "@material-symbols/svg-400/rounded/remove.svg?raw";
 import route from "@material-symbols/svg-400/rounded/route.svg?raw";
 import router from "@material-symbols/svg-400/rounded/router.svg?raw";
@@ -134,6 +136,9 @@ const ICONS = {
   history,
   lock,
   waving_hand: wavingHand,
+  // 全体の地図
+  hourglass_empty: hourglassEmpty,
+  radio_button_unchecked: radioButtonUnchecked,
 } as const;
 
 export type IconName = keyof typeof ICONS;

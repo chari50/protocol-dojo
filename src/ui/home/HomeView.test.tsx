@@ -59,9 +59,30 @@ describe("HomeView", () => {
     expect(el.querySelector(".bld .vh")?.textContent).toBe("5区間中0区間開通。いまは全体像");
     expect(el.querySelector(".primary")?.textContent).toContain("次：1-1");
     expect(el.querySelector(".primary")?.getAttribute("href")).toBe("#/u/1-1");
-    expect(text).toContain("8つのテーマ");
-    expect(text).toContain("残り5テーマを見る");
+    expect(text).toContain("現場の温度1つを、クラウドに届くまで順に追いかけます。");
     expect(text).not.toMatch(FORBIDDEN);
+  });
+
+  it("shows 全体の地図: 8 themes in order, units with goal and state, 準備中 for the rest", () => {
+    const el = mount(UNITS, [
+      ev("unit_started", "2026-11-30T09:00:00+09:00", {}, "1-1"),
+      ev("unit_completed", "2026-11-30T09:05:00+09:00", {}, "1-1"),
+    ]);
+    const map = el.querySelector("section.map");
+    expect(map?.querySelector("h2")?.textContent).toBe("全体の地図");
+    const themes = [...(map?.querySelectorAll(".map-theme h3 .nm") ?? [])].map((h) => h.textContent);
+    expect(themes).toEqual(["全体像", "読み方", "発見", "型と単位", "品質と時刻", "送信", "活用", "安全"]);
+    const rows = [...(map?.querySelectorAll(".map-unit") ?? [])];
+    // The hidden sample is not on the map.
+    expect(rows.map((r) => r.querySelector(".u-no")?.textContent)).toEqual(["1-1", "1-2"]);
+    expect(rows.map((r) => r.querySelector(".map-chip")?.textContent)).toEqual(["済み", "いま"]);
+    expect(rows[1]?.getAttribute("aria-current")).toBe("step");
+    expect(rows[1]?.getAttribute("href")).toBe("#/u/1-2");
+    expect(rows[0]?.textContent).toContain("1-1 の学ぶこと");
+    // Every chip has an icon beside its text (not colour alone).
+    for (const c of map?.querySelectorAll(".map-chip") ?? []) expect(c.querySelector("svg")).not.toBeNull();
+    expect(map?.querySelectorAll(".map-soon")).toHaveLength(7);
+    expect(map?.textContent).toContain("準備中です");
   });
 
   it("says 続き only for a unit that was started and not finished", () => {
