@@ -215,6 +215,40 @@ const RECOVERY_SCREENS: Screen[] = [
       await expect(page.locator(".rw-empty")).toBeVisible();
     },
   },
+  // 段階2: the words after a wrong 確認 answer, and the band on the unit gone back to.
+  {
+    name: `unit ${RECOVERY_UNIT} step 3 戻る (after a wrong answer, 前提カード open)`,
+    path: `#/u/${RECOVERY_UNIT}`,
+    seed: () => atStep(RECOVERY_UNIT, 3),
+    ready: kickerAt(3),
+    act: async (page) => {
+      // file index 3: the device instance, taught in 1-7 (the screen shuffles the order)
+      await page.locator('.wo-stmt[data-item="3"]').click();
+      await expect(page.getByTestId("backtrack")).toBeVisible();
+      await page.getByTestId("backtrack").getByRole("button", { name: "30秒で確かめる" }).click();
+      await expect(page.getByTestId("backtrack").locator(".primer")).toBeVisible();
+    },
+    primary: ".nextbar .btn",
+  },
+  {
+    name: "unit 1-7 band (1-9 の確認に戻る)",
+    path: "#/u/1-7",
+    seed: () =>
+      makeEvents([
+        { type: "unit_started", unit_id: RECOVERY_UNIT },
+        { type: "step_entered", unit_id: RECOVERY_UNIT, payload: { step: 3 } },
+        { type: "check_answer", unit_id: RECOVERY_UNIT, payload: { correct: false, choice_index: 3 } },
+        {
+          type: "backtrack_taken",
+          unit_id: RECOVERY_UNIT,
+          payload: { from_step: "check", concept_id: "ADDR-BACDEV", to: "unit", to_unit: "1-7" },
+        },
+      ]),
+    ready: async (page) => {
+      await expect(page.getByTestId("return-band")).toBeVisible();
+    },
+    primary: ".nextbar .btn",
+  },
 ];
 
 const REFLECTION_SCREENS: Screen[] = [

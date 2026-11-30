@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { findUnit } from "../../content/load";
 import { learnedTermIds } from "../../core/glossary";
+import { returnTarget } from "../../core/progress/backtrack";
 import { currentStep, isInProgress, type Step } from "../../core/progress/unit-step";
 import { Icon } from "../parts/Icon";
 import { useEvents, useLog } from "../shell/log-context";
 import { href } from "../shell/router";
 import { MentorNote } from "./MentorNote";
 import { RequiresChips } from "./RequiresChips";
+import { ReturnBand } from "./ReturnBand";
 import { getUnitView, type UnitViewProps } from "./registry";
 import { UnitFrame } from "./UnitFrame";
 
@@ -17,10 +19,19 @@ export function UnitScreen({ id }: { id: string }) {
   const step = unit ? currentStep(events, unit.id) : 1;
   const [advance, setAdvanceState] = useState<{ ok: boolean; hint?: string }>({ ok: true });
 
+  // The 「◯-◯ の確認に戻る」 band (段階2) when this is the unit the learner went back to.
+  const back = returnTarget(events);
+  const band = unit && back?.back_unit === unit.id ? back : null;
+
   // Opening a unit that is not in progress starts it (and records step 1).
   useEffect(() => {
     if (!unit || isInProgress(log.all(), unit.id)) return;
-    log.append({ type: "unit_started", unit_id: unit.id, content_ver: unit.content_ver });
+    const rt = returnTarget(log.all());
+    const via =
+      rt?.back_unit === unit.id
+        ? { via: "backtrack", return_to: { unit_id: rt.unit_id, step: rt.step } }
+        : undefined;
+    log.append({ type: "unit_started", unit_id: unit.id, content_ver: unit.content_ver, payload: via });
     log.append({ type: "step_entered", unit_id: unit.id, payload: { step: 1 } });
   }, [unit, log]);
 
@@ -30,7 +41,16 @@ export function UnitScreen({ id }: { id: string }) {
 
   const emit = useCallback<UnitViewProps["emit"]>(
     (e) => {
-      if (unit) log.append({ ...e, unit_id: unit.id, content_ver: unit.content_ver });
+      if (!unit) return;
+      const rt = e.type === "unit_completed" ? returnTarget(log.all()) : null;
+      log.append({ ...e, unit_id: unit.id, content_ver: unit.content_ver });
+      // A view completes the unit and then sets location.hash itself (「今日はここまで」
+      // 「もう1つ」). When this is the unit the learner went back to, the original unit
+      // opens instead, in place of the view's choice (one history entry).
+      if (rt?.back_unit === unit.id) {
+        const to = href.unit(rt.unit_id);
+        queueMicrotask(() => location.replace(to));
+      }
     },
     [log, unit],
   );
@@ -58,8 +78,11 @@ export function UnitScreen({ id }: { id: string }) {
     if (step < 4) {
       log.append({ type: "step_entered", unit_id: unit.id, payload: { step: (step + 1) as Step } });
     } else {
+      // Completing the unit the learner went back to opens the original unit again, at
+      // the step it was left on (its log still has it there).
+      const rt = returnTarget(log.all());
       log.append({ type: "unit_completed", unit_id: unit.id, content_ver: unit.content_ver });
-      location.hash = href.home();
+      location.hash = rt?.back_unit === unit.id ? href.unit(rt.unit_id) : href.home();
     }
   };
 
@@ -73,6 +96,7 @@ export function UnitScreen({ id }: { id: string }) {
       hint={advance.hint}
       nextLabel={step < 4 ? "次へ" : "完了"}
       onNext={onNext}
+      band={band ? <ReturnBand target={band} /> : undefined}
       entrance={
         <RequiresChips
           unit={unit}
