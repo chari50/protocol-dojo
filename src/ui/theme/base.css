@@ -21,6 +21,8 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  /* Focus and scrollIntoView stop above the fixed bottom tabs. */
+  scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
 }
 body {
   margin: 0;
@@ -114,6 +116,7 @@ p {
 .brand {
   display: flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   min-width: 0;
   font-family: var(--f-display);

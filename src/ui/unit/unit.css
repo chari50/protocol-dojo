@@ -86,7 +86,10 @@
 }
 .unit .sheet {
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  scroll-padding-bottom: 120px;
+}
+/* Focus and scrollIntoView stop below the sticky step bar and above the fixed 「次へ」 bar. */
+html:has(.unit) {
+  scroll-padding: 72px 0 calc(96px + env(safe-area-inset-bottom));
 }
 .step-kicker {
   display: flex;
@@ -159,10 +162,13 @@
     position: static;
     background: none;
     border: 0;
-    padding: 16px 0 24px;
+    padding: 16px 16px 24px;
   }
   .unit .sheet {
     padding-bottom: 0;
+  }
+  html:has(.unit) {
+    scroll-padding-bottom: 0;
   }
 }
 @media (min-width: 900px) {
