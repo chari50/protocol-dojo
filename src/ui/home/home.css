@@ -322,6 +322,34 @@
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
 }
+/* Focus and scrollIntoView stop above the dock and the tabs under it. */
+html:has(.home-dock) {
+  scroll-padding-bottom: calc(57px + 140px + env(safe-area-inset-bottom));
+}
+/* Short screens and 200% text: the dock flows at the top of the sheet instead of covering it. */
+@media (max-height: 500px) and (max-width: 959px) {
+  .stage.home-stage {
+    height: clamp(120px, 38vh, 258px);
+  }
+  .home-dock {
+    position: static;
+    order: -1;
+    margin: 0 0 16px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    backdrop-filter: none;
+  }
+  .sheet.home-sheet::before {
+    order: -2;
+  }
+  .sheet.home-sheet {
+    padding-bottom: 24px;
+  }
+  html:has(.home-dock) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
 .home-dock-row {
   display: flex;
   gap: 8px;

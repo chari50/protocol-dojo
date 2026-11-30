@@ -73,9 +73,11 @@ export function UnitScreen({ id }: { id: string }) {
       onNext={onNext}
       barSlot={
         // The glossary chip is where TermPicker's card flies to ([data-glossary-target]).
-        <a class="gl-target" href={href.glossary()} data-glossary-target aria-label={`用語集（${terms}語）`}>
+        <a class="gl-target" href={href.glossary()} data-glossary-target>
           <Icon name="menu_book" />
-          <span aria-hidden="true">{terms}</span>
+          <span class="vh">用語集 </span>
+          <span>{terms}</span>
+          <span class="vh">語</span>
         </a>
       }
     >
