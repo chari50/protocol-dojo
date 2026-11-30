@@ -111,7 +111,7 @@ export async function icons(page: Page): Promise<string[]> {
       // Otherwise the label next to it (a sibling text node or element) must sit beside it:
       // their boxes overlap vertically, so the icon has not wrapped onto a line of its own.
       const sib = (span.nextSibling ?? span.previousSibling) as Node | null;
-      if (!sib || !sib.textContent?.trim()) continue;
+      if (!sib?.textContent?.trim()) continue;
       const range = document.createRange();
       range.selectNodeContents(sib);
       const lines = [...range.getClientRects()].filter((q) => q.width > 0);

@@ -30,7 +30,8 @@ export const WALKERS: Record<string, Walker> = {
       }
       await expect(page.getByTestId("verdict")).toHaveText("実測と合う");
     },
-    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    // The answer may be a statement or a whole answer (「誤りはない」 and so on).
+    3: (page) => tapUntil(page, ".wo-stmt, .wo-whole .btn", ".wo-fix"),
     4: async (page) => {
       await tapUntil(page, ".tp-chips button", ".tp-added");
       // The card's 0.2s "fly to the glossary" copy is decoration; check the settled screen.

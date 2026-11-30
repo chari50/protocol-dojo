@@ -4,22 +4,22 @@ import { useLog } from "../../shell/log-context";
 import {
   ADDRESS_VARIANTS,
   type AddressVariant,
+  COMPARED,
+  type ComparedKey,
   isProtocol,
   nextProtocol,
   type PointAddress,
-  PROTOCOLS,
-  type ProtocolKey,
 } from "./address-variants";
 import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { type DrillState, drillState } from "./drill/state";
 
-/** Unit 1-5 「番地で呼ぶか名前で呼ぶか」: one knob switches which protocol's address is shown. */
+/** Unit 1-7 「番地で呼ぶか、名前で呼ぶか」: one knob switches between Modbus and BACnet. */
 
 type P = DrillProps<AddressVariant>;
 
-export function protocolState(s: DrillState<AddressVariant>): { current: ProtocolKey; seen: ProtocolKey[] } {
-  let current: ProtocolKey = "modbus";
-  const seen: ProtocolKey[] = ["modbus"];
+export function protocolState(s: DrillState<AddressVariant>): { current: ComparedKey; seen: ComparedKey[] } {
+  let current: ComparedKey = "modbus";
+  const seen: ComparedKey[] = ["modbus"];
   for (const a of s.actions) {
     if (a.action !== "protocol" || !isProtocol(a.protocol)) continue;
     current = a.protocol;
@@ -73,15 +73,16 @@ function Stage(p: P) {
     );
   return (
     <div class="wo-scene dr-pad">
-      <p class="ad-recap-cap">AHU-1 · {v.point}の住所</p>
-      <ul class="ad-recap" aria-label="4つのプロトコルでの住所">
-        {PROTOCOLS.map((k) => (
+      <p class="ad-recap-cap">AHU-1 · {v.point}のアドレス</p>
+      <ul class="ad-recap" aria-label="2つのプロトコルでのアドレス">
+        {COMPARED.map((k) => (
           <li key={k}>
             <span class="n">{v.addresses[k].name}</span>
             <span class="a">{v.addresses[k].short}</span>
           </li>
         ))}
       </ul>
+      <p class="ad-later">OPC UA と SNMP は、3-7・3-8 で学びます。</p>
     </div>
   );
 }
@@ -105,7 +106,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       <div class="controller">
         <div class="ctl-head">
           <span>GW-1</span>
-          <span class="proto">点の住所</span>
+          <span class="proto">アドレス</span>
           <span class="ctl-leds" aria-hidden="true">
             <i />
             <i class="tx" />
@@ -133,7 +134,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           onNext={() => go(1)}
         >
           <ol class="dr-dots" aria-hidden="true">
-            {PROTOCOLS.map((k) => (
+            {COMPARED.map((k) => (
               <li key={k} class={k === current ? "on" : ""}>
                 {v.addresses[k].name}
               </li>
@@ -163,13 +164,16 @@ function Touch({ s }: P) {
         {current !== "modbus" ? (
           <AddrCard a={a} />
         ) : (
-          <p class="ad-empty">＋ を押して、ほかのプロトコルと比べましょう。</p>
+          <p class="ad-empty">＋ を押して、BACnet と比べましょう。</p>
         )}
       </div>
       <div class="wo-tried-h">
         <span>比べたプロトコル</span>
-        <span>{seen.length} / 4</span>
+        <span>
+          {seen.length} / {COMPARED.length}
+        </span>
       </div>
+      <p class="ad-later">OPC UA と SNMP の指し方は、3-7・3-8 で学びます。</p>
     </>
   );
 }
@@ -177,23 +181,21 @@ function Touch({ s }: P) {
 defineDrill<AddressVariant>({
   sim: "address",
   variants: ADDRESS_VARIANTS,
-  nextPreviewUnit: "1-6",
+  nextPreviewUnit: "1-8",
   vars: (v) => ({
     point: v.point,
     point_id: v.pointId,
     doc: String(v.modbus.docAddress),
     wire: String(v.wire),
     object: v.object,
-    nodeid: v.nodeId,
-    oid: v.oid,
+    device: String(v.bacnet.device),
   }),
   Stage,
   Touch,
   touchGate: (s) => {
     const n = protocolState(s).seen.length;
-    return n === PROTOCOLS.length
-      ? { ok: true, hint: "4つとも比べました" }
-      : { ok: false, hint: "4つのプロトコルをすべて見ると次へ進めます" };
+    return n === COMPARED.length
+      ? { ok: true, hint: "2つとも比べました" }
+      : { ok: false, hint: "BACnet も見ると次へ進めます" };
   },
-  undecidable: "実は、この情報で決められます。さっき4つを比べたときの「値の場所」を思い出してください。",
 });

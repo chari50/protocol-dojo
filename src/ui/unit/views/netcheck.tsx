@@ -4,7 +4,7 @@ import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { type DrillState, drillState } from "./drill/state";
 import { CHECKS, type CheckKey, NETCHECK_VARIANTS, type NetcheckVariant } from "./netcheck-variants";
 
-/** Unit 1-7 「現場ネットに繋ぐ前の3点」: one knob ticks the three checks in order. */
+/** Unit 1-9 「現場ネットにつなぐ前の確認」: one knob ticks the three checks in order. */
 
 type P = DrillProps<NetcheckVariant>;
 
@@ -88,15 +88,15 @@ function netLabel(v: NetcheckVariant, plugged: boolean, reach: string, readonly:
     reach === "all"
       ? `${v.broadcast} 宛てのブロードキャストは、${v.net} の全機器（最大 ${v.hosts} 台）に届きます。`
       : reach === "one"
-        ? "問い合わせは、許可された1台だけに送ります。"
+        ? "問い合わせは、資料で確かめた機器に送ります。"
         : "";
   return `ゲートウェイは現場ネット ${v.net} につながっています。${r}${readonly ? "書き込みは送りません。" : ""}`;
 }
 
 const CHECK_TEXT: Record<CheckKey, { icon: IconName; title: string; lcd: string }> = {
   permit: { icon: "verified_user", title: "許可", lcd: "PERMIT" },
-  readonly: { icon: "edit_off", title: "書き込み禁止", lcd: "WRITE" },
-  broadcast: { icon: "sensors", title: "ブロードキャストの範囲", lcd: "BCAST" },
+  readonly: { icon: "edit_off", title: "読み取り専用", lcd: "WRITE" },
+  broadcast: { icon: "sensors", title: "運用中の放送", lcd: "BCAST" },
 };
 
 function Stage(p: P) {
@@ -177,8 +177,8 @@ function Touch({ s }: P) {
   const body: Record<CheckKey, string> = {
     permit: "設備の管理者に、つなぐ日時・つなぐ機器・読む点を伝えて、許可をもらいます。",
     readonly:
-      "読むだけの設定にします。BACnet の WriteProperty、Modbus の書き込み、SNMP の SET、OPC UA の Write は使いません。",
-    broadcast: `${v.broadcast} 宛ての Who-Is は、${v.net} の全機器（最大 ${v.hosts} 台）に届きます。出してよいか、どこまでかを確かめます。`,
+      "読み取り専用の設定にします。BACnet の WriteProperty、Modbus の書き込み、SNMP の SET、OPC UA の Write は使いません。",
+    broadcast: `${v.broadcast} 宛ての Who-Is（BACnet）は、${v.net} の全機器（最大 ${v.hosts} 台）に届きます。範囲の指定で変わるのは、返事をする機器の数です。運用中に出してよいかを確かめます。`,
   };
   return (
     <ol class="nc-list" aria-label="つなぐ前の3点">
@@ -215,5 +215,4 @@ defineDrill<NetcheckVariant>({
     checkCount(s).max === CHECKS.length
       ? { ok: true, hint: "3点とも確かめました" }
       : { ok: false, hint: "3点を順に確かめると次へ進めます" },
-  undecidable: "実は、この情報で決められます。さっき確かめた3点を、手順の順番と見比べてください。",
 });

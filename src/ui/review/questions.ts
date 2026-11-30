@@ -1,6 +1,6 @@
 import type { Unit } from "../../content";
 import type { ReviewItem } from "../../core/progress/review";
-import { parseBlock } from "../unit/views/wordorder-content";
+import { type CheckContent, parseCheck } from "../unit/views/drill/content";
 
 /**
  * What a review card shows. Review items come from frontmatter (review_q, variants);
@@ -47,19 +47,27 @@ export function rotate<T>(list: readonly T[], k: number): T[] {
   return [...list.slice(i), ...list.slice(0, i)];
 }
 
-/** The unit's 確認 asked again; null if the body does not follow the convention. */
+/**
+ * The unit's 確認 asked again; null if the body does not follow the convention.
+ * The AI answer's statements rotate by attempt; whole answers (「誤りはない」 and the
+ * like) stay last, as on the unit screen.
+ */
 export function checkQuestion(unit: Unit, item: ReviewItem): ReviewQuestion | null {
-  const c = parseBlock(unit.sections.確認 ?? "");
-  const prompt = c.paras[0];
-  const explain = c.fields.解説;
-  const choices = c.list;
-  if (!prompt || !explain || choices.length < 2 || choices.filter((x) => x.correct).length !== 1) return null;
+  let c: CheckContent;
+  try {
+    c = parseCheck(unit.sections.確認 ?? "");
+  } catch {
+    return null;
+  }
   return {
-    prompt,
-    asked: c.fields.質問,
-    choices: rotate(choices, item.attempt),
-    explain,
-    fix: c.fields.正しい指示,
+    prompt: c.question,
+    asked: c.asked,
+    choices: [
+      ...rotate(c.statements, item.attempt),
+      ...c.whole.map(({ text, correct }) => ({ text, correct })),
+    ],
+    explain: c.explain,
+    fix: c.fix,
   };
 }
 

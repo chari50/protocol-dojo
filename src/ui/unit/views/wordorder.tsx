@@ -11,14 +11,15 @@ import { Icon } from "../../parts/Icon";
 import { useEvents, useLog } from "../../shell/log-context";
 import { href } from "../../shell/router";
 import { registerUnitView, type UnitViewProps } from "../registry";
-import { fill, parseWordorderContent, splitMarks, type WordorderContent } from "./wordorder-content";
+import { CheckPanel } from "./drill/check";
+import { fill, parseWordorderContent, type WordorderContent } from "./wordorder-content";
 import { canLeaveTouch, nextOrder, type WordorderState, wordorderState } from "./wordorder-state";
 import "./wordorder.css";
 // Review questions of word-order units (おまけ・30秒).
 import "./wordorder-review";
 
-/** The unit 1-4 points to next (read by the home screen from a sim_action payload). */
-const NEXT_PREVIEW_UNIT = "1-5";
+/** The unit 4-4 points to next (read by the home screen from a sim_action payload; ignored until it exists). */
+const NEXT_PREVIEW_UNIT = "4-5";
 
 const contentCache = new WeakMap<Unit, WordorderContent>();
 function contentOf(unit: Unit): WordorderContent {
@@ -286,125 +287,14 @@ function TouchStep({ unit, setAdvance }: UnitViewProps) {
   );
 }
 
-const WHOLE = [
-  {
-    id: "missing",
-    icon: "playlist_add",
-    label: "足りないものがある",
-    fb: "惜しいです。はっきり誤っている説明が、ほかに1つあります。",
-  },
-  {
-    id: "undecidable",
-    icon: "help",
-    label: "この情報では決められない",
-    fb: "実は、この情報で決められます。さっき並べ方を変えたときの結果を思い出してください。",
-  },
-] as const;
-
 function CheckStep({ unit, emit, setAdvance }: UnitViewProps) {
   const { s, content } = useWordorder(unit);
-  const c = content.check;
-  const [fb, setFb] = useState("");
   useAdvance(
     setAdvance,
     s.fixed,
     s.fixed ? "正しい指示を確認したら次へ" : `誤っていると思う${unit.claim_noun}をタップしてください`,
   );
-  const wrongHint = () =>
-    emit({
-      type: "hint_used",
-      variant_id: s.variant.id,
-      payload: { level: Math.min(3, s.wrongAnswers + 1) },
-    });
-  const tap = (i: number) => {
-    if (s.fixed) return;
-    const correct = Boolean(c.statements[i]?.correct);
-    emit({
-      type: "check_answer",
-      variant_id: s.variant.id,
-      payload: correct
-        ? { answer: `statement-${i}`, correct, fixed: true }
-        : { answer: `statement-${i}`, correct },
-    });
-    if (!correct) {
-      wrongHint();
-      setFb(`その${unit.claim_noun}は合っています。ほかの${unit.claim_noun}も見てみましょう。`);
-    } else setFb("");
-  };
-  const whole = (w: (typeof WHOLE)[number]) => {
-    if (s.fixed) return;
-    emit({ type: "check_answer", variant_id: s.variant.id, payload: { answer: w.id, correct: false } });
-    wrongHint();
-    setFb(w.fb);
-  };
-  return (
-    <div class="wo-step">
-      <p class="wo-q">{c.question}</p>
-      <div class="wo-ai">
-        <div class="wo-ai-head">
-          <Icon name="smart_toy" />
-          AIの回答<span class="who">{c.asked}</span>
-        </div>
-        {c.statements.map((st, i) => {
-          const isWrong = s.fixed && st.correct;
-          const isOk = s.checkedOk.includes(i) || (s.fixed && !st.correct);
-          return (
-            <button
-              key={st.text}
-              type="button"
-              class={`wo-stmt${isWrong ? " is-wrong" : ""}${isOk ? " is-ok" : ""}`}
-              aria-disabled={s.fixed}
-              onClick={() => tap(i)}
-            >
-              <span class="ln">{i + 1}</span>
-              <span class="tx">
-                {isWrong ? (
-                  <>
-                    <span class="old">{st.text}</span>
-                    <span class="new">
-                      <span class="lab">正しい指示</span>
-                      {splitMarks(c.fix).map((part, k) =>
-                        k % 2 ? <mark key={k}>{part}</mark> : <span key={k}>{part}</span>,
-                      )}
-                    </span>
-                  </>
-                ) : (
-                  st.text
-                )}
-              </span>
-              <span class="mk" aria-hidden="true">
-                <Icon name={isWrong ? "priority_high" : "check"} />
-              </span>
-              {isWrong && <span class="vh">（誤っている{unit.claim_noun}）</span>}
-              {isOk && !isWrong && <span class="vh">（合っている{unit.claim_noun}）</span>}
-            </button>
-          );
-        })}
-      </div>
-      {!s.fixed && (
-        <div class="wo-whole">
-          {WHOLE.map((w) => (
-            <button key={w.id} class="btn" type="button" onClick={() => whole(w)}>
-              <Icon name={w.icon} />
-              {w.label}
-            </button>
-          ))}
-        </div>
-      )}
-      <p class="wo-fb" aria-live="polite">
-        {s.fixed ? "" : fb}
-      </p>
-      {s.fixed && (
-        <div class="wo-fix">
-          <p class="yes">
-            <Icon name="check_circle-fill" />
-            そこです。
-          </p>
-          <p>{c.explain}</p>
-        </div>
-      )}
-    </div>
-  );
+  return <CheckPanel unit={unit} c={content.check} s={s} emit={emit} />;
 }
 
 function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
@@ -474,5 +364,9 @@ registerUnitView("wordorder", {
   question: (unit, events) => {
     const v = wordorderState(events, unit.id).variant;
     return fill(contentOf(unit).predict.question, { value: v.cloud, measured: String(v.measured) });
+  },
+  vars: (unit, events) => {
+    const v = wordorderState(events, unit.id).variant;
+    return { value: v.cloud, measured: String(v.measured) };
   },
 });

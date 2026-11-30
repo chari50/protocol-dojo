@@ -1,17 +1,17 @@
 import { useState } from "preact/hooks";
 import { findTerm, glossary, learnedEntries, learnedThemes } from "../../../core/glossary";
-import { type PayloadField, payloadJson } from "../../../engine";
+import { type PayloadField, payloadJson, productItemJson } from "../../../engine";
 import { ExportPanel } from "../../glossary/ExportPanel";
 import { AhuCutaway } from "../../parts/ahu";
-import { BuildingCutaway, SEGMENT_LABELS } from "../../parts/building";
 import { ControllerCabinet } from "../../parts/controller-cabinet";
 import { Icon } from "../../parts/Icon";
+import { RoutePath } from "../../parts/route-path";
 import { useEvents, useLog } from "../../shell/log-context";
 import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { type DrillState, drillState } from "./drill/state";
 import { ADD_ORDER, fieldsFor, PAYLOAD_VARIANTS, type PayloadVariant } from "./payload-variants";
 
-/** Unit 1-6 「1点をクラウドまで通す」: one knob adds or removes payload fields. */
+/** Unit 1-8 「1点をクラウドまで通す」: one knob adds or removes payload fields. */
 
 type P = DrillProps<PayloadVariant>;
 
@@ -47,17 +47,14 @@ function Json({ v, fields, fresh }: { v: PayloadVariant; fields: PayloadField[];
   );
 }
 
+/** 区間B（制御盤→ゲートウェイ）opens when the 4 fields are in (A, the wiring, is there already). */
 function Route({ open }: { open: boolean }) {
   return (
-    <ol class="dr-route" aria-label={open ? "5区間中1区間開通" : "5区間中0区間開通"}>
-      {SEGMENT_LABELS.map((l, i) => (
-        <li key={l} class={i === 0 && open ? "open" : i === 0 ? "now" : ""}>
-          <span class="no">{i + 1}</span>
-          {l}
-          {i === 0 && open && <b>開通</b>}
-        </li>
-      ))}
-    </ol>
+    <RoutePath
+      open={open ? ["A", "B"] : ["A"]}
+      focus="B"
+      caption={open ? "区間Bが通りました" : "区間B を通すデータ"}
+    />
   );
 }
 
@@ -83,12 +80,8 @@ function Stage(p: P) {
       </div>
     );
   return (
-    <div class="wo-scene dr-bld">
-      <BuildingCutaway
-        opened={[true, false, false, false, false]}
-        current={2}
-        summary="5区間中1区間開通。現場からゲートウェイまでの1区間目が通りました。"
-      />
+    <div class="wo-scene dr-pad">
+      <Route open />
     </div>
   );
 }
@@ -143,7 +136,7 @@ function Touch({ s }: P) {
     { f: "point_id", q: "どの点か", a: `${v.pointId}（AHU-1 の${v.point}）` },
     { f: "value", q: "値", a: v.shown },
     { f: "unit", q: "単位", a: `${v.unit}（${v.unitLabel}）` },
-    { f: "ts", q: "いつの値か", a: `${v.ts}（ゲートウェイが読んだ時刻）` },
+    { f: "gateway_ts", q: "いつの値か", a: `${v.gatewayTs}（ゲートウェイが読んだ時刻）` },
   ];
   return (
     <>
@@ -164,6 +157,16 @@ function Touch({ s }: P) {
           </li>
         ))}
       </ul>
+      {fields.length === ALL && (
+        <figure class="wo-json dr-json dr-product" data-testid="product-json">
+          <figcaption class="cap">この製品が実際に送る形（json_v1 の一部）</figcaption>
+          {productItemJson(v.payload)}
+          <p class="dr-product-note">
+            項目の名前は製品ごとに違います（point_id は tag_name、gateway_ts は
+            timestamp）。時刻には3つの種類があり、5-2 で分けて学びます。
+          </p>
+        </figure>
+      )}
     </>
   );
 }
@@ -204,22 +207,20 @@ function ExportGuide() {
 defineDrill<PayloadVariant>({
   sim: "payload",
   variants: PAYLOAD_VARIANTS,
-  nextPreviewUnit: "1-7",
+  nextPreviewUnit: "1-9",
   vars: (v) => ({
     point: v.point,
     point_id: v.pointId,
     value: v.shown,
     unit: v.unit,
-    ts: v.ts,
+    gateway_ts: v.gatewayTs,
     clock: v.clock,
   }),
   Stage,
   Touch,
   touchGate: (s) =>
     fieldCount(s).max === ALL
-      ? { ok: true, hint: "1区間目が開通しました" }
+      ? { ok: true, hint: "区間Bが通りました" }
       : { ok: false, hint: "4つの項目をそろえると次へ進めます" },
-  undecidable:
-    "実は、この情報で決められます。さっき項目を足したとき、クラウドで分かったことを思い出してください。",
   AfterTerm: ExportGuide,
 });

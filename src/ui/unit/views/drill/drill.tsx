@@ -3,21 +3,22 @@ import { useEffect, useState } from "preact/hooks";
 import type { Unit } from "../../../../content";
 import { findUnit } from "../../../../content/load";
 import { TermPicker } from "../../../glossary/TermPicker";
-import { Icon, type IconName } from "../../../parts/Icon";
+import { Icon } from "../../../parts/Icon";
 import { useEvents } from "../../../shell/log-context";
 import { href } from "../../../shell/router";
 import { registerUnitView, type UnitViewProps } from "../../registry";
-import { fill, splitMarks } from "../wordorder-content";
+import { fill } from "../wordorder-content";
+import { CheckPanel } from "./check";
 import { type DrillContent, parseDrillContent } from "./content";
 import { type DrillState, type DrillVariant, drillState } from "./state";
 import "../wordorder.css";
 import "./drill.css";
 
 /**
- * Shared steps for drill units (1-5, 1-6, 1-7): 予想 → 触る → 確認 → 用語と完了.
+ * Shared steps for drill units (1-7, 1-8, 1-9): 予想 → 触る → 確認 → 用語と完了.
  * A unit kind supplies its variants, the stage, the body of the 触る step and when
  * 「次へ」 is allowed there; 予想・確認・用語 are the same for every drill unit and follow
- * the 1-4 screens (the drawer reuses 1-4's wo-* styles).
+ * the 4-4 screens (the drawer reuses 4-4's wo-* styles).
  */
 export interface DrillProps<V extends DrillVariant> extends UnitViewProps {
   s: DrillState<V>;
@@ -38,8 +39,6 @@ export interface DrillSpec<V extends DrillVariant> {
   Touch: ComponentType<DrillProps<V>>;
   /** Whether 「次へ」 is allowed on 触る, with the hint shown next to it. */
   touchGate: (s: DrillState<V>) => { ok: boolean; hint: string };
-  /** Feedback for 「この情報では決められない」. */
-  undecidable: string;
   /** Shown on 用語と完了 after the term is added, above 「できること」. */
   AfterTerm?: ComponentType<DrillProps<V>>;
 }
@@ -75,7 +74,7 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
     const p = useDrill(props);
     if (props.step === 1) return <PredictStep {...p} />;
     if (props.step === 2) return <TouchStep {...p} />;
-    if (props.step === 3) return <CheckStep {...p} undecidable={spec.undecidable} />;
+    if (props.step === 3) return <CheckStep {...p} />;
     return <TermStep {...p} next={spec.nextPreviewUnit} After={spec.AfterTerm} />;
   }
 
@@ -115,6 +114,7 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
       const s = drillState(events, unit.id, spec.variants, unit.term_id);
       return fill(contentOf(unit).predict.question, spec.vars(s.variant));
     },
+    vars: (unit, events) => spec.vars(drillState(events, unit.id, spec.variants, unit.term_id).variant),
   });
 }
 
@@ -201,127 +201,13 @@ function PredictStep<V extends DrillVariant>({ s, content, t, emit, setAdvance }
   );
 }
 
-function CheckStep<V extends DrillVariant>({
-  unit,
-  s,
-  content,
-  t,
-  emit,
-  setAdvance,
-  undecidable,
-}: DrillProps<V> & { undecidable: string }) {
-  const c = content.check;
-  const noun = unit.claim_noun;
-  const [fb, setFb] = useState("");
+function CheckStep<V extends DrillVariant>({ unit, s, content, t, emit, setAdvance }: DrillProps<V>) {
   useAdvance(
     setAdvance,
     s.fixed,
-    s.fixed ? "正しい指示を確認したら次へ" : `誤っていると思う${noun}をタップしてください`,
+    s.fixed ? "正しい指示を確認したら次へ" : `誤っていると思う${unit.claim_noun}をタップしてください`,
   );
-  const whole: { id: string; icon: IconName; label: string; fb: string }[] = [
-    {
-      id: "missing",
-      icon: "playlist_add",
-      label: "足りないものがある",
-      fb: `惜しいです。はっきり誤っている${noun}が、ほかに1つあります。`,
-    },
-    { id: "undecidable", icon: "help", label: "この情報では決められない", fb: undecidable },
-  ];
-  const hint = () =>
-    emit({
-      type: "hint_used",
-      variant_id: s.variant.id,
-      payload: { level: Math.min(3, s.wrongAnswers + 1) },
-    });
-  const tap = (i: number) => {
-    if (s.fixed) return;
-    const correct = Boolean(c.statements[i]?.correct);
-    emit({
-      type: "check_answer",
-      variant_id: s.variant.id,
-      payload: correct
-        ? { answer: `statement-${i}`, correct, fixed: true }
-        : { answer: `statement-${i}`, correct },
-    });
-    if (!correct) {
-      hint();
-      setFb(`その${noun}は合っています。ほかの${noun}も見てみましょう。`);
-    } else setFb("");
-  };
-  const pressWhole = (w: (typeof whole)[number]) => {
-    if (s.fixed) return;
-    emit({ type: "check_answer", variant_id: s.variant.id, payload: { answer: w.id, correct: false } });
-    hint();
-    setFb(w.fb);
-  };
-  return (
-    <div class="wo-step">
-      <p class="wo-q">{t(c.question)}</p>
-      <div class="wo-ai">
-        <div class="wo-ai-head">
-          <Icon name="smart_toy" />
-          AIの回答<span class="who">{t(c.asked)}</span>
-        </div>
-        {c.statements.map((st, i) => {
-          const isWrong = s.fixed && st.correct;
-          const isOk = s.checkedOk.includes(i) || (s.fixed && !st.correct);
-          return (
-            <button
-              key={st.text}
-              type="button"
-              class={`wo-stmt${isWrong ? " is-wrong" : ""}${isOk ? " is-ok" : ""}`}
-              aria-disabled={s.fixed}
-              onClick={() => tap(i)}
-            >
-              <span class="ln">{i + 1}</span>
-              <span class="tx">
-                {isWrong ? (
-                  <>
-                    <span class="old">{t(st.text)}</span>
-                    <span class="new">
-                      <span class="lab">正しい指示</span>
-                      {splitMarks(t(c.fix)).map((part, k) =>
-                        k % 2 ? <mark key={k}>{part}</mark> : <span key={k}>{part}</span>,
-                      )}
-                    </span>
-                  </>
-                ) : (
-                  t(st.text)
-                )}
-              </span>
-              <span class="mk" aria-hidden="true">
-                <Icon name={isWrong ? "priority_high" : "check"} />
-              </span>
-              {isWrong && <span class="vh">（誤っている{noun}）</span>}
-              {isOk && !isWrong && <span class="vh">（合っている{noun}）</span>}
-            </button>
-          );
-        })}
-      </div>
-      {!s.fixed && (
-        <div class="wo-whole">
-          {whole.map((w) => (
-            <button key={w.id} class="btn" type="button" onClick={() => pressWhole(w)}>
-              <Icon name={w.icon} />
-              {w.label}
-            </button>
-          ))}
-        </div>
-      )}
-      <p class="wo-fb" aria-live="polite">
-        {s.fixed ? "" : fb}
-      </p>
-      {s.fixed && (
-        <div class="wo-fix">
-          <p class="yes">
-            <Icon name="check_circle-fill" />
-            そこです。
-          </p>
-          <p>{t(c.explain)}</p>
-        </div>
-      )}
-    </div>
-  );
+  return <CheckPanel unit={unit} c={content.check} s={s} emit={emit} t={t} />;
 }
 
 function TermStep<V extends DrillVariant>(

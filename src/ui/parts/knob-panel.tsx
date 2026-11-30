@@ -16,6 +16,9 @@ interface Props {
   current: number;
   /** What the knob is, e.g. "読む間隔". Used for the button names. */
   knobLabel: string;
+  /** Button names when 「〜を下げる／上げる」 does not fit (e.g. 「前の変化」). */
+  prevLabel?: string;
+  nextLabel?: string;
   onPrev: () => void;
   onNext: () => void;
   /** Read out to screen readers after every change. */
@@ -64,7 +67,7 @@ export function KnobPanel(p: Props) {
         <button
           class="key"
           type="button"
-          aria-label={`${p.knobLabel}を下げる`}
+          aria-label={p.prevLabel ?? `${p.knobLabel}を下げる`}
           aria-disabled={atStart}
           onClick={() => !atStart && p.onPrev()}
         >
@@ -80,7 +83,7 @@ export function KnobPanel(p: Props) {
         <button
           class="key"
           type="button"
-          aria-label={`${p.knobLabel}を上げる`}
+          aria-label={p.nextLabel ?? `${p.knobLabel}を上げる`}
           aria-disabled={atEnd}
           onClick={() => !atEnd && p.onNext()}
         >

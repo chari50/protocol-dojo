@@ -1,0 +1,51 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { parseUnit } from "./parse";
+import { questionSheet, sheetSection } from "./sheet";
+
+const unit = {
+  id: "9-9",
+  title: "検査用",
+  sections: {
+    問い: "{value}℃ は？\n\n- 決まっている\n- [x] 機器ごとに違う\n\n> 答え: 機器ごとに違います。",
+    触る: "<!-- 書き手へのメモ -->\n値は {value}℃、{unknown} はそのままです。",
+    確認: "誤っている説明はどれでしょう？\n\n> 質問: 読みたい\n\n- 合っている\n- [x] 誤っている\n- 誤りはない\n\n> 正しい指示: ==直す==\n\n> 解説: 理由です。",
+    用語: "何と呼ぶ？\n\n- [x] ワード順\n- 番地\n\n> 名前: これをワード順と呼びます。\n\n> できること: 指摘できます。\n\n> 明日の問い: 次は？",
+  },
+};
+
+describe("question sheet", () => {
+  const sheet = questionSheet(unit, { value: "23.5" });
+
+  it("removes the answer marks and the answer fields", () => {
+    expect(sheet).not.toMatch(/\[x\]/);
+    for (const f of ["答え", "正しい指示", "解説", "名前", "できること"])
+      expect(sheet).not.toContain(`> ${f}`);
+    expect(sheet).toContain("- 機器ごとに違う");
+    expect(sheet).toContain("> 質問: 読みたい");
+    expect(sheet).toContain("> 明日の問い: 次は？");
+  });
+
+  it("fills placeholders with the given values and leaves unknown ones", () => {
+    expect(sheet).toContain("23.5℃ は？");
+    expect(sheet).toContain("{unknown}");
+    expect(sheet).not.toContain("書き手へのメモ");
+  });
+
+  it("keeps the four headings for a unit with questions, and none without", () => {
+    expect(sheet.match(/^## /gm)).toHaveLength(4);
+    const plain = { ...unit, sections: { 問い: "a", 触る: "- b: c", 確認: "", 用語: "d" } };
+    expect(questionSheet(plain)).toBe("# 9-9 検査用\n\na\n\n- b: c\n\nd\n");
+  });
+
+  it("no repository unit leaks an answer field", () => {
+    const dir = new URL("../../content/units/", import.meta.url);
+    for (const n of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
+      const u = parseUnit(n, readFileSync(new URL(n, dir), "utf8"));
+      const text = Object.values(u.sections)
+        .map((s) => sheetSection(s))
+        .join("\n");
+      expect(text, u.id).not.toMatch(/\[x\]|^> ?(答え|正しい指示|解説|名前|できること)[:：]/m);
+    }
+  });
+});

@@ -30,7 +30,7 @@ const mount = (allowTyping = false) =>
       <LogProvider store={store}>
         <TermPicker
           termId="T4-WORDORDER-01"
-          unitId="1-4"
+          unitId="4-4"
           choices={["バイト順", "ワード順", "番地"]}
           name={NAME}
           allowTyping={allowTyping}
@@ -56,7 +56,7 @@ describe("TermPicker", () => {
     const added = store.all().filter((e) => e.type === "term_added");
     expect(added).toHaveLength(2);
     expect(added[1]?.payload).toEqual({ term_id: "T4-WORDORDER-01", mode: "chip" });
-    expect(added[1]?.unit_id).toBe("1-4");
+    expect(added[1]?.unit_id).toBe("4-4");
     expect(live()).toBe(`${NAME} 用語集に1語追加。全部で 2 語`);
     expect(root.textContent).toContain("用語集に追加");
   });

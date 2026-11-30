@@ -234,7 +234,9 @@ export const SCREENS: Screen[] = [
     name: "U0 page 1 (empty storage)",
     path: "#/",
     ready: async (page) => {
-      await expect(page.getByRole("heading", { name: "この建物の屋上に、空調機があります。" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "この建物の機械室や屋上に、空調機があります。" }),
+      ).toBeVisible();
     },
     primary: ".intro-go",
   },

@@ -9,7 +9,7 @@ import {
 } from "../../../engine";
 
 /**
- * Versions of 1-4 (差し替え版). Only the inputs are written here: the temperature the
+ * Versions of 4-4 (差し替え版). Only the inputs are written here: the temperature the
  * sensor holds, the hand-held thermometer reading, the word order the device uses, and
  * the (wrong) order the gateway starts with. Register values and every decoded number
  * come from src/engine/wordorder.ts.

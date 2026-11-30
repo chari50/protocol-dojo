@@ -1,0 +1,61 @@
+// npm run sheet -- <unit ids...> [-o file.md]
+// Writes an answer-free question sheet (Markdown) of the given units (src/content/sheet.ts).
+// {placeholders} get the first version's values, read from the unit's view through Vite,
+// so the numbers are the ones the app shows. Without -o, the sheet goes to stdout.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { createServer } from "vite";
+import { parseUnit } from "../src/content/parse";
+import { questionSheet } from "../src/content/sheet";
+import type { getUnitView as GetUnitView } from "../src/ui/unit/registry";
+
+const root = new URL("..", import.meta.url).pathname;
+const args = process.argv.slice(2);
+const o = args.indexOf("-o");
+const out = o >= 0 ? args[o + 1] : undefined;
+const ids = o < 0 ? args : args.filter((_, i) => i !== o && i !== o + 1);
+if (ids.length === 0) {
+  console.error("使い方: npm run sheet -- 2-2 1-9 [-o sheet.md]");
+  process.exit(1);
+}
+
+const dir = join(root, "content/units");
+const units = readdirSync(dir)
+  .filter((n) => n.endsWith(".md"))
+  .map((n) => {
+    const p = join(dir, n);
+    return parseUnit(relative(root, p), readFileSync(p, "utf8"));
+  });
+
+const missing = ids.filter((id) => !units.some((u) => u.id === id));
+if (missing.length) {
+  console.error(`単元が見つかりません: ${missing.join("・")}`);
+  process.exit(1);
+}
+
+// The views import CSS and JSX; Vite loads them as the app does.
+const vite = await createServer({
+  root,
+  logLevel: "error",
+  server: { middlewareMode: true, hmr: false },
+  appType: "custom",
+});
+try {
+  await vite.ssrLoadModule("/src/ui/unit/views/index.ts");
+  const { getUnitView } = (await vite.ssrLoadModule("/src/ui/unit/registry.ts")) as {
+    getUnitView: typeof GetUnitView;
+  };
+  const sheets = ids.map((id) => {
+    const unit = units.find((u) => u.id === id);
+    if (!unit) throw new Error(id);
+    const vars = getUnitView(unit.sim)?.vars?.(unit, []) ?? {};
+    return questionSheet(unit, vars);
+  });
+  const text = sheets.join("\n---\n\n");
+  if (out) {
+    writeFileSync(out, text);
+    console.error(`sheet: ${ids.length} 単元を ${out} に書きました。`);
+  } else process.stdout.write(text);
+} finally {
+  await vite.close();
+}

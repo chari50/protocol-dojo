@@ -102,3 +102,22 @@ export function readsPerHour(points: number, interval: number): number {
   if (!(interval > 0)) throw new RangeError("interval must be > 0");
   return Math.round((points * 3600) / interval);
 }
+
+/**
+ * The read interval the 2-1 question asks about (「{interval}秒ごとに読むと、{peak}秒
+ * 続いた山は残る？」): the shortest of `intervals` that is longer than the peak and
+ * misses it with this first read. So the question always pairs an interval longer than
+ * the peak, and the 触る step shows the peak missed at that interval.
+ * Throws when no interval qualifies (a version the question cannot use).
+ */
+export function questionInterval(
+  input: Omit<PollingInput, "interval">,
+  intervals: readonly number[],
+): number {
+  const peak = input.signal.peak.length;
+  const found = [...intervals]
+    .sort((a, b) => a - b)
+    .find((n) => n > peak && !polling({ ...input, interval: n }).peakSeen);
+  if (found === undefined) throw new RangeError(`no interval longer than the ${peak} s peak misses it`);
+  return found;
+}

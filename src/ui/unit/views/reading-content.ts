@@ -1,10 +1,10 @@
 import type { SectionTitle } from "../../../content";
-import { parseTermSection, type TermContent } from "./drill/content";
+import { type CheckContent, parseCheck, parseTermSection, type TermContent } from "./drill/content";
 import { type Choice, parseBlock } from "./wordorder-content";
 
 /**
  * Reads the four sections of a theme-2 unit (content/units/2-*.md) into what the
- * reading views show. Same body convention as 1-4 (see the comment at the top of each
+ * reading views show. Same body convention as 4-4 (see the comment at the top of each
  * unit file): 用語 asks a question, lists the 3 words offered to the glossary picker with
  * [x] on the term's own word, and names it in 「> 名前:」 (shown after the pick). The
  * definition comes from the glossary card.
@@ -12,7 +12,7 @@ import { type Choice, parseBlock } from "./wordorder-content";
 export interface ReadingContent {
   predict: { question: string; options: Choice[]; answer: string };
   touch: { instruction: string };
-  check: { question: string; asked: string; statements: Choice[]; fix: string; explain: string };
+  check: CheckContent;
   term: TermContent;
 }
 
@@ -31,7 +31,6 @@ function oneCorrect(list: Choice[], what: string): Choice[] {
 export function parseReadingContent(sections: Record<SectionTitle, string>): ReadingContent {
   const q = parseBlock(sections.問い);
   const t = parseBlock(sections.触る);
-  const c = parseBlock(sections.確認);
   return {
     predict: {
       question: need(q.paras[0], "問い"),
@@ -39,13 +38,7 @@ export function parseReadingContent(sections: Record<SectionTitle, string>): Rea
       answer: need(q.fields.答え, "答え"),
     },
     touch: { instruction: need(t.paras[0], "触る") },
-    check: {
-      question: need(c.paras[0], "確認の問い"),
-      asked: need(c.fields.質問, "質問"),
-      statements: oneCorrect(c.list, "確認"),
-      fix: need(c.fields.正しい指示, "正しい指示"),
-      explain: need(c.fields.解説, "解説"),
-    },
+    check: parseCheck(sections.確認, "reading"),
     term: parseTermSection(sections.用語),
   };
 }

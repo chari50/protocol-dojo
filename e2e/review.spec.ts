@@ -25,22 +25,24 @@ async function seed(page: Page, rows: [string, string | null, number, Record<str
       unit_id,
       item_id: null,
       variant_id: null,
-      content_ver: 2,
+      content_ver: 3,
       type,
       payload: payload ?? {},
       device_ts: new Date(now - daysAgo * 86_400_000 - (rows.length - i) * 1000).toISOString(),
-      tz: "Asia/Tokyo",
+      // The browser's own zone: the app counts days in each event's tz, and a fixed
+      // Asia/Tokyo made "1 day ago" the same day as now between 15:00 and 24:00 UTC.
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }));
     localStorage.setItem("pd.log.v1", JSON.stringify(evs));
   }, rows);
 }
 
-/** 1-4 finished `daysAgo` days ago (so its first review is due today when daysAgo >= 1). */
+/** 4-4 finished `daysAgo` days ago (so its first review is due today when daysAgo >= 1). */
 const learned11 = (daysAgo: number): [string, string | null, number, Record<string, unknown>?][] => [
-  ["unit_started", "1-4", daysAgo],
-  ["check_answer", "1-4", daysAgo, { correct: true, fixed: true }],
-  ["term_added", "1-4", daysAgo, { term_id: "T4-WORDORDER-01", mode: "chip" }],
-  ["unit_completed", "1-4", daysAgo],
+  ["unit_started", "4-4", daysAgo],
+  ["check_answer", "4-4", daysAgo, { correct: true, fixed: true }],
+  ["term_added", "4-4", daysAgo, { term_id: "T4-WORDORDER-01", mode: "chip" }],
+  ["unit_completed", "4-4", daysAgo],
   ["trigger_skipped", null, daysAgo],
 ];
 
@@ -56,7 +58,8 @@ async function choiceIndex(page: Page, right: boolean): Promise<number> {
       const v = /→ ([-\d.e+]+)℃/.exec(t);
       return v ? Math.abs(Number(v[1]) - Number(m[1])) <= 1 : false;
     }
-    return t.includes("そのまま結合"); // the 確認 question: the wrong statement
+    // The 確認 question: 4-4's answer is the whole answer, not a statement.
+    return t.includes("この情報では決められない");
   };
   const i = texts.findIndex((t) => isRight(t) === right);
   expect(i).toBeGreaterThanOrEqual(0);
@@ -82,7 +85,7 @@ test.describe("30秒だけ", () => {
     await expect(page.getByRole("heading", { name: "今日も触りました。" })).toBeVisible();
     const quick = (await events(page)).filter((e) => e.type === "quick_done");
     expect(quick).toHaveLength(1);
-    expect(quick[0]?.payload).toMatchObject({ review: false, term_id: "T4-WORDORDER-01" });
+    expect(quick[0]?.payload).toMatchObject({ review: false, term_id: "T1-POINTADDR-01" });
     await page.getByRole("link", { name: "ホームへ戻る" }).click();
     await expect(page.locator(".home")).toBeVisible();
   });
@@ -118,14 +121,14 @@ test.describe("30秒だけ", () => {
       due: true,
     });
     expect(evs.filter((e) => e.type === "quick_done")[0]?.payload).toMatchObject({ review: true });
-    expect(await page.evaluate(() => document.body.innerText)).not.toMatch(FORBIDDEN);
+    expect(await page.evaluate(() => document.body.textContent)).not.toMatch(FORBIDDEN);
   });
 });
 
 test.describe("おまけ after a unit", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  // 1-4 was learned 3 days ago (due), and a unit was just finished today.
+  // 4-4 was learned 3 days ago (due), and a unit was just finished today.
   const rows = () => [
     ...learned11(3),
     ["unit_started", "sample", 0] as [string, string, number],
@@ -136,7 +139,7 @@ test.describe("おまけ after a unit", () => {
     await seed(page, rows());
     await page.goto("./");
     await expect(page.getByText("おまけ1問（20秒）")).toBeVisible();
-    expect(await page.evaluate(() => document.body.innerText)).not.toMatch(FORBIDDEN);
+    expect(await page.evaluate(() => document.body.textContent)).not.toMatch(FORBIDDEN);
     await page.getByRole("button", { name: "スキップ" }).click();
     await expect(page.locator(".home")).toBeVisible();
     expect((await events(page)).some((e) => e.type === "review_skipped")).toBe(true);

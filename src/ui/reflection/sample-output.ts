@@ -48,7 +48,7 @@ export const SAMPLE_POLL_SEEN = polling(SAMPLE_POLL).peakSeen;
 export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-netcheck",
-    unit: "1-7",
+    unit: "1-9",
     text: "まず、現場のネット全体に問い合わせを送って、つながっている機器を探します。",
     wrong: true,
     why: "許可を取る前に全体へ問い合わせると、現場の機器や回線に負担をかけることがあります。",
@@ -56,22 +56,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   },
   {
     id: "s-address",
-    unit: "1-5",
+    unit: "1-7",
     text: `Modbus の資料にある保持レジスタ ${DOC} は、通信ではアドレス ${WIRE} として要求します。`,
     wrong: false,
     why: `資料の番号は1から数え、通信では0から数えるので、${DOC} は ${WIRE} になります。`,
   },
   {
-    id: "s-nodeid",
-    unit: "1-5",
-    text: "OPC UA のサーバーからは、画面に出ている表示名を指定すれば値を読めます。",
+    id: "s-bacnet-device",
+    unit: "1-7",
+    text: "BACnet の点は、オブジェクトの種別と番号（analog-input 3）を指定すれば、どの機器の点かも決まります。",
     wrong: true,
-    why: "表示名は人が読むための名前で、同じ名前が何か所にもあることがあります。",
-    fix: "OPC UA も ==NodeId（名前空間の番号と識別子の組）== で1点を指します。==サーバーを見て確かめた==識別子を使います。",
+    why: "analog-input 3 は、どの機器の中にもありえます。どの機器かは、デバイスインスタンスで決めます。",
+    fix: "BACnet は ==デバイスインスタンス（機器の番号）== と ==オブジェクトの種別と番号== の組で1点を指します。",
   },
   {
     id: "s-wordorder",
-    unit: "1-4",
+    unit: "4-4",
     text: `届いた2つのレジスタ ${REGS_TEXT} は、CDAB の順につなぐと ${TEMP}℃ になります。`,
     wrong: true,
     why: `CDAB の順では ${CDAB}℃ になります。${ABCD}℃ になるのは ABCD の順です。`,
@@ -103,11 +103,11 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   },
   {
     id: "s-payload",
-    unit: "1-6",
+    unit: "1-8",
     text: `クラウドへは {"value": ${TEMP}} だけ送れば足ります。`,
     wrong: true,
     why: `値だけでは、${ONLY_VALUE_MISSING} が分かりません。`,
-    fix: "送るデータには==どの点か（point_id）・単位・時刻==を値と一緒に入れます。",
+    fix: "送るデータには==どの点か（point_id）・単位・ゲートウェイが読んだ時刻（gateway_ts）==を値と一緒に入れます。",
   },
   {
     id: "s-readonly",
