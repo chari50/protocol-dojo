@@ -13,10 +13,64 @@
  * A calc that is not registered here is reported as "not checked" (a warning),
  * never as a failure.
  */
+import {
+  BACNET_OBJECT_TYPES,
+  type BacnetObjectType,
+  formatBacnetObject,
+  formatNodeId,
+  formatOid,
+  modbusWireAddress,
+} from "./address";
+import { ipv4Broadcast, ipv4HostCount } from "./broadcast";
+import { isoWithOffset } from "./payload";
+import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
+
 export type CalcInput = Record<string, unknown>;
 export type CalcFn = (input: CalcInput) => number | string;
 
-export const CALCS: Readonly<Record<string, CalcFn>> = {};
+// Adapters read the YAML/JSON input defensively and throw a readable error otherwise.
+function num(input: CalcInput, key: string): number {
+  const v = input[key];
+  if (typeof v !== "number" || !Number.isFinite(v)) throw new TypeError(`${key} は数値で書いてください`);
+  return v;
+}
+function str(input: CalcInput, key: string): string {
+  const v = input[key];
+  if (typeof v !== "string" || v === "") throw new TypeError(`${key} は文字列で書いてください`);
+  return v;
+}
+
+export const CALCS: Readonly<Record<string, CalcFn>> = {
+  wordorder: (input) => {
+    const r = input.registers;
+    const o = input.order;
+    if (!Array.isArray(r) || r.length !== 2 || !r.every((x) => typeof x === "number"))
+      throw new TypeError("registers は数値2つの配列で書いてください");
+    if (typeof o !== "string" || !(WORD_ORDERS as readonly string[]).includes(o))
+      throw new TypeError(`order は ${WORD_ORDERS.join("・")} のどれかです`);
+    return combineWords(r as unknown as Registers, o as WordOrder);
+  },
+  modbus_wire: (input) => modbusWireAddress(num(input, "address")).offset,
+  nodeid: (input) => {
+    const id = input.id;
+    if (typeof id !== "string" && typeof id !== "number") throw new TypeError("id は文字列か数値です");
+    return formatNodeId(num(input, "ns"), id);
+  },
+  oid: (input) => {
+    const arcs = input.arcs;
+    if (!Array.isArray(arcs) || !arcs.every((a) => typeof a === "number"))
+      throw new TypeError("arcs は数値の配列で書いてください");
+    return formatOid(arcs as number[], input.scalar !== false);
+  },
+  bacnet_object: (input) => {
+    const t = str(input, "type");
+    if (!Object.hasOwn(BACNET_OBJECT_TYPES, t)) throw new TypeError(`type ${t} は未対応です`);
+    return formatBacnetObject(t as BacnetObjectType, num(input, "instance"));
+  },
+  broadcast: (input) => ipv4Broadcast(str(input, "network")),
+  hosts: (input) => ipv4HostCount(str(input, "network")),
+  iso_ts: (input) => isoWithOffset(num(input, "epoch_ms"), num(input, "offset_min")),
+};
 
 /** Default relative tolerance when none is given (absorbs float printing only). */
 export const DEFAULT_TOLERANCE = 1e-9;
