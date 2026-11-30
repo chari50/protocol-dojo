@@ -20,6 +20,7 @@ import deviceThermostat from "@material-symbols/svg-400/rounded/device_thermosta
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
 import edit from "@material-symbols/svg-400/rounded/edit.svg?raw";
+import editOff from "@material-symbols/svg-400/rounded/edit_off.svg?raw";
 import firstPage from "@material-symbols/svg-400/rounded/first_page.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
@@ -117,6 +118,8 @@ const ICONS = {
   "play_arrow-fill": playArrowFill,
   "skip_next-fill": skipNextFill,
   "skip_previous-fill": skipPreviousFill,
+  // 1-4 (netcheck)
+  edit_off: editOff,
   lightbulb,
   skip_next: skipNext,
   visibility,

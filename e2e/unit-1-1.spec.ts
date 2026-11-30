@@ -58,8 +58,10 @@ test.describe("unit 1-1", () => {
     await expect(page.locator(".step-kicker")).toContainText("4 / 4");
     await expect(page.getByText("クラウドへ送るデータ")).toBeVisible();
     await expect(page.getByText("これをワード順と呼びます。")).toBeVisible();
-    await page.getByRole("button", { name: "番地" }).click();
-    await page.getByRole("button", { name: "並べ方", exact: true }).click();
+    // TermPicker: a wrong word records nothing; the glossary word adds the term.
+    await page.getByRole("button", { name: "番地", exact: true }).click();
+    await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "ワード順", exact: true }).click();
     await expect(page.getByText("用語集に追加")).toBeVisible();
     await expect(
       page.getByText("これで、AIが「そのままつなげばよい」と答えたときに、誤りを指摘できます。"),

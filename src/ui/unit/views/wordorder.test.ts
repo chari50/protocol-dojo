@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
+import { findTerm } from "../../../core/glossary";
 import { createLogStore } from "../../../core/log";
 import { currentStep, isInProgress } from "../../../core/progress/unit-step";
 import { WORD_ORDERS } from "../../../engine";
-import { fill, parseWordorderContent, splitBlank, splitMarks } from "./wordorder-content";
+import { fill, parseWordorderContent, splitMarks } from "./wordorder-content";
 import { canLeaveTouch, nextOrder, wordorderState } from "./wordorder-state";
 import { HOLDOUT_VARIANTS, LEARNING_VARIANTS, VARIANTS, variantForAttempt } from "./wordorder-variants";
 
@@ -41,8 +42,9 @@ describe("1-1 content", () => {
     expect(c.check.statements).toHaveLength(3);
     expect(c.check.question).toContain("誤っている説明はどれでしょう？");
     expect(splitMarks(c.check.fix).filter((_, i) => i % 2)).toHaveLength(2);
-    const [, blank] = splitBlank(c.term.definition);
-    expect(c.term.chips.find((ch) => ch.correct)?.text).toBe(blank);
+    // TermPicker: 3 words, one of them the glossary word.
+    expect(c.term.choices).toHaveLength(3);
+    expect(c.term.word).toBe(findTerm(unit.term_id)?.word.ja);
     expect(c.term.canDo).toContain("誤りを指摘できます");
   });
 

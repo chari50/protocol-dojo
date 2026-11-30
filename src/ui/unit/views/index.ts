@@ -4,3 +4,6 @@ import "./wordorder";
 import "./polling";
 import "./cov";
 import "./trap";
+import "./address";
+import "./payload";
+import "./netcheck";

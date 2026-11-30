@@ -11,7 +11,12 @@ export function BottomTabs({ route }: { route: Route }) {
         <Icon name={onHome ? "home-fill" : "home"} />
         ホーム
       </a>
-      <a class="tab" href={href.glossary()} aria-current={onGlossary ? "page" : undefined}>
+      <a
+        class="tab"
+        href={href.glossary()}
+        data-glossary-target
+        aria-current={onGlossary ? "page" : undefined}
+      >
         <Icon name={onGlossary ? "menu_book-fill" : "menu_book"} />
         用語集
       </a>
