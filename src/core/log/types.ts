@@ -19,6 +19,17 @@ export type EventType =
   | "quick_done" // payload: {}
   | "trigger_set"; // payload: { cue: string }
 
+/*
+ * Optional payload fields read by the home (src/core/progress/next-step.ts):
+ * - check_answer.correct === true  → counts toward 「見抜いた誤り」.
+ * - check_answer.fixed?: boolean   → true when the learner corrected the wrong claim;
+ *                                    counts toward 「直した誤り」.
+ * - term_added.term_id             → distinct ids count toward 「用語」.
+ * - unit_completed / sim_action: next_preview_unit?: string — the unit id shown as
+ *   tomorrow's question. The home reads it from the latest such event of the unit
+ *   completed last and suggests that unit next (unless it is already completed).
+ */
+
 export interface LearnerEvent {
   schema_v: typeof SCHEMA_V;
   /** Globally unique (device_id + seq is enough, but a random id survives copy/paste of devices). */
