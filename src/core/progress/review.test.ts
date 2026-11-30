@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type LearnerEvent, SCHEMA_V } from "../log";
 import {
+  canRecordReview,
   dueReviews,
   extraPending,
   INTERVALS,
@@ -187,6 +188,25 @@ describe("review schedule", () => {
     const evs = [...learn("sample", 0), ev("unit_started", "1-1", at(0, 10))];
     expect(dueReviews(evs, [...UNITS, hidden], nowAt(5))).toEqual([]);
     expect(quickReview(evs, [...UNITS, hidden], nowAt(5))).toBeNull();
+  });
+});
+
+describe("recording a review answer from a stale screen", () => {
+  it("refuses a second answer for the same unit on the same day (e.g. another tab)", () => {
+    const base = [...learn("1-1", 0), ...learn("2-1", 0, 10)];
+    const item = dueReviews(base, UNITS, nowAt(1))[0] as ReviewItem;
+    expect(canRecordReview(base, item.unit_id, nowAt(1))).toBe(true);
+    const after = [...base, answer(item, 1, true)];
+    expect(canRecordReview(after, item.unit_id, nowAt(1))).toBe(false);
+    expect(canRecordReview(after, "2-2", nowAt(1))).toBe(true);
+  });
+
+  it("refuses once the day's limit is used up", () => {
+    const base = [...learn("1-1", 0), ...learn("2-1", 0, 10), ...learn("2-2", 0, 20)];
+    const items = dueReviews(base, UNITS, nowAt(1));
+    expect(items).toHaveLength(REVIEWS_PER_DAY);
+    const after = [...base, ...items.map((it, k) => answer(it, 1, true, {}, 30 + k))];
+    expect(canRecordReview(after, "2-2", nowAt(1))).toBe(false);
   });
 });
 

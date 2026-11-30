@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import type { Unit } from "../../content";
-import { mastery, type ReviewItem } from "../../core/progress/review";
+import { canRecordReview, mastery, type ReviewItem } from "../../core/progress/review";
 import { Icon } from "../parts/Icon";
 import { useEvents, useLog } from "../shell/log-context";
 import { MasteryMark } from "./MasteryMark";
@@ -29,11 +29,17 @@ export function ReviewCard({ item, unit, question: q, scheduled, mode, onAnswere
   const [picked, setPicked] = useState<number | null>(null);
   const [hinted, setHinted] = useState(false);
   const [result, setResult] = useState<{ correct: boolean; sure: boolean } | null>(null);
+  const [stale, setStale] = useState(false);
   const right = q.choices.find((c) => c.correct);
 
   const commit = (sure: boolean) => {
     if (picked === null || result) return;
     const correct = Boolean(q.choices[picked]?.correct);
+    // Another tab may have answered since this card was shown: recheck the live log.
+    if (!canRecordReview(log.all(), item.unit_id, new Date())) {
+      setStale(true);
+      return;
+    }
     log.append({
       type: "review_answer",
       unit_id: item.unit_id,
@@ -117,7 +123,12 @@ export function ReviewCard({ item, unit, question: q, scheduled, mode, onAnswere
         )
       ) : null}
 
-      {!result ? (
+      {stale ? (
+        <div class="rv-result" aria-live="polite">
+          <p>この問いは、別の画面ですでに答えています。今日の復習はここまでです。</p>
+          {after}
+        </div>
+      ) : !result ? (
         <div class="rv-pair">
           <button class="btn solid" type="button" disabled={picked === null} onClick={() => commit(true)}>
             確信ありで決定

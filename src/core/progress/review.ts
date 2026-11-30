@@ -263,6 +263,17 @@ export function dueReviews(
 }
 
 /**
+ * Whether a review answer for `unitId` may still be recorded now: the day's
+ * REVIEWS_PER_DAY are not used up and this unit was not answered today. Checked
+ * against the current log right before appending, because another tab may have
+ * answered since the question was shown.
+ */
+export function canRecordReview(events: readonly LearnerEvent[], unitId: string, now: Date): boolean {
+  const answered = answersOn(events, today(events, now));
+  return answered.length < REVIEWS_PER_DAY && !answered.some((e) => e.unit_id === unitId);
+}
+
+/**
  * The one review question of 30秒 mode: the first due one, else a practice question
  * of the unit whose review comes up next (null when nothing was learned yet, or the
  * day's REVIEWS_PER_DAY answers are already given).
