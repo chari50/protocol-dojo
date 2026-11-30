@@ -68,9 +68,10 @@ function Panel({ value, onToggle }: { value: number; onToggle: (index: number) =
                     type="button"
                     class={`bt-sw${on ? " on" : ""}`}
                     aria-pressed={on}
-                    aria-label={`${name}の左から${nib * 4 + k + 1}番目のビット（重み ${w}）`}
                     onClick={() => onToggle(i)}
                   >
+                    {/* The name starts with where the switch is; the visible 0/1 (and weight) follow (L-202). */}
+                    <span class="vh">{`${name}の左から${nib * 4 + k + 1}番目のビット（重み ${w}）`}</span>
                     <span class="b">{on ? "1" : "0"}</span>
                     {b === 1 ? <span class="w">{w}</span> : null}
                   </button>
