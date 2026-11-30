@@ -152,7 +152,15 @@ function pill(
   );
 }
 
-function scene(): { k: Kids; anchors: { S: Pt[]; paths: string[] } } {
+interface AirAnchors {
+  unit: Pt;
+  supply: string;
+  supplyLabel: Pt;
+  ret: string;
+  retLabel: Pt;
+}
+
+function scene(): { k: Kids; anchors: { S: Pt[]; paths: string[] }; air: AirAnchors } {
   const k: Kids = [];
   const P = makeP(64, 238, 0.5, 0.3);
   const W = 214;
@@ -492,7 +500,17 @@ function scene(): { k: Kids; anchors: { S: Pt[]; paths: string[] } } {
     `M${f1(S3[0])} ${f1(S3[1])} L${f1(ex)} ${f1(ey)} C ${f1(ex + 36)} ${f1(ey - 8)}, ${S4[0] - 6} ${S4[1] + 30}, ${S4[0]} ${S4[1]}`,
     `M${S4[0]} ${S4[1]} C ${S4[0] + 4} ${S4[1] - 40}, ${S5[0] + 14} ${S5[1] + 40}, ${S5[0]} ${S5[1] + 14}`,
   ];
-  return { k, anchors: { S: [S1, S2, S3, S4, [S5[0], S5[1] + 14]], paths } };
+  // air (BuildingAir, U0): supply from the rooftop unit down the shaft into the top floor,
+  // return air from that floor back up into the unit
+  const p = (x: number, y: number, z: number) => P(x, y, z).map(f1).join(" ");
+  const air = {
+    unit: P(78, R + 36, 45),
+    supply: `M${p(150, R + 14, 56)} L${p(181, R - 10, 72)} L${p(181, 120, 76)} L${p(46, 120, 76)}`,
+    supplyLabel: P(120, 120, 76),
+    ret: `M${p(34, 98, 22)} C ${p(28, 116, 22)}, ${p(34, R + 4, 22)}, ${p(40, R + 12, 22)}`,
+    retLabel: P(30, 104, 22),
+  };
+  return { k, anchors: { S: [S1, S2, S3, S4, [S5[0], S5[1] + 14]], paths }, air };
 }
 
 // The building itself never changes, so build it once.
@@ -610,6 +628,83 @@ export function BuildingCutaway({ opened, current, summary }: Props) {
             </g>
           );
         })}
+        {labels}
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * The same building for U0: no route, only where the air goes. Supply air (blue, solid)
+ * runs from the rooftop 空調機 into the top floor; 還気 (orange, dashed) comes back up.
+ * Line style and labels carry the difference, not colour alone.
+ */
+export function BuildingAir({
+  summary,
+  unitLabel,
+  returnLabel,
+}: {
+  summary: string;
+  unitLabel: string;
+  returnLabel: string;
+}) {
+  cached ??= scene();
+  const { k, air } = cached;
+  const labels: Kids = [];
+  pill(labels, air.unit[0], air.unit[1] - 24, unitLabel, {
+    anchor: "middle",
+    bold: true,
+    color: "var(--accent)",
+    stroke: "var(--accent)",
+  });
+  pill(labels, air.retLabel[0] - 8, air.retLabel[1], returnLabel, {
+    anchor: "end",
+    bold: true,
+    color: "var(--ink)",
+    stroke: "var(--air-warm)",
+  });
+  pill(labels, air.supplyLabel[0], air.supplyLabel[1] + 16, "各部屋へ", {
+    anchor: "middle",
+    bold: false,
+    color: "var(--ink-2)",
+    stroke: "var(--air-cool)",
+  });
+  const head = (id: string, color: string) => (
+    <marker
+      id={id}
+      viewBox="0 0 10 10"
+      refX="6"
+      refY="5"
+      markerWidth="4"
+      markerHeight="4"
+      orient="auto-start-reverse"
+    >
+      <path d="M0 0 L10 5 L0 10 Z" style={{ fill: color }} />
+    </marker>
+  );
+  return (
+    <div class="bld bld-air">
+      <p class="vh">{summary}</p>
+      <svg viewBox="-6 6 454 246" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="bldCloud" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style={{ stopColor: "var(--cloud-1)" }} />
+            <stop offset="1" style={{ stopColor: "var(--cloud-2)" }} />
+          </linearGradient>
+          {head("bldAirCool", "var(--air-cool)")}
+          {head("bldAirWarm", "var(--air-warm)")}
+        </defs>
+        <g>{k}</g>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d={air.supply} stroke="var(--air-cool)" stroke-width="3" marker-end="url(#bldAirCool)" />
+          <path
+            d={air.ret}
+            stroke="var(--air-warm)"
+            stroke-width="3"
+            stroke-dasharray="6 5"
+            marker-end="url(#bldAirWarm)"
+          />
+        </g>
         {labels}
       </svg>
     </div>
