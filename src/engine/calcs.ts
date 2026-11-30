@@ -13,10 +13,14 @@
  * A calc that is not registered here is reported as "not checked" (a warning),
  * never as a failure.
  */
+import { READING_CALCS } from "./reading-calcs";
+
 export type CalcInput = Record<string, unknown>;
 export type CalcFn = (input: CalcInput) => number | string;
 
-export const CALCS: Readonly<Record<string, CalcFn>> = {};
+export const CALCS: Readonly<Record<string, CalcFn>> = {
+  ...READING_CALCS,
+};
 
 /** Default relative tolerance when none is given (absorbs float printing only). */
 export const DEFAULT_TOLERANCE = 1e-9;

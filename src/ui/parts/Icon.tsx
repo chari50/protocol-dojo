@@ -5,6 +5,7 @@ import add from "@material-symbols/svg-400/rounded/add.svg?raw";
 import air from "@material-symbols/svg-400/rounded/air.svg?raw";
 import arrowDropDown from "@material-symbols/svg-400/rounded/arrow_drop_down.svg?raw";
 import arrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg?raw";
+import batteryAlert from "@material-symbols/svg-400/rounded/battery_alert.svg?raw";
 import bedtime from "@material-symbols/svg-400/rounded/bedtime.svg?raw";
 import cancel from "@material-symbols/svg-400/rounded/cancel.svg?raw";
 import check from "@material-symbols/svg-400/rounded/check.svg?raw";
@@ -19,6 +20,7 @@ import deviceThermostat from "@material-symbols/svg-400/rounded/device_thermosta
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
 import edit from "@material-symbols/svg-400/rounded/edit.svg?raw";
+import firstPage from "@material-symbols/svg-400/rounded/first_page.svg?raw";
 import flagFill from "@material-symbols/svg-400/rounded/flag-fill.svg?raw";
 import help from "@material-symbols/svg-400/rounded/help.svg?raw";
 import home from "@material-symbols/svg-400/rounded/home.svg?raw";
@@ -32,14 +34,19 @@ import menuBook from "@material-symbols/svg-400/rounded/menu_book.svg?raw";
 import menuBookFill from "@material-symbols/svg-400/rounded/menu_book-fill.svg?raw";
 import militaryTech from "@material-symbols/svg-400/rounded/military_tech.svg?raw";
 import monitoring from "@material-symbols/svg-400/rounded/monitoring.svg?raw";
+import pauseFill from "@material-symbols/svg-400/rounded/pause-fill.svg?raw";
+import playArrowFill from "@material-symbols/svg-400/rounded/play_arrow-fill.svg?raw";
 import playCircleFill from "@material-symbols/svg-400/rounded/play_circle-fill.svg?raw";
 import playlistAdd from "@material-symbols/svg-400/rounded/playlist_add.svg?raw";
 import priorityHigh from "@material-symbols/svg-400/rounded/priority_high.svg?raw";
 import remove from "@material-symbols/svg-400/rounded/remove.svg?raw";
 import route from "@material-symbols/svg-400/rounded/route.svg?raw";
+import router from "@material-symbols/svg-400/rounded/router.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
 import sensors from "@material-symbols/svg-400/rounded/sensors.svg?raw";
 import share from "@material-symbols/svg-400/rounded/share.svg?raw";
+import skipNextFill from "@material-symbols/svg-400/rounded/skip_next-fill.svg?raw";
+import skipPreviousFill from "@material-symbols/svg-400/rounded/skip_previous-fill.svg?raw";
 import smartToy from "@material-symbols/svg-400/rounded/smart_toy.svg?raw";
 import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
 import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
@@ -100,6 +107,13 @@ const ICONS = {
   verified_user: verifiedUser,
   share,
   upload_file: uploadFile,
+  battery_alert: batteryAlert,
+  router,
+  first_page: firstPage,
+  "pause-fill": pauseFill,
+  "play_arrow-fill": playArrowFill,
+  "skip_next-fill": skipNextFill,
+  "skip_previous-fill": skipPreviousFill,
 } as const;
 
 export type IconName = keyof typeof ICONS;
