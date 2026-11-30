@@ -2,9 +2,11 @@
 // To add an icon: import its file here and add it to ICONS.
 import arrowDropDown from "@material-symbols/svg-400/rounded/arrow_drop_down.svg?raw";
 import arrowForward from "@material-symbols/svg-400/rounded/arrow_forward.svg?raw";
+import check from "@material-symbols/svg-400/rounded/check.svg?raw";
 import checkCircleFill from "@material-symbols/svg-400/rounded/check_circle-fill.svg?raw";
 import close from "@material-symbols/svg-400/rounded/close.svg?raw";
 import cloudUpload from "@material-symbols/svg-400/rounded/cloud_upload.svg?raw";
+import contentCopy from "@material-symbols/svg-400/rounded/content_copy.svg?raw";
 import contrast from "@material-symbols/svg-400/rounded/contrast.svg?raw";
 import devices from "@material-symbols/svg-400/rounded/devices.svg?raw";
 import download from "@material-symbols/svg-400/rounded/download.svg?raw";
@@ -20,6 +22,7 @@ import playCircleFill from "@material-symbols/svg-400/rounded/play_circle-fill.s
 import route from "@material-symbols/svg-400/rounded/route.svg?raw";
 import schedule from "@material-symbols/svg-400/rounded/schedule.svg?raw";
 import sensors from "@material-symbols/svg-400/rounded/sensors.svg?raw";
+import share from "@material-symbols/svg-400/rounded/share.svg?raw";
 import straighten from "@material-symbols/svg-400/rounded/straighten.svg?raw";
 import timer from "@material-symbols/svg-400/rounded/timer.svg?raw";
 import travelExplore from "@material-symbols/svg-400/rounded/travel_explore.svg?raw";
@@ -31,10 +34,12 @@ const ICONS = {
   arrow_drop_down: arrowDropDown,
   arrow_forward: arrowForward,
   "check_circle-fill": checkCircleFill,
+  check,
   close,
   cloud_upload: cloudUpload,
   contrast,
   "flag-fill": flagFill,
+  content_copy: contentCopy,
   devices,
   download,
   home,
@@ -53,6 +58,7 @@ const ICONS = {
   travel_explore: travelExplore,
   trending_flat: trendingFlat,
   verified_user: verifiedUser,
+  share,
   upload_file: uploadFile,
 } as const;
 
