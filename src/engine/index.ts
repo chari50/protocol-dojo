@@ -1,0 +1,9 @@
+/**
+ * Calculation engine: pure functions that produce every correct answer shown in
+ * the app (word order, address offsets, missed peaks, COV deadband, lost traps).
+ * Content files never hard-code a computed number; they ask the engine.
+ *
+ * Each calculation lives in its own file next to this one (wordorder.ts,
+ * address.ts, polling.ts, cov.ts, trap.ts) and is re-exported here.
+ */
+export { TEST_VECTORS, type TestVector } from "./vectors";

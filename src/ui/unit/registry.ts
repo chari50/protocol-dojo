@@ -1,0 +1,36 @@
+import type { ComponentType } from "preact";
+import type { Unit } from "../../content";
+import type { NewEvent } from "../../core/log";
+import type { Step } from "../../core/progress/unit-step";
+
+/**
+ * What a unit's sim view receives. A unit's frontmatter `sim:` names the view;
+ * each ticket that adds a kind of unit registers its view here and never edits
+ * the frame itself.
+ */
+export interface UnitViewProps {
+  unit: Unit;
+  step: Step;
+  /** Record a learner event for this unit (unit_id is filled in). */
+  emit: (e: Omit<NewEvent, "unit_id">) => void;
+  /** Enable or disable 「次へ」, with an optional one-line hint shown next to it. */
+  setAdvance: (canAdvance: boolean, hint?: string) => void;
+}
+
+export interface UnitView {
+  /** Fixed top area: the equipment illustration and controller. */
+  Stage: ComponentType<UnitViewProps>;
+  /** The drawer content for steps 1 to 4 (予想・触る・確認・用語と完了). */
+  Step: ComponentType<UnitViewProps>;
+}
+
+const views = new Map<string, UnitView>();
+
+export function registerUnitView(sim: string, view: UnitView): void {
+  if (views.has(sim)) throw new Error(`unit view "${sim}" is already registered`);
+  views.set(sim, view);
+}
+
+export function getUnitView(sim: string): UnitView | undefined {
+  return views.get(sim);
+}

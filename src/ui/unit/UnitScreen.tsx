@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useState } from "preact/hooks";
+import { findUnit } from "../../content/load";
+import { currentStep, isInProgress, type Step } from "../../core/progress/unit-step";
+import { useEvents, useLog } from "../shell/log-context";
+import { href } from "../shell/router";
+import { getUnitView, type UnitViewProps } from "./registry";
+import { UnitFrame } from "./UnitFrame";
+
+export function UnitScreen({ id }: { id: string }) {
+  const unit = findUnit(id);
+  const log = useLog();
+  const events = useEvents();
+  const step = unit ? currentStep(events, unit.id) : 1;
+  const [advance, setAdvanceState] = useState<{ ok: boolean; hint?: string }>({ ok: true });
+
+  // Opening a unit that is not in progress starts it (and records step 1).
+  useEffect(() => {
+    if (!unit || isInProgress(log.all(), unit.id)) return;
+    log.append({ type: "unit_started", unit_id: unit.id, content_ver: unit.content_ver });
+    log.append({ type: "step_entered", unit_id: unit.id, payload: { step: 1 } });
+  }, [unit, log]);
+
+  // Each step decides again whether 「次へ」 is allowed.
+  useEffect(() => setAdvanceState({ ok: true }), [step]);
+
+  const emit = useCallback<UnitViewProps["emit"]>(
+    (e) => {
+      if (unit) log.append({ ...e, unit_id: unit.id, content_ver: unit.content_ver });
+    },
+    [log, unit],
+  );
+  const setAdvance = useCallback<UnitViewProps["setAdvance"]>(
+    (ok, hint) => setAdvanceState({ ok, hint }),
+    [],
+  );
+
+  if (!unit) {
+    return (
+      <section class="sheet" style={{ marginTop: 0 }}>
+        <h1>単元が見つかりません</h1>
+        <p>
+          <a href={href.home()}>ホームに戻る</a>
+        </p>
+      </section>
+    );
+  }
+  const view = getUnitView(unit.sim);
+  if (!view) throw new Error(`no unit view registered for sim "${unit.sim}" (${unit.path})`);
+
+  const props: UnitViewProps = { unit, step, emit, setAdvance };
+  const onNext = () => {
+    if (step < 4) {
+      log.append({ type: "step_entered", unit_id: unit.id, payload: { step: (step + 1) as Step } });
+    } else {
+      log.append({ type: "unit_completed", unit_id: unit.id, content_ver: unit.content_ver });
+      location.hash = href.home();
+    }
+  };
+
+  return (
+    <UnitFrame
+      title={`${unit.id} ${unit.title}`}
+      step={step}
+      goal={unit.goal}
+      stage={<view.Stage {...props} />}
+      canAdvance={advance.ok}
+      hint={advance.hint}
+      nextLabel={step < 4 ? "次へ" : "完了"}
+      onNext={onNext}
+    >
+      <view.Step {...props} />
+    </UnitFrame>
+  );
+}

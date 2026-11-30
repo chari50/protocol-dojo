@@ -1,0 +1,43 @@
+/**
+ * Learner log: the app's only persisted state. Everything else (progress, review
+ * due dates, mastery, totals, nextStep) is computed from these events every time.
+ * Events are append-only; merging two logs is a union by event_id.
+ */
+export const SCHEMA_V = 1 as const;
+
+/** Known event types. Tickets add new ones here (never rename or remove). */
+export type EventType =
+  | "unit_started" // payload: {}
+  | "step_entered" // payload: { step: 1|2|3|4 }
+  | "prediction" // payload: { choice: string; sure: boolean }
+  | "sim_action" // payload: free-form, owned by the unit's sim
+  | "check_answer" // payload: { answer: string; correct: boolean; sure?: boolean }
+  | "hint_used" // payload: { level: 1|2|3 }
+  | "term_added" // payload: { term_id: string; mode: "chip" | "typed" }
+  | "unit_completed" // payload: {}
+  | "review_answer" // payload: { correct: boolean; sure?: boolean }
+  | "quick_done" // payload: {}
+  | "trigger_set"; // payload: { cue: string }
+
+export interface LearnerEvent {
+  schema_v: typeof SCHEMA_V;
+  /** Globally unique (device_id + seq is enough, but a random id survives copy/paste of devices). */
+  event_id: string;
+  device_id: string;
+  /** Monotonic per device. */
+  seq: number;
+  unit_id: string | null;
+  item_id: string | null;
+  variant_id: string | null;
+  content_ver: number | null;
+  type: EventType;
+  payload: Record<string, unknown>;
+  /** ISO 8601 with offset, from the device clock. */
+  device_ts: string;
+  /** IANA time zone, e.g. "Asia/Tokyo". Dates are counted in this zone. */
+  tz: string;
+}
+
+/** What callers pass to append(); the store fills in ids, clock and device. */
+export type NewEvent = Pick<LearnerEvent, "type"> &
+  Partial<Pick<LearnerEvent, "unit_id" | "item_id" | "variant_id" | "content_ver" | "payload">>;

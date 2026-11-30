@@ -1,0 +1,12 @@
+{
+  "name": "プロトコル道場",
+  "short_name": "プロトコル道場",
+  "description": "設備のデータをクラウドへ運ぶしくみを、1回5分で学ぶ",
+  "lang": "ja",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF1F0",
+  "theme_color": "#0B6F5A",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
