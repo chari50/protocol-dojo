@@ -10,6 +10,8 @@ import {
   modbusWireAddress,
   polling,
   rawForScale,
+  readDocAddress,
+  readFunctionCode,
 } from "../../engine";
 
 /**
@@ -39,6 +41,7 @@ const CDAB = formatReading(combineWords(REGS, "CDAB"));
 const ABCD = formatReading(combineWords(REGS, "ABCD"));
 const DOC = 40101;
 const WIRE = modbusWireAddress(DOC).offset;
+const fc = (n: number) => String(n).padStart(2, "0");
 const SUBNET_NET = "192.0.2.0/26";
 const SUBNET_FAR = "192.0.2.200";
 const ONLY_VALUE_MISSING = missingFields(["value"]).join("・");
@@ -162,6 +165,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: "UDP 自体は送り直しませんが、返事が来なければ、Get を送ったゲートウェイのアプリが送り直せます。",
     fix: "返事が来ないときは ==ゲートウェイのアプリが決めた回数だけ Get を送り直し==、それでも来なければ ==読めなかったと記録== します。",
+  },
+  {
+    id: "s-mbtable",
+    unit: "3-2",
+    text: `還気温度はレジスタ表で入力レジスタなので、機能コード ${fc(readFunctionCode("holding_register"))} で読みます。`,
+    wrong: true,
+    why: `機能コード ${fc(readFunctionCode("holding_register"))} は保持レジスタを読みます。入力レジスタを読むのは ${fc(readFunctionCode("input_register"))} です。`,
+    fix: `入力レジスタは ==機能コード ${fc(readFunctionCode("input_register"))}（Read Input Registers）== で読みます。`,
+  },
+  {
+    id: "s-mbaddress",
+    unit: "3-3",
+    text: `資料の「${DOC}」は、要求でもアドレス ${DOC} として読みます。`,
+    wrong: true,
+    why: `表の中の番号は1から、要求のアドレスは0から数えます。${DOC} は保持レジスタの ${readDocAddress(String(DOC), "5digit").number}番で、アドレスは ${WIRE} です。`,
+    fix: `資料が ${DOC} の形なら、要求には ==アドレス ${WIRE}== を書きます。資料の==書き方を先に確かめ==ます。`,
   },
   {
     id: "s-readonly",

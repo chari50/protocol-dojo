@@ -43,6 +43,24 @@ export {
   covSignal,
 } from "./cov";
 export {
+  DOC_FORMS,
+  type DocAddress,
+  type DocForm,
+  exceptionFunctionCode,
+  formatDocAddress,
+  hexByte,
+  ILLEGAL_DATA_ADDRESS,
+  isRegisterTable,
+  MODBUS_TABLES,
+  type ModbusDeviceMap,
+  type ModbusReply,
+  modbusRead,
+  type ReadFunctionCode,
+  readDocAddress,
+  readFunctionCode,
+  tableOfFunctionCode,
+} from "./modbus-table";
+export {
   isoWithOffset,
   localClock,
   missingFields,
