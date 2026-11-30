@@ -675,6 +675,7 @@
       "it": "確認なしのイベント通知"
     },
     "term_id": "T2-TRAP-01",
+    "primer": "concept-primers/READ-TRAP.md",
     "match": [
       "Trap"
     ]
@@ -995,6 +996,7 @@
       "it": "API に送る JSON の項目"
     },
     "term_id": "T1-PAYLOAD-01",
+    "primer": "concept-primers/VAL-PAYLOAD.md",
     "match": [
       "送るデータ"
     ]
@@ -1044,7 +1046,8 @@
         "品質"
       ],
       "it": "値の信頼度のフラグ"
-    }
+    },
+    "term_id": "T5-QUALITY-01"
   },
   {
     "id": "VAL-STALE",
@@ -1063,7 +1066,7 @@
   {
     "id": "VAL-TSKIND",
     "name": "3つの時刻",
-    "short": "機器が測った時刻（source_ts）・ゲートウェイが読んだ時刻（gateway_ts）・クラウドが受けた時刻（received_ts）の3つです。機器が測った時刻が来ないプロトコルも多いです。",
+    "short": "機器が値に付けた時刻（source_ts）・ゲートウェイが読んだ時刻（gateway_ts）・クラウドが受けた時刻（received_ts）の3つです。機器の時刻が来ないプロトコルも多いです。",
     "needs": [
       "VAL-PAYLOAD"
     ],
@@ -1072,6 +1075,7 @@
       "site": [],
       "it": "イベント時刻・取得時刻・受信時刻"
     },
+    "term_id": "T5-TIMESTAMPS-01",
     "match": [
       "gateway_ts"
     ]

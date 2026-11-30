@@ -172,6 +172,41 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- theme 5: 5-1 quality, 5-2 timestamps
+  quality: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // Fault buttons first, then the send modes: cut the line, add the quality, cut the sensor.
+      const fault = page.locator(".controller .rg-forms").nth(0).locator(".rg-form");
+      const mode = page.locator(".controller .rg-forms").nth(1).locator(".rg-form");
+      await fault.nth(2).click();
+      await mode.nth(1).click();
+      await fault.nth(1).click();
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  timestamps: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // ＋ until the cards appear, then try the choices in turn until every card is answered.
+      for (let i = 0; i < 6 && (await page.locator(".pr-pick").count()) === 0; i++)
+        await page.getByRole("button", { name: "待った時間を増やす" }).click();
+      for (let guard = 0; guard < 20 && (await page.locator(".pr-done").count()) === 0; guard++) {
+        const ask = await page.getByTestId("ts-card").textContent();
+        const picks = page.locator(".pr-pick");
+        for (let i = 0; i < (await picks.count()); i++) {
+          await picks.nth(i).click();
+          if ((await page.locator(".pr-done").count()) > 0) break;
+          if ((await page.getByTestId("ts-card").textContent()) !== ask) break;
+        }
+      }
+      await expect(page.locator(".pr-done")).toBeVisible();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
 };
 
 async function predictFirst(page: Page) {

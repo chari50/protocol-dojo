@@ -1,0 +1,15 @@
+{
+  "id": "T5-TIMESTAMPS-01",
+  "version": 1,
+  "theme": 5,
+  "word": {
+    "ja": "source_ts・gateway_ts",
+    "en": "source timestamp / gateway timestamp",
+    "spec_id": "OPC UA DataValue の SourceTimestamp"
+  },
+  "definition": "source_ts は機器（値の出どころ）が値に付けた時刻、gateway_ts はゲートウェイが読んだ（読みに行った）時刻（Trap なら届いた時刻。読めなかった回も読みに行った時刻）。クラウドが受けた時刻（received_ts）とは別に持つ。",
+  "field_example": "OPC UA では SourceTimestamp が source_ts になる。Modbus の応答には時刻がなく、SNMP の Trap が運ぶのは起動からの時間（sysUpTime）なので、gateway_ts を使う。outbox で1時間待った値は、received_ts だけが1時間遅れる。",
+  "ai_mistake": "outbox から遅れて届いた値を、クラウドが受けた時刻（received_ts）で DB に入れ、1時間前の値を今の値としてグラフに並べる。",
+  "ai_rule": "DB やグラフの時刻には gateway_ts か source_ts を使い、received_ts は届いた時刻として別に残すこと。プロトコルが機器の時刻を運ぶか（OPC UA の SourceTimestamp など）を確かめてから、どれを使うか書くこと。",
+  "source": "OPC 10000-4 v1.05.07 §7.11.3（SourceTimestamp）・§7.11.4（ServerTimestamp）、Modbus Application Protocol V1.1b3 §6.3、RFC 3416 §4.2.6、RFC 3418（sysUpTime）"
+}

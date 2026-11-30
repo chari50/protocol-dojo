@@ -2,9 +2,11 @@ import {
   applyScale,
   combineWords,
   encodeWords,
+  formatGap,
   formatReading,
   hex16,
   hexBytesToNumber,
+  hiddenFailures,
   ipv4Network,
   missingFields,
   modbusWireAddress,
@@ -12,7 +14,11 @@ import {
   rawForScale,
   readDocAddress,
   readFunctionCode,
+  tsGapSeconds,
 } from "../../engine";
+
+/** 5-1's run of reads (the true values, one a minute): the line is cut from the 5th read. */
+const Q_VALUES = [7.2, 7.3, 7.3, 7.4, 7.5, 7.5, 7.6, 7.6];
 
 /**
  * The longer AI answer used to practise 「自分のAI出力の点検」 when the learner has
@@ -181,6 +187,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `表の中の番号は1から、要求のアドレスは0から数えます。${DOC} は保持レジスタの ${readDocAddress(String(DOC), "5digit").number}番で、アドレスは ${WIRE} です。`,
     fix: `資料が ${DOC} の形なら、要求には ==アドレス ${WIRE}== を書きます。資料の==書き方を先に確かめ==ます。`,
+  },
+  {
+    id: "s-quality",
+    unit: "5-1",
+    text: "読めなかった回は、グラフが途切れないように前回の値を入れて送ります。",
+    wrong: true,
+    why: `前回の値で埋めると、読めなかった回（例では ${hiddenFailures(Q_VALUES, 4, "comm", "fill")} 回）が正常な値に見え、通信が切れていたことがクラウドから分かりません。`,
+    fix: "読めなかった回は ==value を null== にし、==quality を comm_error== にして送ります。",
+  },
+  {
+    id: "s-timestamps",
+    unit: "5-2",
+    text: `回線が戻ってから届いた値は、クラウドが受けた時刻（例では読んだ時刻の ${formatGap(tsGapSeconds("2026-11-30T10:05:00+09:00", "2026-11-30T11:05:02+09:00"))} あと）を値の時刻にします。`,
+    wrong: true,
+    why: "受けた時刻は outbox で待った分だけ遅れ、1時間前の値が今の値としてグラフに並びます。",
+    fix: "値の時刻には ==gateway_ts（読んだ時刻）か source_ts== を使い、受けた時刻は ==received_ts として別に残します==。",
   },
   {
     id: "s-readonly",

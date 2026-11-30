@@ -15,3 +15,5 @@ import "./subnet";
 import "./roles";
 import "./mbtable";
 import "./mbaddress";
+import "./quality";
+import "./timestamps";
