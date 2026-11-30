@@ -1,0 +1,15 @@
+{
+  "id": "T3-OID-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "OID",
+    "en": "Object Identifier",
+    "spec_id": "SNMPのオブジェクト識別子(1.3.6.1.2.1.1.3.0 など)"
+  },
+  "definition": "SNMPで値1つを指す、数字を点でつないだ番号。どの番号に何があるかはMIBに書いてある。",
+  "field_example": "1.3.6.1.2.1.1.3.0 は sysUpTime(起動してからの時間)。UPSの値はメーカーのMIBにある。",
+  "ai_mistake": "単独の値を表す末尾の「.0」を落としたり、メーカーのMIBにある番号を推測で作ったりする。",
+  "ai_rule": "OIDはメーカーのMIBファイルで確認し、1点だけGETして値を照合してから採用すること。MIBがなければ推測せず、入手方法を質問すること。",
+  "source": "RFC 3418(SNMPv2-MIB, sysUpTime)・RFC 2578(SMIv2)"
+}
