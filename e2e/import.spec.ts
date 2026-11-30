@@ -134,7 +134,8 @@ test("a long log is offered as a file, and the file imports on another device", 
       content_ver: null,
       type: "sim_action",
       payload: { n: Math.random() },
-      device_ts: new Date(Date.UTC(2026, 10, 1, 0, 0, i)).toISOString(),
+      // Just now: a log from 3+ days ago would open with おかえり (#12) instead of the home.
+      device_ts: new Date(Date.now() - (120 - i) * 1000).toISOString(),
       tz: "Asia/Tokyo",
     }));
     localStorage.setItem(key, JSON.stringify(events));

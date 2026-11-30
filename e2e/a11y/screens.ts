@@ -79,6 +79,140 @@ const progressLog = (device?: string) =>
 
 const cueHeading = (page: Page) => page.getByRole("heading", { name: "次は、いつ開きますか？" });
 
+/** makeEvents, with each event moved `daysAgo` days into the past (おかえり, ふりかえり日). */
+const aged = (list: [Parameters<typeof makeEvents>[0][number], number][]) =>
+  makeEvents(list.map(([e]) => e)).map((e, i) => ({
+    ...e,
+    device_ts: new Date(Date.parse(e.device_ts) - (list[i]?.[1] ?? 0) * 86_400_000)
+      .toISOString()
+      .replace("Z", "+00:00"),
+  }));
+
+/** 1-1 learned and a cue chosen `days` ago; 1-2 left at step 2. */
+const awayLog = (days: number, recent = false) =>
+  aged([
+    ...U0_DONE.map((e) => [e, days] as [typeof e, number]),
+    [{ type: "unit_started", unit_id: "1-1" }, days],
+    [{ type: "check_answer", unit_id: "1-1", payload: { correct: true, fixed: true } }, days],
+    [{ type: "term_added", unit_id: "1-1", payload: { term_id: "T4-WORDORDER-01", mode: "chip" } }, days],
+    [{ type: "unit_completed", unit_id: "1-1" }, days],
+    [{ type: "trigger_set", payload: { cue: "commute", label: "通勤電車で" } }, days],
+    [{ type: "unit_started", unit_id: "1-2" }, days],
+    [{ type: "step_entered", unit_id: "1-2", payload: { step: 1 } }, days],
+    [{ type: "step_entered", unit_id: "1-2", payload: { step: 2 } }, days],
+    // opened again yesterday (so a ふりかえり日 is not also おかえり)
+    ...(recent ? [[{ type: "quick_done" }, 1] as [{ type: "quick_done" }, number]] : []),
+  ]);
+
+const welcomeReady = async (page: Page) => {
+  await expect(page.getByRole("heading", { name: "おかえりなさい" })).toBeVisible();
+};
+const reflectReady = (part: string) => async (page: Page) => {
+  await expect(page.locator(".rf-kicker")).toContainText(part);
+};
+/** Skip the mixed review questions of #/reflect. */
+const skipReviews = async (page: Page) => {
+  for (let i = 0; i < 2; i++) {
+    const skip = page.locator(".rv-skip .btn");
+    if (await skip.count()) await skip.click();
+  }
+  await expect(page.locator(".rf-kicker")).toContainText("2 / 3");
+};
+
+const REFLECTION_SCREENS: Screen[] = [
+  {
+    name: "おかえり",
+    path: "#/",
+    seed: () => awayLog(5),
+    ready: welcomeReady,
+    primary: ".home-dock .primary",
+  },
+  {
+    name: "おかえり (warm-up answered, きっかけ open)",
+    path: "#/",
+    seed: () => awayLog(5),
+    ready: welcomeReady,
+    act: async (page) => {
+      await page.locator(".rv-choice").first().click();
+      await page.getByRole("button", { name: "たぶんで決定" }).click();
+      await page.getByRole("button", { name: "選び直す" }).click();
+      await expect(page.locator(".cue-picker")).toBeVisible();
+    },
+  },
+  {
+    name: "home (ふりかえり日)",
+    path: "#/",
+    seed: () => awayLog(8, true),
+    ready: async (page) => {
+      await expect(page.locator('[data-card="reflection"]')).toBeVisible();
+    },
+    primary: ".home-dock .primary",
+  },
+  {
+    name: "ふりかえり 1/3 混ぜた復習 (#/reflect)",
+    path: "#/reflect",
+    seed: () => awayLog(8, true),
+    ready: reflectReady("1 / 3"),
+  },
+  {
+    name: "ふりかえり 2/3 自分のAIの回答",
+    path: "#/reflect",
+    seed: () => awayLog(8, true),
+    ready: reflectReady("1 / 3"),
+    act: async (page) => {
+      await skipReviews(page);
+      await page.getByRole("button", { name: "自分のAIの回答を点検する" }).click();
+      await page.getByLabel("AIの回答を貼りつけます").fill("40101 をそのまま送ります。");
+      await page.locator(".rf-check input").first().check();
+    },
+  },
+  {
+    name: "ふりかえり 2/3 用意した回答 (result)",
+    path: "#/reflect",
+    seed: () => awayLog(8, true),
+    ready: reflectReady("1 / 3"),
+    act: async (page) => {
+      await skipReviews(page);
+      await page.getByRole("button", { name: "用意した回答で練習する" }).click();
+      await page.locator(".rf-claim").first().click();
+      await page.getByRole("button", { name: "点検を終える" }).click();
+      await expect(page.getByText("点検の結果です")).toBeVisible();
+    },
+  },
+  {
+    name: "ふりかえり 3/3 次のテーマの予想",
+    path: "#/reflect",
+    seed: () => awayLog(8, true),
+    ready: reflectReady("1 / 3"),
+    act: async (page) => {
+      await skipReviews(page);
+      await page.getByRole("button", { name: "今回はとばす" }).click();
+      await expect(page.locator(".rf-kicker")).toContainText("3 / 3");
+      await page.locator(".rv-choice").nth(1).click();
+    },
+  },
+  {
+    name: "home (予想の答え)",
+    path: "#/",
+    seed: () =>
+      aged([
+        ...U0_DONE.map((e) => [e, 1] as [typeof e, number]),
+        [{ type: "unit_started", unit_id: "1-1" }, 1],
+        [{ type: "unit_completed", unit_id: "1-1" }, 1],
+        [{ type: "trigger_skipped" }, 1],
+        [{ type: "forecast_made", payload: { theme: 2, q: "f2-polling", choice: 0, sure: true } }, 1],
+      ]),
+    ready: async (page) => {
+      await expect(page.locator('[data-card="forecast"]')).toBeVisible();
+    },
+    act: async (page) => {
+      await page.getByRole("button", { name: "答えを見る" }).click();
+      await expect(page.locator('[data-card="forecast"]')).toContainText("答えは「");
+    },
+    primary: ".home-dock .primary",
+  },
+];
+
 export const SCREENS: Screen[] = [
   {
     name: "U0 page 1 (empty storage)",
@@ -232,6 +366,7 @@ export const SCREENS: Screen[] = [
       await expect(page.getByRole("alert")).toContainText("読み込めませんでした");
     },
   },
+  ...REFLECTION_SCREENS,
   ...UNITS.flatMap(unitScreens),
 ];
 

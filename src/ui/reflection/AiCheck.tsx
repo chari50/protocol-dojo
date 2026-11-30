@@ -106,7 +106,7 @@ function OwnCheck({ terms, onDone }: { terms: readonly GlossaryEntry[]; onDone: 
       <textarea
         id="rf-paste"
         class="rf-paste"
-        rows={7}
+        rows={4}
         value={text}
         spellcheck={false}
         autocomplete="off"

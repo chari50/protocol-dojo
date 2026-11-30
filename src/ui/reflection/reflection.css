@@ -41,7 +41,6 @@
   color: var(--accent);
 }
 .rf-box p + p,
-.rf-box p + .btn,
 .rf-box p + div,
 .rf-box .cue-picker {
   margin-top: 8px;
@@ -154,10 +153,10 @@
 .rf-paste {
   display: block;
   width: 100%;
-  min-height: 140px;
+  min-height: 104px;
   padding: 10px 12px;
   border-radius: var(--r-s);
-  border: 1.5px solid var(--line-strong);
+  border: 1.5px solid var(--muted);
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -269,7 +268,7 @@
   height: 18px;
   margin-top: 3px;
   border-radius: 4px;
-  border: 2px solid var(--line-strong);
+  border: 2px solid var(--muted);
 }
 .rf-claim[aria-pressed="true"] {
   border-color: var(--accent);
