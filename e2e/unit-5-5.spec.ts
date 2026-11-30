@@ -74,7 +74,7 @@ test.describe("unit 5-5", () => {
     await page.getByRole("button", { name: /502 番につながるかは必ず確かめます/ }).click();
     await expect(page.getByText("その手順は合っています。", { exact: false })).toBeVisible();
     await page.getByRole("button", { name: /ポーリングの間隔を短くして/ }).click();
-    await expect(page.locator(".wo-stmt.is-wrong .new")).toContainText("ping → 502 番");
+    await expect(page.locator(".wo-stmt.is-wrong .new")).toContainText("→ 502 番 → 変換器の先の機器");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
