@@ -9,3 +9,18 @@
  */
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export { TEST_VECTORS, type TestVector } from "./vectors";
+export {
+  type ByteName,
+  combineWords,
+  encodeWords,
+  findOrder,
+  formatReading,
+  hex8,
+  hex16,
+  matchesReference,
+  orderedBytes,
+  type Registers,
+  registerBytes,
+  WORD_ORDERS,
+  type WordOrder,
+} from "./wordorder";

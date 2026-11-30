@@ -1,0 +1,277 @@
+/* Controller DDC-1 close-up. Colours only from tokens.css. */
+.controller {
+  position: relative;
+  margin: 0 auto;
+  max-width: 420px;
+  padding: 9px 10px 10px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--ctl-body-1), var(--ctl-body-2));
+  box-shadow:
+    inset 0 1px 0 var(--ctl-hi),
+    0 1px 0 var(--ctl-edge),
+    var(--shadow-2);
+  border: 1px solid var(--ctl-edge);
+}
+.controller::before,
+.controller::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ctl-edge);
+  box-shadow: inset 0 1px 1px var(--ctl-inset);
+}
+.controller::before {
+  left: 9px;
+}
+.controller::after {
+  right: 9px;
+}
+.ctl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ctl-label);
+  padding: 0 14px 6px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ctl-head .proto {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.ctl-leds {
+  margin-left: auto;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.ctl-leds i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--led);
+  box-shadow: 0 0 6px var(--led);
+}
+.ctl-leds i.tx {
+  animation: ctl-blink 1.6s steps(2, jump-none) infinite;
+}
+@keyframes ctl-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.lcd {
+  position: relative;
+  border-radius: 9px;
+  padding: 6px 12px 7px;
+  background: linear-gradient(180deg, var(--lcd-bg), var(--lcd-bg-2));
+  color: var(--lcd-ink);
+  box-shadow:
+    inset 0 2px 6px var(--ctl-inset),
+    inset 0 0 0 1px var(--ctl-inset);
+  font-family: var(--f-lcd);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  overflow: hidden;
+}
+.lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, var(--lcd-dim) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+.lcd .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+  align-items: baseline;
+}
+.lcd .reg {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.lcd .reg i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+  align-self: center;
+}
+.lcd .reg i.k1 {
+  background: var(--r1-line);
+}
+.lcd .reg i.k2 {
+  background: var(--r2-line);
+}
+.lcd .lbl {
+  opacity: 0.7;
+}
+.lcd .row.big {
+  font-size: 26px;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+.lcd .row.big .lbl {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.lcd .ordl {
+  font-size: 12px;
+  opacity: 0.95;
+}
+.lcd .val {
+  display: inline-block;
+}
+.lcd .u {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 18px;
+}
+.lcd .u.q {
+  font-size: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--lcd-ink);
+  color: var(--lcd-bg);
+}
+.lcd .flip {
+  animation: ctl-flip 0.2s var(--ease);
+}
+@keyframes ctl-flip {
+  from {
+    opacity: 0.15;
+    transform: translateY(5px);
+  }
+}
+.ctl-io {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.key {
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid var(--ctl-edge);
+  background: linear-gradient(180deg, var(--ctl-key), var(--ctl-key-2));
+  color: var(--ctl-label);
+  box-shadow:
+    0 2px 0 var(--ctl-edge),
+    inset 0 1px 0 var(--ctl-hi);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition:
+    transform 0.12s var(--ease),
+    box-shadow 0.12s;
+}
+.key .icon {
+  font-size: 26px;
+}
+.key:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 0 0 var(--ctl-edge),
+    inset 0 1px 2px var(--ctl-inset);
+}
+.rail {
+  position: relative;
+  height: 56px;
+  min-width: 0;
+}
+.sock {
+  position: absolute;
+  top: 0;
+  bottom: 15px;
+  width: calc(50% - 3px);
+  border-radius: 10px;
+  background: var(--ctl-sock);
+  box-shadow: inset 0 1px 3px var(--ctl-inset);
+}
+.sock.s2 {
+  right: 0;
+}
+.sock-lab {
+  position: absolute;
+  bottom: -1px;
+  font-size: 12px;
+  line-height: 1.1;
+  color: var(--ctl-label);
+  width: calc(50% - 3px);
+  text-align: center;
+  white-space: nowrap;
+}
+.sock-lab.s2 {
+  right: 0;
+}
+.byte {
+  position: absolute;
+  top: 3px;
+  height: 37px;
+  width: calc((100% - 6px) / 4 - 5px);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  border: 1.5px solid;
+  transition: left 0.2s var(--ease);
+  box-shadow: 0 2px 0 var(--ctl-drop);
+}
+.byte small {
+  font-family: var(--f-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.byte.r1 {
+  background: var(--r1);
+  border-color: var(--r1-line);
+}
+.byte.r2 {
+  background: var(--r2);
+  border-color: var(--r2-line);
+}
+@media (max-width: 360px) {
+  .byte {
+    font-size: 15px;
+  }
+  .byte small {
+    display: none;
+  }
+  .lcd .row.big {
+    font-size: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctl-leds i.tx,
+  .lcd .flip {
+    animation: none;
+  }
+  .byte,
+  .key {
+    transition: none;
+  }
+}
+fieldset.ctl-io {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+  min-width: 0;
+}

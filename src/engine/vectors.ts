@@ -29,4 +29,27 @@ export const TEST_VECTORS: readonly TestVector[] = [
     tolerance: 1e-3,
     note: "前後のワードを入れ替えると非正規化数の約 2.358e-41 になる",
   },
+  {
+    id: "wordorder-badc-23.5",
+    calc: "wordorder",
+    input: { registers: [0x41bc, 0x0000], order: "BADC" },
+    expected: -0.01177978515625,
+    note: "各レジスタの中のバイトを入れ替えると 0xBC410000 で、負の小さな値になる",
+  },
+  {
+    id: "wordorder-dcba-23.5",
+    calc: "wordorder",
+    input: { registers: [0x41bc, 0x0000], order: "DCBA" },
+    expected: 6.7533e-41,
+    tolerance: 1e-3,
+    note: "4バイトを逆に並べると 0x0000BC41 で、非正規化数の約 6.753e-41 になる",
+  },
+  {
+    id: "wordorder-cdab-21.8",
+    calc: "wordorder",
+    input: { registers: [0x6666, 0x41ae], order: "CDAB" },
+    expected: 21.8,
+    tolerance: 1e-6,
+    note: "ワードを入れ替えて記録する機器の 21.8（0x41AE6666）。float32 なので 21.79999924 になる",
+  },
 ];

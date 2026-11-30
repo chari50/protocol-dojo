@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useState } from "preact/hooks";
 import { findUnit } from "../../content/load";
 import { currentStep, isInProgress, type Step } from "../../core/progress/unit-step";
 import { useEvents, useLog } from "../shell/log-context";
@@ -20,8 +20,9 @@ export function UnitScreen({ id }: { id: string }) {
     log.append({ type: "step_entered", unit_id: unit.id, payload: { step: 1 } });
   }, [unit, log]);
 
-  // Each step decides again whether 「次へ」 is allowed.
-  useEffect(() => setAdvanceState({ ok: true }), [step]);
+  // Each step decides again whether 「次へ」 is allowed. A layout effect, so the reset runs
+  // before the view's own effects (which call setAdvance) instead of overwriting them.
+  useLayoutEffect(() => setAdvanceState({ ok: true }), [step]);
 
   const emit = useCallback<UnitViewProps["emit"]>(
     (e) => {
