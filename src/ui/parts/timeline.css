@@ -1,0 +1,214 @@
+/* Timeline part. Colours only via tokens; marks appear with the 0.2s motion, none with reduced motion. */
+.tl {
+  max-width: 460px;
+  margin: 0 auto;
+}
+.tl-fig {
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+  padding: 6px 6px 2px;
+}
+.tl-fig:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.tl-svg text {
+  font-family: var(--f-body);
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+.tl-svg .tl-ytick,
+.tl-svg .tl-xtick {
+  font-family: var(--f-mono);
+  font-size: 10px;
+}
+.tl-svg .tl-lab {
+  fill: var(--ink-2);
+  font-weight: 700;
+}
+.tl-svg .tl-ml {
+  fill: var(--ink-2);
+  font-size: 10px;
+}
+.tl-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.tl-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.tl-truth {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.tl-band {
+  fill: var(--accent-soft);
+  stroke: var(--accent-line);
+  stroke-width: 0.6;
+}
+.tl-span rect {
+  stroke: none;
+  opacity: 0.75;
+}
+.tl-span.signal rect {
+  fill: var(--signal-soft);
+}
+.tl-span.danger rect {
+  fill: var(--danger-soft);
+}
+.tl-svg .tl-span text {
+  font-weight: 700;
+}
+.tl-svg .tl-span.signal text {
+  fill: var(--signal);
+}
+.tl-svg .tl-span.danger text {
+  fill: var(--danger);
+}
+.tl-head {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+.tl-m {
+  animation: tl-in 0.2s var(--ease);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tl-read,
+.tl-recv {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 1.2;
+}
+.tl-notify {
+  fill: var(--signal-fill);
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.tl-send {
+  fill: var(--ink-2);
+}
+.tl-get {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+.tl-lost,
+.tl-missed {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.tl-m.now {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.tl-lost.now,
+.tl-missed.now {
+  stroke: var(--danger);
+  stroke-width: 3;
+}
+@keyframes tl-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.tl-legend {
+  list-style: none;
+  margin: 6px 2px 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.tl-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tl-li {
+  width: 16px;
+  height: 12px;
+  overflow: visible;
+}
+.tl-ctl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tl-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.tl-btn .icon {
+  font-size: 24px;
+}
+.tl-btn.play {
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
+  color: var(--accent-ink);
+}
+.tl-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.tl-time {
+  margin-left: auto;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tl-say {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  min-height: 1.6em;
+}
+.tl-still {
+  margin: 4px 2px 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-m {
+    animation: none;
+  }
+}
+@media (max-width: 340px) {
+  .tl-btn {
+    width: 44px;
+  }
+  .tl-time {
+    font-size: 11.5px;
+  }
+}
