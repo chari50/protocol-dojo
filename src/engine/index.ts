@@ -5,5 +5,7 @@
  *
  * Each calculation lives in its own file next to this one (wordorder.ts,
  * address.ts, polling.ts, cov.ts, trap.ts) and is re-exported here.
+ * Register each one in CALCS (calcs.ts) so content checks can recompute it.
  */
+export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export { TEST_VECTORS, type TestVector } from "./vectors";
