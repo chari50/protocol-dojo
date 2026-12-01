@@ -325,6 +325,52 @@ WALKERS.timezone = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+// ---- 2-5 bulk, 3-5 verify, 3-6 whois (knob + one action button; the done note closes 触る)
+WALKERS.bulk = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const more = page.getByRole("button", { name: "1回に読む数を増やす" });
+    for (let i = 0; i < 12 && (await page.getByTestId("bk-done").count()) === 0; i++) {
+      await page.getByRole("button", { name: "1周読む", exact: true }).click();
+      if (await more.isEnabled()) await more.click();
+    }
+    await expect(page.getByTestId("bk-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.verify = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    for (let i = 0; i < 12 && (await page.getByTestId("vf-done").count()) === 0; i++) {
+      await page.getByRole("button", { name: "計器で測る", exact: true }).click();
+      const judge = page.getByRole("group", { name: "読んだ値と計器" }).getByRole("button");
+      await judge.nth(0).click();
+      await judge.nth(1).click();
+      await page
+        .getByRole("button", { name: /^番地 \d+ を読む$/ })
+        .last()
+        .click();
+      await page.getByRole("button", { name: "次の点を選ぶ" }).click();
+    }
+    await expect(page.getByTestId("vf-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.whois = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    for (let i = 0; i < 12 && (await page.getByTestId("wh-done").count()) === 0; i++) {
+      await page.getByRole("button", { name: "Who-Is を送る", exact: true }).click();
+      await page.getByRole("button", { name: /を直接読む$/ }).click();
+      await page.getByRole("button", { name: "次の範囲にする" }).click();
+    }
+    await expect(page.getByTestId("wh-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {

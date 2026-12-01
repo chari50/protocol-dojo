@@ -239,7 +239,7 @@ function Touch({ s }: P) {
 defineDrill<SerialVariant>({
   sim: "serial",
   variants: SERIAL_VARIANTS,
-  nextPreviewUnit: "4-1",
+  nextPreviewUnit: "3-5",
   vars: serialVars,
   Stage,
   Touch,

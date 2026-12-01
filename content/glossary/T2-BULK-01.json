@@ -1,0 +1,15 @@
+{
+  "id": "T2-BULK-01",
+  "version": 1,
+  "theme": 2,
+  "word": {
+    "ja": "まとめ読み",
+    "en": "block read",
+    "spec_id": "Modbus Application Protocol Specification V1.1b3 §6.3（Read Holding Registers の Quantity of Registers は 1〜125）"
+  },
+  "definition": "続き番号の複数の点を、1回の要求でいっしょに読むこと。1回で読める数には上限があり、保持レジスタを読む要求は 1〜125 個まで。",
+  "field_example": "制御盤の保持レジスタ500個を1秒ごとに1個ずつ読むと、1回0.05秒で1周25秒かかる。125個ずつなら4回・0.2秒になる。126個を求めると例外 03 が返り、値は届かない。",
+  "ai_mistake": "点数と間隔だけで設計し、1周にかかる時間と要求の数を見積もらない。300個を125個ずつ2回で読めると書くなど、上限で割った回数を数え違える。",
+  "ai_rule": "読む設計を出すときは、機器ごとに 要求の数 × 1回の返事の時間 で1周の長さを見積もり、読む間隔と比べること。まとめて読む数は 125 以下で機器の資料の上限に合わせ、番号の間が空いた点は別の要求にすること。返事の時間が分からなければ質問すること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §6.3・§7、facility-point-gateway src/gateway/modbus/blocks.py・src/gateway/config/models.py（max_block_registers）"
+}

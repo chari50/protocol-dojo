@@ -30,3 +30,6 @@ import "./timezone";
 import "./https";
 import "./outbox";
 import "./secret";
+import "./bulk";
+import "./verify";
+import "./whois";

@@ -191,6 +191,6 @@ test.describe("unit 3-4", () => {
     ]);
     expect(
       log.filter((e) => e.type === "unit_completed").map((e) => [e.unit_id, e.payload.next_preview_unit]),
-    ).toEqual([["3-4", "4-1"]]);
+    ).toEqual([["3-4", "3-5"]]);
   });
 });

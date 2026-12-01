@@ -30,6 +30,21 @@ export {
   toHexBytes,
 } from "./bits";
 export { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
+// ---- 2-5 bulk reads, 3-5 checking a register list, 3-6 Who-Is with a range
+export {
+  deviceShare,
+  ILLEGAL_DATA_VALUE,
+  MAX_READ_REGISTERS,
+  PRODUCT_BLOCK_DEFAULT,
+  planReadBlocks,
+  type QuantityReply,
+  type ReadBlock,
+  readQuantityReply,
+  registersCovered,
+  requestsFor,
+  roundFits,
+  roundSeconds,
+} from "./bulk";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {
   type CutScene,
@@ -214,6 +229,16 @@ export {
   trap,
 } from "./trap";
 export { TEST_VECTORS, type TestVector } from "./vectors";
+export { agreeingNeighbour, agreesAt, inRange, readAt, valueAt } from "./verify";
+export {
+  answersWhoIs,
+  type BacnetDevice,
+  directRead,
+  INSTANCE_MAX,
+  type WhoIsRange,
+  type WhoIsResult,
+  whoIs,
+} from "./whois";
 export {
   type ByteName,
   combineWords,

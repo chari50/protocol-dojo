@@ -1,0 +1,15 @@
+{
+  "id": "T3-IAM-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "I-Am",
+    "en": "I-Am",
+    "spec_id": "ANSI/ASHRAE 135 の Who-Is・I-Am（節番号は原文で確かめてから書く）。範囲の比べ方は bacpypes3 の do_WhoIsRequest で確かめた"
+  },
+  "definition": "Who-Is を受けた BACnet の機器のうち、デバイスインスタンスが範囲に入る機器が、自分の番号を入れて送り返す返事。範囲は下限と上限の両端を含み、範囲がなければ受け取った機器がみな返す。",
+  "field_example": "192.0.2.0/24 の7台に、範囲 1201〜1203 の Who-Is を送ると、放送は7台に着き、I-Am を返すのは 1201・1202・1203 の3台。",
+  "ai_mistake": "読む機器の番号も IP アドレスも分かっているのに、確かめのためとして範囲なしの Who-Is を送らせ、建物じゅうの機器に返事をさせる。範囲を付ければ放送の届く先が減ると説明する。",
+  "ai_rule": "IP アドレスの分かっている BACnet の機器は、Who-Is を送らずに直接読む設定を出すこと。分からない機器だけを、その機器の番号だけを範囲にした Who-Is で探すこと。範囲の指定で変わるのは返事をする機器の数で、放送の届く先はサブネットで決まると書くこと。",
+  "source": "ANSI/ASHRAE 135（Who-Is・I-Am、節番号なし）、bacpypes3 0.0.110 service/device.py、facility-point-gateway src/gateway/bacnet/client.py・src/gateway/config/models.py（device_addresses）"
+}
