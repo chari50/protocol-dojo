@@ -154,9 +154,10 @@ test.describe("units 5-1 and 5-2", () => {
       "received_ts",
       "source_ts・gateway_ts",
     );
-    // 5-3 is not built yet: 「もう1つ」 goes home instead of to a missing unit.
+    // 「もう1つ」 opens 5-3 (walked in units-2-4-5-3.spec.ts); the record is checked from home.
     await page.getByRole("button", { name: "もう1つ" }).click();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/u\/5-3$/);
+    await page.goto("./#/");
 
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual([
@@ -171,9 +172,13 @@ test.describe("units 5-1 and 5-2", () => {
     ]);
     expect(log.filter((e) => e.type === "check_answer" && e.payload.fixed === true)).toHaveLength(2);
 
-    // The map shows theme 5 with only its built units; the next step skips the missing 5-3.
-    await expect(page.locator(".map-units[aria-label^='テーマ5'] .u-no")).toHaveText(["5-1", "5-2", "5-5"]);
-    await expect(page.locator(".primary")).not.toContainText("5-3");
+    // The map shows theme 5 with only its built units (5-4 is not built yet).
+    await expect(page.locator(".map-units[aria-label^='テーマ5'] .u-no")).toHaveText([
+      "5-1",
+      "5-2",
+      "5-3",
+      "5-5",
+    ]);
   });
 
   test("a reload mid-unit keeps the switches", async ({ page }) => {

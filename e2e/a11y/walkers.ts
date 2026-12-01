@@ -312,6 +312,19 @@ WALKERS.stateval = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+// ---- 2-4 compare (cards into the 3 × 3 table) and 5-3 timezone (written times onto the graph)
+WALKERS.compare = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "cm-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.timezone = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "tz-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 
 // ---- theme 7: 7-1 tsdb (where the day is kept, and the range), 7-2 series (card by card)
 WALKERS.tsdb = {

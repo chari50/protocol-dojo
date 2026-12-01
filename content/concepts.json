@@ -630,6 +630,7 @@
       "it": "変更があったときだけのプッシュ"
     },
     "term_id": "T2-COV-01",
+    "primer": "concept-primers/READ-COV.md",
     "match": [
       "COV"
     ]
@@ -1118,7 +1119,11 @@
         "UTC"
       ],
       "it": "ISO 8601 とオフセット"
-    }
+    },
+    "term_id": "T5-UTC-01",
+    "match": [
+      "時差"
+    ]
   },
   {
     "id": "VAL-CLOCK",
