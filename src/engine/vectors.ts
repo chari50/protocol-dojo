@@ -1,3 +1,4 @@
+import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 
 /**
@@ -1346,4 +1347,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   },
   // ---- 7-1・7-2: time-series DB (tsdb.ts)
   ...THEME7_VECTORS,
+  // ---- 6-4・7-3: a send cut on the way, values that arrive late (dedup.ts, late.ts)
+  ...LATE_DUP_VECTORS,
 ];

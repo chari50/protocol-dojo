@@ -1,0 +1,15 @@
+{
+  "id": "T6-IDEMP-01",
+  "version": 1,
+  "theme": 6,
+  "word": {
+    "ja": "冪等",
+    "en": "idempotent",
+    "spec_id": "RFC 9110 §9.2.2 Idempotent Methods（題名）。HTTP の Idempotency-Key の欄は Internet-Draft（RFC ではない）"
+  },
+  "definition": "同じ要求を2回受けても、1回受けたときと同じ結果になる性質。返事が途中で消えた要求は、相手に着いて保存されていることがあり、送り直すと同じものが2回届く。受け手が番号で同じ1件を見分ければ、送り直しても結果は変わらない。",
+  "field_example": "API が保存したあとに返事が消え、ゲートウェイが同じ1件を送り直すと、受けた1件を足していく表には同じ行が2行残る。measurement_id を見て、知っている番号には 409 を返して足さない受け口なら1行のまま。",
+  "ai_mistake": "返事が来なかった要求は相手に届いていないと説明し、受け口や DB を、受けた1件をそのまま足していく作りにする。",
+  "ai_rule": "返事が来なかった要求も相手に着いていることがあると考え、受け口で measurement_id のような番号を見て、同じ1件を1回分として扱う作りにすること。",
+  "source": "RFC 9110 §2.4、draft-ietf-httpapi-idempotency-key-header-07、InfluxDB v2 文書「Handle duplicate data points」、facility-point-gateway の src/gateway/output/sender.py・src/gateway/model.py・src/gateway/buffer/store.py"
+}
