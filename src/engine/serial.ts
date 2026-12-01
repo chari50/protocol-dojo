@@ -1,5 +1,5 @@
 /**
- * Unit 3-4 「シリアルの先の機器とユニットID」: meters on an RS-485 line behind one
+ * Unit 3-4 「変換器の先の電力量計を読み分ける」: meters on an RS-485 line behind one
  * Modbus-TCP to serial converter. Pure functions:
  *
  * - distinctHosts: how many IP addresses the gateway sends to. Every device behind one

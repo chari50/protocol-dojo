@@ -30,7 +30,7 @@ import "./val.css";
 import "./pointrow.css";
 
 /**
- * Unit 3-4 「シリアルの先の機器とユニットID」: three meters on the RS-485 line behind CV-1.
+ * Unit 3-4 「変換器の先の電力量計を読み分ける」: three meters on the RS-485 line behind CV-1.
  * The learner turns the unit identifier and reads (sim_actions `unit`, `read`), switches
  * PM-22 off (`power`) and reads the three in turn (`round`). Replies come from
  * src/engine/serial.ts.

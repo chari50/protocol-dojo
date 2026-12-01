@@ -25,9 +25,9 @@ export const ROLES: readonly Role[] = ["device", "place", "label"];
 
 /** The three picks, as the learner reads them. */
 export const ROLE_LABEL: Readonly<Record<Role, string>> = {
-  device: "どの機器か",
-  place: "機器の中のどの点か",
-  label: "値に添える名前・単位",
+  device: "読みに行く相手",
+  place: "相手の中で読む場所",
+  label: "読む先は変えない添え書き",
 };
 
 export type Heading = "点名称" | "機器" | "種別" | "アドレス" | "単位";
@@ -344,7 +344,7 @@ export const POINTROW_WORDS: readonly [string, string][] = [
 ];
 
 export const POINTROW_DONE =
-  "8つの欄を振り分けました。ゲートウェイが読みに行く相手と点を決めるのは、機器・種別・アドレス（Modbus ではさらに値の型）の欄でした。点名称と単位は、読む相手も点も変えない欄でした。単位は送る1件に入り、点名称は points.csv の中だけの名前です。";
+  "8つの欄を振り分けました。ゲートウェイが読みに行く相手と、相手の中で読む場所を決めるのは、機器・種別・アドレス（Modbus ではさらに値の型）の欄でした。点名称と単位は、読む先は変えない添え書きでした。単位は送る1件に入り、点名称は送る1件には入らない、人が読むための名前です。";
 
 /** The point list as text (for the sheet). */
 export function listText(rows: readonly ListRow[] = LIST_ROWS): string {

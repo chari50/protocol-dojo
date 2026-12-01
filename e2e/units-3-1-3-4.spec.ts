@@ -13,9 +13,9 @@ const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: t
 const kicker = (page: Page) => page.locator(".step-kicker");
 
 const ROLE = {
-  device: "どの機器か",
-  place: "機器の中のどの点か",
-  label: "値に添える名前・単位",
+  device: "読みに行く相手",
+  place: "相手の中で読む場所",
+  label: "読む先は変えない添え書き",
 } as const;
 
 test.describe("unit 3-1", () => {
@@ -64,7 +64,7 @@ test.describe("unit 3-1", () => {
       await expect(page.getByTestId("pl-fb")).toContainText(has);
     }
     await expect(page.getByTestId("task-count")).toContainText("8 / 8");
-    await expect(page.getByTestId("pl-done")).toContainText("読む相手も点も変えない欄でした");
+    await expect(page.getByTestId("pl-done")).toContainText("読む先は変えない添え書きでした");
     await expect(page.getByTestId("pl-csv").locator(".hot")).toHaveCount(3);
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();

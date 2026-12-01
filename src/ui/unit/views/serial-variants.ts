@@ -10,7 +10,7 @@ import {
 } from "../../../engine";
 
 /**
- * Unit 3-4 「シリアルの先の機器とユニットID」: three meters on one RS-485 line behind the
+ * Unit 3-4 「変換器の先の電力量計を読み分ける」: three meters on one RS-485 line behind the
  * Modbus-TCP to serial converter CV-1. The learner turns the unit identifier and reads; who
  * answers (a meter, or the converter with exception 0B) comes from src/engine/serial.ts, as
  * does how long the next read waits behind a meter that does not answer.
@@ -216,7 +216,7 @@ const attempts = RETRIES + 1;
 
 export const roundFeedback = (off: boolean): string =>
   off
-    ? `${SWITCHABLE} の読み取りが終わるまで、この製品は同じ変換器の先の ${after} に要求を送りません。${CONVERTER.short} は線の先の返事を待ってから 0B を返し、ゲートウェイはこれを ${attempts} 回くり返すので、その待ちの ${attempts} 回分、遅れます。返事がまったく来ない変換器なら、facility-point-gateway の既定で1回 ${TIMEOUT_S.toFixed(1)} 秒を ${attempts} 回（最初の1回と送り直し ${RETRIES} 回）待ち、あいだの休み（${BACKOFF_S.map((b) => `${b} 秒`).join("・")}）を足して、少なくとも ${HOLD_S} 秒遅れます。`
+    ? `${SWITCHABLE} の読み取りが終わるまで、この製品は同じ変換器の先の ${after} に要求を送りません。${CONVERTER.short} は線の先の返事を待ってから 0B を返し、ゲートウェイはこれを ${attempts} 回くり返し、あいだに ${BACKOFF_S.map((b) => `${b} 秒`).join("・")}休むので、${CONVERTER.short} の待ちの ${attempts} 回分と休みの分、遅れます。返事がまったく来ない変換器なら、facility-point-gateway の既定で1回 ${TIMEOUT_S.toFixed(1)} 秒を ${attempts} 回（最初の1回と送り直し ${RETRIES} 回）待ち、あいだの休み（${BACKOFF_S.map((b) => `${b} 秒`).join("・")}）を足して、少なくとも ${HOLD_S} 秒遅れます。`
     : `3台とも答えました。線の上では1台ずつしか話せないので、この製品も同じ変換器の先の機器には1つずつ要求を送ります。次は ${SWITCHABLE} の電源を切って読んでみましょう。`;
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
