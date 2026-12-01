@@ -1,0 +1,15 @@
+{
+  "id": "T4-MULTISTATE-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "多状態値",
+    "en": "multi-state value",
+    "spec_id": "BACnet の multiStateValue など"
+  },
+  "definition": "運転モードのように3つ以上の状態を、1・2・3 のような数で表す値。どの数がどの状態かは、機器の資料の対応表で決まる。",
+  "field_example": "同じ 2 でも、空調機 AHU-6 では暖房、パッケージエアコン PAC-2 では冷房。facility-point-gateway は数のまま送り、文字に直す対応表は受け取る側で持つ。",
+  "ai_mistake": "対応表を見ずに、状態の数の意味を決めつける（コイル・入力ビットの 1 を運転や異常と決める、モードの 2 を冷房と決める）。",
+  "ai_rule": "状態の値（0/1 やモードの数）を文字に直すときは、機器ごとの資料の対応表を確かめること。対応表がなければ推測せず質問すること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.3・§6.1・§6.2（1ビットの表、1 = ON・0 = OFF）、facility-point-gateway src/gateway/bacnet/client.py・mapping.py"
+}

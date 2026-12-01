@@ -57,6 +57,17 @@ export {
   GATEWAY_EXCEPTIONS,
   stageNumber,
 } from "./diag";
+export {
+  closestScale,
+  decimalPlaces,
+  doubleScaled,
+  engineeringValue,
+  matchesMeter,
+  matchingScales,
+  SCALE_STEPS,
+  sameAsRaw,
+  valueCandidates,
+} from "./engvalue";
 export { busyShare, busyWari, requestsPerSecond } from "./incident";
 export {
   DOC_FORMS,
@@ -163,6 +174,7 @@ export {
   type SerialReply,
   serialRead,
 } from "./serial";
+export { bitAsBool, type StateTable, stateCount, stateNumbers, stateText } from "./states";
 export {
   formatGap,
   type ThreeTimes,

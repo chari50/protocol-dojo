@@ -3,6 +3,7 @@ import {
   combineWords,
   distinctHosts,
   encodeWords,
+  engineeringValue,
   formatGap,
   formatReading,
   hex16,
@@ -17,6 +18,7 @@ import {
   rawForScale,
   readDocAddress,
   readFunctionCode,
+  stateText,
   tsGapSeconds,
 } from "../../engine";
 
@@ -270,6 +272,30 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: "共有フォルダの設定を開ける人は、だれでもそのトークンで API に送れます。",
     fix: "gateway.yaml には ==環境変数の名前（token_env）== を書き、中身は ==ゲートウェイ機の中の、読める人を絞ったファイル== に置きます。",
+  },
+  {
+    id: "s-rawvalue",
+    unit: "4-1",
+    text: "レジスタ表に倍率 ×0.1 とある還気温度は、機器が返した 235 をそのまま value に入れて送ります。",
+    wrong: true,
+    why: `機器が返す 235 は生の値です。×0.1 を掛けた ${engineeringValue(235, 0.1)} が、人が読む値（工学値）です。`,
+    fix: `value には ==生の値 × 倍率 ＋ 足す数== で直した値（例では ==${engineeringValue(235, 0.1)}==）を入れます。`,
+  },
+  {
+    id: "s-scale",
+    unit: "4-2",
+    text: `レジスタ表で倍率なしの float32 で読んだ給気温度の 15.5 に、倍率 0.1 を掛けて ${engineeringValue(15.5, 0.1)} として送ります。`,
+    wrong: true,
+    why: "倍率なしの float32 の点は読んだときから℃の値で、要らない倍率を掛けると10分の1になります。",
+    fix: "倍率は ==レジスタ表の型と倍率の欄== で決め、倍率なしなら ==掛けずに== 送ります。携帯の計器は確かめに使います。",
+  },
+  {
+    id: "s-state",
+    unit: "4-3",
+    text: "排水ポンプの満水の警報（入力ビット）が 1 になったら、満水として知らせます。",
+    wrong: true,
+    why: `対応表が 0 満水・1 正常 の機器では、1 は「${stateText({ 0: "満水", 1: "正常" }, 1)}」です。`,
+    fix: "数の意味は ==機器の資料の対応表== で確かめてから、文字に直します。",
   },
   {
     id: "s-readonly",

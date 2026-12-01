@@ -1,0 +1,15 @@
+{
+  "id": "T4-SCALE-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "倍率",
+    "en": "scale",
+    "spec_id": "points.csv の scale 列（既定 1）"
+  },
+  "definition": "生の値に掛けて、人が読む値に直す数。×0.1 や ×0.01 が多く、機器のレジスタ表に書かれている。整数で運ぶ点に多いが、型だけで決めず、レジスタ表の倍率の欄で確かめる。",
+  "field_example": "整数 125 に ×0.1 で 12.5℃。レジスタ表で倍率なしの float32 で読んだ 7.2℃ に、要らない倍率 ×0.1 を掛けると 0.72℃ になる。",
+  "ai_mistake": "すでに工学値で届く点（float32 の点、ゲートウェイで scale を掛けた value）に、レジスタ表の倍率をもう一度掛ける。",
+  "ai_rule": "倍率は、ゲートウェイの設定（scale）か受け取る側か、どちらか1か所で1回だけ掛けること。倍率はレジスタ表の型と倍率の欄で決め、携帯の計器などの既知の値は確かめに使うこと。",
+  "source": "facility-point-gateway の PointConfig.scale（src/gateway/config/models.py）、modbus/decode.py の apply_scaling"
+}
