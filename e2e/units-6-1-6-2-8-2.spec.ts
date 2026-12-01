@@ -102,7 +102,7 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     );
     await term(
       page,
-      "ほかのプログラムからの要求を決まった形で受け付け、返事をする窓口を、何と呼ぶでしょう？",
+      "受け付ける要求と返す返事の形を決めた、プログラムどうしの窓口の決まりを、何と呼ぶでしょう？",
       "HTTPS",
       "API",
     );
@@ -138,16 +138,10 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(
-      page,
-      "設計",
-      /読んだ回ごとに1件ずつ outbox に残します/,
-      /次の周期の値で上書きし/,
-      "上書きせず",
-    );
+    await check(page, "設計", /同じ10分ごとに読み続けます/, /次の周期の値で上書きし/, "上書きせず");
     await term(
       page,
-      "回線が切れても値を失わないよう、送る前に1件ずつゲートウェイの中にためておく所を、何と呼ぶでしょう？",
+      "送れなかった値を並べておき、回線が戻ったら古い順に送り直すための置き場を、何と呼ぶでしょう？",
       "保持期間",
       "outbox",
     );
@@ -212,7 +206,7 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     );
     await term(
       page,
-      "プログラムを起動するときに、設定ファイルとは別に外から渡す、名前と値の組を、何と呼ぶでしょう？",
+      "token_env に書く GATEWAY_API_TOKEN のように、動いているプログラムが名前で中身を受け取る入れ物を、何と呼ぶでしょう？",
       "トークン",
       "環境変数",
     );

@@ -40,7 +40,12 @@ function Stage(p: P) {
   if (step === 1)
     return (
       <div class="wo-scene dr-pad hs-scene">
-        <RoutePath open={["A", "B"]} focus="C" caption="区間C（ゲートウェイ→クラウド）が切れている" />
+        <RoutePath
+          open={["A", "B"]}
+          focus="C"
+          caption="区間C（ゲートウェイ→クラウド）が切れている"
+          inner={false}
+        />
         <ul class="hs-flow" aria-label="ゲートウェイの設定">
           <li>
             <Icon name="router" />

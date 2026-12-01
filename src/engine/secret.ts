@@ -3,8 +3,9 @@
  *
  * - src/gateway/config/models.py: the token and the OPC UA password are named by an
  *   environment variable (`token_env`, `password_env`), never written; the models forbid
- *   unknown keys (StrictModel, extra="forbid"), so a `token:` key is not read; a
- *   `base_url` with `user:password@` is rejected.
+ *   unknown keys (StrictModel, extra="forbid"), so a `token:` key makes the config
+ *   load fail and the gateway does not start; a `base_url` with `user:password@` fails the
+ *   same way.
  * - src/gateway/redact.py: every configured secret is replaced by ***REDACTED*** in log
  *   text, longest first so a secret that is a prefix of another leaves no tail.
  */

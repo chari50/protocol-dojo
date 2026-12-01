@@ -256,7 +256,7 @@ export function outboxSheetStage(v: OutboxVariant, step: "predict" | "check"): s
     return [
       "画面の図（問いの上に出ます）:",
       "",
-      "- 値の道のり: ①センサー → ②制御盤 → ③ゲートウェイ（中に outbox）→ ④クラウド。区間C が切れている",
+      "- 値の道のり: ①センサー → ②制御盤 → ③ゲートウェイ → ④クラウド。区間C が切れている",
       `- ゲートウェイ: ${v.points}点を${spanText(v.intervalS)}ごとに読み、値が変わらなくても毎回送る`,
       `- 切れている間に読んだ回: ${readsDuring(v.outageS, v.intervalS)}回`,
       `- outbox の保持期間: ${RETENTION_H}時間（それより古い値は消す）`,
