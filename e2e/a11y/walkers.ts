@@ -326,6 +326,34 @@ WALKERS.timezone = {
   4: (page) => pickTerm(page),
 };
 
+// ---- theme 7: 7-1 tsdb (where the day is kept, and the range), 7-2 series (card by card)
+WALKERS.tsdb = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    // Every task, from the first state (クラウドの DB, 09:00〜10:00): 13:00〜14:00, the
+    // latest-value table, then the whole day.
+    const tap = async (name: string, times: number) => {
+      for (let i = 0; i < times; i++) await page.getByRole("button", { name, exact: true }).click();
+    };
+    const stores = page.locator(".t7-stores .rg-form");
+    await tap("終わりを1時間遅くする", 4);
+    await tap("始めを1時間遅くする", 4);
+    await stores.nth(1).click();
+    await stores.nth(0).click();
+    await tap("始めを1時間早くする", 13);
+    await tap("終わりを1時間遅くする", 10);
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.series = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "se-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
   for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {
