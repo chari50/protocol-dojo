@@ -399,6 +399,42 @@ WALKERS.series = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+// ---- 2-6 readfail (knob + 「1回読む」), 4-5 float32 (four order buttons), 4-6 signed (type buttons + knob)
+WALKERS.readfail = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    for (let i = 0; i < 8 && (await page.getByTestId("fl-done").count()) === 0; i++) {
+      await page.getByRole("button", { name: "次の様子にする" }).click();
+      await page.getByRole("button", { name: "1回読む", exact: true }).click();
+    }
+    await expect(page.getByTestId("fl-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.float32 = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const orders = page.getByRole("group", { name: "並べ方" }).getByRole("button");
+    for (let i = 0; i < (await orders.count()); i++) await orders.nth(i).click();
+    await expect(page.getByTestId("fx-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.signed = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const types = page.getByRole("group", { name: "data_type" });
+    await types.getByRole("button", { name: "uint16", exact: true }).click();
+    await types.getByRole("button", { name: "int16", exact: true }).click();
+    for (let i = 0; i < 6 && (await page.getByTestId("sg-done").count()) === 0; i++)
+      await page.getByRole("button", { name: "次の回を開く" }).click();
+    await expect(page.getByTestId("sg-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {

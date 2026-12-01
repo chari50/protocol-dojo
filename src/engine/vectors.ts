@@ -1,5 +1,6 @@
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
+import { THEME246_VECTORS } from "./theme246-vectors";
 
 /**
  * Fixed test vectors checked against real protocol libraries by hand
@@ -1346,6 +1347,8 @@ export const TEST_VECTORS: readonly TestVector[] = [
     note: "RFC 3339 §5.8 の例。時差を引くと日付も変わる",
   },
   ...THEME23_VECTORS,
+  // ---- 2-6・4-5・4-6: failed reads, inside a float32, signed registers
+  ...THEME246_VECTORS,
   // ---- 7-1・7-2: time-series DB (tsdb.ts)
   ...THEME7_VECTORS,
 ];

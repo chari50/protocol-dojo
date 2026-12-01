@@ -35,3 +35,6 @@ import "./verify";
 import "./whois";
 import "./tsdb";
 import "./series";
+import "./readfail";
+import "./float32";
+import "./signed";
