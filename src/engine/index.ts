@@ -135,6 +135,9 @@ export {
   registerRange,
 } from "./scale";
 export {
+  BACKOFF_CAP_S,
+  backoffSeconds,
+  backoffSleeps,
   distinctHosts,
   GATEWAY_TARGET_FAILED,
   holdSeconds,

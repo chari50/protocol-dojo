@@ -24,8 +24,10 @@ import {
   HOLD_S,
   hostCount,
   LINE_METERS,
+  readFeedback,
   SERIAL_VARIANTS,
   serialProgress,
+  serialSheetStage,
   serialSheetTouch,
   serialVars,
 } from "./serial-variants";
@@ -124,9 +126,9 @@ describe("3-1 pointrow", () => {
     expect(CELLS.slice(0, -1).some((c) => c.role === last?.role)).toBe(true);
   });
 
-  it("answers the 予想 from the engine: 単位 is sent, 点名称 is not", () => {
-    expect(pointrowVars(POINTROW_VARIANTS[0] as never).right).toBe("入る");
-    expect(pointrowVars(POINTROW_VARIANTS[1] as never).right).toBe("入らない");
+  it("answers the 予想 from the engine: 点名称 (first version) is not sent, 単位 is", () => {
+    expect(pointrowVars(POINTROW_VARIANTS[0] as never).right).toBe("入らない");
+    expect(pointrowVars(POINTROW_VARIANTS[1] as never).right).toBe("入る");
     expect(jsonV1Key("point_name", "bacnet")).toBeNull();
   });
 
@@ -191,8 +193,23 @@ describe("3-4 serial", () => {
     expect(serialProgress([{ action: "unit", to: 99 }]).unit).toBe(1);
   });
 
-  it("states the wait from the product's defaults", () => {
-    expect(HOLD_S).toBe(15);
-    expect(serialSheetTouch()).toContain("少なくとも 15 秒");
+  it("states the wait from the product's defaults, backoff included", () => {
+    expect(HOLD_S).toBe(18);
+    expect(serialSheetTouch()).toContain("少なくとも 18 秒");
+    expect(serialSheetTouch()).toContain("1 秒・2 秒");
+    // Names and texts are separated in the sheet's round rows.
+    expect(serialSheetTouch()).toContain("PM-23：");
+  });
+
+  it("keeps IP addresses and station numbers out of the 予想 figure", () => {
+    for (const v of SERIAL_VARIANTS) {
+      const fig = serialSheetStage(v as never, "predict");
+      expect(fig).not.toMatch(/192\.0\.2|局番/);
+    }
+  });
+
+  it("ties the station number to the unit identifier in the feedback, not next to the term", () => {
+    const p = serialProgress([{ action: "read" }]);
+    expect(p.last && readFeedback(p.last)).toContain("ユニットID 1 の要求に、局番 1 の PM-21 が答えました");
   });
 });

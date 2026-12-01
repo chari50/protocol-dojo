@@ -12,9 +12,10 @@
  *   stay silent instead (5-5).
  * - holdSeconds / roundWaits: facility-point-gateway polls devices that share one host:port
  *   over one connection, one request at a time (config/models.py ModbusConfig, a per-link
- *   asyncio.Lock in modbus/client.py). A device that does not answer keeps the link for
- *   retries + 1 attempts of timeout_s each (_client_retry.read_with_retry), plus backoff,
- *   so the sums here are lower bounds.
+ *   asyncio.Lock in modbus/client.py). A device that does not answer keeps the link (the lock
+ *   is held across retries) for retries + 1 attempts of timeout_s each, plus the backoff
+ *   sleeps between attempts, min(2**attempt, 5) s (_client_retry.read_with_retry). Answer
+ *   times on the line are left out, so the sums here are lower bounds.
  */
 
 export interface LineDevice {
@@ -44,11 +45,28 @@ export function serialRead(line: readonly LineDevice[], unitId: number): SerialR
   return { kind: "exception", code: GATEWAY_TARGET_FAILED };
 }
 
-/** Seconds the gateway keeps a shared link for a device that never answers (lower bound). */
+/** Cap of one backoff sleep between attempts (_client_retry._BACKOFF_CAP_S). */
+export const BACKOFF_CAP_S = 5;
+
+/** Seconds slept between attempts: min(2**attempt, 5) before each of the `retries` retries. */
+export function backoffSeconds(retries: number): number {
+  return backoffSleeps(retries).reduce((a, b) => a + b, 0);
+}
+
+/** Each backoff sleep, in order: [1, 2, 4, 5, 5, …] for `retries` retries. */
+export function backoffSleeps(retries: number): number[] {
+  if (!Number.isInteger(retries) || retries < 0) throw new RangeError("retries は 0 以上の整数です");
+  return Array.from({ length: retries }, (_, a) => Math.min(2 ** a, BACKOFF_CAP_S));
+}
+
+/**
+ * Seconds the gateway keeps a shared link for a device that never answers: every attempt
+ * waits timeout_s, and the backoff sleeps happen with the link still held (lower bound).
+ */
 export function holdSeconds(timeoutS: number, retries: number): number {
   if (!(timeoutS > 0) || !Number.isInteger(retries) || retries < 0)
     throw new RangeError("timeout_s は正の数、retries は 0 以上の整数です");
-  return (retries + 1) * timeoutS;
+  return (retries + 1) * timeoutS + backoffSeconds(retries);
 }
 
 export interface RoundSlot {

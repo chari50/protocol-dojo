@@ -1,4 +1,5 @@
 import {
+  backoffSleeps,
   distinctHosts,
   exceptionHex,
   holdSeconds,
@@ -30,6 +31,8 @@ export const CONVERTER = { name: "変換器 CV-1", short: "CV-1", host: "192.0.2
 export const TIMEOUT_S = 5.0;
 export const RETRIES = 2;
 export const HOLD_S = holdSeconds(TIMEOUT_S, RETRIES);
+/** The sleeps before each retry (_client_retry.py: min(2**attempt, 5)), with the link held. */
+export const BACKOFF_S = backoffSleeps(RETRIES);
 
 export interface Meter {
   name: string;
@@ -192,7 +195,7 @@ export function replyText(r: ReadResult): string {
 /** Said under the reply. */
 export function readFeedback(r: ReadResult): string {
   if (r.reply.kind === "value")
-    return `${r.reply.device} が答えました。宛先は3台とも同じ ${CONVERTER.host}:${PORT} です。要求の中の番号を変えると、答える電力量計が変わります。`;
+    return `ユニットID ${r.unit} の要求に、局番 ${r.unit} の ${r.reply.device} が答えました。宛先は3台とも同じ ${CONVERTER.host}:${PORT} です。要求の中の番号を変えると、答える電力量計が変わります。`;
   const there = LINE_METERS.find((m) => m.unitId === r.unit);
   if (there)
     return `${there.short} が答えないので、${CONVERTER.short} が例外 0B（線の先の機器から返事がなかった）を返しました。返事は、${CONVERTER.short} が線の先の返事を待ったあとに来ます。`;
@@ -203,32 +206,37 @@ export function readFeedback(r: ReadResult): string {
 export function roundRows(off: boolean): [string, string][] {
   return roundWaits(lineDevices(off), TIMEOUT_S, RETRIES).map((s) => {
     if (!s.answers) return [s.name, "返事なし。変換器は 0B を返し、ゲートウェイは送り直す"];
-    if (s.waitedS > 0) return [s.name, `${SWITCHABLE} が終わるまで要求を送れず、遅れて読む`];
+    if (s.waitedS > 0) return [s.name, `${SWITCHABLE} が終わるまで要求を送らず、遅れて読む`];
     return [s.name, "返事あり"];
   });
 }
 
+const after = LINE_METERS.filter((m) => m.short !== SWITCHABLE).at(-1)?.short ?? "";
+const attempts = RETRIES + 1;
+
 export const roundFeedback = (off: boolean): string =>
   off
-    ? `${SWITCHABLE} の返事を待つあいだ、同じ線の ${LINE_METERS.filter((m) => m.short !== SWITCHABLE)
-        .map((m) => m.short)
-        .at(
-          -1,
-        )} への要求は送れません。返事がまったく来ない変換器なら、facility-point-gateway の既定（timeout_s ${TIMEOUT_S.toFixed(1)} 秒・送り直し ${RETRIES} 回）で、少なくとも ${HOLD_S} 秒遅れます。`
-    : `3台とも答えました。1本の線なので、ゲートウェイは1台ずつ順に聞きます。次は ${SWITCHABLE} の電源を切って読んでみましょう。`;
+    ? `${SWITCHABLE} の読み取りが終わるまで、この製品は同じ変換器の先の ${after} に要求を送りません。${CONVERTER.short} は線の先の返事を待ってから 0B を返し、ゲートウェイはこれを ${attempts} 回くり返すので、その待ちの ${attempts} 回分、遅れます。返事がまったく来ない変換器なら、facility-point-gateway の既定で1回 ${TIMEOUT_S.toFixed(1)} 秒を ${attempts} 回（最初の1回と送り直し ${RETRIES} 回）待ち、あいだの休み（${BACKOFF_S.map((b) => `${b} 秒`).join("・")}）を足して、少なくとも ${HOLD_S} 秒遅れます。`
+    : `3台とも答えました。線の上では1台ずつしか話せないので、この製品も同じ変換器の先の機器には1つずつ要求を送ります。次は ${SWITCHABLE} の電源を切って読んでみましょう。`;
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
 export const SERIAL_WORDS: readonly [string, string][] = [
   [
     "RS-485 の線",
-    "VAV のコントローラー（部屋ごとの風量を調整する箱の制御器）や電力量計でよく使う、機器を1本の線に数珠つなぎにする通信の線です（シリアル）。線の先の機器は IP アドレスを持ちません。",
+    "電力量計などを1本の線に数珠つなぎにする通信の線です（シリアル）。この線の上では、Modbus の機器は Modbus RTU という形で話します。線の先の機器は IP アドレスを持ちません。",
   ],
   [
     "変換器",
-    `LAN の Modbus-TCP と、RS-485 の線をつなぐ箱です。LAN の側に IP アドレスを1つ持ち、${PORT} 番で受けた要求を線に流します。`,
+    `LAN の Modbus-TCP と、RS-485 の線をつなぐ箱です。LAN の側に IP アドレスを1つ持ち、${PORT} 番で受けた要求を、線の形式に詰め替えて流します。`,
   ],
-  ["局番", "線の先の機器ごとに、機器の側で設定する番号です。同じ線の中で重ならないように決めます。"],
-  ["例外 0B", "変換器が「線の先の機器から返事がなかった」と知らせる返事です。返さずに黙る変換器もあります。"],
+  [
+    "局番",
+    "線の先の機器ごとに、機器の側で設定する番号です。同じ線の中で重ならないように決めます。ゲートウェイの設定では unit_id 欄に書きます。",
+  ],
+  [
+    "例外 0B",
+    "16進の 0B（ゼロ・ビー、10進の 11）。変換器が「線の先の機器から返事がなかった」と知らせる返事です。返さずに黙る変換器もあります。",
+  ],
   [
     "facility-point-gateway",
     "この道場で例にしているゲートウェイの製品です。機器ごとに host（IP アドレス）・port・unit_id を gateway.yaml という設定ファイルに書きます。host と port が同じ機器は1つの接続を使い、要求を1つずつ送ります。",
@@ -238,27 +246,36 @@ export const SERIAL_WORDS: readonly [string, string][] = [
 export const SERIAL_DONE =
   "同じ 192.0.2.50:502 に送っても、要求の中の番号を変えると、答える電力量計が変わりました。線に答えない機器が1台あると、同じ線のほかの機器の読み取りも遅れました。";
 
-/** The figure of a set of meters as text lines. */
-export function metersText(meters: readonly Meter[]): string[] {
+/**
+ * The figure of a set of meters as text lines. `bare` (the 予想) leaves out IP addresses
+ * and station numbers: the question asks how many IP addresses, so the figure must not show them.
+ */
+export function metersText(meters: readonly Meter[], bare = false): string[] {
   const behind = meters.filter((m) => m.unitId !== undefined);
   const onLan = meters.filter((m) => m.host);
   return [
     ...(behind.length
       ? [
-          `- ゲートウェイ → LAN → ${CONVERTER.name}（${CONVERTER.host}:${PORT}）→ RS-485 の線 → ${behind
-            .map((m) => `${m.short}（局番 ${m.unitId}）`)
+          `- ゲートウェイ → LAN → ${bare ? CONVERTER.name : `${CONVERTER.name}（${CONVERTER.host}:${PORT}）`} → RS-485 の線 → ${behind
+            .map((m) => (bare ? m.short : `${m.short}（局番 ${m.unitId}）`))
             .join("・")}`,
         ]
       : []),
-    ...onLan.map((m) => `- ゲートウェイ → LAN → ${m.short}（${m.host}:${PORT}、Modbus-TCP）`),
+    ...(bare
+      ? onLan.length
+        ? [`- ゲートウェイ → LAN → ${onLan.map((m) => m.short).join("・")}（Modbus-TCP）`]
+        : []
+      : onLan.map((m) => `- ゲートウェイ → LAN → ${m.short}（${m.host}:${PORT}、Modbus-TCP）`)),
   ];
 }
 
 export function serialSheetStage(v: SerialVariant, step: "predict" | "check"): string {
   if (step === "predict")
-    return ["画面の図（問いの上に出ます）: 読む電力量計3台のつながり", "", ...metersText(v.meters)].join(
-      "\n",
-    );
+    return [
+      "画面の図（問いの上に出ます）: 読む電力量計3台のつながり",
+      "",
+      ...metersText(v.meters, true),
+    ].join("\n");
   return ["画面の図（確認の上に出ます）: 質問の電力量計のつながり", "", ...metersText(LINE_METERS)].join(
     "\n",
   );
@@ -287,10 +304,10 @@ export function serialSheetTouch(): string {
     ...reads.map((r) => `- ユニットID ${r.unit} で読む: 返事「${replyText(r)}」。「${readFeedback(r)}」`),
     `- ${SWITCHABLE} の電源を切ってユニットID 2 で読む: 返事「${replyText({ unit: 2, off: true, reply: serialRead(lineDevices(true), 2) })}」。「${readFeedback({ unit: 2, off: true, reply: serialRead(lineDevices(true), 2) })}」`,
     `- 電源を入れたまま3台を順に読む: ${roundRows(false)
-      .map(([n, t]) => `${n} ${t}`)
+      .map(([n, t]) => `${n}：${t}`)
       .join("／")}。「${roundFeedback(false)}」`,
     `- ${SWITCHABLE} の電源を切って3台を順に読む: ${roundRows(true)
-      .map(([n, t]) => `${n} ${t}`)
+      .map(([n, t]) => `${n}：${t}`)
       .join("／")}。「${roundFeedback(true)}」`,
     `- 全部終えると: 「${SERIAL_DONE}」`,
   ].join("\n");

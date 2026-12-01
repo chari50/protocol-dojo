@@ -1,5 +1,5 @@
 /**
- * Unit 3-1 「ポイントリストの1行を読む」: how one row of a point list becomes a row of
+ * Unit 3-1 「設計図書の一覧の1行を読む」: how one row of a point list becomes a row of
  * facility-point-gateway's points.csv, and which of its columns reach the json_v1 item the
  * gateway sends. Pure functions; the rules mirror the product's code:
  *

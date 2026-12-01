@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { distinctHosts, GATEWAY_TARGET_FAILED, holdSeconds, roundWaits, serialRead } from "./serial";
+import {
+  backoffSeconds,
+  distinctHosts,
+  GATEWAY_TARGET_FAILED,
+  holdSeconds,
+  roundWaits,
+  serialRead,
+} from "./serial";
 
 const LINE = [
   { name: "PM-21", unitId: 1, answers: true },
@@ -23,8 +30,11 @@ describe("serial line behind a converter", () => {
     expect(() => serialRead(LINE, 256)).toThrow(RangeError);
   });
 
-  it("a silent meter holds the shared link for (retries + 1) × timeout_s", () => {
-    expect(holdSeconds(5, 2)).toBe(15);
+  it("a silent meter holds the shared link for (retries + 1) × timeout_s plus the backoff sleeps", () => {
+    expect(backoffSeconds(0)).toBe(0);
+    expect(backoffSeconds(2)).toBe(3); // 1 + 2
+    expect(backoffSeconds(5)).toBe(17); // 1 + 2 + 4 + 5 + 5 (capped at 5)
+    expect(holdSeconds(5, 2)).toBe(18);
     expect(holdSeconds(2.5, 0)).toBe(2.5);
     expect(() => holdSeconds(0, 2)).toThrow(RangeError);
     expect(() => holdSeconds(5, -1)).toThrow(RangeError);
@@ -32,7 +42,7 @@ describe("serial line behind a converter", () => {
 
   it("reads after a silent meter wait for its hold; reads before it do not", () => {
     const off = LINE.map((d) => (d.unitId === 2 ? { ...d, answers: false } : d));
-    expect(roundWaits(off, 5, 2).map((s) => s.waitedS)).toEqual([0, 0, 15]);
+    expect(roundWaits(off, 5, 2).map((s) => s.waitedS)).toEqual([0, 0, 18]);
     expect(roundWaits(LINE, 5, 2).map((s) => s.waitedS)).toEqual([0, 0, 0]);
   });
 });

@@ -43,11 +43,14 @@ function Wiring({
   meters,
   hit,
   off = false,
+  bare = false,
   testId,
 }: {
   meters: readonly Meter[];
   hit?: string | null;
   off?: boolean;
+  /** The 予想: no IP addresses or station numbers (the question asks how many IP addresses). */
+  bare?: boolean;
   testId: string;
 }) {
   const behind = meters.filter((m) => m.unitId !== undefined);
@@ -60,9 +63,7 @@ function Wiring({
           <p class="sl-hop">
             <span>ゲートウェイ</span>
             <span class="arw">→ LAN →</span>
-            <span>
-              {CONVERTER.name} {CONVERTER.host}:{PORT}
-            </span>
+            <span>{bare ? CONVERTER.name : `${CONVERTER.name} ${CONVERTER.host}:${PORT}`}</span>
             <span class="arw">→ RS-485 の線</span>
           </p>
           <ul class="sl-devs" aria-label="線の先の電力量計">
@@ -71,7 +72,7 @@ function Wiring({
               return (
                 <li key={m.short} class={`${hit === m.short ? "hit" : ""}${isOff ? " off" : ""}`}>
                   <b>{m.short}</b>
-                  <span>局番 {m.unitId}</span>
+                  {!bare && <span>局番 {m.unitId}</span>}
                   {isOff && <span>電源オフ</span>}
                 </li>
               );
@@ -89,9 +90,7 @@ function Wiring({
             {onLan.map((m) => (
               <li key={m.short}>
                 <b>{m.short}</b>
-                <span>
-                  {m.host}:{PORT}
-                </span>
+                <span>{bare ? "Modbus-TCP" : `${m.host}:${PORT}`}</span>
               </li>
             ))}
           </ul>
@@ -108,6 +107,7 @@ function Stage(p: P) {
     <div class="wo-scene dr-pad sl-scene">
       <Wiring
         meters={step === 1 ? s.variant.meters : LINE_METERS}
+        bare={step === 1}
         testId={step === 1 ? "sl-predict" : step === 3 ? "sl-check" : "sl-term"}
       />
     </div>

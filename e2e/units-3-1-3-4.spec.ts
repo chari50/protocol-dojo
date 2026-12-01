@@ -26,14 +26,17 @@ test.describe("unit 3-1", () => {
   }) => {
     await page.goto("./#/u/3-1");
 
-    // ---- 予想: version a asks about the unit ℃ (it is sent)
+    // ---- 予想: version a asks about the point name (it is not sent)
     await expect(kicker(page)).toContainText("1 / 4");
-    await expect(page.getByText("この行の単位「℃」は、クラウドへ送る1件に入る？")).toBeVisible();
+    await expect(
+      page.getByText("この行の点名称「AHU-1 還気温度」は、クラウドへ送る1件に入る？"),
+    ).toBeVisible();
     await expect(page.getByTestId("pl-predict")).toContainText("AHU-1 還気温度");
-    await page.getByRole("button", { name: "入らない", exact: true }).click();
+    await expect(page.getByTestId("pl-predict")).not.toContainText("0始まり");
+    await page.getByRole("button", { name: "入る", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("入ります。");
-    await expect(page.locator(".wo-reveal")).toContainText("unit");
+    await expect(page.locator(".wo-reveal")).toContainText("入りません。");
+    await expect(page.locator(".wo-reveal")).toContainText("tag_name");
     await next(page).click();
 
     // ---- 触る: eight cells, one wrong pick first
@@ -46,14 +49,14 @@ test.describe("unit 3-1", () => {
     await page.getByRole("button", { name: ROLE.device, exact: true }).click();
     await expect(page.getByTestId("pl-fb")).toContainText("もう一度選びましょう");
     for (const [cell, role, has] of [
-      ["点名称「AHU-1 還気温度」", ROLE.label, "json_v1）には入りません"],
-      ["機器「1201」", ROLE.device, "bacnet.device_id"],
+      ["点名称「AHU-1 還気温度」", ROLE.label, "どの点を読むかは変えません"],
+      ["機器「1201」", ROLE.device, "BACnet の機器番号"],
       ["種別「analog-input」", ROLE.place, "analogInput"],
-      ["アドレス「3」", ROLE.place, "bacnet.object_instance"],
+      ["アドレス「3」", ROLE.place, "インスタンス番号"],
       ["単位「℃」", ROLE.label, "unit に入ります"],
       ["種別「入力レジスタ」", ROLE.place, "modbus.register_kind"],
       ["機器「PM-31」", ROLE.device, "gateway.yaml"],
-      ["アドレス「0」", ROLE.place, "modbus.address"],
+      ["アドレス「0」", ROLE.place, "uint16 として読みます"],
     ] as const) {
       await expect(next(page)).toBeDisabled();
       await expect(card).toContainText(cell);
@@ -61,7 +64,7 @@ test.describe("unit 3-1", () => {
       await expect(page.getByTestId("pl-fb")).toContainText(has);
     }
     await expect(page.getByTestId("task-count")).toContainText("8 / 8");
-    await expect(page.getByTestId("pl-done")).toBeVisible();
+    await expect(page.getByTestId("pl-done")).toContainText("読む相手も点も変えない欄でした");
     await expect(page.getByTestId("pl-csv").locator(".hot")).toHaveCount(3);
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
@@ -121,7 +124,9 @@ test.describe("unit 3-4", () => {
     // ---- 予想: version a, three meters behind CV-1
     await expect(kicker(page)).toContainText("1 / 4");
     await expect(page.getByText("電力量計3台を読む。宛先の IP アドレスは何通り？")).toBeVisible();
-    await expect(page.getByTestId("sl-predict")).toContainText("192.0.2.50:502");
+    await expect(page.getByTestId("sl-predict")).toContainText("変換器 CV-1");
+    await expect(page.getByTestId("sl-predict")).not.toContainText("192.0.2.50");
+    await expect(page.getByTestId("sl-predict")).not.toContainText("局番");
     await page.getByRole("button", { name: "3通り", exact: true }).click();
     await page.getByRole("button", { name: "確信ありで決定" }).click();
     await expect(page.locator(".wo-reveal")).toContainText("1通りです。");
@@ -135,6 +140,9 @@ test.describe("unit 3-4", () => {
     await read.click();
     await expect(page.getByTestId("sl-io")).toContainText("ユニットID 1");
     await expect(page.getByTestId("sl-io")).toContainText("PM-21 から: 有効電力 15.2 kW");
+    await expect(page.getByTestId("sl-fb")).toContainText(
+      "ユニットID 1 の要求に、局番 1 の PM-21 が答えました",
+    );
     await up.click();
     await up.click();
     await expect(page.getByTestId("sl-unit")).toContainText("ユニットID 3");
@@ -146,11 +154,11 @@ test.describe("unit 3-4", () => {
     await expect(page.getByTestId("sl-fb")).toContainText("局番 4 の機器はいません");
     await expect(next(page)).toBeDisabled();
     await page.getByRole("button", { name: "3台を順に読む" }).click();
-    await expect(page.getByTestId("sl-fb")).toContainText("3台とも答えました");
+    await expect(page.getByTestId("sl-fb")).toContainText("この製品も同じ変換器の先の機器には1つずつ");
     await page.getByRole("button", { name: "PM-22 の電源を切る" }).click();
     await page.getByRole("button", { name: "3台を順に読む" }).click();
     await expect(page.getByTestId("sl-round")).toContainText("遅れて読む");
-    await expect(page.getByTestId("sl-fb")).toContainText("少なくとも 15 秒");
+    await expect(page.getByTestId("sl-fb")).toContainText("少なくとも 18 秒");
     await expect(page.getByTestId("task-count")).toContainText("4 / 4");
     await expect(page.getByTestId("sl-done")).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);

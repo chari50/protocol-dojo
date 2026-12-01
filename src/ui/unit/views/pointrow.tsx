@@ -34,7 +34,7 @@ import "./val.css";
 import "./pointrow.css";
 
 /**
- * Unit 3-1 「ポイントリストの1行を読む」: eight cells of a two-row point list, one card at a
+ * Unit 3-1 「設計図書の一覧の1行を読む」: eight cells of a two-row point list, one card at a
  * time. The learner says what each cell tells the gateway (sim_action `sort`); the stage
  * shows the row as facility-point-gateway's points.csv and the json_v1 item it sends, and
  * lights the column and the key of every cell sorted (src/engine/pointrow.ts).

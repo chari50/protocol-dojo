@@ -10,7 +10,7 @@ import {
 } from "../../../engine";
 
 /**
- * Unit 3-1 「ポイントリストの1行を読む」: two rows of a point list (one BACnet, one Modbus).
+ * Unit 3-1 「設計図書の一覧の1行を読む」: two rows of a point list (one BACnet, one Modbus).
  * Card by card, the learner says what each cell tells the gateway (which device, which point
  * in it, or a label sent with the value); after a right pick the screen names the
  * facility-point-gateway points.csv column and the json_v1 key, both from src/engine/pointrow.ts.
@@ -105,19 +105,50 @@ export interface Cell {
  * to four times, and the last card is not the only one left of its pick.
  */
 export const CELLS: readonly Cell[] = [
-  { key: "ra-name", row: "ra", heading: "点名称", role: "label", column: "point_name" },
-  { key: "ra-dev", row: "ra", heading: "機器", role: "device", column: "device_id" },
+  {
+    key: "ra-name",
+    row: "ra",
+    heading: "点名称",
+    role: "label",
+    column: "point_name",
+    extra: "点名称は points.csv の中で人が読むための名前で、どの点を読むかは変えません。",
+  },
+  {
+    key: "ra-dev",
+    row: "ra",
+    heading: "機器",
+    role: "device",
+    column: "device_id",
+    extra:
+      "1201 は BACnet の機器番号です。ゲートウェイはこの番号で機器を探して IP アドレスを知るので、gateway.yaml に機器を書く必要はありません（書いて決めておくこともできます）。",
+  },
   {
     key: "ra-kind",
     row: "ra",
     heading: "種別",
     role: "place",
     column: "object_type",
-    extra: "この製品では analog-input を analogInput と書きます。",
+    extra:
+      "種別とアドレスの2つの組で、機器の中のどの点かが決まります。この製品では analog-input を analogInput と書きます。",
   },
-  { key: "ra-addr", row: "ra", heading: "アドレス", role: "place", column: "object_instance" },
+  {
+    key: "ra-addr",
+    row: "ra",
+    heading: "アドレス",
+    role: "place",
+    column: "object_instance",
+    extra:
+      "BACnet では、この番号をインスタンス番号と呼びます。IP アドレスとは別の番号で、種別との組で機器の中の点が決まります。",
+  },
   { key: "ra-unit", row: "ra", heading: "単位", role: "label", column: "unit" },
-  { key: "pw-kind", row: "pw", heading: "種別", role: "place", column: "register_kind" },
+  {
+    key: "pw-kind",
+    row: "pw",
+    heading: "種別",
+    role: "place",
+    column: "register_kind",
+    extra: "Modbus では、表の種類（入力レジスタ）とアドレスの組で点が決まります。",
+  },
   {
     key: "pw-dev",
     row: "pw",
@@ -133,7 +164,8 @@ export const CELLS: readonly Cell[] = [
     heading: "アドレス",
     role: "place",
     column: "address",
-    extra: "この一覧のアドレスは0始まりで、address 列も0始まりなので、そのまま書けます。",
+    extra:
+      "この一覧の 0 は、そのまま address 列に書けます。一覧によって数え方が違うことは 3-3 で学びます。一覧に無い値の型（data_type）は、機器のレジスタ表で確かめて書きます。PM-31 は float32 で、レジスタ 0・1 の2つを使います。data_type 列が空だと、この製品は uint16 として読みます。",
   },
 ];
 
@@ -164,8 +196,8 @@ export interface PointRowVariant {
 }
 
 export const POINTROW_VARIANTS: readonly PointRowVariant[] = [
-  { id: "3-1-a", cell: "ra-unit" },
-  { id: "3-1-b", cell: "ra-name" },
+  { id: "3-1-a", cell: "ra-name" },
+  { id: "3-1-b", cell: "ra-unit" },
   { id: "3-1-h", holdout: true, cell: "ra-addr" },
 ];
 
@@ -187,7 +219,7 @@ export function pointrowVars(v: PointRowVariant): Record<string, string> {
   const c = cellOf(v.cell);
   const sent = isSent(v);
   const answer = sent
-    ? `入ります。points.csv の ${c.column} 列に書いた ${csvText(c)} が、${jsonText(c).replace("送る1件（json_v1）では ", "送る1件の ")}`
+    ? `入ります。points.csv の ${c.column} 列に書いた ${csvText(c)} が、${jsonText(c).replace("送る1件（json_v1）では ", "送る1件の ")}${c.column === "unit" ? "機器が持つ単位の設定ではなく、points.csv に人が書いた値です。" : ""}`
     : `入りません。この製品が送る1件（json_v1）で点を指すのは tag_name（${PREDICT_ROW.csv.tag_name}）です。点名称は points.csv の point_name 列に書く、人が読むための名前です。`;
   return {
     col: c.heading,
@@ -299,11 +331,11 @@ export const POINTROW_WORDS: readonly [string, string][] = [
   ],
   [
     "points.csv",
-    "製品が読む点を、1行に1点ずつ書く表のファイルです。列は40あり、プロトコルで使わない列は空にします。画面には、空でない列だけを出しています。",
+    "製品が読む点を、1行に1点ずつ書く表のファイルです。プロトコルで使わない列は空にし、画面には空でない列だけを出しています。",
   ],
   [
     "json_v1",
-    "製品がクラウドへ送る1件の形です。1-8 で組んだ送るデータの point_id は tag_name、gateway_ts は timestamp という名前で入ります。quality は値の品質で、5-1 で学びます。",
+    "製品がクラウドへ送る1件の形です。1-8 で組んだ送るデータの point_id は tag_name、gateway_ts は timestamp という名前で入ります。quality は値の品質で、5-1 で学びます。ほかの項目（schema_version・source・measurement_id・site_id・gateway_id）は、送り先が1件を見分けるための欄で、この単元では見なくてかまいません。json_v1 は形の名前で、中の schema_version は版の番号です。bacnet の property は、points.csv の property 列が空のとき presentValue（いまの値）になります。",
   ],
   [
     "tag_name",
@@ -312,7 +344,7 @@ export const POINTROW_WORDS: readonly [string, string][] = [
 ];
 
 export const POINTROW_DONE =
-  "8つの欄を振り分けました。ゲートウェイが読みに行く相手と点を決めるのは、機器・種別・アドレスの欄でした。点名称と単位は、読んだ値に添える欄でした。";
+  "8つの欄を振り分けました。ゲートウェイが読みに行く相手と点を決めるのは、機器・種別・アドレス（Modbus ではさらに値の型）の欄でした。点名称と単位は、読む相手も点も変えない欄でした。単位は送る1件に入り、点名称は points.csv の中だけの名前です。";
 
 /** The point list as text (for the sheet). */
 export function listText(rows: readonly ListRow[] = LIST_ROWS): string {
@@ -322,14 +354,13 @@ export function listText(rows: readonly ListRow[] = LIST_ROWS): string {
   ].join("\n");
 }
 
-export const LIST_CAPTION =
-  "監視点の一覧（設計図書から2行。1行目は BACnet、2行目は Modbus。アドレスは0始まり）";
+export const LIST_CAPTION = "監視点の一覧（設計図書から2行。1行目は BACnet、2行目は Modbus）";
 
 export function pointrowSheetStage(v: PointRowVariant, step: "predict" | "check"): string {
   if (step === "predict") {
     const c = cellOf(v.cell);
     return [
-      `画面の図（問いの上に出ます）: ${LIST_CAPTION}。「この行」は ${PREDICT_ROW.cells.点名称} の行で、${c.heading}の欄に印が付いています。`,
+      `画面の図（問いの上に出ます）: 「この行」は ${PREDICT_ROW.cells.点名称} の行（1行目）で、${c.heading}の欄に印が付いています。図は ${LIST_CAPTION}。`,
       "",
       listText(),
     ].join("\n");
