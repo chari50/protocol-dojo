@@ -1,6 +1,7 @@
 import {
   applyScale,
   combineWords,
+  distinctHosts,
   encodeWords,
   formatGap,
   formatReading,
@@ -10,6 +11,7 @@ import {
   ipv4Network,
   missingFields,
   modbusWireAddress,
+  pointRowProblem,
   polling,
   rawForScale,
   readDocAddress,
@@ -187,6 +189,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `表の中の番号は1から、要求のアドレスは0から数えます。${DOC} は保持レジスタの ${readDocAddress(String(DOC), "5digit").number}番で、アドレスは ${WIRE} です。`,
     fix: `資料が ${DOC} の形なら、要求には ==アドレス ${WIRE}== を書きます。資料の==書き方を先に確かめ==ます。`,
+  },
+  {
+    id: "s-pointrow",
+    unit: "3-1",
+    text: "points.csv の address 列は空にしておき、point_name の名前からゲートウェイに点を探させます。",
+    wrong: true,
+    why: `ゲートウェイは機器と、種別・アドレスの組で点を読みます。この製品は address が空の Modbus の行を「${pointRowProblem({ protocol: "modbus", modbus_device: "PM-31", register_kind: "input_register" })}」として読み込みません。`,
+    fix: "ポイントリストの==アドレスを address 列に書き==ます。point_name は人が読むための名前です。",
+  },
+  {
+    id: "s-serial",
+    unit: "3-4",
+    text: "変換器の先の2台目の電力量計も同じ IP アドレスで指せるので、ユニットIDは1台目と同じ 1 にします。",
+    wrong: true,
+    why: `同じ変換器の先では、宛先は ${distinctHosts(["192.0.2.50", "192.0.2.50"])} 通りで、どの機器かはユニットIDで決まります。1 のままだと1台目が答えます。`,
+    fix: "ユニットIDは==機器ごとの局番==に合わせます。",
   },
   {
     id: "s-incident",

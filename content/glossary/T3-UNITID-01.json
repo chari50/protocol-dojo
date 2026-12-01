@@ -1,0 +1,15 @@
+{
+  "id": "T3-UNITID-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "ユニットID",
+    "en": "unit identifier",
+    "spec_id": "Modbus TCP 実装ガイド V1.0b §3.1.2（シリアルの slave address を置き換える1バイトの欄）・§4.4.1.2"
+  },
+  "definition": "Modbus-TCP の要求に入れる1バイトの番号。同じ IP アドレスとポート（変換器）の先にいる、RS-485 の線の機器のどれに聞くかを表す。機器の側の局番と同じ値にする。",
+  "field_example": "変換器 CV-1（192.0.2.50:502）の先の PM-21・PM-22・PM-23 は、宛先は同じで、ユニットID 1・2・3 で読み分ける。PM-22 をユニットID 1 で読むと PM-21 が答える。",
+  "ai_mistake": "変換器の先の機器も IP アドレスで指せると考え、ユニットIDをほかの機器と同じままにする設定を出す。",
+  "ai_rule": "変換器の先の Modbus の機器を読む設定では、宛先を変換器の IP アドレスとポートにし、ユニットIDを機器ごとの局番に合わせること。局番が分からないときは推測せず、機器の設定を確かめる手順を示すこと。",
+  "source": "Modbus Messaging on TCP/IP Implementation Guide V1.0b §3.1.2・§4.4.1.2、facility-point-gateway src/gateway/config/models.py（ModbusConfig）"
+}

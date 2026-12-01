@@ -20,3 +20,5 @@ import "./sort";
 import "./quality";
 import "./timestamps";
 import "./diag";
+import "./pointrow";
+import "./serial";
