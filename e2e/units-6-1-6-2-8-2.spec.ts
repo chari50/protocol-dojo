@@ -76,7 +76,11 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     await expect(page.getByTestId("hs-card")).toContainText("200 OK");
     for (const [reply, act, has] of [
       ["200 OK", "受け取られた。outbox から消す", "もう送りません"],
-      ["401 Unauthorized", "outbox に残し、トークンを直すまでゆっくり送り直す", "5分ごとに送り直します"],
+      [
+        "401 Unauthorized",
+        "outbox に残す。トークンを直すまで、送り直しても通らない",
+        "5分ごとに送り直します",
+      ],
       ["429 Too Many Requests", "outbox に残し、間をおいて送り直す", "30秒を待って"],
       ["状態コードは返らない", "outbox に残し、間をおいて送り直す", "JSON もトークンも相手に渡っていません"],
     ] as const) {
@@ -93,13 +97,13 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
       page,
       "設定",
       /https:\/\/ で始まる API の住所/,
-      /verify=False/,
+      /verify_tls: false/,
       "社内の認証局の証明書のファイルを、確かめに使う発行元として指定",
     );
     await term(
       page,
-      "ゲートウェイからの要求を決まった形で受け付け、返事をするクラウドの受け口を、何と呼ぶでしょう？",
-      "状態コード",
+      "ほかのプログラムからの要求を決まった形で受け付け、返事をする窓口を、何と呼ぶでしょう？",
+      "HTTPS",
       "API",
     );
     await expect(page.locator(".sf-product")).toContainText("ca_cert");
@@ -110,7 +114,7 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     page,
   }) => {
     await page.goto("./#/u/6-2");
-    await expect(page.getByText("3点を1分ごとに読む。20分切れたら outbox は何件？")).toBeVisible();
+    await expect(page.getByText("3点を1分ごとに読み、切れた20分に20回読んだ。outbox は何件？")).toBeVisible();
     await predict(page, "3件", "60件です。");
 
     const kept = page.getByTestId("ob-kept");
@@ -165,9 +169,11 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     page,
   }) => {
     await page.goto("./#/u/8-2");
-    await expect(page.getByText("共有フォルダのこの設定を開いた人は、トークンを使える？")).toBeVisible();
+    await expect(
+      page.getByText("共有フォルダのこの設定を開いた人は、このゲートウェイとして API に送れる？"),
+    ).toBeVisible();
     await expect(page.getByTestId("sc-file")).toContainText("token: tk_7f3a9c2e");
-    await predict(page, "使えない", "使えます。");
+    await predict(page, "送れない", "送れます。");
 
     const card = page.getByTestId("sc-card");
     await expect(card).toContainText("base_url: https://ingest.example.com/v1");
@@ -176,13 +182,13 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
       .getByRole("button", { name: "中身を ＊＊＊ に書き換えて、このファイルに置く", exact: true })
       .click();
     await expect(page.getByTestId("sc-fb")).toContainText("ゲートウェイも中身を読めず");
-    const move = "中身はゲートウェイ機の中に置き、ここには名前を書く";
+    const move = "中身はゲートウェイ機の中に置き、ここには環境変数の名前を書く";
     const keep = "秘密ではないので、このまま書いてよい";
     for (const [line, pick, has] of [
       ["base_url: https://ingest.example.com/v1", keep, "秘密ではありません"],
       ["token: tk_7f3a9c2e", move, "token_env: GATEWAY_API_TOKEN"],
       ["verify_tls: true", keep, "6-1"],
-      ["base_url: https://gw:tk_7f3a9c2e@", move, "住所に名前と合言葉を入れた設定を読み込まず"],
+      ["base_url: https://gw:tk_7f3a9c2e@", move, "設定の読み込みが誤りになって起動せず"],
       ["ca_cert:", keep, "秘密ではありません"],
       ["password: pa55-word", move, "password_env: GATEWAY_OPCUA_PASSWORD"],
     ] as const) {
@@ -201,8 +207,8 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
       page,
       "設定",
       /token_env: GATEWAY_API_TOKEN のように/,
-      /token: abc123/,
-      "環境変数の名前（token_env）",
+      /--token abc123/,
+      "コマンドの引数に書かず",
     );
     await term(
       page,

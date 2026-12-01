@@ -7,6 +7,8 @@ import {
   edgeRows,
   LONG_H,
   OUTBOX_DONE,
+  OUTBOX_PREMISE,
+  OUTBOX_PREMISE_LEAD,
   OUTBOX_VARIANTS,
   OUTBOX_WORDS,
   type OutboxVariant,
@@ -43,6 +45,10 @@ function Stage(p: P) {
           <li>
             <Icon name="router" />
             <span>{t("ゲートウェイ: {p}点を{e}ごとに読み、値が変わらなくても毎回送る")}</span>
+          </li>
+          <li>
+            <Icon name="schedule" />
+            <span>{t("切れている間に読んだ回: {n}回")}</span>
           </li>
           <li>
             <Icon name="schedule" />
@@ -181,8 +187,8 @@ function Touch({ s }: P) {
         ))}
       </dl>
       <p class="ob-premise">
-        場面: ゲートウェイが AHU-1 の{SCENE_POINTS.map((p) => p.name).join("と")}を
-        {spanText(SCENE_INTERVAL_S)}ごとに読み、値が変わらなくても毎回送ります。
+        場面: <b>{OUTBOX_PREMISE_LEAD}</b>
+        {OUTBOX_PREMISE}
       </p>
       <div class="wo-tried-h">
         <span>ためすこと</span>
@@ -226,7 +232,8 @@ function AfterTerm() {
         製品の例: この道場が手本にしている facility-point-gateway（GitHub
         で公開されている、読み取り専用のゲートウェイ）は、読んだ値をまずゲートウェイの中の SQLite
         のファイルに1件ずつ入れ、そこから送ります。送れなかった件は、30秒・60秒・120秒…（長くても15分）と間を広げて送り直します。保持期間（retention_hours、既定
-        72時間）と大きさ（max_size_mb、既定 500MB）を超えた分は、送れないまま消し、ログに残します。
+        72時間）と大きさ（max_size_mb、既定 500
+        メガバイト）を超えた分は、古い値から送れないまま消し、ログに残します。
       </span>
     </p>
   );

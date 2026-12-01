@@ -53,7 +53,7 @@ export const BODY_RECALL =
 export const ACTS: Readonly<Record<ActKey, string>> = {
   drop: "受け取られた。outbox から消す",
   retry: "outbox に残し、間をおいて送り直す",
-  auth: "outbox に残し、トークンを直すまでゆっくり送り直す",
+  auth: "outbox に残す。トークンを直すまで、送り直しても通らない",
   lose: "outbox から消し、次の値を送る",
 };
 
@@ -156,22 +156,25 @@ export function httpsFeedback(last: NonNullable<HttpsProgress["last"]>): string 
 
 /** 「ことば」 of 触る: [word, what it is]. */
 export const HTTPS_WORDS: readonly [string, string][] = [
-  ["HTTPS", "やりとりを暗号化して運ぶ、Web の通信の決まりです。区間C（ゲートウェイ→クラウド）で使います。"],
+  [
+    "HTTPS",
+    "相手が本物かを確かめたうえで、やりとりを暗号化し、途中で書き換えられないようにして運ぶ、Web の通信の決まりです。区間C（ゲートウェイ→クラウド）で使います。",
+  ],
   ["POST", "相手に本文（ここでは JSON）を渡して、受け取ってもらう要求です。"],
   [
     "状態コード",
-    "返事の頭に付く3桁の番号です。2で始まると受け取った、4で始まると送った側の要求に何か問題がある、という意味です。",
+    "返事の頭に付く3桁の番号です。2で始まると受け取った、4で始まると送った側に問題がある（待てば通るものと、直さないと通らないものがあります）、5で始まると API の側の不調、という意味です。",
   ],
   ["トークン", "送り手を確かめる合言葉です。要求の Authorization の欄に、Bearer を付けて入れます。"],
   [
     "証明書",
-    `相手が本物かを確かめるための証明です。名前（${API_HOST}）と、それを保証する発行元（認証局）が書かれています。`,
+    `相手が本物かを確かめるための証明です。名前（${API_HOST}）と、それを保証する発行元（認証局）が書かれています。本物の API は、証明書と対になる秘密の鍵を持っていることを、つなぐときに示します。`,
   ],
 ];
 
 /** Shown when the four scenes are done; the 用語's word appears here first, in a sentence (L-013). */
 export const HTTPS_DONE =
-  "同じ1件でも、返ってきたものによって、消す・間をおいて送り直す・トークンを直す、と扱いが分かれます。どの場面も、ゲートウェイが API の証明書を確かめてから送っています。";
+  "同じ1件でも、返ってきたものによって、消す・間をおいて送り直す・トークンを直す、と扱いが分かれます。どの場面も、ゲートウェイは送る前に API の証明書を確かめています。場面4は確かめられなかったので、送りませんでした。";
 
 /** Versions of the 予想: the status code that came back. */
 export interface HttpsVariant {
@@ -267,6 +270,6 @@ export function httpsSheetStage(v: HttpsVariant, step: "predict" | "check"): str
     "",
     "- ゲートウェイ → 社内の API（HTTPS）",
     "- API の証明書: 社内の認証局が発行",
-    "- 認証局の証明書のファイル: 情報システム部から受け取れる",
+    "- 認証局の証明書のファイル: 情報システム部から受け取れる（ゲートウェイ機に置ける）",
   ].join("\n");
 }

@@ -233,7 +233,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
       input.retention_s === undefined ? undefined : num(input, "retention_s"),
     ).dropped,
   // ---- 8-2: where a secret lives (secret.ts)
-  exposes_secret: (input) => (exposesSecret(str(input, "key"), str(input, "value")) ? "使える" : "使えない"),
+  exposes_secret: (input) => (exposesSecret(str(input, "key"), str(input, "value")) ? "送れる" : "送れない"),
   redact: (input) => {
     const s = input.secrets;
     if (!Array.isArray(s) || !s.every((x) => typeof x === "string"))

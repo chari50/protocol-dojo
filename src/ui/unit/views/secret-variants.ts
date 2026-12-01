@@ -31,7 +31,7 @@ export interface SettingLine {
 }
 
 export const CHOICES: Readonly<Record<ChoiceKey, string>> = {
-  move: "中身はゲートウェイ機の中に置き、ここには名前を書く",
+  move: "中身はゲートウェイ機の中に置き、ここには環境変数の名前を書く",
   keep: "秘密ではないので、このまま書いてよい",
   mask: "中身を ＊＊＊ に書き換えて、このファイルに置く",
 };
@@ -53,7 +53,7 @@ export const LINES: readonly SettingLine[] = [
     yamlKey: "token",
     value: DEMO_TOKEN,
     fixed: "token_env: GATEWAY_API_TOKEN",
-    note: "トークンの中身そのものです。この製品の欄は token_env で、中身を入れた環境変数の名前を書きます。token: と書いた設定は、知らない欄として読み込みません。",
+    note: "トークンの中身そのものです。この製品の欄は token_env で、中身を入れた環境変数の名前を書きます。token: と書くと、設定の読み込みが誤りになり、ゲートウェイは起動しません。",
   },
   {
     key: "verify",
@@ -69,7 +69,7 @@ export const LINES: readonly SettingLine[] = [
     yamlKey: "base_url",
     value: `https://gw:${DEMO_TOKEN}@ingest.example.com/v1`,
     fixed: "base_url: https://ingest.example.com/v1 と token_env: GATEWAY_API_TOKEN",
-    note: "住所の中の gw: と @ のあいだに、トークンが入っています。この製品は、住所に名前と合言葉を入れた設定を読み込まず、token_env を使うよう案内します。",
+    note: "住所の中の gw: と @ のあいだに、トークンが入っています。この製品は、住所に名前と合言葉を入れると、設定の読み込みが誤りになって起動せず、token_env を使うよう案内します。",
   },
   {
     key: "ca",
@@ -77,7 +77,7 @@ export const LINES: readonly SettingLine[] = [
     yamlKey: "ca_cert",
     value: "/etc/facility-point-gateway/internal-ca.pem",
     fixed: "ca_cert: /etc/facility-point-gateway/internal-ca.pem",
-    note: "社内の認証局の証明書の置き場所です（6-1）。証明書は配るためのもので、秘密ではありません。",
+    note: "社内の認証局の証明書の置き場所です（6-1）。証明書は配るためのもので、秘密ではありません。対になる秘密の鍵は別のもので、こちらは秘密です。",
   },
   {
     key: "opcua",
@@ -154,7 +154,7 @@ export const SECRET_WORDS: readonly [string, string][] = [
 
 /** Shown when every line is placed (the 用語's word in a sentence, L-013). */
 export const SECRET_DONE =
-  "秘密の中身は、ゲートウェイ機の中の secrets.env に置き、起動するときに環境変数としてゲートウェイに渡します。gateway.yaml に残るのは、その名前です。";
+  "秘密の中身は、ゲートウェイ機の中の secrets.env に置き、起動するときに環境変数としてゲートウェイに渡します。gateway.yaml に残るのは、その名前です。環境変数も、同じ機械のほかのプログラムから見えることがあるので、ゲートウェイ機に入れる人を絞ります。";
 
 /** Versions of the 予想: the line of the file the question shows. */
 export interface SecretVariant {
@@ -187,12 +187,12 @@ export function secretVars(v: SecretVariant): Record<string, string> {
   const shows = exposesSecret(v.yamlKey, v.value);
   const answer = shows
     ? v.yamlKey === "base_url"
-      ? `使えます。住所の gw: と @ のあいだの ${DEMO_TOKEN} が、トークンの中身です。共有フォルダを開ける人はだれでも、この中身で API に送れます。`
-      : `使えます。${v.yamlKey}: の右の ${v.value} が、トークンの中身そのものです。共有フォルダを開ける人はだれでも、この中身で API に送れます。`
-    : `使えません。${v.value} は、トークンの中身を入れた環境変数の名前です。中身は、ゲートウェイ機の中で別に渡します。`;
+      ? `送れます。住所の gw: と @ のあいだの ${DEMO_TOKEN} が、トークンの中身です。共有フォルダを開ける人はだれでも、この中身で API に送れます。`
+      : `送れます。${v.yamlKey}: の右の ${v.value} が、トークンの中身そのものです。共有フォルダを開ける人はだれでも、この中身で API に送れます。`
+    : `送れません。${v.value} は、トークンの中身を入れた環境変数の名前です。中身は、ゲートウェイ機の中で別に渡します。`;
   return {
-    right: shows ? "使える" : "使えない",
-    wrong: shows ? "使えない" : "使える",
+    right: shows ? "送れる" : "送れない",
+    wrong: shows ? "送れない" : "送れる",
     answer: `${answer}次の画面で、設定ファイルの行を1つずつ見ていきましょう。`,
   };
 }
@@ -239,7 +239,7 @@ export function secretSheetStage(v: SecretVariant, step: "predict" | "check"): s
     "画面の図（確認の上に出ます）:",
     "",
     "- チームの共有フォルダ: gateway.yaml（3人が開ける）",
-    "- ゲートウェイ機: 検証用の1台",
+    "- ゲートウェイ機: 検証用の1台（3人がログインして試す）",
     "- 管理者: API のトークンを渡す",
   ].join("\n");
 }

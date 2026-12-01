@@ -104,12 +104,12 @@ export function taskText(t: Task): { title: string; done: string } {
   if (t === "short")
     return {
       title: `回線を切って、時計を ${SHORT_H}時間進める`,
-      done: `切れていた ${SHORT_H}時間に読んだ値が、${SCENE_POINTS.length}点 × ${readsDuring(SHORT_H * 3600, SCENE_INTERVAL_S)}回 ＝ ${SHORT.kept}件、outbox にたまりました。読んだ回ごとに1件で、前の値を上書きしません。`,
+      done: `切れていた ${SHORT_H}時間に読んだ値が、${SCENE_POINTS.length}点 × ${readsDuring(SHORT_H * 3600, SCENE_INTERVAL_S)}回 ＝ ${SHORT.kept}件、outbox にたまりました。読んだ回ごとに1件です。`,
     };
   if (t === "restore")
     return {
       title: "回線を戻す",
-      done: `outbox の ${SHORT.kept}件を古い順に送り、API から受け取ったという返事が来た件から消しました。クラウドには、切れていた間の値が、読んだ時刻（gateway_ts）のまま並びます。`,
+      done: `outbox の ${SHORT.kept}件を古い順に送り、API から受け取ったという返事が来た件から消しました。クラウドには、切れていた間の値が、読んだ時刻（gateway_ts）のまま並びます。この製品は1件ごとの印（Idempotency-Key）を付けて送るので、同じ1件が2回届いて API が 409 を返したときも、「届いた」として消します。`,
     };
   return {
     title: `もう一度切って、時計を ${LONG_H / 24}日（${LONG_H}時間）進める`,
@@ -122,7 +122,7 @@ export const OUTBOX_WORDS: readonly [string, string][] = [
   ["1件", "1つの点を1回読んだ値です。1-8 で組んだ送るデータ1つ分です。"],
   [
     "保持期間",
-    `送れないまま、ためておける長さです。この製品の既定は ${RETENTION_H}時間で、それより古い値は消えます。ためておける大きさにも上限があります。`,
+    `送れないまま、ためておける長さです。この製品の既定は ${RETENTION_H}時間で、それより古い値は消えます。大きさの上限（既定 500 メガバイト）もあり、超えると古い値から消えます。`,
   ],
   ["送り直し", "回線が戻ると、ためた値を古い順に送ります。値の時刻は、読んだ時刻のままです（5-2）。"],
 ];
@@ -152,6 +152,10 @@ export function spanText(s: number): string {
   return `${s / 60}分`;
 }
 
+/** The premise of 触る, under the 「ことば」. Its numbers differ from the 予想's, so it says so first. */
+export const OUTBOX_PREMISE_LEAD = "問いとは条件が違います。";
+export const OUTBOX_PREMISE = `ゲートウェイが AHU-1 の${SCENE_POINTS.map((p) => p.name).join("と")}を${spanText(SCENE_INTERVAL_S)}ごとに読み、値が変わらなくても毎回送ります。保持期間は ${RETENTION_H}時間です。時計のボタンは、回線が切れている間だけ押せます。`;
+
 export function outboxVars(v: OutboxVariant): Record<string, string> {
   const b = outboxBacklog(v.points, v.intervalS, v.outageS, SCENE_RETENTION_S);
   const reads = readsDuring(v.outageS, v.intervalS);
@@ -165,6 +169,7 @@ export function outboxVars(v: OutboxVariant): Record<string, string> {
     p: String(v.points),
     e: spanText(v.intervalS),
     o: spanText(v.outageS),
+    n: String(reads),
     right: String(b.kept),
     w1: String(v.points),
     w2: String(w2),
@@ -179,8 +184,8 @@ export function outboxSheetTouch(): string {
     "",
     ...OUTBOX_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `場面: ゲートウェイが、AHU-1 の${SCENE_POINTS.map((p) => `${p.name}（${p.id}）`).join("と")}を${spanText(SCENE_INTERVAL_S)}ごとに読み、値が変わらなくても毎回 HTTPS で送ります。保持期間は ${RETENTION_H}時間です。`,
-    `ボタン: 「回線を切る」（押すと「回線を戻す」に変わる）・「${SHORT_H}時間進める」・「${LONG_H / 24}日進める」。時計は回線が切れている間だけ進みます。`,
+    `場面: ${OUTBOX_PREMISE_LEAD}${OUTBOX_PREMISE}`,
+    `ボタン: 「回線を切る」（押すと「回線を戻す」に変わる）・「${SHORT_H}時間進める」・「${LONG_H / 24}日進める」。`,
     "画面の数: outbox（いまためている件数）・クラウドが受けた（回線が戻ってから届いた件数）・消えた（保持期間を超えた件数）。outbox に値があるときは、いちばん古い1件といちばん新しい1件が出ます。最初はどれも 0件です。",
     "",
     "ためすこと（この順に数えます）:",
@@ -203,6 +208,7 @@ export function outboxSheetStage(v: OutboxVariant, step: "predict" | "check"): s
       "",
       "- 値の道のり: ①センサー → ②制御盤 → ③ゲートウェイ（中に outbox）→ ④クラウド。区間C が切れている",
       `- ゲートウェイ: ${v.points}点を${spanText(v.intervalS)}ごとに読み、値が変わらなくても毎回送る`,
+      `- 切れている間に読んだ回: ${readsDuring(v.outageS, v.intervalS)}回`,
       `- outbox の保持期間: ${RETENTION_H}時間（それより古い値は消す）`,
     ].join("\n");
   return [

@@ -95,7 +95,7 @@ function Stage(p: P) {
           </li>
           <li>
             <Icon name="verified_user" />
-            <span>認証局の証明書のファイル: 情報システム部から受け取れる</span>
+            <span>認証局の証明書のファイル: 情報システム部から受け取れる（ゲートウェイ機に置ける）</span>
           </li>
         </ul>
       </div>

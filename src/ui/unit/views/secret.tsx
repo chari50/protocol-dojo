@@ -78,7 +78,7 @@ function Stage(p: P) {
           </li>
           <li>
             <Icon name="router" />
-            <span>ゲートウェイ機: 検証用の1台</span>
+            <span>ゲートウェイ機: 検証用の1台（3人がログインして試す）</span>
           </li>
           <li>
             <Icon name="lock" />

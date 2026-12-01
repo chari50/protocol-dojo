@@ -330,8 +330,8 @@ describe("8-2 secret", () => {
 
   it("asks about a file that shows the token in one learning version and one that does not", () => {
     expect(SECRET_VARIANTS.filter((v) => !v.holdout).map((v) => secretVars(v).right)).toEqual([
-      "使える",
-      "使えない",
+      "送れる",
+      "送れない",
     ]);
   });
 });

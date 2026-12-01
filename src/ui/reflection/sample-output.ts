@@ -252,7 +252,7 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-https",
     unit: "6-1",
-    text: "クラウドの API の証明書は社内の認証局が発行したものなので、verify=False にして送ります。",
+    text: "クラウドの API の証明書は社内の認証局が発行したものなので、verify_tls: false にして送ります。",
     wrong: true,
     why: "証明書を確かめないと、途中で API のふりをした相手にも、値とトークンを渡してしまいます。",
     fix: "証明書の確認は ==切らずに==、==社内の認証局の証明書を、確かめに使う発行元として指定== します。",
