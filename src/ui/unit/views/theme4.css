@@ -165,3 +165,8 @@
   font-family: var(--f-mono);
   margin-right: 4px;
 }
+.t4-tol {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}

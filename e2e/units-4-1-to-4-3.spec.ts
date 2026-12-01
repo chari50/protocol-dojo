@@ -96,7 +96,7 @@ test.describe("units 4-1 to 4-3", () => {
     await pickOn(page, "sf-card", "×0.1", "そうです。");
     await expect(page.getByTestId("sf-card")).toContainText("float32");
     await pickOn(page, "sf-card", "×0.1", "1.55℃", true);
-    await pickOn(page, "sf-card", "×1", "二重に掛けた");
+    await pickOn(page, "sf-card", "×1", "要らない倍率");
     await pickOn(page, "sf-card", "×0.01", "そうです。");
     await expect(next(page)).toBeDisabled();
     await pickOn(page, "sf-card", "×0.1", "そうです。");
@@ -121,11 +121,11 @@ test.describe("units 4-1 to 4-3", () => {
     ).toBeVisible();
     await predict(page, "いいえ", "はい。");
     await expect(page.getByTestId("st-card")).toContainText("コイル 1番");
-    await pickOn(page, "st-card", "停止", "対応表で 1 を探しましょう", true);
-    await pickOn(page, "st-card", "運転", '"value": true');
+    await pickOn(page, "st-card", "停止指令", "対応表で 1 を探しましょう", true);
+    await pickOn(page, "st-card", "運転指令", "運転状態（入力ビット 3番）");
     await expect(page.getByTestId("st-card")).toContainText("満水の警報");
     await pickOn(page, "st-card", "満水", "対応表で 1 を探しましょう", true);
-    await pickOn(page, "st-card", "正常", "AHU-1 とは意味が違います");
+    await pickOn(page, "st-card", "正常", "警報ではありません");
     await pickOn(page, "st-card", "暖房", '"value": 2');
     await pickOn(page, "st-card", "冷房", "多状態値");
     await expect(next(page)).toBeDisabled();

@@ -18,7 +18,7 @@ export type StateHow = "coil" | "discrete_input" | "multistate";
 export const HOW_LABEL: Record<StateHow, string> = {
   coil: "Modbus のコイル",
   discrete_input: "Modbus の入力ビット",
-  multistate: "BACnet のモードの値",
+  multistate: "BACnet の多状態値",
 };
 
 export interface StateCard {
@@ -33,6 +33,8 @@ export interface StateCard {
 }
 
 const OFF_ON: StateTable = { 0: "停止", 1: "運転" };
+/** A run command says what was asked, not whether the fan turns (that is the run state). */
+const CMD: StateTable = { 0: "停止指令", 1: "運転指令" };
 
 export const STATE_CARDS: readonly StateCard[] = [
   {
@@ -42,7 +44,7 @@ export const STATE_CARDS: readonly StateCard[] = [
     how: "coil",
     number: 1,
     value: 1,
-    table: OFF_ON,
+    table: CMD,
   },
   {
     key: "dp1-full",
@@ -139,7 +141,7 @@ export const meaning = (c: StateCard): string => {
   return t;
 };
 
-/** 「コイル 1番」「入力ビット 3番」「BACnet のモードの値」 */
+/** 「コイル 1番」「入力ビット 3番」「BACnet の多状態値」 */
 export const whereText = (c: StateCard): string =>
   c.how === "multistate"
     ? HOW_LABEL.multistate
@@ -210,9 +212,10 @@ export function stateFeedback(last: NonNullable<StateProgress["last"]>): string 
   if (!last.right)
     return `対応表で ${c.value} を探しましょう。「${last.pick}」は ${c.value} ではありません。`;
   const extra: Record<string, string> = {
-    "ahu1-cmd": "この機器では、オンの 1 が運転です。",
+    "ahu1-cmd":
+      "この機器では、オンの 1 が運転の指令です。実際に回っているかは、運転状態（入力ビット 3番）で確かめます。",
     "dp1-full":
-      "この機器では、オンの 1 が正常で、満水のときに 0 になります。同じ 1 でも、AHU-1 とは意味が違います。",
+      "この機器では、オンの 1 が正常で、満水や断線のときに 0 になります。送る true は『正常』で、警報ではありません。",
     "ahu6-mode": "モードのように3つ以上の状態がある点は、1・2・3 のような数で来ます。",
     "pac2-mode": "AHU-6 と PAC-2 の多状態値は、同じ 2 でも暖房と冷房です。",
     "p1-fault": "0 はオフで、この機器では故障なしです。",
@@ -222,14 +225,17 @@ export function stateFeedback(last: NonNullable<StateProgress["last"]>): string 
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
 export const STATE_WORDS: readonly [string, string][] = [
-  ["コイル・入力ビット", "3-2 で見た、1ビットの値の表です。Modbus の規格では、1 がオン、0 がオフです。"],
+  [
+    "コイル・入力ビット",
+    "3-2 で見た、1ビットの値の表です（Modbus のコイルは、空調機のコイルとは別のものです）。Modbus の規格では、1 がオン、0 がオフです。",
+  ],
   ["対応表", "機器の資料にある、数と状態の組です。この表で、数を文字に直します。"],
   ["BACnet のモードの値", "BACnet の機器が、運転モードなどを 1・2・3 のような数で返す値です。"],
 ];
 
 /** Shown when every card is done. */
 export const STATE_DONE =
-  "数の意味は、機器ごとの対応表で決まります。この道場が手本にしている製品 facility-point-gateway は、Modbus のコイル・入力ビットを true／false で、BACnet のモードの値を数のまま送ります。文字に直す対応表は、受け取る側で持ちます。";
+  "数の意味は、機器ごとの対応表で決まります。この道場が手本にしている製品 facility-point-gateway は、Modbus のコイル・入力ビットを true／false で、BACnet の多状態値を数のまま送ります。文字に直す対応表は、受け取る側で持ちます。";
 
 /** The 確認 stage: the three points of the question, with their tables. */
 export const CHECK_KEYS = ["ahu1-cmd", "ahu7-ol", "ahu6-mode"] as const;

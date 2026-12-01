@@ -1,18 +1,18 @@
 import { closestScale, engineeringValue, matchesMeter, matchingScales, SCALE_STEPS } from "../../../engine";
 
 /**
- * Unit 4-2 「×10の整数」: the gateway read a number from each point; a handheld meter
+ * Unit 4-2 「計器と比べる倍率」: the gateway read a number from each point; a handheld meter
  * read the same spot. The learner tries ×1・×0.1・×0.01 until the value agrees with the
  * meter, so a forgotten scale (236℃) and a scale applied twice to a float32 that is
- * already in ℃ (1.55℃) both show. Only inputs are written here; whether a scale agrees
+ * already in ℃ (an unneeded scale, 1.55℃) both show. Only inputs are written here; whether a scale agrees
  * comes from src/engine/engvalue.ts, and each point is checked to agree at exactly one scale.
  */
 
 export type ReadKind = "int" | "float";
 
 export const KIND_LABEL: Record<ReadKind, string> = {
-  int: "整数（1レジスタ）",
-  float: "float32（2レジスタ）",
+  int: "整数・1レジスタ",
+  float: "float32・2レジスタ",
 };
 
 export interface ScaleCardInput {
@@ -153,7 +153,7 @@ export function scaleFeedback(last: NonNullable<ScaleProgress["last"]>): string 
   const head = `${c.read} × ${last.scale} ＝ ${got}${c.unitLabel}。`;
   if (last.right) {
     if (c.kind === "float")
-      return `${head}そうです。float32 は、はじめから小数の${c.unitLabel}で読めます。ここへ ×0.1 を掛けると ${engineeringValue(c.read, 0.1)}${c.unitLabel} になり、倍率を二重に掛けたことになります。`;
+      return `${head}そうです。float32 は、はじめから小数の${c.unitLabel}で読めます。ここへ ×0.1 を掛けると ${engineeringValue(c.read, 0.1)}${c.unitLabel} になり、要らない倍率を掛けたことになります。`;
     return `${head}そうです。${c.meterName}の ${c.meter}${c.unitLabel} と合います。この点の倍率は ×${last.scale} です。`;
   }
   if (last.scale === 1 && c.kind === "int")
@@ -165,10 +165,13 @@ export function scaleFeedback(last: NonNullable<ScaleProgress["last"]>): string 
 export const SCALE_WORDS: readonly [string, string][] = [
   [
     "携帯の計器",
-    "現場で同じ場所を測る、持ち運びの温度計などです。少しの差（温度なら ±0.5℃）は、測る位置の違いで出ます。",
+    "現場で同じ場所を測る、持ち運びの温度計などです。少しの差（温度なら ±0.5℃、湿度なら ±3%）は、計器の精度や測る位置の違いで出ます。",
   ],
-  ["整数（1レジスタ）", "1-4 で見た、小数点のない数です。読んだ数に倍率を掛けて、人が読む値にします。"],
-  ["float32（2レジスタ）", "1-4 で見た、レジスタを2つ使う小数です。読んだときから小数の値です。"],
+  ["整数・1レジスタ", "1-4 で見た、小数点のない数です。読んだ数に倍率を掛けて、人が読む値にします。"],
+  [
+    "float32・2レジスタ",
+    "1-4 で見た、レジスタを2つ使う小数です。読んだときから小数の値です。多くは℃などの単位のままですが、型だけで決めず、レジスタ表の倍率の欄も見ます。",
+  ],
 ];
 
 /** Shown when every card is done. */
@@ -177,7 +180,7 @@ export function scaleDone(v: ScaleVariant): string {
   const fl = v.cards.find((c) => c.kind === "float");
   const forgot = int ? `${int.read}${int.unitLabel}` : "";
   const twice = fl ? `${engineeringValue(fl.read, 0.1)}${fl.unitLabel}` : "";
-  return `携帯の計器と比べると、倍率を掛け忘れた値（${forgot}）も、2回掛けた値（${twice}）も見つけられます。この道場が手本にしている製品 facility-point-gateway では、倍率を points.csv の scale 列に書き、ゲートウェイが1回だけ掛けてから送ります。`;
+  return `携帯の計器と比べると、倍率を掛け忘れた値（${forgot}）も、要らない倍率を掛けた値（${twice}）も見つけられます。この道場が手本にしている製品 facility-point-gateway では、倍率を points.csv の scale 列に書き、ゲートウェイが1回だけ掛けてから送ります。`;
 }
 
 /** The 確認 is about R-3 (4-2-b): its figures are the stage there, whatever the version. */
@@ -198,11 +201,11 @@ export function scaleSheetTouch(v: ScaleVariant): string {
     "",
     ...SCALE_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `場面: ${v.device} の点が1つずつ出ます。ゲートウェイが読んだ数（倍率を掛ける前）と、同じ場所を測った携帯の計器の値が並びます。倍率のボタン（${STEPS.map((s) => `×${s}`).join("・")}）を押すと、掛けた値が出ます。計器と合う倍率を見つけると、次の点に進みます。`,
+    `場面: ${v.device} の点が1つずつ出ます。ゲートウェイが読んだ数（生の値。倍率を掛ける前）と、同じ場所を測った携帯の計器の値、合うとみなす差が並びます。倍率のボタン（${STEPS.map((s) => `×${s}`).join("・")}）を押すと、掛けた値が出ます。計器と合う倍率を見つけると、次の点に進みます。`,
     "",
     ...v.cards.map(
       (c, i) =>
-        `${i + 1}. ${c.name}（${KIND_LABEL[c.kind]}）。ゲートウェイが読んだ数: ${c.read}。${c.meterName}: ${c.meter}${c.unitLabel}`,
+        `${i + 1}. ${c.name}（${KIND_LABEL[c.kind]}）。ゲートウェイが読んだ数（生の値）: ${c.read}。${c.meterName}: ${c.meter}${c.unitLabel}（合うとみなす差 ±${c.tolerance}${c.unitLabel}）`,
     ),
     "",
     "押したあとに出る文（正しい倍率を押したときの文。上から順に解き、先に読まないでください）:",
@@ -226,8 +229,9 @@ export function scaleSheetStage(v: ScaleVariant, step: "predict" | "check"): str
       "画面の図（問いの上に出ます）:",
       "",
       `- ${v.device} の${c.name}（${KIND_LABEL[c.kind]}）`,
-      `- ゲートウェイが読んだ数: ${c.read}`,
+      `- ゲートウェイが読んだ数（生の値）: ${c.read}`,
       `- ${c.meterName}: ${c.meter}${c.unitLabel}`,
+      `- 合うとみなす差: ±${c.tolerance}${c.unitLabel}`,
     ].join("\n");
   }
   return [

@@ -176,7 +176,7 @@ export function rawFeedback(last: NonNullable<RawProgress["last"]>): string {
     if (sameAsRaw(p.raw, p.scale, p.offset))
       return `そうです。倍率 ×1 なので、value は生の値と同じ ${p.value} です。同じ数でも、raw と value は別の欄です。`;
     if (p.offset !== 0)
-      return `そうです。${p.raw} × ${p.scale} ＋（${minus(p.offset)}）＝ ${p.value}。${p.name}の工学値は ${p.value}${p.unitLabel} です。生の値の ${p.raw} とは、離れた数になります。`;
+      return `そうです。${p.raw} × ${p.scale} ＋（${minus(p.offset)}）＝ ${p.value}。${p.name}の工学値は ${p.value}${p.unitLabel} です。マイナスの温度も 0 以上の数で運べるよう、この機器は ${Math.abs(p.offset)} ずらしています。足す数の有無は機器ごとに違います。`;
     return `そうです。${p.raw} × ${p.scale} ＝ ${p.value}。人が読むのは ${p.value}${p.unitLabel} で、機器の中の数は ${p.raw} のままです。`;
   }
   if (last.pick === p.raw) return `${p.raw} は、機器が返した数のままです。${ruleText(p)} で直しましょう。`;
@@ -187,7 +187,10 @@ export function rawFeedback(last: NonNullable<RawProgress["last"]>): string {
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
 export const RAW_WORDS: readonly [string, string][] = [
-  ["生の値（raw）", "機器が返す数そのものです。レジスタなら 0〜65535 の整数です。"],
+  [
+    "生の値（raw）",
+    "機器が返す数そのものです。レジスタなら小数点のない整数で、型によってはマイナスも入ります（どちらかはレジスタ表の型で決まります）。",
+  ],
   ["倍率・足す数", "レジスタ表に書かれた直し方です。生の値 × 倍率 ＋ 足す数 で、人が読む値にします。"],
   [
     "scale・offset",
@@ -197,11 +200,11 @@ export const RAW_WORDS: readonly [string, string][] = [
 
 /** Shown when every point is done: the product, next to the payload of 1-8. */
 export const RAW_DONE =
-  "points.csv に scale・offset を書くと、ゲートウェイは value = raw × scale + offset で直してから送ります。この製品の送る形（json_v1）には raw の欄がなく、value には直したあとの値だけが入ります。";
+  "points.csv に scale・offset を書くと、ゲートウェイは value = raw × scale + offset で直してから送ります。この製品の送る形（json_v1）には raw の欄がなく、value には直したあとの工学値だけが入ります。";
 
 /** Under the JSON: a reminder of 1-8 for newcomers. */
 export const RAW_RECALL =
-  "1-8 で組んだ送るデータ（point_id・value・unit・gateway_ts）に、raw を足した形です。";
+  "1-8 で組んだ送るデータ（point_id・value・unit・gateway_ts）に、見比べるため raw を並べた形です。手本の製品は raw を送りません（最後に説明します）。";
 
 /** The register list as text (the 予想・触る・確認 figures and the sheet). */
 export const listRows = (v: Pick<RawVariant, "points">): string[] =>

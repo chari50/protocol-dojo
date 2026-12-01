@@ -135,7 +135,9 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       </p>
       {shownPoint ? (
         <figure class="wo-json dr-json" data-testid="rv-json">
-          <figcaption class="cap">クラウドへ送るデータ（{shownPoint.name}）</figcaption>
+          <figcaption class="cap">
+            見比べるための形（{shownPoint.name}）: 送るデータに raw を並べました
+          </figcaption>
           {rawJson(v, shownPoint)}
           <p class="dr-product-note" data-testid="rv-recall">
             {RAW_RECALL}

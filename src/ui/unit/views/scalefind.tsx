@@ -22,7 +22,7 @@ import "./intro.css";
 import "./theme4.css";
 
 /**
- * Unit 4-2 「×10の整数」: one point at a time, try ×1・×0.1・×0.01 until the value agrees
+ * Unit 4-2 「計器と比べる倍率」: one point at a time, try ×1・×0.1・×0.01 until the value agrees
  * with a handheld meter. Each try is a sim_action `scale`.
  */
 
@@ -30,19 +30,25 @@ type P = DrillProps<ScaleVariant>;
 
 function Readings({ c }: { c: ScaleCard }) {
   return (
-    <dl class="t4-meter">
-      <div>
-        <dt>ゲートウェイが読んだ数</dt>
-        <dd>{c.read}</dd>
-      </div>
-      <div>
-        <dt>{c.meterName}</dt>
-        <dd>
-          {c.meter}
-          {c.unitLabel}
-        </dd>
-      </div>
-    </dl>
+    <>
+      <dl class="t4-meter">
+        <div>
+          <dt>ゲートウェイが読んだ数（生の値）</dt>
+          <dd>{c.read}</dd>
+        </div>
+        <div>
+          <dt>{c.meterName}</dt>
+          <dd>
+            {c.meter}
+            {c.unitLabel}
+          </dd>
+        </div>
+      </dl>
+      <p class="t4-tol">
+        合うとみなす差: ±{c.tolerance}
+        {c.unitLabel}
+      </p>
+    </>
   );
 }
 
