@@ -91,7 +91,7 @@ export function verifySheetStage(v: VerifyVariant, step: "predict" | "check"): s
 /** The 予想 figure: the premises, not what is at the listed address. */
 export const predictFacts = (v: VerifyVariant): string[] => [
   `${ASK_DEVICE.short} の点: 保持レジスタ 番地 0〜${ASK_LAST} の${Object.keys(ASK_SPOTS).length}つ`,
-  `${v.point}: 資料では番地 ${v.doc}、機器では番地 ${v.real}（資料が1つずれている）`,
+  `${v.point}: 資料では番地 ${v.doc}、機器では番地 ${v.real}（資料は1始まりで書いてあり、機器の番地より1つ大きい）`,
   `ゲートウェイは、資料どおり番地 ${v.doc} を読む`,
 ];
 
@@ -99,6 +99,7 @@ export const CHECK_FACTS: readonly string[] = [
   "空調機 AHU-1（BACnet の機器 1201）",
   "資料: 還気温度 analog-input 3・給気温度 analog-input 4",
   "携帯温度計あり（合うとみなす差 ±0.5℃）",
+  "BACnet でも、オブジェクトの番号を1つ違えると、同じ機器の別の点の値が例外なしに届くことがある",
 ];
 
 // ---------------------------------------------------------------- 触る (AHU-8)
@@ -133,7 +134,7 @@ export const ROWS: readonly Row[] = [
   { key: "rh", point: "還気湿度", doc: 13, unit: "%", meter: 44, tolerance: 3 },
 ];
 
-const fmt = (n: number, unit: string) => `${unit === "%" ? n.toFixed(0) : n.toFixed(1)}${unit}`;
+const fmt = (n: number, unit: string) => `${n.toFixed(1)}${unit}`;
 
 /** The value read at an address, or null (exception 02). */
 export function readValue(address: number): number | null {
@@ -242,20 +243,23 @@ export function verifyFeedback(last: Last): string {
 export const VERIFY_WORDS: readonly [string, string][] = [
   [
     "資料の番地",
-    "機器メーカーのレジスタ表に書かれた、点の番地です。ここでは points.csv と同じ0始まりのアドレスで書いています。表の版が機器と合っていないこともあります。",
+    "機器メーカーのレジスタ表に書かれた、点の番地です。ここでは points.csv と同じ0始まりのアドレス（40001 の形なら 40001 がアドレス 0。3-3）で書いています。ずれる原因には、表の版の違いと、0始まり・1始まりの書き違い（3-3）があります。",
   ],
   [
     "携帯の計器",
-    "現場で手に持って測る温度計・湿度計です。ゲートウェイとは別の道で、同じ場所の値を測れます。合うとみなす差（ここでは ±0.5℃・±3%）を先に決めておきます。",
+    "現場で手に持って測る温度計・湿度計です。ゲートウェイとは別の道で、同じ場所の値を測れます。還気と給気に温度差がある、運転中に測ります。合うとみなす差（ここでは ±0.5℃・±3%）を先に決めておきます。",
   ],
-  ["例外 02", "16進の 02。機器のその番地に点がないとき、機器が返す返事です（3-2）。"],
+  ["例外 02", "16進の 02。機器のその番地に点がないとき、多くの機器が返す返事です（3-2）。"],
   [
     "facility-point-gateway",
     "この道場で例にしているゲートウェイの製品です。points.csv の valid_min・valid_max に範囲を書くと、範囲の外の値に uncertain（あやしい）の印を付けて送ります。",
   ],
 ];
 
-export const VERIFY_DONE = `${ROWS.length}点の照合を終えました。計器と合ったのは還気温度で、給気温度から先は、機器では資料の番地より1つ後ろにありました。番地 11 には、資料にない点があります。`;
+const RH = ROWS[3] as Row;
+const RH_HELD = SPOTS[RH.doc] as Spot;
+
+export const VERIFY_DONE = `${ROWS.length}点の照合を終えました。計器と合ったのは還気温度で、給気温度から先は、機器では資料の番地より1つ後ろにありました。番地 11 には、資料にない点があります。資料の番地 ${RH.doc} には${RH_HELD.point}があり、その値 ${RH_HELD.value} が湿度として ${fmt(RH_HELD.value, RH.unit)} と出ていました。`;
 
 /** The 触る screen as text for `npm run sheet`. */
 export function verifySheetTouch(): string {
@@ -287,7 +291,7 @@ export function verifySheetTouch(): string {
       (r) =>
         `- ${r.point}で正しく選ぶ: 「${verifyFeedback({ kind: "judge", row: r, said: rowAgrees(r), right: true })}」`,
     ),
-    `- 選び違えると: 「${verifyFeedback({ kind: "judge", row: sa, said: true, right: false })}」`,
+    `- 選び違えると（例: ${sa.point}）: 「${verifyFeedback({ kind: "judge", row: sa, said: true, right: false })}」`,
     ...[sa.doc - 1, sa.doc + 1].map(
       (a) =>
         `- ${sa.point}の番地 ${a} を読む: 「${verifyFeedback({ kind: "neighbour", row: sa, address: a })}」`,

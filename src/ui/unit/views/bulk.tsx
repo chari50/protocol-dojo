@@ -113,10 +113,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       </div>
       {last && (
         <>
-          <div
-            class={`sl-io ${last.reply.kind === "values" && last.fits ? "is-ok" : "is-exc"}`}
-            data-testid="bk-io"
-          >
+          <div class={`sl-io ${last.refused === 0 && last.fits ? "is-ok" : "is-exc"}`} data-testid="bk-io">
             <p>
               <span class="lab">要求</span>
               <span class="tx">{requestText(last.per)}</span>
@@ -126,7 +123,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
             <figcaption class="cap">{last.per}個ずつで1周読んだ結果</figcaption>
             <dl>
               {roundRows(last).map(([a, b]) => (
-                <div key={a} class={last.reply.kind === "exception" || !last.fits ? "hot" : ""}>
+                <div key={a} class={last.refused > 0 || !last.fits ? "hot" : ""}>
                   <dt>{a}</dt>
                   <dd>{b}</dd>
                 </div>

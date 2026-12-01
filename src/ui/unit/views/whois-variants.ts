@@ -130,7 +130,7 @@ export function whoisFeedback(last: Last): string {
     return `宛先を ${DIRECT.ip} にした読み取りは放送にならず、ほかの ${n(DEVICES.length - 1)}には着きませんでした。答えたのは ${last.got.join("・")} です。`;
   const reached = n(last.reached.length);
   if (last.range === null)
-    return `範囲を付けない Who-Is に、放送が着いた ${reached}がみな返事をしました。この建物では、送るたびに ${reached}分の返事が流れます。`;
+    return `範囲を付けない Who-Is に、放送が着いた ${reached}がみな返事をしました。送るたびに ${reached}すべてが返事を作って送ります。機器が数百台ある建物では、返事がいっせいに流れ、運用中の機器とネットワークの負担になります。`;
   if (last.replies.length === 0)
     return `範囲 ${rangeText(last.range)} の Who-Is も、放送は ${reached}すべてに着きました。デバイスインスタンスが範囲に入る機器がないので、返事は1つも来ませんでした。`;
   return `範囲 ${rangeText(last.range)} の Who-Is も、放送は ${reached}すべてに着きました。返事をしたのは、デバイスインスタンスが範囲に入る ${n(last.replies.length)}（${last.replies.join("・")}）です。`;
@@ -140,7 +140,7 @@ export function whoisFeedback(last: Last): string {
 export const WHOIS_WORDS: readonly [string, string][] = [
   [
     "デバイスインスタンス",
-    "BACnet で機器を指す番号です（1-7）。この建物では、空調機は 1200 番台、VAV は 3100 番台にしています。",
+    "BACnet で機器を指す番号です（1-7）。この建物では、空調機は 1200 番台、VAV は 3100 番台にしています。名前の数字とデバイスインスタンスの番号は、関係ありません（AHU-1 は 1-7 と同じ機器です）。",
   ],
   [
     "Who-Is の範囲",

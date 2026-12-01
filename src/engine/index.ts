@@ -41,9 +41,12 @@ export {
   type ReadBlock,
   readQuantityReply,
   registersCovered,
+  registersDelivered,
+  requestQuantities,
   requestsFor,
   roundFits,
   roundSeconds,
+  sendablePerSecond,
 } from "./bulk";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {

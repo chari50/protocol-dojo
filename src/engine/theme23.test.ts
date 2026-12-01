@@ -9,9 +9,12 @@ import {
   readAt,
   readQuantityReply,
   registersCovered,
+  registersDelivered,
+  requestQuantities,
   requestsFor,
   roundFits,
   roundSeconds,
+  sendablePerSecond,
   whoIs,
 } from "./index";
 
@@ -33,6 +36,16 @@ describe("bulk reads (2-5)", () => {
     expect(roundSeconds(3, 0.05)).toBe(0.15);
     expect(roundFits(1, 1)).toBe(true);
     expect(roundFits(1.05, 1)).toBe(false);
+  });
+
+  it("splits the round into full requests and a last one with the rest", () => {
+    expect(requestQuantities(500, 126)).toEqual([126, 126, 126, 122]);
+    expect(requestQuantities(500, 125)).toEqual([125, 125, 125, 125]);
+    expect(requestQuantities(500, 64).at(-1)).toBe(52);
+    expect(registersDelivered(500, 126)).toBe(122);
+    expect(registersDelivered(500, 64)).toBe(500);
+    expect(sendablePerSecond(0.05)).toBe(20);
+    expect(sendablePerSecond(0.3)).toBe(3);
   });
 
   it("plans blocks like the product: runs cut at max, gaps never bridged", () => {

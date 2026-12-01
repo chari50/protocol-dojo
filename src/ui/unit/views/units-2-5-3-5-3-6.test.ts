@@ -23,6 +23,7 @@ import {
   PER_STEPS,
   predictFits,
   roundFeedback,
+  roundRows,
   TOUCH_INTERVAL,
   touchRound,
 } from "./bulk-variants";
@@ -189,8 +190,17 @@ describe("2-5 bulk", () => {
     ]);
     expect(p.done).toBe(true);
     expect(roundFeedback(touchRound(64))).toContain("既定");
-    expect(roundFeedback(touchRound(1))).toContain("飛ばして");
+    expect(roundFeedback(touchRound(1))).toContain("約 25秒ごと");
+    expect(roundFeedback(touchRound(10))).toContain("約 3秒ごと");
     expect(touchRound(1).seconds).toBeGreaterThan(TOUCH_INTERVAL);
+    // 500 at 126: three refused requests, the last one (122) answered (優先2).
+    const over = touchRound(MAX_READ_REGISTERS + 1);
+    expect([over.refused, over.lastCount, over.delivered]).toEqual([3, 122, 122]);
+    expect(roundRows(over).flat().join(" ")).toContain("122個（アドレス 378〜499）");
+    // A round that overruns shows what can be sent, not only what is asked for (優先3).
+    expect(roundRows(touchRound(1)).flat().join(" ")).toContain("送れるのは 20回まで");
+    // Exactly 10 per second is not above lint-points' limit (優先6).
+    expect(roundFeedback(touchRound(50))).toContain("まだ注意は出ません");
     // The done text does not restate the 確認's answer (L-117).
     expect(BULK_DONE).not.toMatch(/125|2回/);
   });

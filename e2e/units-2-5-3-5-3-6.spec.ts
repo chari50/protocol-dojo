@@ -47,7 +47,7 @@ test.describe("unit 2-5", () => {
     await round.click();
     await expect(page.getByTestId("bk-round")).toContainText("500回");
     await expect(page.getByTestId("bk-fb")).toContainText("1周は 25秒");
-    await expect(page.getByTestId("bk-fb")).toContainText("周期を超えた回を飛ばして");
+    await expect(page.getByTestId("bk-fb")).toContainText("間に合わなかった回を飛ばし");
     await more.click();
     await more.click();
     await more.click();
@@ -60,7 +60,8 @@ test.describe("unit 2-5", () => {
     await more.click();
     await expect(page.getByTestId("bk-per")).toContainText("1回に 126個");
     await round.click();
-    await expect(page.getByTestId("bk-round")).toContainText("例外 03");
+    await expect(page.getByTestId("bk-round")).toContainText("3回は例外 03");
+    await expect(page.getByTestId("bk-round")).toContainText("122個（アドレス 378〜499）");
     await expect(page.getByTestId("bk-fb")).toContainText("1〜125 個");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     await expect(page.getByTestId("bk-done")).toBeVisible();
@@ -79,7 +80,7 @@ test.describe("unit 2-5", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "ポーリング", "まとめ読み", "これをまとめ読み（block read）と呼びます。");
+    await finishTerm(page, "ポーリング", "まとめ読み", "これをまとめ読み（block read。");
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual(["T2-BULK-01"]);
     expect(
@@ -150,7 +151,7 @@ test.describe("unit 3-5", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "疎通確認", "照合", "これを照合（verification）と呼びます。");
+    await finishTerm(page, "疎通確認", "照合", "これを照合（verification。");
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual([
       "T3-VERIFY-01",

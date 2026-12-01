@@ -1,12 +1,15 @@
 import {
   deviceShare,
+  ILLEGAL_DATA_VALUE,
   MAX_READ_REGISTERS,
   PRODUCT_BLOCK_DEFAULT,
   type QuantityReply,
   readQuantityReply,
-  requestsFor,
+  registersDelivered,
+  requestQuantities,
   roundFits,
   roundSeconds,
+  sendablePerSecond,
 } from "../../../engine";
 
 /**
@@ -84,30 +87,49 @@ export function bulkVars(v: BulkVariant): Record<string, string> {
 export interface RoundResult {
   per: number;
   requests: number;
+  /** The reply to the first (full-sized) request. */
   reply: QuantityReply;
+  /** Registers the last request asks for (the rest of the round). */
+  lastCount: number;
+  /** Requests answered with an exception. */
+  refused: number;
+  /** Registers whose values arrived. */
+  delivered: number;
   /** Seconds for the round. */
   seconds: number;
   fits: boolean;
-  /** Requests per second to the panel. */
+  /** Requests per second the setting asks for (lint-points' requests_per_s). */
   rate: number;
+  /** Requests the panel can answer in a second, one at a time. */
+  sendable: number;
   /** Share (0..) of the panel's time spent answering. */
   share: number;
 }
 
 /** One round over the 触る scene at `per` registers per request (engine). */
 export function touchRound(per: number): RoundResult {
-  const requests = requestsFor(TOUCH_POINTS, Math.min(per, TOUCH_POINTS));
+  const size = Math.min(per, TOUCH_POINTS);
+  const quantities = requestQuantities(TOUCH_POINTS, size);
+  const requests = quantities.length;
   const seconds = roundSeconds(requests, SECONDS);
   return {
     per,
     requests,
-    reply: readQuantityReply(Math.min(per, TOUCH_POINTS)),
+    reply: readQuantityReply(size),
+    lastCount: quantities.at(-1) ?? 0,
+    refused: quantities.filter((q) => readQuantityReply(q).kind === "exception").length,
+    delivered: registersDelivered(TOUCH_POINTS, size),
     seconds,
     fits: roundFits(seconds, TOUCH_INTERVAL),
     rate: requests / TOUCH_INTERVAL,
+    sendable: sendablePerSecond(SECONDS),
     share: deviceShare(requests, TOUCH_INTERVAL, SECONDS),
   };
 }
+
+/** Seconds between fresh values when a round overruns: the scheduler starts the next round on the next tick. */
+export const refreshSeconds = (r: RoundResult): number =>
+  Math.ceil(r.seconds / TOUCH_INTERVAL) * TOUCH_INTERVAL;
 
 export type TaskKey = "one" | "fit" | "over";
 export const TASKS: readonly { key: TaskKey; label: string; doneText: string }[] = [
@@ -115,12 +137,15 @@ export const TASKS: readonly { key: TaskKey; label: string; doneText: string }[]
   {
     key: "fit",
     label: `1周が${TOUCH_INTERVAL}秒に収まり、値も届く数で読む`,
-    doneText: "1周が間隔に収まりました。",
+    doneText: `1周が間隔に収まりました（${PER_STEPS.filter((p) => {
+      const r = touchRound(p);
+      return r.refused === 0 && r.fits;
+    }).join("・")}個のどれでもかまいません）。`,
   },
   {
     key: "over",
     label: `${MAX_READ_REGISTERS + 1}個ずつで1周読む`,
-    doneText: "制御盤は値を返しませんでした。",
+    doneText: `${MAX_READ_REGISTERS + 1}個を求めた要求には、値が返りませんでした。`,
   },
 ];
 
@@ -144,8 +169,8 @@ export function bulkProgress(actions: readonly Record<string, unknown>[]): BulkP
       const per = PER_STEPS[step] ?? 1;
       last = touchRound(per);
       if (per === 1) tasks.one = true;
-      if (last.reply.kind === "values" && last.fits) tasks.fit = true;
-      if (last.reply.kind === "exception") tasks.over = true;
+      if (last.refused === 0 && last.fits) tasks.fit = true;
+      if (last.refused > 0) tasks.over = true;
     }
   }
   return { step, last, tasks, done: Object.values(tasks).every(Boolean) };
@@ -157,15 +182,25 @@ export const requestText = (per: number): string =>
 
 /** The result rows: [label, text]. */
 export function roundRows(r: RoundResult): [string, string][] {
-  if (r.reply.kind === "exception")
+  if (r.refused > 0) {
+    const code = `例外 ${String(ILLEGAL_DATA_VALUE).padStart(2, "0")}`;
+    if (r.refused === r.requests)
+      return [
+        ["返事", `${code}（${r.requests}回とも）`],
+        ["届いた値", "0個"],
+      ];
+    const from = TOUCH_POINTS - r.delivered;
     return [
-      ["返事", `例外 ${String(r.reply.code).padStart(2, "0")}（${r.requests}回とも）`],
-      ["届いた値", "0個"],
+      ["返事", `${r.refused}回は${code}、最後の ${r.lastCount}個の要求だけ値が届く`],
+      ["届いた値", `${r.delivered}個（アドレス ${from}〜${TOUCH_POINTS - 1}）`],
     ];
+  }
   return [
     ["要求", `${r.requests}回`],
     ["1周", `${fmtS(r.seconds)}秒（間隔 ${TOUCH_INTERVAL}秒）`],
-    ["1秒あたり", `${fmtS(r.rate)}回`],
+    r.fits
+      ? ["1秒あたりの要求", `${fmtS(r.rate)}回`]
+      : ["1秒あたり", `求める回数 ${fmtS(r.rate)}回（返事を待って送るので、送れるのは ${r.sendable}回まで）`],
     [
       "返事に使う時間",
       r.fits
@@ -177,16 +212,22 @@ export function roundRows(r: RoundResult): [string, string][] {
 
 /** Said under the result. */
 export function roundFeedback(r: RoundResult): string {
-  if (r.reply.kind === "exception")
-    return `${PANEL.short} は、${r.per}個を求めるどの要求にも例外 03（要求の中の数が使えない）を返し、値は1つも届きませんでした。保持レジスタを読む要求の数は、規格で 1〜${MAX_READ_REGISTERS} 個です。facility-point-gateway は、max_block_registers を ${MAX_READ_REGISTERS} より大きくした gateway.yaml を読み込みません。`;
+  if (r.refused > 0) {
+    const rule = `保持レジスタを読む要求の数は、規格で 1〜${MAX_READ_REGISTERS} 個です。facility-point-gateway は、max_block_registers を ${MAX_READ_REGISTERS} より大きくした gateway.yaml を読み込みません。`;
+    if (r.refused === r.requests)
+      return `${PANEL.short} は、${r.per}個を求めるどの要求にも例外 03 を返し、値は1つも届きませんでした。${rule}`;
+    return `${PANEL.short} は、${r.per}個を求めた${r.refused}回の要求に例外 03 を返しました。届いたのは、最後の ${r.lastCount}個だけです。${rule}`;
+  }
   const head = `${TOUCH_POINTS}個を ${r.per}個ずつ、${r.requests}回の要求で読み、1周は ${fmtS(r.seconds)}秒でした。`;
   if (!r.fits)
-    return `${head}${TOUCH_INTERVAL}秒ごとに読むはずが、1周を終えるまでに次の回が来ます。facility-point-gateway は、周期を超えた回を飛ばして、次の周期から読み直します。`;
+    return `${head}${TOUCH_INTERVAL}秒ごとに読むはずが、1周を終えるまでに次の回が来ます。facility-point-gateway は、1周を最後まで読み終えてから、間に合わなかった回を飛ばし、次の刻みで次の1周を始めます。値が新しくなるのは、約 ${refreshSeconds(r)}秒ごとです。`;
   const busy = `${PANEL.short} は1秒のうち ${fmtS(r.share * TOUCH_INTERVAL)}秒を、ゲートウェイへの返事に使います。同じ ${PANEL.short} には、中央監視の問い合わせも来ます。`;
   const lint =
-    r.rate >= LINT_RATE
-      ? `1秒あたり ${fmtS(r.rate)}回は、facility-point-gateway の gateway lint-points が注意を出す目安（毎秒 ${LINT_RATE}回を超える）の境目です。`
-      : "";
+    r.rate > LINT_RATE
+      ? `1秒あたり ${fmtS(r.rate)}回は、gateway lint-points が注意を出す目安（毎秒 ${LINT_RATE}回を超える）を超えています。`
+      : r.rate === LINT_RATE
+        ? `1秒あたり ${fmtS(r.rate)}回は、gateway lint-points が注意を出す目安（毎秒 ${LINT_RATE}回を超える）ちょうどで、まだ注意は出ません。`
+        : "";
   const product =
     r.per === PRODUCT_BLOCK_DEFAULT
       ? `${PRODUCT_BLOCK_DEFAULT}個は facility-point-gateway の既定の数です。`
@@ -202,9 +243,12 @@ export const BULK_WORDS: readonly [string, string][] = [
   ],
   [
     "1周",
-    "読む点を、ゲートウェイがひととおり読み終えるまでの時間です。同じ機器への要求は1つずつ送り、返事を待ってから次を送ります。",
+    "読む点を、ゲートウェイがひととおり読むことです。facility-point-gateway は、同じ機器への要求を1つずつ送り、返事を待ってから次を送ります。",
   ],
-  ["例外 03", "16進の 03。機器が「要求の中の値が使えない」と返す返事です。値は入っていません。"],
+  [
+    "例外 03",
+    "16進の 03。機器が「要求の中の値（ここでは読む数）が使えない」と返す返事です。値は入っていません。",
+  ],
   [
     "facility-point-gateway",
     `この道場で例にしているゲートウェイの製品です。同じ機器の続き番号の点を1回の要求で読み、1回の数は gateway.yaml の max_block_registers（既定 ${PRODUCT_BLOCK_DEFAULT}、${MAX_READ_REGISTERS} まで）で決めます。番号の間が空いた点は、別の要求にします。点の一覧を確かめる gateway lint-points は、1台に毎秒 ${LINT_RATE}回を超える要求を出す設定に、周期を延ばすか、まとめ読みを使うよう勧めます。`,

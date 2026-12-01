@@ -85,6 +85,30 @@ export function roundFits(roundS: number, intervalS: number): boolean {
   return roundS <= intervalS;
 }
 
+/**
+ * The quantity of each request that reads `points` registers in a row, `perRequest` at a time:
+ * every request asks for `perRequest` except the last, which asks for the rest
+ * (points − perRequest × (requests − 1)). 500 at 126 is 126, 126, 126 and 122.
+ */
+export function requestQuantities(points: number, perRequest: number): number[] {
+  const n = requestsFor(points, perRequest);
+  return Array.from({ length: n }, (_, i) => (i < n - 1 ? perRequest : points - perRequest * (n - 1)));
+}
+
+/** Registers that arrive in one round: the requests whose quantity the device accepts (§6.3). */
+export function registersDelivered(points: number, perRequest: number): number {
+  return requestQuantities(points, perRequest).reduce((sum, q) => {
+    const r = readQuantityReply(q);
+    return r.kind === "values" ? sum + r.count : sum;
+  }, 0);
+}
+
+/** Requests one device can answer in a second when each waits `secondsPerRequest` for its answer. */
+export function sendablePerSecond(secondsPerRequest: number): number {
+  if (!(secondsPerRequest > 0)) throw new RangeError("secondsPerRequest must be > 0");
+  return Math.floor(1000 / Math.round(secondsPerRequest * 1000));
+}
+
 /** The share (0..) of the device's time spent answering the gateway (8-1's busyShare). */
 export const deviceShare = (requests: number, intervalS: number, secondsPerRequest: number): number =>
   busyShare(requests, intervalS, secondsPerRequest);

@@ -6,9 +6,12 @@ import {
   planReadBlocks,
   readQuantityReply,
   registersCovered,
+  registersDelivered,
+  requestQuantities,
   requestsFor,
   roundFits,
   roundSeconds,
+  sendablePerSecond,
 } from "./bulk";
 import type { ModbusDeviceMap } from "./modbus-table";
 import { agreeingNeighbour, agreesAt, readAt } from "./verify";
@@ -88,6 +91,12 @@ export const THEME23_CALCS: Readonly<Record<string, (input: CalcInput) => number
     for (let a = first; a <= last; a++) if (!gap.includes(a)) addresses.push(a);
     return planReadBlocks(addresses, num(input, "max")).length;
   },
+  /** 2-5: registers the last request asks for when `points` in a row are read `per` at a time. */
+  bulk_last: (input) => requestQuantities(num(input, "points"), num(input, "per")).at(-1) ?? 0,
+  /** 2-5: registers that arrive in one round of `points` read `per` at a time. */
+  bulk_delivered: (input) => registersDelivered(num(input, "points"), num(input, "per")),
+  /** 2-5: requests one device can answer in a second, each answered after `seconds`. */
+  bulk_sendable: (input) => sendablePerSecond(num(input, "seconds")),
   /** 3-5: what reading `address` gives: the value, or 例外 02. */
   verify_read: (input) => {
     const r = readAt(holdingMap(input.values), num(input, "address"));
