@@ -166,8 +166,9 @@ describe("2-4 compare", () => {
     expect(read("2-3").sections.触る).toContain("UPS-1");
     // The aliases give the Web shapes without the term's words (L-055); the done text uses them once.
     expect(COMPARE_ALIASES.map(([, b]) => b).join("")).not.toMatch(/プル|プッシュ/);
-    expect(COMPARE_DONE.match(/プッシュ/g)).toHaveLength(1);
-    expect(COMPARE_DONE.match(/プル/g)).toHaveLength(1);
+    // The term's words are not in the done text; they appear once at the end of the 確認's 解説 (L-151).
+    expect(COMPARE_DONE).not.toMatch(/プッシュ|プル/);
+    expect(read("2-4").sections.確認?.match(/プッシュ/g)).toHaveLength(1);
     expect(COMPARE_DONE).toContain("900秒");
     expect(read("2-4").sections.触る).toContain(FIX_ROW_HINT);
   });

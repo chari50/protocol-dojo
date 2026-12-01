@@ -216,7 +216,7 @@ export const TZ_WORDS: readonly [string, string][] = [
 ];
 
 export const TZ_DONE =
-  "時差を付けて書けば、日本時間でも時差 0 でも、同じ瞬間を指せます。数字と時差の組み合わせを間違えると、点は9時間ずれます。";
+  "時差を付けて書けば、日本時間でも時差 0 でも、同じ瞬間を指せます。数字と時差の組み合わせを間違えると、点は何時間もずれます（このカードでは9時間）。時差がなければ、読む側で意味が分かれます。";
 
 /** The 確認's scene (fixed text, as in the question). */
 export const CHECK_READ = ASK_READ;

@@ -191,9 +191,9 @@ export const COMPARE_CARDS: readonly CompareCard[] = [
   {
     key: "fix-trap",
     row: "fix",
-    text: "知らせを待つのに加えて、ときどき UPS-1（2-3 で停電を知らせていた機器）の状態を読みに行き、届かなかった知らせに気づく",
+    text: "知らせを待つのに加えて、ときどき UPS-1 の状態を読みに行き、届かなかった知らせに気づく",
     way: "trap",
-    note: "Trap に加えてときどき状態を読めば、消えた知らせにも気づけます（2-3）。",
+    note: "UPS-1 は、2-3 で停電を Trap で知らせていた機器です。Trap に加えてときどき状態を読めば、消えた知らせにも気づけます（2-3）。",
   },
   {
     key: "fix-cov",
@@ -274,9 +274,9 @@ export const COMPARE_ALIASES: readonly [string, string][] = [
 /** The 触る instruction in content/units/2-4.md says this: which column a 補い方 card goes to (tested). */
 export const FIX_ROW_HINT = "弱点の補い方の行では、補われる側の読み方の列に置きます。";
 
-/** Shown when every card is placed. The term's two words are used once, without their definition (L-055). */
+/** Shown when every card is placed. The term's words are not here: they appear once, at the end of the 確認's 解説, without saying which is which (L-055・L-151). */
 export const COMPARE_DONE =
-  "COV・Trap のようなプッシュの読み方は通信を減らせますが、知らせが来ないことに気づく役は、ポーリングのようなプルの読み方が持ちます。この道場が手本にしている製品 facility-point-gateway は、COV の購読を使いません。購読すると機器の中に購読の記録が残り、機器が持てる数にも限りがあるので、今は読み取り専用の範囲に入れていません。SNMP も Trap を待たず、Get で読みに行きます。読んだ値を変わったときだけクラウドへ送る設定の点でも、ゲートウェイは900秒（既定）クラウドへ送っていなければ今の値を送ります。クラウドの側で「変わっていない」と「ゲートウェイが止まっている」を見分けるためです。";
+  "COV・Trap のように機器から知らせてもらう読み方は通信を減らせますが、知らせが来ないことに気づく役は、こちらから読みに行く読み方が持ちます。この道場が手本にしている製品 facility-point-gateway は、COV の購読を使いません。購読すると機器の中に購読の記録が残り、機器が持てる数にも限りがあるので、今は読み取り専用の範囲に入れていません。SNMP も Trap を待たず、Get で読みに行きます。読んだ値を変わったときだけクラウドへ送る設定の点でも、ゲートウェイは900秒（既定）クラウドへ送っていなければ今の値を送ります。クラウドの側で「変わっていない」と「ゲートウェイが止まっている」を見分けるためです。";
 
 /** The 確認's two points (fixed text, same as the question). */
 export const CHECK_ROWS: readonly [string, string][] = [

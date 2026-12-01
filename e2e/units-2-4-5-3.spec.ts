@@ -111,7 +111,7 @@ test.describe("units 2-4 and 5-3", () => {
       page,
       "機器のほうから送ってくる形と、こちらから取りに行く形。この2つを、Web の言葉で何と呼ぶでしょう？",
       "これをプッシュとプル",
-      "状変と定周期",
+      "ヘッダーとボディ",
       "プッシュとプル",
     );
     // 2-5 is not built yet: 「もう1つ」 goes home.
@@ -138,7 +138,7 @@ test.describe("units 2-4 and 5-3", () => {
       if (where === "読む側しだい") await expect(graph).toHaveAttribute("aria-label", /08:20？・17:20？/);
     }
     await expect(page.getByTestId("tz-fb")).toContainText("時差 0 にそろえ");
-    await expect(page.locator(".pr-done")).toContainText("9時間ずれます");
+    await expect(page.locator(".pr-done")).toContainText("このカードでは9時間");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
     await expect(page.locator(".cm-rows")).toContainText("13:05:00");
@@ -153,7 +153,7 @@ test.describe("units 2-4 and 5-3", () => {
       page,
       "Z や +00:00 が表す、時差 0 の世界の基準の時刻を、何と呼ぶでしょう？",
       "これを UTC（協定世界時）と呼びます。",
-      "RFC 3339",
+      "ローカル時刻",
       "UTC",
     );
     await page.getByRole("button", { name: "もう1つ" }).click();
