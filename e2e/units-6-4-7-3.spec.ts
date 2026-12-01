@@ -69,9 +69,9 @@ test.describe("units 6-4 and 7-3", () => {
   test("6-4: the reply lost, four sends compared, then the TCP mistake", async ({ page }) => {
     await page.goto("./#/u/6-4");
     await expect(
-      page.getByText("API が保存したあとに返事が消えた。届くまで送り直すと、足していく表は何件？"),
+      page.getByText("1回目の返事だけが、保存後に消えた。届くまで送り直すと、足していく表は何行？"),
     ).toBeVisible();
-    await predict(page, "1件", "2件です。");
+    await predict(page, "1行", "2行です。");
 
     await expect(page.getByTestId("dd-item")).toContainText('"measurement_id"');
     await expect(page.getByTestId("task-count")).toContainText("0 / 4");
@@ -80,27 +80,27 @@ test.describe("units 6-4 and 7-3", () => {
     await expect(page.getByTestId("dd-rows")).toHaveText("1行");
     await expect(page.getByTestId("task-count")).toContainText("0 / 4");
 
-    await pick(page, "切れる所", "返事の途中");
+    await pick(page, "切れる所", "帰り（返事）の途中");
     await page.getByRole("button", { name: "送る", exact: true }).click();
     await expect(page.getByTestId("dd-rows")).toHaveText("2行");
     const replyLog = await page.getByTestId("dd-gateway").textContent();
     await expect(page.getByTestId("dd-cloud")).toContainText("返事は途中で消えた");
 
-    await pick(page, "切れる所", "要求の途中");
+    await pick(page, "切れる所", "行き（要求）の途中");
     await page.getByRole("button", { name: "送る", exact: true }).click();
     await expect(page.getByTestId("dd-rows")).toHaveText("1行");
     // The gateway's log is the same for both cuts.
     expect(await page.getByTestId("dd-gateway").textContent()).toBe(replyLog);
     await expect(page.getByTestId("dd-cloud")).toContainText("要求が着かなかった");
 
-    await pick(page, "切れる所", "返事の途中");
+    await pick(page, "切れる所", "帰り（返事）の途中");
     await pick(page, "受け手", "番号を見る受け口");
     await page.getByRole("button", { name: "送る", exact: true }).click();
     await expect(page.getByTestId("dd-rows")).toHaveText("1行");
     await expect(page.getByTestId("dd-gateway")).toContainText("409 → 届いたとして outbox から消す");
     await expect(next(page)).toBeDisabled();
 
-    await pick(page, "受け手", "点と時刻で重ねる DB");
+    await pick(page, "受け手", "点と時刻で上書きする DB");
     await page.getByRole("button", { name: "送る", exact: true }).click();
     await expect(page.getByTestId("dd-rows")).toHaveText("1行");
     await expect(page.getByTestId("task-count")).toContainText("4 / 4");
@@ -113,15 +113,15 @@ test.describe("units 6-4 and 7-3", () => {
     await check(
       page,
       "説明",
-      /すべて1回目と同じです/,
-      /HTTPS は TCP なので/,
+      /読んだ時刻（timestamp）も、1回目と同じです/,
+      /この製品の HTTPS は TCP の上を通るので/,
       "相手に着いて保存されたことがある",
     );
     await term(
       page,
-      "同じ要求を2回受けても、1回受けたときと同じ結果になる性質を、何と呼ぶでしょう？",
-      "冗長化",
-      "冪等",
+      "同じ要求を2回受けても、サーバーに残る中身（表や DB）が、1回受けたときと同じになる性質を、何と呼ぶでしょう？",
+      "タイムアウト",
+      "冪等（べきとう）",
       "Idempotency-Key",
     );
     await finish(page, "6-4", "T6-IDEMP-01", "6-5");
@@ -129,14 +129,14 @@ test.describe("units 6-4 and 7-3", () => {
 
   test("6-4: a reload keeps the picks and the last send", async ({ page }) => {
     await page.goto("./#/u/6-4");
-    await predict(page, "わからない", "2件です。");
-    await pick(page, "切れる所", "返事の途中");
+    await predict(page, "わからない", "2行です。");
+    await pick(page, "切れる所", "帰り（返事）の途中");
     await page.getByRole("button", { name: "送る", exact: true }).click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
     await expect(page.getByTestId("dd-rows")).toHaveText("2行");
     await expect(
-      page.getByRole("group", { name: "切れる所" }).getByRole("button", { name: "返事の途中" }),
+      page.getByRole("group", { name: "切れる所" }).getByRole("button", { name: "帰り（返事）の途中" }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -157,11 +157,11 @@ test.describe("units 6-4 and 7-3", () => {
     await expect(mean).toHaveText("16.3℃");
     await expect(from).toHaveText("3件から・14:10 に計算");
     await pick(page, "時計", "時計 15:30");
-    await expect(page.getByTestId("lt-rows")).toContainText("15:00 すぎ");
+    await expect(page.getByTestId("lt-rows")).toContainText("15:00（回線が戻ってすぐ）");
     await expect(page.getByTestId("lt-rows")).not.toContainText("（まだ outbox）");
     await expect(mean).toHaveText("16.3℃");
     await expect(next(page)).toBeDisabled();
-    await pick(page, "集計の作り", "前の3時間を毎時");
+    await pick(page, "集計の作り", "毎時、直前の3時間を計算し直す");
     await expect(mean).toHaveText("17.3℃");
     await expect(from).toHaveText("6件から・15:10 に計算");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
@@ -173,14 +173,14 @@ test.describe("units 6-4 and 7-3", () => {
     await check(
       page,
       "設計",
-      /すべて13時台の位置に並びます/,
-      /毎時50分に遅らせれば/,
+      /すべて13時台の位置に出ます/,
+      /毎時50分に遅らせ、14:50 に13時台の平均を出せば/,
       "さかのぼって前の数時間も計算し直し",
     );
     await term(
       page,
       "遅れて届いた値がそろったあとに、もう出して保存した1時間ごとの平均などを、その時間の値で出し直すことを、何と呼ぶでしょう？",
-      "補間",
+      "offset",
       "再集計",
       "受けた時刻を付けるのも",
     );

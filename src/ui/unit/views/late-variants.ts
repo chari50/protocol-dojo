@@ -8,6 +8,7 @@ import {
   lateReads,
   meanOf,
   minuteOf,
+  runsFor,
   savedMean,
 } from "../../../engine";
 
@@ -57,7 +58,7 @@ export const JOBS: Readonly<Record<JobKey, Job>> = {
 };
 export const JOB_LABEL: Readonly<Record<JobKey, string>> = {
   once: "前の1時間を1回",
-  redo: "前の3時間を毎時",
+  redo: "毎時、直前の3時間を計算し直す",
 };
 
 /** The clock positions. */
@@ -68,6 +69,12 @@ export interface LateSim {
   clock: string;
   done: Task[];
 }
+
+/** The last run that computes 13時台 under 「毎時、直前の3時間」 (14:10・15:10・16:10). */
+const LAST_REDO = hhmm(runsFor(SCENE.hourMin, JOBS.redo).at(-1) ?? 0);
+
+/** How the gateway sends, in the 予想's figure: no reading waits unless the line is down. */
+export const SEND_NOW = "読んだ値はすぐ送る（回線が切れている間は outbox にためる）";
 
 /** The first settings, chosen so that no task is done before the learner acts. */
 export const START: { job: JobKey; clock: string } = { job: "redo", clock: "14:10" };
@@ -113,7 +120,7 @@ export function rowsAt(clock: string): LateRow[] {
     return {
       read: hhmm(m),
       value: valueAt(m),
-      received: arr <= at ? (late ? `${hhmm(arr)} すぎ` : hhmm(arr)) : null,
+      received: arr <= at ? (late ? `${hhmm(arr)}（回線が戻ってすぐ）` : hhmm(arr)) : null,
       late,
     };
   });
@@ -161,7 +168,7 @@ export function taskText(k: Task): { title: string; done: string } {
     };
   return {
     title,
-    done: `${s.at} の回が13時台をもう一度計算し、平均は ${s.count}件から出した ${s.mean}℃ に変わりました。`,
+    done: `${s.at} の回が13時台をもう一度計算し、平均は ${s.count}件から出した ${s.mean}℃ に変わりました。この13時台は ${LAST_REDO} の回でも、もう一度計算されます。`,
   };
 }
 
@@ -176,7 +183,7 @@ export const LATE_WORDS: readonly [string, string][] = [
   ],
   [
     "集計の作り",
-    `「${JOB_LABEL.once}」は、終わったばかりの1時間を1回計算します。「${JOB_LABEL.redo}」は、毎時、前の3時間をまとめて計算し、表の値を書き換えます。`,
+    `「${JOB_LABEL.once}」は、終わったばかりの1時間を1回だけ計算します。「${JOB_LABEL.redo}」は、毎時の回ごとに前の3時間をまとめて計算し、表の値を書き換えます。`,
   ],
   [
     "クラウドが受けた",
@@ -184,7 +191,7 @@ export const LATE_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const PREMISE = `${hhmm(SCENE.cutFrom)} に回線が切れ、${hhmm(SCENE.cutTo)} に戻った。給気温度は 13:30 ごろから上がっていた。`;
+export const PREMISE = `問いとは別の日の、給気温度の場面です。${hhmm(SCENE.cutFrom)} に回線が切れ、${hhmm(SCENE.cutTo)} に戻った。給気温度は 13:30 ごろから上がっていた。`;
 
 // ---------------------------------------------------------------- 予想
 
@@ -267,7 +274,7 @@ export function lateSheetStage(v: LateVariant, step: "predict" | "check"): strin
     return [
       "画面の図（問いの上に出ます）:",
       "",
-      `- AHU-1 の還気温度（AHU-1.RA-T）: ${v.interval}分ごとに読み、読んだ時刻（gateway_ts）を付けて送る`,
+      `- AHU-1 の還気温度（AHU-1.RA-T）: ${v.interval}分ごとに読み、読んだ時刻（gateway_ts）を付けて送る。${SEND_NOW}`,
       `- クラウド: 値は読んだ時刻の位置に DB へ入れる。毎時${JOB_OFFSET_MIN}分に、前の1時間の平均を1回だけ出して、1時間ごとの平均の表に保存する`,
       `- 1日の時刻の帯（00:00〜24:00）に印。図の下の文: 「${cutCaption(v.cutFrom, PREDICT_CUT_TO)}（その間の値は ${PREDICT_CUT_TO} すぎに outbox から届いた）」（値の点は出ていません）`,
     ].join("\n");
@@ -291,7 +298,7 @@ export function lateSheetTouch(): string {
     "",
     `場面: ${PREMISE}`,
     "",
-    `画面の上: AHU-1 の${SCENE_NAME}（${SCENE_TAG}）を ${SCENE.intervalMin}分ごとに読んだ13時台の ${HOUR_N}件の表（読んだ時刻・値・クラウドが受けた時刻）と、1時間ごとの平均の表にある13時台の平均。時計（${CLOCKS.join("／")}）と集計の作り（${JOB_KEYS.map((k) => JOB_LABEL[k]).join("／")}）を選ぶボタンがあります。最初は時計 ${START.clock}・「${JOB_LABEL[START.job]}」。`,
+    `画面の上: AHU-1 の${SCENE_NAME}（${SCENE_TAG}）を ${SCENE.intervalMin}分ごとに読んだ13時台の ${HOUR_N}件の表（読んだ時刻・値・クラウドが受けた時刻）と、1時間ごとの平均の表にある13時台の平均。時計（${CLOCKS.join("／")}）と集計の作り（${JOB_KEYS.map((k) => JOB_LABEL[k]).join("／")}）を選ぶボタンがあります。最初は時計 ${START.clock}・「${JOB_LABEL[START.job]}」。最初の状態は、どのためすことにも当たりません。`,
     `- 時計 ${CLOCKS[0]} の表: ${at(CLOCKS[0] ?? "")}`,
     `- 時計 ${CLOCKS[1]} の表: ${at(CLOCKS[1] ?? "")}`,
     "",

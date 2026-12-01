@@ -343,7 +343,7 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-dedup",
     unit: "6-4",
-    text: "HTTPS は TCP なので、返事が来なかった1件は API に届いていないとみなし、受け口は受けた1件を、そのまま表に足していきます。",
+    text: "この製品の HTTPS は TCP の上を通るので、返事が来なかった1件は API に保存されていないとみなし、受け口は受けた1件を、そのまま表に足していきます。",
     wrong: true,
     why: `API が保存したあとに返事だけが消えると、ゲートウェイは同じ1件を送り直し、足していく表には ${deliveryRun("reply", "append").rows}行が残ります。`,
     fix: "返事が来なかった要求も ==相手に着いたことがある== と考え、受け口で ==measurement_id を見て、同じ1件を1回分として扱います==。",

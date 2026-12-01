@@ -25,6 +25,7 @@ import {
   rowsAt,
   SCENE_NAME,
   SCENE_TAG,
+  SEND_NOW,
   savedAt,
   TASKS,
   taskText,
@@ -77,7 +78,8 @@ function Stage(p: P) {
           <li>
             <Icon name="router" />
             <span>
-              {t("AHU-1 の還気温度（AHU-1.RA-T）: {e}ごとに読み、読んだ時刻（gateway_ts）を付けて送る")}
+              {t("AHU-1 の還気温度（AHU-1.RA-T）: {e}ごとに読み、読んだ時刻（gateway_ts）を付けて送る。")}
+              {SEND_NOW}
             </span>
           </li>
           <li>

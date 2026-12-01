@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
+import { concepts } from "../../../content/concepts";
 import { findTerm } from "../../../core/glossary";
 import { deliveryRun, hourReads, lateReads, sendOutcome } from "../../../engine";
 import { getUnitView } from "../registry";
@@ -145,11 +146,18 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     }
     const once = `${c.check.asked}\n${c.check.explain}`.split(c.term.word).length - 1;
     expect(once).toBe(1);
-    // The distractors are not words the screens define (L-157).
-    for (const d of c.term.choices.filter((x) => x !== c.term.word)) {
-      expect(touch).not.toContain(d);
-      expect(`${c.check.asked}${c.check.explain}`).not.toContain(d);
+    // The distractors are not words the screens define (L-157), and one of them is used in the
+    // 確認 without being defined, so it cannot be dropped as a word never seen (L-055).
+    const wrongs = c.term.choices.filter((x) => x !== c.term.word);
+    for (const d of wrongs) {
+      expect(touch, d).not.toContain(d);
+      expect(done, d).not.toContain(d);
+      for (const r of unit.requires ?? []) {
+        const concept = concepts.find((x) => x.id === r);
+        expect(concept?.name, d).not.toContain(d);
+      }
     }
+    expect(wrongs.some((d) => `${c.check.asked}\n${c.check.explain}`.includes(d))).toBe(true);
   });
 
   it("has no number followed by 件 or 日 in the title, goal or can_do (L-094)", () => {
@@ -165,7 +173,7 @@ describe("6-4 dedup", () => {
     expect(DEDUP_VARIANTS.map(variantRows)).toEqual([2, 1, 3]);
     for (const v of DEDUP_VARIANTS) {
       const x = dedupVars(v);
-      expect(x.answer?.startsWith(`${x.right}件です。`)).toBe(true);
+      expect(x.answer?.startsWith(`${x.right}行です。`)).toBe(true);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
     }
     // The near miss (the request never arrived) is an option of the reply version, and back.
@@ -200,7 +208,11 @@ describe("6-4 dedup", () => {
     expect(dedupSim([{ action: "cut", cut: "nowhere" }]).cut).toBe("none");
     for (const k of DEDUP_TASKS) {
       const g = DEDUP_GOAL[k];
-      expect(dedupTaskText(k).done).toMatch(new RegExp(`^残ったのは ${deliveryRun(g.cut, g.receiver).rows}`));
+      const rows = deliveryRun(g.cut, g.receiver).rows;
+      // The DB keeps one value, not a 点 (a point of the equipment) nor a 行 (L-186).
+      if (g.receiver === "series")
+        expect(rows === 1 && dedupTaskText(k).done.startsWith("残った値は1つ")).toBe(true);
+      else expect(dedupTaskText(k).done).toMatch(new RegExp(`^残ったのは ${rows}行`));
     }
   });
 
@@ -274,6 +286,7 @@ describe("7-3 late", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
     const touch = lateSheetTouch();
     expect(wrong).toContain("毎時50分");
+    expect(wrong).toContain(`${CHECK_RUN} に13時台`);
     expect(touch).not.toContain("50分");
     expect(wrong).not.toContain("received_ts");
     expect(CHECK_RUN).toBe("14:50");

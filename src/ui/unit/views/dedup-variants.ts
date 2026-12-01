@@ -45,13 +45,13 @@ export const ITEM_CAPTION = "送る1件（3-1 の json_v1 の形。項目は一�
 
 export const CUT_LABEL: Readonly<Record<Cut, string>> = {
   none: "切らない",
-  request: "要求の途中",
-  reply: "返事の途中",
+  request: "行き（要求）の途中",
+  reply: "帰り（返事）の途中",
 };
 export const RECEIVER_LABEL: Readonly<Record<Receiver, string>> = {
   append: "足していく表",
   key: "番号を見る受け口",
-  series: "点と時刻で重ねる DB",
+  series: "点と時刻で上書きする DB",
 };
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
@@ -67,11 +67,11 @@ export const DEDUP_WORDS: readonly [string, string][] = [
   [RECEIVER_LABEL.append, "受けた1件を、そのまま1行ずつ足していく表です。measurement_id は見ません。"],
   [
     RECEIVER_LABEL.key,
-    "前に受けた measurement_id なら足さずに 409 を返し、初めての番号なら表に足して 200 を返す受け口です。",
+    "前に受けた measurement_id なら足さずに 409 を返し、初めての番号なら表に足して 200 を返す受け口です。409 は「前に受けた」という返事なので、この製品は届いた印として outbox から消します（前の結果を 200 で返す受け口もあります）。",
   ],
   [
     RECEIVER_LABEL.series,
-    "同じ点（tag_name）で同じ時刻の値を、1つの点として重ねる DB です。InfluxDB の文書に、この決まりが書かれています。",
+    "同じ系列（ここでは tag_name）・同じ時刻の値が来たら、新しい値で上書きして1つにする DB です。InfluxDB は measurement・タグの組・時刻で見分けます。",
   ],
 ];
 
@@ -132,7 +132,7 @@ export function cloudLine(a: Attempt, i: number, receiver: Receiver): string {
   const reply = a.seen === null ? "。返事は途中で消えた" : "";
   if (a.added) return `${n}: 受けて1行足し、${a.status} を返した${reply}`;
   if (receiver === "key") return `${n}: 前と同じ番号なので足さず、${a.status} を返した${reply}`;
-  return `${n}: 同じ点・同じ時刻なので、前の点に重ねた（${a.status} を返した）${reply}`;
+  return `${n}: 同じ tag_name・同じ時刻なので、新しい値で上書きした（${a.status} を返した）${reply}`;
 }
 
 const runOf = (k: Task) => deliveryRun(TASK_GOAL[k].cut, TASK_GOAL[k].receiver);
@@ -151,7 +151,7 @@ export function taskText(k: Task): { title: string; done: string } {
   if (k === "request-append")
     return {
       title,
-      done: `残ったのは ${r.rows}行でした。1回目は API に着く前に切れました。ゲートウェイの記録は、1つ前と同じ「返事なし → 送り直す」で、記録からはどちらだったか分かりません。`,
+      done: `残ったのは ${r.rows}行でした。1回目は API に着く前に切れました。ゲートウェイの記録はどちらも『${API_TIMEOUT_S}秒待って返事なし』で、この記録からは見分けられません（すぐ『つながらない』と返るエラーなら、着いていないと分かります）。`,
     };
   if (k === "reply-key")
     return {
@@ -160,7 +160,7 @@ export function taskText(k: Task): { title: string; done: string } {
     };
   return {
     title,
-    done: `残ったのは ${r.rows}点です。送り直した1件は点も時刻も同じなので、前の点に重なりました。値も同じなので、見た目は1回送ったときと変わりません。`,
+    done: `残った値は${r.rows === 1 ? "1つ" : `${r.rows}つ`}です。送り直した1件は tag_name も時刻も同じなので、新しい値で上書きされました。値も同じなので、見た目は1回送ったときと変わりません。`,
   };
 }
 
@@ -180,8 +180,8 @@ export interface DedupVariant {
 }
 
 export const DEDUP_VARIANTS: readonly DedupVariant[] = [
-  { id: "6-4-a", cut: "reply", lost: 1, scene: "API が保存したあとに返事が消えた" },
-  { id: "6-4-b", cut: "request", lost: 1, scene: "要求が API に着く前に切れた" },
+  { id: "6-4-a", cut: "reply", lost: 1, scene: "1回目の返事だけが、保存後に消えた" },
+  { id: "6-4-b", cut: "request", lost: 1, scene: "1回目の要求が、API の手前で切れた" },
   { id: "6-4-h", holdout: true, cut: "reply", lost: 2, scene: "保存後の返事が2回続けて消えた" },
 ];
 
@@ -208,7 +208,7 @@ export function dedupVars(v: DedupVariant): Record<string, string> {
     right: String(right),
     w1: String(w1),
     w2: String(w2),
-    answer: `${right}件です。${why}次の画面で、切れる所と受け手を変えてみましょう。`,
+    answer: `${right}行です。${why}次の画面で、切れる所と受け手を変えてみましょう。`,
   };
 }
 
@@ -254,7 +254,7 @@ export function dedupSheetTouch(): string {
     itemJson(),
     "```",
     "",
-    `その下に、切れる所（${CUTS.map((c) => CUT_LABEL[c]).join("／")}）と受け手（${RECEIVERS.map((r) => RECEIVER_LABEL[r]).join("／")}）を選ぶボタンと、「送る」のボタンがあります。最初は「${CUT_LABEL[START.cut]}」「${RECEIVER_LABEL[START.receiver]}」。送ると、ゲートウェイの記録（1回ごとの返事）と、クラウドの中（1回ごとに何をしたか）と、クラウドに残った行の数が並んで出ます。`,
+    `その下に、切れる所（${CUTS.map((c) => CUT_LABEL[c]).join("／")}）と受け手（${RECEIVERS.map((r) => RECEIVER_LABEL[r]).join("／")}）を選ぶボタンと、「送る」のボタンがあります。最初は「${CUT_LABEL[START.cut]}」「${RECEIVER_LABEL[START.receiver]}」。送ると、ゲートウェイの記録（1回ごとの返事）と、クラウドの中（1回ごとに何をしたか）と、クラウドに残った行の数が並んで出ます。最初の状態は、どのためすことにも当たりません。`,
     "",
     "ためすこと（順はどれからでもかまいません）:",
     "",
