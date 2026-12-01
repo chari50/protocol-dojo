@@ -80,7 +80,7 @@ test.describe("unit 2-5", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "ポーリング", "まとめ読み", "これをまとめ読み（block read。");
+    await finishTerm(page, "フェイルオーバー", "まとめ読み", "これをまとめ読み（block read。");
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual(["T2-BULK-01"]);
     expect(
@@ -136,7 +136,7 @@ test.describe("unit 3-5", () => {
       await judge(false).click();
     }
     await expect(page.getByTestId("task-count")).toContainText("2 / 2");
-    await expect(page.getByTestId("vf-done")).toContainText("照合を終えました");
+    await expect(page.getByTestId("vf-done")).toContainText("計器とくらべ終えました");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
@@ -216,7 +216,7 @@ test.describe("unit 3-6", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "Trap", "I-Am", "これを I-Am と呼びます。");
+    await finishTerm(page, "I-Have", "I-Am", "これを I-Am と呼びます。");
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual(["T3-IAM-01"]);
     expect(

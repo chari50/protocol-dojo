@@ -109,6 +109,19 @@ export function sendablePerSecond(secondsPerRequest: number): number {
   return Math.floor(1000 / Math.round(secondsPerRequest * 1000));
 }
 
+/**
+ * Seconds from one round's start to the next when rounds start on interval ticks: the
+ * scheduler finishes the round, then skips every tick at or before now
+ * (facility-point-gateway scheduler.py `while next_tick <= now`), so a round of exactly
+ * 25 s at 1 s ticks starts the next one at 26 s.
+ */
+export function refreshSeconds(roundS: number, intervalS: number): number {
+  if (!(intervalS > 0)) throw new RangeError("interval must be > 0");
+  if (!(roundS >= 0)) throw new RangeError("round must be ≥ 0");
+  const ms = Math.round(intervalS * 1000);
+  return ((Math.floor(Math.round(roundS * 1000) / ms) + 1) * ms) / 1000;
+}
+
 /** The share (0..) of the device's time spent answering the gateway (8-1's busyShare). */
 export const deviceShare = (requests: number, intervalS: number, secondsPerRequest: number): number =>
   busyShare(requests, intervalS, secondsPerRequest);

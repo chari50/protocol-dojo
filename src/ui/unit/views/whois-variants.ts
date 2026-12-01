@@ -148,7 +148,7 @@ export const WHOIS_WORDS: readonly [string, string][] = [
   ],
   [
     "facility-point-gateway",
-    "この道場で例にしているゲートウェイの製品です。gateway.yaml の device_addresses に機器の番号と IP アドレスを書いた機器は、その IP アドレスへ直接読みに行きます。書いていない機器には、その機器の番号だけを範囲にした Who-Is（例 1202〜1202）を送り、返ってきた I-Am の送り元を IP アドレスとして覚えます。広い範囲の Who-Is は、人が手で動かす gateway discover（--yes を付け、100台分まで）でだけ送ります。",
+    "この道場で例にしているゲートウェイの製品です。gateway.yaml の device_addresses に機器の番号と IP アドレスを書いた機器は、その IP アドレスへ直接読みに行きます。書いていない機器には、その機器の番号だけを範囲にした Who-Is（例 1202〜1202）を送り、答えた機器の送り元を IP アドレスとして覚えます。広い範囲の Who-Is は、人が手で動かす gateway discover（--yes を付け、100台分まで）でだけ送ります。",
   ],
 ];
 

@@ -25,6 +25,7 @@ import "./intro.css";
 import "./val.css";
 import "./pointrow.css";
 import "./theme4.css";
+import "./theme23.css";
 
 /**
  * Unit 3-6 「Who-Is とデバイスインスタンス」: the learner turns the device instance range
@@ -136,10 +137,14 @@ function Touch({ s }: P) {
   const n = TASKS.filter((t) => prog.tasks[t.key]).length;
   return (
     <>
-      <dl class="p1-points qv-words" aria-label="ことば">
+      <dl class="p1-points qv-words wh-words" aria-label="ことば">
         {WHOIS_WORDS.map(([dt, dd]) => (
           <div key={dt}>
-            <dt>{dt}</dt>
+            <dt>
+              {dt
+                .split(/(?<=デバイス)(?=インスタンス)/)
+                .flatMap((part, i) => (i ? [<wbr key={part} />, part] : [part]))}
+            </dt>
             <dd>{dd}</dd>
           </div>
         ))}

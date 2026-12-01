@@ -40,6 +40,7 @@ export {
   type QuantityReply,
   type ReadBlock,
   readQuantityReply,
+  refreshSeconds,
   registersCovered,
   registersDelivered,
   requestQuantities,

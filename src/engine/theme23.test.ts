@@ -8,6 +8,7 @@ import {
   planReadBlocks,
   readAt,
   readQuantityReply,
+  refreshSeconds,
   registersCovered,
   registersDelivered,
   requestQuantities,
@@ -46,6 +47,13 @@ describe("bulk reads (2-5)", () => {
     expect(registersDelivered(500, 64)).toBe(500);
     expect(sendablePerSecond(0.05)).toBe(20);
     expect(sendablePerSecond(0.3)).toBe(3);
+  });
+
+  it("starts the next round on the first tick after the round ends (scheduler.py `next_tick <= now`)", () => {
+    expect(refreshSeconds(25, 1)).toBe(26);
+    expect(refreshSeconds(2.5, 1)).toBe(3);
+    expect(refreshSeconds(0.4, 1)).toBe(1);
+    expect(refreshSeconds(10, 5)).toBe(15);
   });
 
   it("plans blocks like the product: runs cut at max, gaps never bridged", () => {

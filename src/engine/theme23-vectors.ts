@@ -139,6 +139,27 @@ export const THEME23_VECTORS: readonly TestVector[] = [
     note: "返事を待ってから次を送るので、1回 0.05 秒なら 1 秒に 20 回まで",
   },
   {
+    id: "bulk-refresh-25s",
+    calc: "bulk_refresh_s",
+    input: { round: 25, interval: 1 },
+    expected: 26,
+    note: "scheduler.py は `while next_tick <= now` で刻みを飛ばすので、ちょうど 25 秒の1周のあとは 26 秒の刻みで次の1周を始める",
+  },
+  {
+    id: "bulk-refresh-2.5s",
+    calc: "bulk_refresh_s",
+    input: { round: 2.5, interval: 1 },
+    expected: 3,
+    note: "2.5 秒の1周のあとは、3 秒の刻みで次の1周",
+  },
+  {
+    id: "bulk-refresh-fits",
+    calc: "bulk_refresh_s",
+    input: { round: 0.4, interval: 1 },
+    expected: 1,
+    note: "間隔に収まる1周は、次の刻み（1 秒）で次の1周",
+  },
+  {
     id: "verify-shifted-read",
     calc: "verify_read",
     input: { values: AHU8, address: 11 },

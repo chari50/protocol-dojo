@@ -5,6 +5,7 @@ import {
   PRODUCT_BLOCK_DEFAULT,
   type QuantityReply,
   readQuantityReply,
+  refreshSeconds,
   registersDelivered,
   requestQuantities,
   roundFits,
@@ -127,9 +128,8 @@ export function touchRound(per: number): RoundResult {
   };
 }
 
-/** Seconds between fresh values when a round overruns: the scheduler starts the next round on the next tick. */
-export const refreshSeconds = (r: RoundResult): number =>
-  Math.ceil(r.seconds / TOUCH_INTERVAL) * TOUCH_INTERVAL;
+/** Seconds between fresh values: the scheduler starts the next round on the first tick after this one ends (engine). */
+export const refreshAfter = (r: RoundResult): number => refreshSeconds(r.seconds, TOUCH_INTERVAL);
 
 export type TaskKey = "one" | "fit" | "over";
 export const TASKS: readonly { key: TaskKey; label: string; doneText: string }[] = [
@@ -220,7 +220,7 @@ export function roundFeedback(r: RoundResult): string {
   }
   const head = `${TOUCH_POINTS}個を ${r.per}個ずつ、${r.requests}回の要求で読み、1周は ${fmtS(r.seconds)}秒でした。`;
   if (!r.fits)
-    return `${head}${TOUCH_INTERVAL}秒ごとに読むはずが、1周を終えるまでに次の回が来ます。facility-point-gateway は、1周を最後まで読み終えてから、間に合わなかった回を飛ばし、次の刻みで次の1周を始めます。値が新しくなるのは、約 ${refreshSeconds(r)}秒ごとです。`;
+    return `${head}${TOUCH_INTERVAL}秒ごとに読むはずが、1周を終えるまでに次の回が来ます。facility-point-gateway は、1周を最後まで読み終えてから、間に合わなかった回を飛ばし、次の刻みで次の1周を始めます。値が新しくなるのは、${fmtS(refreshAfter(r))}秒ごとです。`;
   const busy = `${PANEL.short} は1秒のうち ${fmtS(r.share * TOUCH_INTERVAL)}秒を、ゲートウェイへの返事に使います。同じ ${PANEL.short} には、中央監視の問い合わせも来ます。`;
   const lint =
     r.rate > LINT_RATE
@@ -251,7 +251,7 @@ export const BULK_WORDS: readonly [string, string][] = [
   ],
   [
     "facility-point-gateway",
-    `この道場で例にしているゲートウェイの製品です。同じ機器の続き番号の点を1回の要求で読み、1回の数は gateway.yaml の max_block_registers（既定 ${PRODUCT_BLOCK_DEFAULT}、${MAX_READ_REGISTERS} まで）で決めます。番号の間が空いた点は、別の要求にします。点の一覧を確かめる gateway lint-points は、1台に毎秒 ${LINT_RATE}回を超える要求を出す設定に、周期を延ばすか、まとめ読みを使うよう勧めます。`,
+    `この道場で例にしているゲートウェイの製品です。同じ機器の続き番号の点を1回の要求で読み、1回の数は gateway.yaml の max_block_registers（既定 ${PRODUCT_BLOCK_DEFAULT}、${MAX_READ_REGISTERS} まで）で決めます。番号の間が空いた点は、別の要求にします。点の一覧を確かめる gateway lint-points は、1台に毎秒 ${LINT_RATE}回を超える要求を出す設定に、周期を延ばすか、1回の要求で読む数を増やすよう勧めます。`,
   ],
 ];
 

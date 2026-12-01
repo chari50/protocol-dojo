@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
-import { findTerm } from "../../../core/glossary";
+import { findTerm, glossary } from "../../../core/glossary";
 import {
   agreesAt,
   inValidRange,
@@ -79,6 +79,8 @@ const ABSOLUTE = [
   ...ABSOLUTE_NEGATIVES,
 ];
 const REASON = /ので、|よう、|ため、/;
+/** Every glossary word: a term's wrong choice is none of them (one is eliminated at sight, L-157). */
+const ANSWERED_BEFORE = glossary.map((e) => e.word.ja);
 
 describe.each(UNITS)("unit $id", ({ id, sim, variants, vars }) => {
   const unit = read(id);
@@ -124,18 +126,26 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars }) => {
     expect(c.check.undecidable).toMatch(/^実は、この情報で決められます。/);
   });
 
-  it("asks for the term with a question; the term is shown once before, not beside its definition", () => {
+  it("asks for the term with a question; the word is kept off 触る and used once in the 確認, not beside a definition", () => {
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).not.toContain(c.term.word);
+    // L-055・L-066・L-166: the 触る screen (words, notes after a pick, done text) never says the word.
     const sheet = getUnitView(sim)?.sheetTouch?.(unit, []) ?? "";
-    expect(sheet).toContain(c.term.word);
-    // L-055・L-151: no 「語（定義）」 or 「定義（語）」 on the screens before the term.
-    const before = `${sheet}\n${unit.sections.確認 ?? ""}`;
-    expect(before).not.toMatch(new RegExp(`${c.term.word}[）)]`));
-    expect(before).not.toMatch(new RegExp(`[（(]${c.term.word}`));
-    // L-157: the wrong words are not words this unit's screens define.
-    for (const w of c.term.choices.filter((x) => x !== c.term.word)) expect(sheet).not.toContain(`${w}:`);
+    expect(sheet).not.toBe("");
+    expect(sheet).not.toContain(c.term.word);
+    expect(unit.sections.問い ?? "").not.toContain(c.term.word);
+    for (const v of variants) for (const x of Object.values(vars(v))) expect(x).not.toContain(c.term.word);
+    // L-013: it appears once before the term, in the 確認, with no 「語（定義）」 or 「定義（語）」.
+    const check = unit.sections.確認 ?? "";
+    expect(check.split(c.term.word).length - 1).toBe(1);
+    expect(check).not.toMatch(new RegExp(`${c.term.word}[）)]`));
+    expect(check).not.toMatch(new RegExp(`[（(]${c.term.word}`));
+    // L-157: the wrong words are not words this unit's screens define, nor earlier units' answers.
+    for (const w of c.term.choices.filter((x) => x !== c.term.word)) {
+      expect(sheet).not.toContain(`${w}:`);
+      expect(ANSWERED_BEFORE, w).not.toContain(w);
+    }
   });
 
   it("never calls a notice a 返事 (L-044)", () => {
@@ -190,8 +200,8 @@ describe("2-5 bulk", () => {
     ]);
     expect(p.done).toBe(true);
     expect(roundFeedback(touchRound(64))).toContain("既定");
-    expect(roundFeedback(touchRound(1))).toContain("約 25秒ごと");
-    expect(roundFeedback(touchRound(10))).toContain("約 3秒ごと");
+    expect(roundFeedback(touchRound(1))).toContain("26秒ごと");
+    expect(roundFeedback(touchRound(10))).toContain("3秒ごと");
     expect(touchRound(1).seconds).toBeGreaterThan(TOUCH_INTERVAL);
     // 500 at 126: three refused requests, the last one (122) answered (優先2).
     const over = touchRound(MAX_READ_REGISTERS + 1);
@@ -285,11 +295,7 @@ describe("3-6 whois", () => {
     expect(at(null)).toBe(0);
     expect(p.done).toBe(true);
     expect(WHOIS_DONE).toContain("変わったのは返事をする機器の数");
-    // I-Am appears once before the term, in the product's words, not as a definition.
-    expect(
-      WHOIS_WORDS.map(([, d]) => d)
-        .join("")
-        .match(/I-Am/g),
-    ).toHaveLength(1);
+    // The term's word stays off the 触る words (L-055): the product card says 「答えた機器」.
+    expect(WHOIS_WORDS.map(([, d]) => d).join("")).not.toContain("I-Am");
   });
 });

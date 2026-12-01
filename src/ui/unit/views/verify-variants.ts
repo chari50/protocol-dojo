@@ -99,7 +99,7 @@ export const CHECK_FACTS: readonly string[] = [
   "空調機 AHU-1（BACnet の機器 1201）",
   "資料: 還気温度 analog-input 3・給気温度 analog-input 4",
   "携帯温度計あり（合うとみなす差 ±0.5℃）",
-  "BACnet でも、オブジェクトの番号を1つ違えると、同じ機器の別の点の値が例外なしに届くことがある",
+  "BACnet の点は、オブジェクトの種別と番号で指します（1-7）",
 ];
 
 // ---------------------------------------------------------------- 触る (AHU-8)
@@ -259,7 +259,7 @@ export const VERIFY_WORDS: readonly [string, string][] = [
 const RH = ROWS[3] as Row;
 const RH_HELD = SPOTS[RH.doc] as Spot;
 
-export const VERIFY_DONE = `${ROWS.length}点の照合を終えました。計器と合ったのは還気温度で、給気温度から先は、機器では資料の番地より1つ後ろにありました。番地 11 には、資料にない点があります。資料の番地 ${RH.doc} には${RH_HELD.point}があり、その値 ${RH_HELD.value} が湿度として ${fmt(RH_HELD.value, RH.unit)} と出ていました。`;
+export const VERIFY_DONE = `${ROWS.length}点を計器とくらべ終えました。計器と合ったのは還気温度で、給気温度から先は、機器では資料の番地より1つ後ろにありました。番地 11 には、資料にない点があります。資料の番地 ${RH.doc} には${RH_HELD.point}があり、その値 ${RH_HELD.value} が湿度として ${fmt(RH_HELD.value, RH.unit)} と出ていました。`;
 
 /** The 触る screen as text for `npm run sheet`. */
 export function verifySheetTouch(): string {

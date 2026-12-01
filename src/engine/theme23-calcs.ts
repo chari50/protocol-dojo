@@ -5,6 +5,7 @@
 import {
   planReadBlocks,
   readQuantityReply,
+  refreshSeconds,
   registersCovered,
   registersDelivered,
   requestQuantities,
@@ -97,6 +98,8 @@ export const THEME23_CALCS: Readonly<Record<string, (input: CalcInput) => number
   bulk_delivered: (input) => registersDelivered(num(input, "points"), num(input, "per")),
   /** 2-5: requests one device can answer in a second, each answered after `seconds`. */
   bulk_sendable: (input) => sendablePerSecond(num(input, "seconds")),
+  /** 2-5: seconds between round starts when a round of `round` s runs on `interval` s ticks. */
+  bulk_refresh_s: (input) => refreshSeconds(num(input, "round"), num(input, "interval")),
   /** 3-5: what reading `address` gives: the value, or 例外 02. */
   verify_read: (input) => {
     const r = readAt(holdingMap(input.values), num(input, "address"));
