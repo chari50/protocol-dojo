@@ -67,11 +67,14 @@ const tap = async (page: Page, name: string, times = 1) => {
 test.describe("units 7-1 and 7-2", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("7-1: the hour predicted, three ranges and two stores tried, then the receipt-order mistake", async ({
+  test("7-1: the hour predicted, three ranges and two stores tried, then the received_ts mistake", async ({
     page,
   }) => {
     await page.goto("./#/u/7-1");
     await expect(page.getByText("10分ごとに読んだ還気温度を1日ためた。13:00〜14:00は何件？")).toBeVisible();
+    // The rule of the range is on the figure, and both-ends-in is an option (judge (2)-2).
+    await expect(page.locator(".t7-day figcaption")).toContainText("14:00 ちょうどに読んだ値は入れない");
+    await expect(page.getByRole("button", { name: "7件", exact: true })).toBeVisible();
     await predict(page, "1件", "6件です。");
 
     const n = page.getByTestId("t7-n");
@@ -102,9 +105,9 @@ test.describe("units 7-1 and 7-2", () => {
 
     await check(
       page,
-      /どれも13時台の gateway_ts/,
-      /受け取った順から付け直します/,
-      "gateway_ts（読んだ時刻）",
+      /どれも、ほかの回と同じ形の1件/,
+      /その received_ts で範囲を決めて/,
+      "読んだ時刻（gateway_ts）の列",
     );
     await term(
       page,
@@ -129,11 +132,11 @@ test.describe("units 7-1 and 7-2", () => {
     );
   });
 
-  test("7-2: the series predicted, seven items sorted, then the value-as-series mistake", async ({
-    page,
-  }) => {
+  test("7-2: the series predicted, seven items sorted, then the renamed-tag mistake", async ({ page }) => {
     await page.goto("./#/u/7-2");
-    await expect(page.getByText("AHU-1 の2点を10分ごとに1日送った。DB の系列は何本？")).toBeVisible();
+    await expect(
+      page.getByText("AHU-1 の2点を10分ごとに1日送った。系列（グラフの線）は何本？"),
+    ).toBeVisible();
     await predict(page, "288本", "2本です。");
 
     const card = page.getByTestId("se-card");
@@ -141,14 +144,15 @@ test.describe("units 7-1 and 7-2", () => {
     await expect(page.getByTestId("task-count")).toContainText("0 / 7");
     await expect(card).toContainText('"tag_name"');
     await page.getByRole("button", { name: "読んだ回ごとに記録する列", exact: true }).click();
-    await expect(fb).toContainText("もう一度選びましょう");
+    await expect(fb).toContainText("同じ点の行どうし");
     await expect(card).toContainText('"tag_name"');
+    await expect(page.getByTestId("se-recs")).toContainText("13:00・13:10・13:20 に読んだ6件");
     for (const [key, pick, has] of [
-      ["tag_name", "系列を分ける列", "2本の系列"],
+      ["tag_name", "系列を分ける列", "タグに入れる項目"],
       ["value", "読んだ回ごとに記録する列", "6本の系列"],
-      ["site_id", "系列を分ける列", "現場で絞り込む"],
+      ["site_id", "系列を分ける列", "ほかの現場から届く件"],
       ["measurement_id", "読んだ回ごとに記録する列", "送り直し"],
-      ["unit", "系列を分ける列", "points.csv"],
+      ["unit", "系列を分ける列", "別の系列になります"],
       ["quality", "読んだ回ごとに記録する列", "3本の系列"],
       ["gateway_id", "系列を分ける列", "gateway.yaml"],
     ] as const) {
@@ -158,25 +162,22 @@ test.describe("units 7-1 and 7-2", () => {
       await expect(fb).toContainText(has);
     }
     await expect(page.getByTestId("task-count")).toContainText("7 / 7");
-    await expect(page.getByTestId("se-done")).toContainText("タグとフィールド");
+    await expect(page.getByTestId("se-done")).not.toContainText("タグ");
     await expect(page.getByTestId("se-cols")).toContainText("measurement_id");
     await expect(page.getByTestId("se-recs")).toContainText("comm_error");
+    await expect(page.getByTestId("se-failed")).toContainText("quality だけを残します");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
-    await expect(page.getByTestId("se-check")).toContainText("AHU-7");
-    await check(
-      page,
-      /quality は、読んだ回ごとに記録する列/,
-      /過負荷の value は、系列を分ける列/,
-      "読んだ回ごとに記録する列",
-    );
+    await expect(page.getByTestId("se-check")).toContainText("comm_error");
+    await check(page, /comm_error の回もそこに残します/, /末尾に「（切断）」を付けて/, "読んだ回で変えず");
     await term(
       page,
-      "時系列DBで、どの系列かを分ける列と、読んだ回ごとに記録する列。この2つを、何と呼ぶでしょう？",
-      "unit と scale",
+      "InfluxDB では、どの系列かを分ける列と、読んだ回ごとに記録する列。この2つを、何と呼ぶでしょう？",
+      "measurement_id と quality",
       "タグとフィールド",
     );
+    await expect(page.locator(".sf-product")).toContainText("ラベルと呼び、値は1つだけです");
     await finish(page, "7-2", "T7-SERIES-01", "7-3");
   });
 });

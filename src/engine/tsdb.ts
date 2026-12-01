@@ -55,6 +55,21 @@ export function rangeCount(points: number, intervalMin: number, startMin: number
 }
 
 /**
+ * The count a reader gets who takes 「13:00〜14:00」 with both ends in, [startMin, stopMin]: one
+ * more than rangeCount when a read falls on the stop. Only the 予想's wrong option uses it.
+ */
+export function closedRangeCount(
+  points: number,
+  intervalMin: number,
+  startMin: number,
+  stopMin: number,
+): number {
+  if (!(startMin < stopMin))
+    throw new RangeError(`範囲の始め ${startMin} は終わり ${stopMin} より前にしてください`);
+  return points * dayReadMinutes(intervalMin).filter((m) => m >= startMin && m <= stopMin).length;
+}
+
+/**
  * The same query on a latest-value table: it holds one entry per point, the last read of the day,
  * so the range returns that entry only when the last read is inside it.
  */

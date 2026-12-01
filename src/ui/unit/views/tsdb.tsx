@@ -8,6 +8,7 @@ import {
   moveRange,
   queryCount,
   queryMinutes,
+  rangeRule,
   rowText,
   SCENE_DATE,
   SCENE_INTERVAL_MIN,
@@ -45,11 +46,12 @@ const pct = (hhmmText: string) => {
 };
 
 /** A day from 00:00 to 24:00 with one range marked; no reads are drawn (the 予想 counts them). */
-function DayBar({ from, to, label }: { from: string; to: string; label: string }) {
+function DayBar({ from, to, label, note }: { from: string; to: string; label: string; note?: string }) {
   const left = pct(from);
   const width = pct(to) - left;
+  const tail = note ? `（${note}）` : "";
   return (
-    <figure class="t7-day" aria-label={`${label}: ${from}〜${to}`}>
+    <figure class="t7-day" aria-label={`${label}: ${from}〜${to}${tail}`}>
       <div class="t7-bar">
         <span class="t7-band" style={{ left: `${left}%`, width: `${width}%` }} />
       </div>
@@ -60,6 +62,7 @@ function DayBar({ from, to, label }: { from: string; to: string; label: string }
       </div>
       <figcaption class="cap">
         {label}: {from}〜{to}
+        {tail}
       </figcaption>
     </figure>
   );
@@ -81,10 +84,10 @@ function Stage(p: P) {
           </li>
           <li>
             <Icon name="cloud" />
-            <span>クラウドの DB: 昨日（{SCENE_DATE}）の1日分をためた</span>
+            <span>クラウドの DB: 昨日（{SCENE_DATE}）の1日分をためた（時刻は日本時間）</span>
           </li>
         </ul>
-        <DayBar from={s.variant.from} to={s.variant.to} label="取り出す範囲" />
+        <DayBar from={s.variant.from} to={s.variant.to} label="取り出す範囲" note={rangeRule(s.variant.to)} />
       </div>
     );
   if (step === 2) return <TouchStage s={s} unitId={unit.id} emit={emit} />;

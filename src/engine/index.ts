@@ -197,6 +197,7 @@ export {
   trap,
 } from "./trap";
 export {
+  closedRangeCount,
   DAY_MIN,
   type DbRecord,
   dayReadMinutes,

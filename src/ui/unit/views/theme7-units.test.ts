@@ -4,6 +4,7 @@ import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { findTerm } from "../../../core/glossary";
 import {
+  closedRangeCount,
   dayRecords,
   inRange,
   latestTableCount,
@@ -18,12 +19,15 @@ import { parseDrillContent } from "./drill/content";
 import {
   CARDS,
   COLS,
-  OVERLOAD_SERIES,
-  OVERLOAD_SERIES_WITH_VALUE,
-  RETRY,
+  FAILED_NOTE,
+  KEPT_SERIES,
+  RENAMED_SERIES,
+  RENAMED_SUFFIX,
   RIGHT_TAGS,
+  SERIES_DOC_WORDS,
   SERIES_DONE,
   SERIES_VARIANTS,
+  SORT_HINT,
   STAGE_RECORDS,
   seriesProgress,
   seriesSheetStage,
@@ -35,6 +39,7 @@ import {
   CHECK_HOUR_COUNT,
   moveRange,
   queryCount,
+  rangeRule,
   TASK_GOAL,
   TASKS,
   TSDB_DONE,
@@ -61,6 +66,9 @@ const UNITS = [
     variants: TSDB_VARIANTS,
     vars: (v: unknown) => tsdbVars(v as never),
     done: TSDB_DONE,
+    /** The 触る texts the term's word (or its parts) is used in before the term (L-013). */
+    touch: [TSDB_DONE],
+    parts: ["時系列DB"],
   },
   {
     id: "7-2",
@@ -68,6 +76,8 @@ const UNITS = [
     variants: SERIES_VARIANTS,
     vars: (v: unknown) => seriesVars(v as never),
     done: SERIES_DONE,
+    touch: CARDS.map((c) => c.note),
+    parts: ["タグ", "フィールド"],
   },
 ] as const;
 
@@ -86,7 +96,7 @@ const ABSOLUTE = [
 ];
 const REASONS = ["ので、", "よう、", "ように、", "ため、"];
 
-describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done }) => {
+describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, touch, parts }) => {
   const unit = read(id);
   const c = parseDrillContent(unit.sections);
 
@@ -142,7 +152,7 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done }) => {
     expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
     expect(c.term.question).not.toContain(c.term.word);
     expect(c.term.name).toBe(`これを${c.term.word}と呼びます。`);
-    expect(done).toContain(c.term.word);
+    for (const w of parts) expect(touch.join("\n"), w).toContain(w);
     expect(unit.title).not.toContain(c.term.word);
     expect(unit.goal).not.toContain(c.term.word);
   });
@@ -152,7 +162,7 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done }) => {
   });
 
   it("says 返事 nowhere (a notice is not a reply, L-044)", () => {
-    const all = [...Object.values(unit.sections), done].join("\n");
+    const all = [...Object.values(unit.sections), done, ...touch].join("\n");
     expect(all).not.toContain("返事");
   });
 });
@@ -173,6 +183,11 @@ describe("7-1 tsdb", () => {
     for (const v of TSDB_VARIANTS) {
       const vars = tsdbVars(v);
       expect(vars.w2).toBe(String(dayRecords(1, v.interval)));
+      // Both ends in: the count of a reader who keeps the stop (the rule is on the figure).
+      const [fh = 0, fm = 0] = v.from.split(":").map(Number);
+      const [th = 0, tm = 0] = v.to.split(":").map(Number);
+      expect(vars.w3).toBe(String(closedRangeCount(1, v.interval, fh * 60 + fm, th * 60 + tm)));
+      expect(Number(vars.w3)).toBe(variantCount(v) + 1);
       expect((vars.answer ?? "").startsWith(`${vars.right}件です。`)).toBe(true);
     }
   });
@@ -182,6 +197,7 @@ describe("7-1 tsdb", () => {
       const fig = tsdbSheetStage(v, "predict");
       expect(fig).not.toContain(`${variantCount(v)}件`);
       expect(fig).toContain("値の点は出ていません");
+      expect(fig).toContain(rangeRule(v.to));
     }
   });
 
@@ -217,8 +233,8 @@ describe("7-1 tsdb", () => {
     const c = parseDrillContent(read("7-1").sections);
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
     const touch = tsdbSheetTouch();
-    expect(touch).not.toContain("受け取った順");
-    expect(wrong).toContain("受け取った順");
+    expect(touch).not.toContain("received_ts");
+    expect(wrong).toContain("received_ts");
   });
 });
 
@@ -231,8 +247,8 @@ describe("7-2 series", () => {
     for (const k of RIGHT_TAGS) expect(seriesWith(k)).toBe(2);
     const day = sampleDayRecords([{ tag_name: "AHU-1.RA-T", unit: "℃" }], 10);
     expect(seriesCount(day, ["tag_name"])).toBe(1);
-    expect(OVERLOAD_SERIES_WITH_VALUE).toBe(2);
-    expect(OVERLOAD_SERIES).toBe(1);
+    expect(RENAMED_SERIES).toBe(2);
+    expect(KEPT_SERIES).toBe(1);
   });
 
   it("offers more cards than picks; the last card is not the only one of its pick", () => {
@@ -249,7 +265,9 @@ describe("7-2 series", () => {
     let p = seriesProgress([{ action: "sort", card: first?.key, pick: wrongPick }]);
     expect(p.sorted).toEqual([]);
     expect(p.last?.right).toBe(false);
-    for (const c of CARDS) expect(RETRY).not.toContain(c.key);
+    // Each card has its own hint after a wrong pick (judge 7-1・7-2 (2)-11), naming no card.
+    expect(new Set(CARDS.map((c) => c.retry)).size).toBe(CARDS.length);
+    for (const c of CARDS) for (const k of CARDS) expect(c.retry).not.toContain(k.key);
     p = seriesProgress([{ action: "sort", card: "value", pick: "read" }]);
     expect(p.sorted).toEqual([]);
     const all = CARDS.map((c) => ({ action: "sort", card: c.key, pick: c.col }));
@@ -272,10 +290,22 @@ describe("7-2 series", () => {
     expect(sheet.indexOf(SERIES_DONE)).toBeGreaterThan(cut);
   });
 
-  it("asks the 確認 about another point than the cards (L-117)", () => {
+  it("asks the 確認 about another design than the cards' notes (L-117)", () => {
     const c = parseDrillContent(read("7-2").sections);
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    expect(wrong).toContain("AHU-7");
-    for (const card of CARDS) expect(card.note).not.toContain("AHU-7");
+    expect(wrong).toContain(RENAMED_SUFFIX);
+    for (const card of CARDS) expect(card.note).not.toContain(RENAMED_SUFFIX);
+    expect(wrong).not.toContain("value");
+    expect(c.check.explain).toContain(`${RENAMED_SERIES}本の系列`);
+  });
+
+  it("keeps the term's word out of the done text and says the documents' words after the term", () => {
+    expect(SERIES_DONE).not.toContain("タグ");
+    expect(SERIES_DONE).not.toContain("フィールド");
+    expect(SERIES_DOC_WORDS).toContain("タグ");
+    expect(SERIES_DOC_WORDS).toContain("ラベル");
+    expect(FAILED_NOTE).toContain("quality");
+    const md = readFileSync(new URL("../../../../content/units/7-2.md", import.meta.url), "utf8");
+    expect(md).toContain(SORT_HINT);
   });
 });

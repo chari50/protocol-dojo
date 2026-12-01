@@ -14,8 +14,8 @@ import {
  * the columns recorded with each read. Every series count comes from src/engine/tsdb.ts
  * (seriesCount over the records shown on the stage).
  *
- * Points: AHU-1.RA-T (還気温度) and AHU-1.SA-T (給気温度) as in 3-1 and 6-2. In the 確認, AHU-7's
- * fan overload (0 過負荷・1 正常) is 4-3's point; the product sends a Modbus bit as true / false.
+ * Points: AHU-1.RA-T (還気温度) and AHU-1.SA-T (給気温度) as in 3-1 and 6-2. The 確認 asks about
+ * AHU-1.SA-T's failed 13:10 read (5-1: value null, quality comm_error), as on the 触る table.
  */
 
 export type Col = "series" | "read";
@@ -68,6 +68,8 @@ export interface Card {
   col: Col;
   /** Said after a right pick. */
   note: string;
+  /** Said after a wrong pick: where to look, without the card's name or the answer. */
+  retry: string;
 }
 
 const N = STAGE_RECORDS.length;
@@ -81,47 +83,59 @@ export const CARDS: readonly Card[] = [
     key: "tag_name",
     shown: '"AHU-1.RA-T"',
     col: "series",
-    note: `そうです。tag_name は点ごとに決まった名前で、読んだ回では変わりません。この${N}件は、tag_name で ${seriesWith()}本の系列（AHU-1.RA-T と AHU-1.SA-T）に分かれます。`,
+    note: `そうです。tag_name は点ごとに決まった名前で、読んだ回では変わりません。この${N}件は、tag_name で ${seriesWith()}本の系列（AHU-1.RA-T と AHU-1.SA-T）に分かれます。InfluxDB の文書の言い方では、tag_name はタグに入れる項目です。`,
+    retry: "下の表で、同じ点の行どうしを比べ、この項目が変わるかを見て、もう一度選びましょう。",
   },
   {
     key: "value",
     shown: "24.1",
     col: "read",
-    note: `そうです。value は読んだ回ごとに変わります。系列を分ける列に入れると、この${N}件は ${seriesWith("value")}本の系列に分かれ、1つの点の値が1本に並びません。`,
+    note: `そうです。value は読んだ回ごとに変わります。系列を分ける列に入れると、この${N}件は ${seriesWith("value")}本の系列に分かれ、1つの点の値が1本に並びません。InfluxDB の文書の言い方では、value はフィールドに入れる項目です。`,
+    retry: "下の表で、AHU-1.RA-T の3行を上から比べて、もう一度選びましょう。",
   },
   {
     key: "site_id",
     shown: `"${SAMPLE_SITE}"`,
     col: "series",
-    note: "そうです。site_id は gateway.yaml に書く現場の名前で、このゲートウェイが送る件には同じ値が入ります。現場で絞り込むときに使います。",
+    note: "そうです。site_id は gateway.yaml に書く現場の名前で、このゲートウェイが送る件には同じ値が入ります。ほかの現場から届く件と分けて絞り込むときに使います。",
+    retry: "ほかの現場やゲートウェイから届く件と並べたとき、どうなるかを考えて、もう一度選びましょう。",
   },
   {
     key: "measurement_id",
     shown: '"…"（1件ごとに違う）',
     col: "read",
-    note: `そうです。measurement_id は、ゲートウェイ・tag_name・読んだ時刻から作る、1件ごとに違う番号です。送り直しで同じ1件が2回届いたときに見分けるために使います。系列を分ける列に入れると、この${N}件は ${seriesWith("measurement_id")}本の系列に分かれます。`,
+    note: `そうです。measurement_id は、ゲートウェイ・tag_name・読んだ時刻から作る番号で、読んだ回ごとに違い、送り直しても変わりません。そのため、同じ1件が2回届いたことが分かります。系列を分ける列に入れると、この${N}件は ${seriesWith("measurement_id")}本の系列に分かれ、系列の数が読むたびに増え続けます。`,
+    retry:
+      "この項目は、読んだ時刻から作る番号です。同じ点を読んだ回どうしで、どうなるかを考えて、もう一度選びましょう。",
   },
   {
     key: "unit",
     shown: '"℃"',
     col: "series",
-    note: "そうです。unit は points.csv に書いた単位で、点ごとに決まり、読んだ回では変わりません。",
+    note: "そうです。unit は points.csv に書いた単位で、点ごとに決まり、読んだ回では変わりません。points.csv で単位を直すと、そこから別の系列になります。",
+    retry: "同じ点を読んだ回どうしで、この項目が変わるかを考えて、もう一度選びましょう。",
   },
   {
     key: "quality",
     shown: '"good"',
     col: "read",
     note: `そうです。quality は読んだ回ごとに決まります（5-1）。系列を分ける列に入れると、AHU-1.SA-T の通信が切れた ${hhmm(FAILED.minute)} の回だけが別の系列になり、この${N}件は ${seriesWith("quality")}本の系列に分かれます。`,
+    retry: `下の表の ${hhmm(FAILED.minute)} の行を見て、もう一度選びましょう。`,
   },
   {
     key: "gateway_id",
     shown: `"${SAMPLE_GATEWAY}"`,
     col: "series",
     note: "そうです。gateway_id は送ったゲートウェイの名前で、gateway.yaml に書きます。同じゲートウェイの点なら、どの件にも同じ値が入ります。",
+    retry: "同じ現場に、ゲートウェイがもう1台あるときを考えて、もう一度選びましょう。",
   },
 ];
 
-export const RETRY = "その項目の値が、読んだ回ごとに変わるかを見て、もう一度選びましょう。";
+/** The instruction above the cards (two picks, seven cards). */
+export const SORT_HINT = `選ぶ列は${COLS.length}つです。同じ列に入るカードが何枚もあります。`;
+
+/** Said under the table about the failed read (5-1): what a DB keeps of it. */
+export const FAILED_NOTE = `${hhmm(FAILED.minute)} の ${FAILED.tag} は通信が切れた回です（5-1）。DB では value を入れず、quality だけを残します。`;
 
 export interface SeriesProgress {
   sorted: string[];
@@ -150,7 +164,7 @@ export function seriesProgress(actions: readonly Record<string, unknown>[]): Ser
 }
 
 export const seriesFeedback = (last: NonNullable<SeriesProgress["last"]>): string =>
-  last.right ? last.card.note : RETRY;
+  last.right ? last.card.note : last.card.retry;
 
 /** The DB's columns placed so far, by kind. */
 export function placed(sorted: readonly string[]): Record<Col | "time", string[]> {
@@ -170,7 +184,11 @@ export const SERIES_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const SERIES_DONE = `${CARDS.length}枚を振り分けました。系列を分けたのは、点ごとや現場ごとに決まっていて、読んだ回では変わらない項目でした。読んだ回ごとに変わる項目を系列を分ける列に入れると、1つの点が何本もの系列に分かれます。InfluxDB や Prometheus の文書には、この分け方が、タグとフィールド、ラベルという言葉で出てきます。`;
+export const SERIES_DONE = `${CARDS.length}枚を振り分けました。系列を分けたのは、点ごとや現場ごとに決まっていて、読んだ回では変わらない項目でした。読んだ回ごとに変わる項目を系列を分ける列に入れると、1つの点が何本もの系列に分かれます。`;
+
+/** Said after the term (AfterTerm): the words of the two documents read for this unit. */
+export const SERIES_DOC_WORDS =
+  "InfluxDB の文書は、系列を分ける列をタグ、読んだ回ごとに記録する列をフィールドと呼びます。Prometheus では、系列を分ける列をラベルと呼び、値は1つだけです。";
 
 // ---------------------------------------------------------------- 予想
 
@@ -214,27 +232,33 @@ export function seriesVars(v: SeriesVariant): Record<string, string> {
 
 // ---------------------------------------------------------------- 確認
 
-export const CHECK_POINTS = [
-  { tag: "AHU-1.RA-T", short: "還気温度", what: "AHU-1 の還気温度", value: "24.1 など（℃）" },
-  {
-    tag: "AHU-7.FAN-OL",
-    short: "ファンの過負荷",
-    what: "AHU-7 のファンの過負荷（0 が過負荷・1 が正常）",
-    value: "true か false",
-  },
-] as const;
+/**
+ * The 確認's scene: AHU-1's 給気温度, whose 13:10 read failed (as on the 触る table), and a
+ * cloud that also gets items from other sites. The wrong design renames tag_name for a failed
+ * read, a per-read state put into a column that tells series apart (not a card's sentence, L-117).
+ */
+export const CHECK_LINES: readonly string[] = [
+  `${FAILED.tag}（給気温度）: 10分ごとに読み、json_v1 で送る`,
+  `昨日 ${hhmm(FAILED.minute)} の回: value null・quality comm_error`,
+  "クラウド: ほかの現場のゲートウェイからも届く",
+];
 
-/** A day of AHU-7's overload point: normal, then overload once, then normal again. */
-const OVERLOAD_DAY: readonly DbRecord[] = [true, true, false, true].map((value, i) => ({
-  tag_name: "AHU-7.FAN-OL",
+/** The suffix the wrong design adds to tag_name on a failed read. */
+export const RENAMED_SUFFIX = "（切断）";
+
+/** 13:00, 13:10 (failed) and 13:20 of AHU-1.SA-T, with tag_name renamed on the failed read. */
+const RENAMED: readonly DbRecord[] = STAGE_MINUTES.map((m) => ({
+  tag_name: m === FAILED.minute ? `${FAILED.tag}${RENAMED_SUFFIX}` : FAILED.tag,
   site_id: SAMPLE_SITE,
-  value,
-  time: hhmm(i * 10),
+  time: hhmm(m),
 }));
 
-/** Series of AHU-7's overload point with value as a column that tells series apart (engine). */
-export const OVERLOAD_SERIES_WITH_VALUE = seriesCount(OVERLOAD_DAY, ["tag_name", "site_id", "value"]);
-export const OVERLOAD_SERIES = seriesCount(OVERLOAD_DAY, ["tag_name", "site_id"]);
+/** Series of the one point when tag_name is renamed on the failed read, and when it is not (engine). */
+export const RENAMED_SERIES = seriesCount(RENAMED, ["tag_name", "site_id"]);
+export const KEPT_SERIES = seriesCount(
+  STAGE_RECORDS.filter((r) => r.tag_name === FAILED.tag),
+  ["tag_name", "site_id"],
+);
 
 // ---------------------------------------------------------------- sheet
 
@@ -247,12 +271,11 @@ export function seriesSheetStage(v: SeriesVariant, step: "predict" | "check"): s
       "- ゲートウェイ: 読んだ回ごとに json_v1 の1件を送る（1-8・3-1）",
       "- クラウドの DB: 昨日の1日分をためた",
     ].join("\n");
-  return [
-    "画面の図（確認の上に出ます）:",
-    "",
-    ...CHECK_POINTS.map((p) => `- ${p.tag}（${p.short}）: ${p.value}`),
-  ].join("\n");
+  return ["画面の図（確認の上に出ます）:", "", ...CHECK_LINES.map((l) => `- ${l}`)].join("\n");
 }
+
+/** The 触る table's caption: the read times, as 7-1 taught them (gateway_ts). */
+export const RECS_CAPTION = `昨日 ${STAGE_MINUTES.map((m) => hhmm(m)).join("・")} に読んだ${STAGE_RECORDS.length}件（時刻は gateway_ts）`;
 
 export const recordLine = (r: DbRecord): string =>
   `${r.time}  ${r.tag_name}  value=${r.value === null ? "null" : String(r.value)}  quality=${r.quality}`;
@@ -265,17 +288,19 @@ export function seriesSheetTouch(): string {
     "",
     ...SERIES_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `ためすこと: AHU-1.RA-T を読んだ回の json_v1 の1件から、項目のカードが1枚ずつ出ます（${CARDS.length}枚。選ぶものは ${COLS.length}つなので、同じものになるカードもあります）。それぞれ「クラウドの DB では、どの列に入れる？」に ${picks} から選びます。timestamp は、はじめから${TIME_LABEL}に入っています。`,
+    `ためすこと: AHU-1.RA-T を読んだ回の json_v1 の1件から、項目のカードが1枚ずつ出ます（${CARDS.length}枚）。それぞれ「クラウドの DB では、どの列に入れる？」に ${picks} から選びます。timestamp は、はじめから${TIME_LABEL}に入っています。`,
     "",
     ...CARDS.map((c, i) => `- カード${i + 1}: "${c.key}": ${c.shown}`),
     "",
-    `画面の下には、DB の列（${COL_LABEL.series}・${COL_LABEL.read}・${TIME_LABEL}）に振り分け終えた項目と、昨日 13:00〜13:20 に送った${STAGE_RECORDS.length}件が出ています。`,
+    `画面の下には、DB の列（${COL_LABEL.series}・${COL_LABEL.read}・${TIME_LABEL}）に振り分け終えた項目と、表「${RECS_CAPTION}」が出ています。`,
     "",
     ...STAGE_RECORDS.map((r) => `  ${recordLine(r)}`),
     "",
+    `表の下の文: 「${FAILED_NOTE}」`,
+    "",
     "選んだあとに出る文（そのカードで選ぶまでは出ません。上から順に解き、先に読まないでください）:",
     "",
-    ...CARDS.map((c, i) => `- カード${i + 1}: 違うものを選ぶと「${RETRY}」、合うものを選ぶと「${c.note}」`),
+    ...CARDS.map((c, i) => `- カード${i + 1}: 違うものを選ぶと「${c.retry}」、合うものを選ぶと「${c.note}」`),
     `- 全部終えると: 「${SERIES_DONE}」`,
   ].join("\n");
 }

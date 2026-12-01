@@ -1,4 +1,5 @@
 import {
+  closedRangeCount,
   DAY_MIN,
   dayReadMinutes,
   dayRecords,
@@ -143,7 +144,7 @@ export function taskText(k: Task): { title: string; done: string } {
     const g = TASK_GOAL.latest;
     return {
       title: `${STORE_LABEL.latest}で、同じ ${range(g)} を取り出す`,
-      done: `${queryCount("latest", g.startH, g.stopH)}件でした。最新値の表は、この点について、最後に読んだ ${hhmm(LAST_READ)} の1件だけを持っています。読むたびに前の値を上書きするので、13時台の値は残っていません。`,
+      done: `${queryCount("latest", g.startH, g.stopH)}件でした。最新値の表は、昨日の終わりの時点で、最後に読んだ ${hhmm(LAST_READ)} の値と時刻を1組だけ持っています。${range(g)} に入る時刻の値はありません。`,
     };
   }
   const g = TASK_GOAL.day;
@@ -157,11 +158,11 @@ export function taskText(k: Task): { title: string; done: string } {
 export const TSDB_WORDS: readonly [string, string][] = [
   [
     STORE_LABEL.db,
-    "ゲートウェイが送った1件を、受け取るたびに足していく置き場です。1件には tag_name・value・unit・quality と、読んだ時刻（1-8 の gateway_ts。json_v1 では timestamp）が入ります。",
+    "ゲートウェイが送った1件を、受け取るたびに足していく置き場です。1件には tag_name・value・unit・quality と、読んだ時刻（json_v1 の timestamp。1-8 では gateway_ts と呼びました。同じものです）が入ります。",
   ],
   [
     STORE_LABEL.latest,
-    "点ごとに1つの欄を持ち、新しい値が来るたびに上書きする表です。ゲートウェイの値の画面（facility-point-gateway の dashboard）も、点ごとに最新の値を1つだけ持ちます。",
+    "点ごとに1つの欄を持ち、新しい値が来るたびに上書きする表です。ゲートウェイの値の画面（dashboard）も、点ごとに最新の値を1つだけ持ちます。",
   ],
   [
     "取り出す範囲",
@@ -208,6 +209,7 @@ export function tsdbVars(v: TsdbVariant): Record<string, string> {
     right: String(right),
     w1: "1",
     w2: String(day),
+    w3: String(closedRangeCount(1, v.interval, min(v.from), min(v.to))),
     answer: `${right}件です。クラウドの DB は、読んだ回ごとに時刻と値を1件ずつ残すので、1日で ${day}件たまります。時刻の列で ${v.from}〜${v.to} を決めると、${hhmm(first[0] ?? 0)}〜${hhmm(first[first.length - 1] ?? 0)} に読んだ ${right}件が出ます。${v.to} ちょうどに読んだ値は、次の範囲に入ります。次の画面で、取り出す範囲と置き場を変えてみましょう。`,
   };
 }
@@ -227,9 +229,12 @@ export const CHECK_HOUR_COUNT = rangeCount(1, CHECK_SCENE.interval, min("13:00")
 
 // ---------------------------------------------------------------- sheet
 
+/** The rule of the range, said under the 予想's day bar (the 予想 counts with it). */
+export const rangeRule = (to: string) => `${to} ちょうどに読んだ値は入れない`;
+
 /** The day bar of the figures, as text. */
 export const dayBarText = (from: string, to: string) =>
-  `1日の時刻の帯（00:00〜24:00）に、${from}〜${to} の範囲だけ印が付いています（値の点は出ていません）。`;
+  `1日の時刻の帯（00:00〜24:00）に、${from}〜${to} の範囲だけ印が付いています（値の点は出ていません）。図の下の文: 「取り出す範囲: ${from}〜${to}（${rangeRule(to)}）」`;
 
 export function tsdbSheetStage(v: TsdbVariant, step: "predict" | "check"): string {
   if (step === "predict")
@@ -237,7 +242,7 @@ export function tsdbSheetStage(v: TsdbVariant, step: "predict" | "check"): strin
       "画面の図（問いの上に出ます）:",
       "",
       `- AHU-1 の${SCENE_NAME}（${SCENE_TAG}）: ${v.interval}分ごとに読み、値が変わらなくても毎回クラウドへ送る`,
-      `- クラウドの DB: 昨日（${SCENE_DATE}）の1日分をためた`,
+      `- クラウドの DB: 昨日（${SCENE_DATE}）の1日分をためた（時刻は日本時間）`,
       `- ${dayBarText(v.from, v.to)}`,
     ].join("\n");
   return [

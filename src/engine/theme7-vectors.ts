@@ -56,6 +56,27 @@ export const THEME7_VECTORS: readonly TestVector[] = [
     note: "1分ごとなら 13:00〜13:09 の10件",
   },
   {
+    id: "tsdb-closed-13-14-10min",
+    calc: "range_count_closed",
+    input: { interval_min: 10, start: "13:00", stop: "14:00" },
+    expected: 7,
+    note: "両端を入れて数えると、14:00 ちょうども入って7件（予想の誤りの選択肢）",
+  },
+  {
+    id: "tsdb-closed-13-14-5min",
+    calc: "range_count_closed",
+    input: { interval_min: 5, start: "13:00", stop: "14:00" },
+    expected: 13,
+    note: "5分ごとなら 13:00〜14:00 の両端を入れて13件",
+  },
+  {
+    id: "tsdb-closed-1min-10",
+    calc: "range_count_closed",
+    input: { interval_min: 1, start: "13:00", stop: "13:10" },
+    expected: 11,
+    note: "1分ごとなら 13:00〜13:10 の両端を入れて11件",
+  },
+  {
     id: "tsdb-latest-13-14",
     calc: "latest_count",
     input: { interval_min: 10, start: "13:00", stop: "14:00" },

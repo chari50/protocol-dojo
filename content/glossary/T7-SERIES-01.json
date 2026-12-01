@@ -7,9 +7,9 @@
     "en": "tag / field",
     "spec_id": "InfluxDB の tag set・field set（Prometheus ではラベル）"
   },
-  "definition": "時系列DBの列の分け方。タグは、点や現場のように読んだ回では変わらず、どの系列かを分ける列。フィールドは、値や品質のように読んだ回ごとに記録する列。タグの値の組が1つの系列になる。",
+  "definition": "InfluxDB の文書での、時系列DBの列の分け方の呼び名。タグは、点や現場のように読んだ回では変わらず、どの系列かを分ける列。フィールドは、値や品質のように読んだ回ごとに記録する列。タグの値の組が1つの系列になる。",
   "field_example": "json_v1 の1件なら、tag_name・site_id・gateway_id・unit はタグ、value・quality・measurement_id はフィールド、timestamp は時刻の列に入れる。AHU-1 の2点を送ると、系列は点ごとに2本になる。",
-  "ai_mistake": "値（温度や、正常・過負荷の true・false）をタグに入れ、値が変わるたびに1つの点が別の系列に分かれる設計を出す。",
+  "ai_mistake": "値（温度や、正常・過負荷の true・false）をタグに入れたり、通信が切れた回だけ tag_name を変えたりして、1つの点が別の系列に分かれる設計を出す。",
   "ai_rule": "読んだ回ごとに変わる項目（value・quality・measurement_id）はフィールドに、点ごとに決まっている項目（tag_name・site_id など）はタグに入れること。どの列で系列が分かれるかを書くこと。",
   "source": "InfluxDB v2 文書「InfluxDB data elements」「InfluxDB schema design」、Prometheus 文書「Data model」、facility-point-gateway の src/gateway/output/json_v1.py・docs/contract/json_v1.schema.json"
 }

@@ -3,6 +3,7 @@
  * and TEST_VECTORS are checked against the same functions the views use.
  */
 import {
+  closedRangeCount,
   type DbRecord,
   dayRecords,
   latestTableCount,
@@ -47,6 +48,14 @@ export const THEME7_CALCS: Readonly<Record<string, (input: CalcInput) => number 
   /** 7-1: records a range query [start, stop) returns from a day of reads. */
   range_count: (input) =>
     rangeCount(
+      num(input, "points", 1),
+      num(input, "interval_min"),
+      time(input, "start"),
+      time(input, "stop"),
+    ),
+  /** 7-1: the same range counted with both ends in, [start, stop] (the 予想's wrong option). */
+  range_count_closed: (input) =>
+    closedRangeCount(
       num(input, "points", 1),
       num(input, "interval_min"),
       time(input, "start"),

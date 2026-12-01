@@ -4,11 +4,14 @@ import { type DrillProps, defineDrill } from "./drill/drill";
 import { drillState } from "./drill/state";
 import {
   CARDS,
-  CHECK_POINTS,
+  CHECK_LINES,
   COL_LABEL,
   COLS,
   type Col,
+  FAILED_NOTE,
   placed,
+  RECS_CAPTION,
+  SERIES_DOC_WORDS,
   SERIES_DONE,
   SERIES_VARIANTS,
   SERIES_WORDS,
@@ -58,11 +61,9 @@ function Stage(p: P) {
   if (step === 3)
     return (
       <div class="wo-scene dr-pad hs-scene">
-        <ul class="t7-rows t7-tight" aria-label="送る点" data-testid="se-check">
-          {CHECK_POINTS.map((c) => (
-            <li key={c.tag}>
-              {c.tag}（{c.short}）: {c.value}
-            </li>
+        <ul class="t7-rows t7-tight" aria-label="場面" data-testid="se-check">
+          {CHECK_LINES.map((l) => (
+            <li key={l}>{l}</li>
           ))}
         </ul>
       </div>
@@ -135,7 +136,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       <Columns sorted={prog.sorted} />
       <div class="t7-recs">
         <table data-testid="se-recs">
-          <caption>昨日 13:00〜13:20 に送った{STAGE_RECORDS.length}件</caption>
+          <caption>{RECS_CAPTION}</caption>
           <thead>
             <tr>
               <th scope="col">時刻</th>
@@ -155,6 +156,9 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
             ))}
           </tbody>
         </table>
+        <p class="cap" data-testid="se-failed">
+          {FAILED_NOTE}
+        </p>
       </div>
     </div>
   );
@@ -210,9 +214,8 @@ function AfterTerm() {
     <p class="sf-product">
       <Icon name="verified_user" />
       <span>
-        文書の例: InfluxDB
-        の文書は、タグは索引が付き、フィールドは索引が付かないと書き、読んだ回ごとに変わる値や数値はフィールドに入れるよう勧めています。Prometheus
-        の文書は、系列を分ける列をラベルと呼び、ラベルの値が1つ変わると新しい系列になると書いています。facility-point-gateway
+        文書の例: {SERIES_DOC_WORDS}InfluxDB
+        の文書は、タグには索引が付き、フィールドには付かないと書き、よく変わる値や数値はフィールドに入れるよう勧めています。facility-point-gateway
         は json_v1 の1件を送るだけで、どの項目をどの列に入れるかは、受け取るクラウドの側で決めます。
       </span>
     </p>
