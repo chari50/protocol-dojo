@@ -48,6 +48,14 @@ const Q_VALUES = [7.2, 7.3, 7.3, 7.4, 7.5, 7.5, 7.6, 7.6];
  * units the learner has completed are shown, so every mistake is one they have met.
  * Every number comes from src/engine.
  */
+/**
+ * 7-4's statement: the need (count the days over RETAIN_LIMIT, half a year later) is written in
+ * the statement itself, since SAMPLE_QUESTION only asks how to send the value (PR #47 review).
+ * RETAIN_HOUR is an hour with a short peak over the limit whose mean stays under it.
+ */
+export const RETAIN_LIMIT = 28;
+export const RETAIN_HOUR = [26.0, 26.0, 29.0, 29.0, 26.0, 26.0] as const;
+
 export interface SampleStatement {
   id: string;
   /** The unit whose concept the statement is about (null: always shown). */
@@ -348,10 +356,10 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-retain",
     unit: "7-4",
-    text: "1年分は1時間ごとの平均を残し、最大は捨てます。",
+    text: `還気温度が ${RETAIN_LIMIT}℃ を超えた日を半年後にも数えられるよう、古い値は1時間ごとの平均を残し、最大は捨てます。`,
     wrong: true,
-    why: `短い山は平均で均されます。18.0℃ が4回と 21.0℃ が2回の1時間は、平均 ${aggregate([18, 18, 21, 21, 18, 18], "mean").toFixed(1)}℃ で、20℃ を超えた回が見えません。`,
-    fix: "1時間ごとに ==平均と最大== を残し、超えた回があったかは ==最大== で確かめます。",
+    why: `短い山は平均で均されます。${RETAIN_HOUR[0].toFixed(1)}℃ が4回と ${aggregate(RETAIN_HOUR, "max").toFixed(1)}℃ が2回の1時間は、平均 ${aggregate(RETAIN_HOUR, "mean").toFixed(1)}℃ で、${RETAIN_LIMIT}℃ を超えた回が見えません。`,
+    fix: `1時間ごとに ==平均と最大== を残し、${RETAIN_LIMIT}℃ を超えた回があったかは ==最大== で確かめます。`,
   },
   {
     id: "s-compare",
