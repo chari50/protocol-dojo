@@ -263,6 +263,34 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- theme 6: 6-1 https (replies → what to do), 6-2 outbox (line and clock); 8-2 secret (settings lines)
+  https: {
+    1: (page) => predictFirst(page),
+    2: (page) => tryPicksUntilDone(page, "hs-card"),
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  outbox: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      // Cut the line and wait, restore it, then cut it for longer than the retention.
+      const ctl = page.locator(".ob-ctl .rg-form");
+      await ctl.nth(0).click();
+      await ctl.nth(1).click();
+      await ctl.nth(0).click();
+      await ctl.nth(0).click();
+      await ctl.nth(2).click();
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  secret: {
+    1: (page) => predictFirst(page),
+    2: (page) => tryPicksUntilDone(page, "sc-card"),
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
 };
 
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */

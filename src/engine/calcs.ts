@@ -49,6 +49,8 @@ import {
 } from "./quality";
 import { READING_CALCS } from "./reading-calcs";
 import { applyScale, float32Registers, rawForScale, registerRange } from "./scale";
+import { exposesSecret, redact } from "./secret";
+import { outboxBacklog, retryAfterWait, retryDelaySeconds, sendOutcome } from "./send";
 import { distinctHosts, holdSeconds, type LineDevice, roundWaits, serialRead } from "./serial";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
@@ -209,6 +211,32 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
     if (Number.isNaN(at)) throw new TypeError("read_at は RFC 3339 の時刻で書いてください");
     const t = threeTimes(at, null, num(input, "outbox_min"), num(input, "send_s"));
     return threeTimesIso(t, num(input, "offset_min")).received_ts;
+  },
+  // ---- 6-1・6-2: sending over HTTPS and the outbox (send.ts)
+  send_outcome: (input) => sendOutcome(num(input, "status")),
+  retry_after_wait: (input) => retryAfterWait(num(input, "seconds")),
+  retry_delay: (input) => retryDelaySeconds(num(input, "attempts")),
+  outbox_kept: (input) =>
+    outboxBacklog(
+      num(input, "points"),
+      num(input, "interval_s"),
+      num(input, "outage_s"),
+      input.retention_s === undefined ? undefined : num(input, "retention_s"),
+    ).kept,
+  outbox_dropped: (input) =>
+    outboxBacklog(
+      num(input, "points"),
+      num(input, "interval_s"),
+      num(input, "outage_s"),
+      input.retention_s === undefined ? undefined : num(input, "retention_s"),
+    ).dropped,
+  // ---- 8-2: where a secret lives (secret.ts)
+  exposes_secret: (input) => (exposesSecret(str(input, "key"), str(input, "value")) ? "使える" : "使えない"),
+  redact: (input) => {
+    const s = input.secrets;
+    if (!Array.isArray(s) || !s.every((x) => typeof x === "string"))
+      throw new TypeError("secrets は文字列の配列です");
+    return redact(str(input, "message"), s as string[]);
   },
 };
 

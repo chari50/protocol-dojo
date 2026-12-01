@@ -1,0 +1,15 @@
+{
+  "id": "T8-ENVVAR-01",
+  "version": 1,
+  "theme": 8,
+  "word": {
+    "ja": "環境変数",
+    "en": "environment variable",
+    "spec_id": "token_env・password_env に書く名前（GATEWAY_API_TOKEN など）"
+  },
+  "definition": "プログラムを起動するときに、設定ファイルとは別に外から渡す、名前と値の組。設定ファイルには名前だけを書き、トークンやパスワードの中身は、ゲートウェイ機の中の読める人を絞ったファイルから起動のときに渡す。",
+  "field_example": "gateway.yaml には token_env: GATEWAY_API_TOKEN と書き、中身は root だけが読める /etc/facility-point-gateway/secrets.env に置いて、systemd が起動のときに渡す。",
+  "ai_mistake": "検証用だからと、gateway.yaml に token: abc123 と中身を書き、共有フォルダや版の管理に置く。住所に user:password@ を入れて送る。",
+  "ai_rule": "トークン・パスワードの中身を、設定ファイル・ソース・ログに書かないこと。設定には環境変数の名前だけを書き、中身は読める人を絞ったファイルや秘密の保管庫から渡すこと。ログに出る文では秘密を伏せ字にすること。",
+  "source": "OWASP Secrets Management Cheat Sheet §1・§5.1・§8.3・facility-point-gateway の src/gateway/config/models.py・src/gateway/redact.py"
+}

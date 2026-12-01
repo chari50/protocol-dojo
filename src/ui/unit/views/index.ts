@@ -22,3 +22,6 @@ import "./timestamps";
 import "./diag";
 import "./pointrow";
 import "./serial";
+import "./https";
+import "./outbox";
+import "./secret";

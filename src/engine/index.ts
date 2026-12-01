@@ -134,6 +134,22 @@ export {
   rawForScale,
   registerRange,
 } from "./scale";
+export { exposesSecret, REDACTED, redact } from "./secret";
+export {
+  AUTH_RETRY_S,
+  type Backlog,
+  OUTBOX_BACKOFF_BASE_S,
+  OUTBOX_BACKOFF_MAX_S,
+  outboxBacklog,
+  RETENTION_DEFAULT_S,
+  RETRY_AFTER_CAP_S,
+  readsDuring,
+  retryAfterWait,
+  retryDelaySeconds,
+  SEND_OUTCOMES,
+  type SendOutcome,
+  sendOutcome,
+} from "./send";
 export {
   BACKOFF_CAP_S,
   backoffSeconds,

@@ -1,0 +1,15 @@
+{
+  "id": "T6-OUTBOX-01",
+  "version": 1,
+  "theme": 6,
+  "word": {
+    "ja": "outbox",
+    "en": "outbox",
+    "spec_id": "ゲートウェイの中の送信待ちの箱（facility-point-gateway では SQLite のファイル）"
+  },
+  "definition": "クラウドへ送る前に、読んだ値を1件ずつゲートウェイの中にためておく所。回線が切れている間の値も残し、戻ったら古い順に送り直す。ためておける期間と大きさには上限があり、超えた分は送れないまま消える。",
+  "field_example": "AHU-1 の2点を10分ごとに読むと、回線が1時間切れれば12件たまり、戻ると古い順に送られる。4日切れると、保持期間72時間より古い288件は消える。",
+  "ai_mistake": "送れなかった値を捨てる、または次の周期の値で上書きして点ごとに1件だけ残す設計を出す。outbox があれば何日切れても失われないと書く。",
+  "ai_rule": "送れなかった値は上書きせず、読んだ回ごとに1件ずつ残して古い順に送り直す設計にすること。ためておける期間と大きさの上限を書き、上限を超えたときに消えた件数をログに残すこと。",
+  "source": "facility-point-gateway の src/gateway/buffer/store.py・src/gateway/buffer/drain.py・config/gateway.example.yaml（buffer の節）"
+}
