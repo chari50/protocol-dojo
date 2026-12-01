@@ -236,6 +236,7 @@ export {
 export {
   asInt16,
   type IntType,
+  int16Misreads,
   int16Register,
   PRODUCT_DEFAULT_INT,
   REGISTER_SIZE,

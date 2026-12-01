@@ -1,6 +1,7 @@
 import {
   asInt16,
   type IntType,
+  int16Misreads,
   PRODUCT_DEFAULT_INT,
   REGISTER_SIZE,
   readInt,
@@ -45,7 +46,7 @@ export function signedVars(v: SignedVariant): Record<string, string> {
   const r = v.register;
   const right = asInt16(r);
   const neg = topBit(r) === 1;
-  const [w1, w2] = neg ? [r, -r] : [-r, r - REGISTER_SIZE];
+  const [w1, w2] = int16Misreads(r);
   const temp = fmtTemp(scaledInt(r, "int16", SCALE));
   const answer = neg
     ? `${fmtNum(right)} です。int16 では、最上位のビットが 1 の数はマイナスで、${r} − ${REGISTER_SIZE} = ${fmtNum(right)} です。×${SCALE} で ${temp}℃ になります。`
@@ -67,7 +68,7 @@ export const READINGS: readonly { time: string; register: number }[] = [
   { time: "05:30", register: 5 },
   { time: "06:00", register: 65531 },
   { time: "06:30", register: 65521 },
-  { time: "07:00", register: 65436 },
+  { time: "07:00", register: 65506 },
 ];
 
 export const TYPES: readonly IntType[] = ["uint16", "int16"];
@@ -158,7 +159,7 @@ export const SIGNED_WORDS: readonly [string, string][] = [
   ["uint16", "16ビットを、符号なしの整数として読む型です。0〜65535 になります（1-4 のレジスタの数）。"],
   [
     "int16",
-    "16ビットを、符号付きの整数として読む型です。−32768〜32767 になります。左端の最上位のビットが 1 なら、マイナスの数です。",
+    "16ビットを、符号付きの整数として読む型です。−32768〜32767 になります。左端の最上位のビットが 1 なら、マイナスの数です。16ビットで表せる数は 0〜65535 の 65536 通りです。int16 は、このうち 32768〜65535 をマイナスに当て、−1 を 65535、−2 を 65534 のように「65536 を足した数」で入れます。だから 65536 を引くと元に戻ります。",
   ],
   [
     "facility-point-gateway",

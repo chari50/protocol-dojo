@@ -7,6 +7,7 @@ import {
   asInt16,
   formatReading,
   giveUpSeconds,
+  int16Misreads,
   int16Register,
   requestsSent,
   scaledInt,
@@ -166,7 +167,7 @@ describe("2-6 readfail", () => {
   it("writes the audit error as the product does, and sends null with comm_error", () => {
     const by = (k: string) => readOnce(STATES.find((s) => s.key === k) as never);
     expect(by("refused").error).toBe(
-      `modbus device 'PM-14' at 192.0.2.160:502: all read attempts failed (ConnectionError: could not connect to 192.0.2.160:502); next step: …`,
+      `modbus device 'PM-14' at 192.0.2.160:502: all read attempts failed (ConnectionError: could not connect to 192.0.2.160:502); next step: check the device is powered and 192.0.2.160:502 is reachable from this gateway, then review the address and timeout_s in gateway.yaml`,
     );
     expect(by("silent").error).toContain("(timeout after 5.0s)");
     expect(by("exc02").error).toBe("ExceptionResponse(dev_id=1, function_code=131, exception_code=2)");
@@ -218,6 +219,17 @@ describe("4-5 float32", () => {
     expect(FLOAT32_WORDS.map(([, d]) => d).join("")).not.toContain("故障");
   });
 
+  it("keeps the title and goal free of the touch reading (L-197)", () => {
+    const u = read("4-5");
+    for (const t of [u.title, u.goal, u.can_do]) {
+      expect(t).not.toMatch(/\de[-+]?\d|2\.36/);
+      expect(Object.values(SIZE_TEXT).some((x) => t.includes(x))).toBe(false);
+    }
+    const words = FLOAT32_WORDS.map(([, d]) => d).join("");
+    expect(words).toContain("1.残り");
+    expect(words).toContain("−149");
+  });
+
   it("the 確認's number comes from the engine and differs from the 予想's", () => {
     const u = read("4-5");
     expect(u.sections.確認).toContain(formatReading(swappedReading(45.6)));
@@ -231,6 +243,23 @@ describe("4-6 signed", () => {
     // A negative answer is never on the figure (the register itself is the question's premise).
     for (const v of SIGNED_VARIANTS.filter((x) => asInt16(x.register) < 0))
       expect(signedSheetStage(v, "predict")).not.toContain(String(asInt16(v.register)).replace("-", "−"));
+  });
+
+  it("puts near misses inside the int16 range as the wrong choices (L-198)", () => {
+    expect(SIGNED_VARIANTS.map((v) => int16Misreads(v.register))).toEqual([
+      [-14, -32753],
+      [-235, -32533],
+      [-49, -32718],
+    ]);
+    for (const v of SIGNED_VARIANTS) {
+      const vars = signedVars(v);
+      for (const w of [vars.w1, vars.w2]) {
+        const n = Number((w ?? "").replace("−", "-"));
+        expect(n).toBeGreaterThanOrEqual(-32768);
+        expect(n).toBeLessThanOrEqual(32767);
+        expect(w).not.toBe(vars.right);
+      }
+    }
   });
 
   it("finishes after uint16, int16 and a reading with the top bit on", () => {

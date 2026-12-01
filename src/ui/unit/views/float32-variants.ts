@@ -22,7 +22,7 @@ import {
 } from "../../../engine";
 
 /**
- * Unit 4-5 「2.36e-41はなぜ出た？」: one air handler keeps its supply air temperature as a
+ * Unit 4-5 「float32 の中の3つの部分」: one air handler keeps its supply air temperature as a
  * float32 in CDAB; the gateway reads it in ABCD (facility-point-gateway's default) and shows
  * 2.36e-41. The learner picks each of the four orders and sees the value and the three parts
  * of the float32; all numbers come from src/engine/float32.ts and wordorder.ts.
@@ -149,7 +149,7 @@ export function orderRows(r: OrderRead): [string, string][] {
 export function orderFeedback(r: OrderRead): string {
   const head = `${r.order} でつなぐと ${formatReading(r.value)} です。`;
   if (r.agrees)
-    return `${head}温度計の ${METER}℃ と ±${TOLERANCE}℃ で合いました。指数は 2 の ${powerOfTwo(r.parts)} 乗で、${2 ** powerOfTwo(r.parts)} × ${significand(r.parts)} = ${formatReading(r.value)} です。この機器は、2つ目のレジスタに上位のワードを入れています。`;
+    return `${head}温度計の ${METER}℃ と ±${TOLERANCE}℃ で合いました。指数の8ビット ${r.parts.exponent} から ${FLOAT32_BIAS} を引いて、2 の ${powerOfTwo(r.parts)} 乗の ${2 ** powerOfTwo(r.parts)}。${2 ** powerOfTwo(r.parts)} × ${significand(r.parts)} = ${formatReading(r.value)} です。この機器は、2つ目のレジスタに上位のワードを入れています。`;
   if (r.parts.kind === "tiny")
     return `${head}指数の8ビットがすべて 0 になり、0 にとても近い数として読まれました。温度として出る数ではありません。`;
   return `${head}温度計と合いません。`;
@@ -193,7 +193,7 @@ export function float32Progress(actions: readonly Record<string, unknown>[]): Fl
 export const FLOAT32_WORDS: readonly [string, string][] = [
   [
     "float32",
-    `小数を 32ビットで表す形です（1-4）。左から、1ビットの符号（0 がプラス）、8ビットの指数、23ビットの残りに分けて読みます。指数の8ビットには、2 を何乗するかに ${FLOAT32_BIAS} を足した数が入ります。`,
+    `小数を 32ビットで表す形です（1-4）。左から、1ビットの符号（0 がプラス）、8ビットの指数、23ビットの残りに分けます。指数の8ビットが 1〜254 のときは、値 ＝ 2 の（指数の8ビット − ${FLOAT32_BIAS}）乗 × 1.残り です。1.残り は、残りの23ビットを2進数の小数点の下に並べ、頭に 1. を付けた数です。指数の8ビットがすべて 0 のときだけ、頭に 1. を付けず、値 ＝ 残りの23ビットの数 × 2 の ${minus(TINY_POWER)} 乗 です（${minus(TINY_POWER)} は −126 − 23）。`,
   ],
   [
     "並べ方の名前",
@@ -201,7 +201,7 @@ export const FLOAT32_WORDS: readonly [string, string][] = [
   ],
   [
     "facility-point-gateway",
-    "points.csv の word_order（2つのレジスタの順）と byte_order（レジスタの中の2バイトの順）の組で、4つの並べ方を選びます。どちらも空なら big で、ABCD です。読んだ値が NaN や無限大なら value を送らず quality を bad にしますが、それ以外の数は、どんなに小さくても大きくても、読んだまま送ります。",
+    "points.csv の word_order（2つのレジスタの順）と byte_order（レジスタの中の2バイトの順）の組で、4つの並べ方を選びます。どちらも空なら big で、ABCD です。読んだ値が NaN や無限大なら value を送らず quality を bad にしますが、それ以外の数は、どんなに小さくても大きくても、値は読んだまま送ります。points.csv に valid_min・valid_max を書いた点は、範囲の外の値の quality を uncertain に下げて送ります。並べ方の名前（ABCD など）は、機器のメーカーによって呼び方が違うことがあります。",
   ],
 ];
 
@@ -220,7 +220,7 @@ export function predictFacts(v: Float32Variant): string[] {
 }
 
 export const CHECK_FACTS: readonly string[] = [
-  "読む点: 電力量計の有効電力（float32、保持レジスタ 10・11）",
+  "読む点: 電力量計の有効電力（float32、保持レジスタ 10・11、定格 500 kW）",
   "points.csv: word_order・byte_order は空のまま",
   "クラウドの値: 2.72e+23 kW",
 ];

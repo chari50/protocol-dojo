@@ -146,7 +146,7 @@ test.describe("unit 4-6", () => {
     // ---- 予想: version a, 65521
     await expect(kicker(page)).toContainText("1 / 4");
     await expect(page.getByText("外気温のレジスタが 65521。int16 で読むと、どんな整数？")).toBeVisible();
-    await page.getByRole("button", { name: "65521", exact: true }).click();
+    await page.getByRole("button", { name: "−14", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
     await expect(page.locator(".wo-reveal")).toContainText("−15 です。");
     await next(page).click();
@@ -158,7 +158,7 @@ test.describe("unit 4-6", () => {
     await expect(page.getByTestId("sg-table")).toContainText("6552.1℃");
     await types.getByRole("button", { name: "int16", exact: true }).click();
     await expect(page.getByTestId("sg-table")).toContainText("−1.5℃");
-    await expect(page.getByTestId("sg-table")).toContainText("−10.0℃");
+    await expect(page.getByTestId("sg-table")).toContainText("−3.0℃");
     await expect(next(page)).toBeDisabled();
     const later = page.getByRole("button", { name: "次の回を開く" });
     await later.click();

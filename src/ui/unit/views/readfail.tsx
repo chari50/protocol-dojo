@@ -118,7 +118,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       </figure>
       <div class="sl-ctl">
         <Knob
-          label="PM-14 の様子"
+          label="様子と設定"
           prevLabel="前の様子にする"
           nextLabel="次の様子にする"
           onPrev={() => turn(-1)}

@@ -50,3 +50,16 @@ export function scaledInt(register: number, type: IntType, scale: number): numbe
 
 /** The data_type facility-point-gateway uses when the points.csv cell is empty (register kinds). */
 export const PRODUCT_DEFAULT_INT: IntType = "uint16";
+
+/**
+ * Two common misreadings of a register meant as int16, used as near-miss choices (both stay
+ * inside −32768〜32767):
+ * - top bit 1: as ones' complement (r − 65535, 65521 → −14) and as "the top bit is only the
+ *   sign" (−(r − 32768), 65521 → −32753);
+ * - top bit 0: just a minus put in front (235 → −235) and 32768 taken away (235 → −32533).
+ */
+export function int16Misreads(register: number): [number, number] {
+  const r = checkRegister(register);
+  if (topBit(r) === 1) return [r - 0xffff, -(r - 0x8000)];
+  return [-r, r - 0x8000];
+}

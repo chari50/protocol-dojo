@@ -137,11 +137,11 @@ export interface ReadResult {
 /** The register address the read asks for in a state. */
 const addressOf = (s: MeterState): number => (s.key === "exc02" ? WRONG_ADDRESS : POINT.address);
 
-/** The audit log's error, written as facility-point-gateway writes it (next step shortened). */
+/** The audit log's error, written as facility-point-gateway writes it (_client_retry.format_comm_error). */
 export function auditError(s: MeterState): string | null {
   const c = s.case;
   const wrap = (detail: string) =>
-    `modbus device '${METER.short}' at ${target}: all read attempts failed (${detail}); next step: …`;
+    `modbus device '${METER.short}' at ${target}: all read attempts failed (${detail}); next step: check the device is powered and ${target} is reachable from this gateway, then review the address and timeout_s in gateway.yaml`;
   if (c.kind === "ok") return null;
   if (c.kind === "refused") return wrap(`ConnectionError: could not connect to ${target}`);
   if (c.kind === "silent") return wrap(`timeout after ${PRODUCT_TIMEOUT_S.toFixed(1)}s`);
@@ -178,14 +178,14 @@ export function itemLine(r: ReadResult): string {
 
 /** The result rows: [label, text]. */
 export function readRows(r: ReadResult): [string, string][] {
-  const tries =
-    r.state.case.kind === "refused"
-      ? `${r.attempts}回（接続できず、要求は ${r.requests}回）`
-      : r.attempts === 1
-        ? `${r.attempts}回（要求は ${r.requests}回）`
-        : `${r.attempts}回（要求は ${r.requests}回。間に 1秒・2秒休む）`;
+  const refused = r.state.case.kind === "refused";
+  const tries = refused
+    ? `${r.attempts}回（要求は ${r.requests}回）`
+    : r.attempts === 1
+      ? `${r.attempts}回（要求は ${r.requests}回）`
+      : `${r.attempts}回（要求は ${r.requests}回。間に 1秒・2秒休む）`;
   const rows: [string, string][] = [
-    ["ためした回数", tries],
+    [refused ? "接続をためした回数" : "ためした回数", tries],
     ["ためした時刻", r.starts.map((s) => `${fmtS(s)}秒`).join("・")],
     [r.error === null ? "値が届くまで" : "あきらめるまで", `${fmtS(r.giveUp)}秒`],
   ];
@@ -202,7 +202,9 @@ export function readFeedback(r: ReadResult): string {
     return `${METER.short} の 502 番への接続が断られ、要求は1つも出ませんでした。ゲートウェイは 1秒・2秒休んで ${r.attempts}回まで接続をためし、${fmtS(r.giveUp)}秒ほどであきらめました。error は could not connect の1行です。${sent}`;
   if (k === "silent")
     return `接続はでき、要求も送ったのに、返事がありません。${PRODUCT_TIMEOUT_S}秒ずつ ${r.attempts}回待ち、間に 1秒・2秒休んで、${fmtS(r.giveUp)}秒であきらめました。error は timeout after ${PRODUCT_TIMEOUT_S.toFixed(1)}s の1行です。${sent}`;
-  return `points.csv の address が ${WRONG_ADDRESS} で、${METER.short} にない番地でした。${METER.short} は要求に答え、例外 02 を返しました（exception_code=2）。送り直しても同じ答えなので、ゲートウェイは1回であきらめ、error には ExceptionResponse の1行が前置きなしで入ります。${sent}`;
+  const read = readFunctionCode("holding_register");
+  const fc = exceptionFunctionCode(read);
+  return `points.csv の address が ${WRONG_ADDRESS} で、${METER.short} にない番地でした。${METER.short} は要求に答え、例外 02 を返しました（exception_code=2）。送り直しても同じ答えなので、ゲートウェイは1回であきらめました。error は、ほかの2つの失敗と違って「modbus device '${METER.short}' at …: all read attempts failed」の書き出しが付かず、機器の返事 ExceptionResponse(…) の1行だけです。function_code=${fc} は、保持レジスタを読む要求の番号 ${read} に、例外の印の ${fc - read} を足した数です（くわしくは 3-2）。dev_id=${METER.unitId} は電力量計のユニットID（1-7）です。${sent}quality の名前は comm_error ですが、この回は通信は通っています。直す所は points.csv です。`;
 }
 
 export type TaskKey = "refused" | "silent" | "exc02";
@@ -254,19 +256,19 @@ export function readfailProgress(actions: readonly Record<string, unknown>[]): R
 export const READFAIL_WORDS: readonly [string, string][] = [
   [
     "接続",
-    "ゲートウェイは、機器の 502 番と TCP の接続を作ってから要求を送ります（1-6）。接続を断られると、要求は出ません。",
+    `ゲートウェイは、機器の 502 番と TCP の接続を作ってから要求を送ります（1-6）。接続を断られると、要求は出ません。途中のファイアウォールが黙って捨てると、断られずに待たされ、返事をしないときと同じく1回 ${PRODUCT_TIMEOUT_S}秒まで待ちます。`,
   ],
   [
     "例外 02",
-    "機器が要求を受け取ったうえで返す「そのアドレスは、この機器では使えない」という返事です（2-5 の例外 03 の仲間）。値は入っていません。",
+    "機器が要求を受け取ったうえで返す「そのアドレスは、この機器では使えない」という返事です（2-5 の例外 03 と同じく、要求の中身がその機器に合わないという返事です）。値は入っていません。",
   ],
   [
     "監査ログ",
-    "facility-point-gateway が、読みに行った1回ごとに audit.jsonl に書く記録です。読めなかった回は ok が false で、error に理由が入ります。",
+    "facility-point-gateway が、1回の読み取り（送り直しを含めて）ごとに1行、audit.jsonl に書く記録です。読めなかった回は ok が false で、error に理由が入ります。",
   ],
   [
     "facility-point-gateway",
-    `この道場で例にしているゲートウェイの製品です。gateway.yaml の timeout_s（既定 ${PRODUCT_TIMEOUT_S}秒）まで返事を待ち、読めなければ retries（既定 ${PRODUCT_RETRIES}）の回数まで送り直します。送り直す前に 1秒・2秒…と休みます。例外 01〜03 は送り直さず、ほかの例外は送り直します。読めなかった回も、クラウドへ送る1件を作ります。`,
+    `この道場で例にしているゲートウェイの製品です。gateway.yaml の timeout_s（既定 ${PRODUCT_TIMEOUT_S}秒）まで返事を待ち、読めなければ retries（既定 ${PRODUCT_RETRIES}）の回数まで送り直します。送り直す前に 1秒・2秒…と休み、接続を作り直します。例外 01〜03 は送り直さず、ほかの例外は送り直します。読めなかった回も、value を null・quality を comm_error にした1件を送ります。gateway.yaml の send_comm_error_quality（既定 true）を false にすると送りません。`,
   ],
 ];
 
@@ -281,7 +283,7 @@ export function predictFacts(v: ReadfailVariant): string[] {
     `読む点: ${METER.short} の${POINT.label}（保持レジスタ ${POINT.address}・${POINT.address + 1}）`,
     v.scene,
     `設定: timeout_s ${PRODUCT_TIMEOUT_S}秒・retries ${PRODUCT_RETRIES}（facility-point-gateway の既定）`,
-    "retries: 読めなかったとき、送り直す回数の上限",
+    "retries: 最初の要求のあとに、送り直す回数の上限",
   ];
 }
 
@@ -315,7 +317,7 @@ export function readfailSheetTouch(): string {
     "",
     `画面の図: ゲートウェイ → LAN → ${METER.name}（${target}・ユニットID ${METER.unitId}）。${POINT.label}（保持レジスタ ${POINT.address}・${POINT.address + 1}、float32）を読む。timeout_s ${PRODUCT_TIMEOUT_S}秒・retries ${PRODUCT_RETRIES}（既定）。返事まで 1回 ${REPLY_S}秒（画面の例）。`,
     "",
-    `操作: PM-14 の様子（${STATES.map((s) => s.label).join("・")}）の −／＋ と「1回読む」。読むと結果の表、監査ログの1行、送る1件が出ます。`,
+    `操作: 様子と設定（${STATES.map((s) => s.label).join("・")}）の −／＋ と「1回読む」。読むと結果の表、監査ログの1行、送る1件が出ます。`,
     "",
     `ためすこと（${TASKS.length}つ）:`,
     "",

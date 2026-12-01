@@ -30,7 +30,7 @@ import "./theme4.css";
 import "./theme246.css";
 
 /**
- * Unit 4-5 「2.36e-41はなぜ出た？」: the learner picks one of the four orders (sim_action
+ * Unit 4-5 「float32 の中の3つの部分」: the learner picks one of the four orders (sim_action
  * `order`); the value, the bytes and the float32's parts come from src/engine.
  */
 

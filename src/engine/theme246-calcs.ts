@@ -14,7 +14,7 @@ import {
   requestsSent,
   sentValue,
 } from "./readfail";
-import { asInt16, type IntType, int16Register, scaledInt } from "./signed";
+import { asInt16, type IntType, int16Misreads, int16Register, scaledInt } from "./signed";
 import { WORD_ORDERS, type WordOrder } from "./wordorder";
 
 type CalcInput = Record<string, unknown>;
@@ -91,5 +91,7 @@ export const THEME246_CALCS: Readonly<Record<string, (input: CalcInput) => numbe
   // ---- 4-6: signed and unsigned (signed.ts)
   int16: (input) => asInt16(num(input, "register")),
   int16_register: (input) => int16Register(num(input, "value")),
+  int16_misread_1: (input) => int16Misreads(num(input, "register"))[0],
+  int16_misread_2: (input) => int16Misreads(num(input, "register"))[1],
   int_scaled: (input) => scaledInt(num(input, "register"), intType(input), num(input, "scale", 1)),
 };
