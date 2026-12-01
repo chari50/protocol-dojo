@@ -38,7 +38,23 @@ export interface OutboxSim {
   delivered: number;
   /** Tasks done, in order. */
   reached: number;
+  /** What the counts were when each reached task was done, in task order. */
+  records: TaskRecord[];
   done: boolean;
+}
+
+/** The counts at the moment a task was done; its text is written from these. */
+export interface TaskRecord {
+  /** Seconds the line had been down. */
+  outageS: number;
+  /** Items read while down. */
+  read: number;
+  /** Items in the outbox. */
+  kept: number;
+  /** Items deleted unsent. */
+  dropped: number;
+  /** Items sent when the line came back (restore only). */
+  sent: number;
 }
 
 /** The things to try in 触る, in order. */
@@ -54,13 +70,19 @@ export function outboxSim(actions: readonly Record<string, unknown>[]): OutboxSi
   let outageS = 0;
   let delivered = 0;
   let reached = 0;
+  const records: TaskRecord[] = [];
+  const record = (outage: number, sent: number) => {
+    const b = backlog(outage);
+    records.push({ outageS: outage, read: b.read, kept: b.kept, dropped: b.dropped, sent });
+    reached += 1;
+  };
   for (const a of actions) {
     if (a.action === "line" && typeof a.up === "boolean") {
       if (a.up === up) continue;
       if (a.up) {
         const kept = backlog(outageS).kept;
         delivered += kept;
-        if (TASKS[reached] === "restore" && kept > 0) reached += 1;
+        if (TASKS[reached] === "restore" && kept > 0) record(outageS, kept);
         outageS = 0;
       }
       up = a.up;
@@ -68,12 +90,21 @@ export function outboxSim(actions: readonly Record<string, unknown>[]): OutboxSi
       if (up) continue;
       outageS += a.hours * 3600;
       const b = backlog(outageS);
-      if (TASKS[reached] === "short" && b.kept > 0 && b.dropped === 0) reached += 1;
-      else if (TASKS[reached] === "long" && b.dropped > 0) reached += 1;
+      if (TASKS[reached] === "short" && b.kept > 0 && b.dropped === 0) record(outageS, 0);
+      else if (TASKS[reached] === "long" && b.dropped > 0) record(outageS, 0);
     }
   }
   const b = backlog(outageS);
-  return { up, outageS, kept: b.kept, dropped: b.dropped, delivered, reached, done: reached >= TASKS.length };
+  return {
+    up,
+    outageS,
+    kept: b.kept,
+    dropped: b.dropped,
+    delivered,
+    reached,
+    records,
+    done: reached >= TASKS.length,
+  };
 }
 
 /** "HH:MM" (JST) of the k-th read after the cut (k from 1), with the day when it is not the first. */
@@ -96,24 +127,43 @@ export function edgeRows(sim: OutboxSim): { oldest: string; newest: string } | n
   };
 }
 
-const SHORT = backlog(SHORT_H * 3600);
-const LONG = backlog(LONG_H * 3600);
+const recordAt = (outageS: number, sent = 0): TaskRecord => {
+  const b = backlog(outageS);
+  return { outageS, read: b.read, kept: b.kept, dropped: b.dropped, sent };
+};
 
-/** A task of 触る: its title, and the sentence shown once it is done. */
-export function taskText(t: Task): { title: string; done: string } {
+/** The records of the described sequence (1 hour, restore, 4 days), used by the sheet. */
+export const EXAMPLE_RECORDS: Readonly<Record<Task, TaskRecord>> = {
+  short: recordAt(SHORT_H * 3600),
+  restore: recordAt(SHORT_H * 3600, backlog(SHORT_H * 3600).kept),
+  long: recordAt(LONG_H * 3600),
+};
+
+/** "1時間" / "4日（96時間）" / "97時間" for a span of whole hours. */
+function hoursText(s: number): string {
+  const h = s / 3600;
+  return h % 24 === 0 ? `${h / 24}日（${h}時間）` : `${h}時間`;
+}
+
+/**
+ * A task of 触る: its title, and the sentence shown once it is done. The sentence is written
+ * from what the counts were when the learner did it (the clock can be pressed more than the
+ * title asks), or from the described sequence when no record is given (the sheet).
+ */
+export function taskText(t: Task, rec: TaskRecord = EXAMPLE_RECORDS[t]): { title: string; done: string } {
   if (t === "short")
     return {
       title: `回線を切って、時計を ${SHORT_H}時間進める`,
-      done: `切れていた ${SHORT_H}時間に読んだ値が、${SCENE_POINTS.length}点 × ${readsDuring(SHORT_H * 3600, SCENE_INTERVAL_S)}回 ＝ ${SHORT.kept}件、outbox にたまりました。読んだ回ごとに1件です。`,
+      done: `切れていた ${hoursText(rec.outageS)}に読んだ値が、${SCENE_POINTS.length}点 × ${readsDuring(rec.outageS, SCENE_INTERVAL_S)}回 ＝ ${rec.kept}件、outbox にたまりました。読んだ回ごとに1件です。`,
     };
   if (t === "restore")
     return {
       title: "回線を戻す",
-      done: `outbox の ${SHORT.kept}件を古い順に送り、API から受け取ったという返事が来た件から消しました。クラウドには、切れていた間の値が、読んだ時刻（gateway_ts）のまま並びます。この製品は1件ごとの印（Idempotency-Key）を付けて送るので、同じ1件が2回届いて API が 409 を返したときも、「届いた」として消します。`,
+      done: `outbox の ${rec.sent}件を古い順に送り、API から受け取ったという返事が来た件から消しました。クラウドには、切れていた間の値が、読んだ時刻（gateway_ts）のまま並びます。この製品は1件ごとの印（Idempotency-Key）を付けて送るので、同じ1件が2回届いて API が 409 を返したときも、「届いた」として消します。`,
     };
   return {
     title: `もう一度切って、時計を ${LONG_H / 24}日（${LONG_H}時間）進める`,
-    done: `${LONG_H}時間に読んだのは ${LONG.read}件ですが、outbox に残っているのは ${LONG.kept}件です。${RETENTION_H}時間より古い ${LONG.dropped}件は、送れないまま消えました。`,
+    done: `${hoursText(rec.outageS)}に読んだのは ${rec.read}件ですが、outbox に残っているのは ${rec.kept}件です。${RETENTION_H}時間より古い ${rec.dropped}件は、送れないまま消えました。`,
   };
 }
 

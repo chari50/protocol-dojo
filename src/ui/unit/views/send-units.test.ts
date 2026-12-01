@@ -266,6 +266,38 @@ describe("6-2 outbox", () => {
     expect(taskText(TASKS[0]).done).toContain("12件");
   });
 
+  it("writes each task's text from the counts when it was done, not from the example", () => {
+    // Cut, press 1 hour twice, restore: the outbox held 24 when it was sent.
+    const acts = [
+      { action: "line", up: false },
+      { action: "advance", hours: 1 },
+      { action: "advance", hours: 1 },
+      { action: "line", up: true },
+    ];
+    const sim = outboxSim(acts);
+    expect(sim.delivered).toBe(24);
+    expect(sim.records.map((r) => r.sent)).toEqual([0, 24]);
+    const [short, restore] = sim.records;
+    // The short task was reached at 1 hour, before the second press.
+    expect(taskText("short", short as never).done).toContain("＝ 12件");
+    expect(taskText("restore", restore as never).done).toContain("outbox の 24件を古い順に送り");
+    expect(taskText("restore", restore as never).done).not.toContain("12件");
+    // Then 1 hour and 4 days: the long task is reached at 97 hours.
+    const long = outboxSim([
+      ...acts,
+      { action: "line", up: false },
+      { action: "advance", hours: 1 },
+      { action: "advance", hours: 96 },
+    ]);
+    const rec = long.records[2];
+    expect(rec?.outageS).toBe(97 * 3600);
+    const b = outboxBacklog(2, SCENE_INTERVAL_S, 97 * 3600, RETENTION_H * 3600);
+    expect(taskText("long", rec as never).done).toContain(
+      `97時間に読んだのは ${b.read}件ですが、outbox に残っているのは ${b.kept}件です。`,
+    );
+    expect(long.kept).toBe(b.kept);
+  });
+
   it("puts the texts shown after a task under the later heading in the sheet", () => {
     const text = outboxSheetTouch();
     const cut = text.indexOf("ためしたあとに出る文");

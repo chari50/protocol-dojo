@@ -199,7 +199,8 @@ function Touch({ s }: P) {
       <ol class="nc-list" aria-label="ためすこと">
         {TASKS.map((k, i) => {
           const on = i < sim.reached;
-          const tx = taskText(k);
+          const rec = sim.records[i];
+          const tx = rec ? taskText(k, rec) : taskText(k);
           return (
             <li key={k} class={`${on ? "ok" : ""}${i === sim.reached ? " now" : ""}`} data-task={k}>
               <span class="mk">
