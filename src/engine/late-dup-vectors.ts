@@ -62,11 +62,32 @@ export const LATE_DUP_VECTORS: readonly TestVector[] = [
     note: "1回目が着いていなければ、2回目が初めての1件なので 200",
   },
   {
+    id: "dup-reply-key-attempts",
+    calc: "dup_attempts",
+    input: { cut: "reply", receiver: "key" },
+    expected: 2,
+    note: "6-4 の確認: 1回目は返事なし（タイムアウト）、2回目に 409 が返って送り終わる",
+  },
+  {
+    id: "dup-reply-key-arrived",
+    calc: "dup_arrived",
+    input: { cut: "reply", receiver: "key" },
+    expected: 2,
+    note: "409 が返ったのは、1回目の要求が着いて番号を覚えられていたから",
+  },
+  {
+    id: "dup-reply-series-204",
+    calc: "dup_last_status",
+    input: { cut: "reply", receiver: "series" },
+    expected: 204,
+    note: "InfluxDB の書き込みは 204 を返す。2xx なので、この製品は届いたとして扱う",
+  },
+  {
     id: "dup-reply-series-rows",
     calc: "dup_rows",
     input: { cut: "reply", receiver: "series" },
     expected: 1,
-    note: "InfluxDB は measurement・タグの組・時刻が同じ点を1つに重ねる",
+    note: "InfluxDB は measurement・タグの組・時刻が同じ点を、新しい値で上書きして1つにする",
   },
   {
     id: "dup-none-append-rows",

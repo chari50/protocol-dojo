@@ -39,14 +39,21 @@ async function check(page: Page, noun: string, right: RegExp, wrong: RegExp, fix
   await expect(kicker(page)).toContainText("4 / 4");
 }
 
-async function term(page: Page, question: string, wrongWord: string, word: string, productHas: string) {
+async function term(
+  page: Page,
+  question: string,
+  wrongWord: string,
+  word: string,
+  productHas: string,
+  name = `これを${word}と呼びます。`,
+) {
   await expect(page.locator(".wo-name")).toHaveText(question);
   await expect(page.locator(".tp-name")).toHaveCount(0);
   await page.getByRole("button", { name: wrongWord, exact: true }).click();
   await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: word, exact: true }).click();
   await expect(page.locator(".tp-added")).toBeVisible();
-  await expect(page.locator(".tp-name")).toContainText(`これを${word}と呼びます。`);
+  await expect(page.locator(".tp-name")).toContainText(name);
   await expect(page.locator(".sf-product")).toContainText(productHas);
   expect(await noHorizontalScroll(page)).toBe(true);
 }
@@ -110,19 +117,23 @@ test.describe("units 6-4 and 7-3", () => {
     await next(page).click();
 
     await expect(page.getByTestId("dd-check")).toContainText("9a7c51d0");
+    await expect(page.getByRole("list", { name: "ゲートウェイの記録（この1件）" })).toContainText(
+      "2回目: 409",
+    );
     await check(
       page,
       "説明",
       /読んだ時刻（timestamp）も、1回目と同じです/,
-      /この製品の HTTPS は TCP の上を通るので/,
-      "相手に着いて保存されたことがある",
+      /409 は受け付けられなかった返事なので/,
+      "届いたとして outbox から消します",
     );
     await term(
       page,
       "同じ要求を2回受けても、サーバーに残る中身（表や DB）が、1回受けたときと同じになる性質を、何と呼ぶでしょう？",
-      "タイムアウト",
-      "冪等（べきとう）",
+      "到達保証",
+      "冪等",
       "Idempotency-Key",
+      "これを冪等（べきとう）と呼びます。",
     );
     await finish(page, "6-4", "T6-IDEMP-01", "6-5");
   });
@@ -179,8 +190,8 @@ test.describe("units 6-4 and 7-3", () => {
     );
     await term(
       page,
-      "遅れて届いた値がそろったあとに、もう出して保存した1時間ごとの平均などを、その時間の値で出し直すことを、何と呼ぶでしょう？",
-      "offset",
+      "前に保存した1時間ごとの平均などを、遅れて届いた値も入れて計算した値に置き換えることを、何と呼ぶでしょう？",
+      "定期集計",
       "再集計",
       "受けた時刻を付けるのも",
     );

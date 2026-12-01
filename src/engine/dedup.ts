@@ -15,7 +15,8 @@
  * - "key": a receiver that remembers measurement_id and answers 409 to a known one, adding nothing
  *   (the product's README: "409 | Duplicate (idempotency key already known) → treated as success").
  * - "series": a time-series DB that keeps one point per series and time; writing the same point
- *   again merges into it (InfluxDB v2 「Handle duplicate data points」).
+ *   again overwrites it with the new value (InfluxDB v2 「Handle duplicate data points」). It
+ *   answers a write with 204, a 2xx the product treats as delivered.
  */
 
 /** Where the line breaks during an attempt. */
@@ -69,7 +70,8 @@ export function deliveryRun(cut: Cut, receiver: Receiver, lost = 1): DeliveryRun
     if (reached) {
       if (receiver === "key" && known) status = 409;
       else {
-        status = 200;
+        // InfluxDB's write API answers 204 (No Content); the receivers here answer 200.
+        status = receiver === "series" ? 204 : 200;
         // The series DB merges the same point (same series and time) into one.
         added = receiver === "append" || !known;
       }

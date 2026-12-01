@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
-import { findTerm } from "../../../core/glossary";
+import { findTerm, glossary } from "../../../core/glossary";
 import { deliveryRun, hourReads, lateReads, sendOutcome } from "../../../engine";
 import { getUnitView } from "../registry";
 import {
+  CHECK_ATTEMPTS,
+  CHECK_LAST_STATUS,
   CHECK_ROW_COUNT,
   DEDUP_DONE,
   TASK_GOAL as DEDUP_GOAL,
@@ -131,7 +133,9 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
-    expect(c.term.name).toBe(`これを${c.term.word}と呼びます。`);
+    // A reading goes in the naming sentence only: a bracket on the answer alone gives it away.
+    expect(c.term.name).toMatch(new RegExp(`^これを${c.term.word}(（[ぁ-ん]+）)?と呼びます。$`));
+    for (const x of c.term.choices) expect(x, x).not.toMatch(/[（(]/);
     expect(touch).not.toBe("");
     for (const w of parts) {
       expect(touch, w).not.toContain(w);
@@ -149,7 +153,10 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     // The distractors are not words the screens define (L-157), and one of them is used in the
     // 確認 without being defined, so it cannot be dropped as a word never seen (L-055).
     const wrongs = c.term.choices.filter((x) => x !== c.term.word);
+    const answered = glossary.map((e) => e.word.ja);
     for (const d of wrongs) {
+      // Not a term another unit answers (that one is dropped at sight).
+      expect(answered, d).not.toContain(d);
       expect(touch, d).not.toContain(d);
       expect(done, d).not.toContain(d);
       for (const r of unit.requires ?? []) {
@@ -216,16 +223,20 @@ describe("6-4 dedup", () => {
     }
   });
 
-  it("asks the 確認 about TCP, which 触る never says (L-117), with the rows from the engine", () => {
+  it("asks the 確認 at the numbered receiver's 409, not the reverse of 触る's first try (L-117)", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    const touch = dedupSheetTouch();
-    expect(wrong).toContain("TCP");
-    expect(touch).not.toContain("TCP");
-    expect(CHECK_ROW_COUNT).toBe(2);
-    expect(c.check.explain).toContain(`${CHECK_ROW_COUNT}行`);
-    expect(dedupSheetStage(DEDUP_VARIANTS[0] as never, "check").split("9a7c51d0").length - 1).toBe(
-      CHECK_ROW_COUNT,
-    );
+    expect(wrong).toContain("409");
+    expect(wrong).toContain("outbox に残り");
+    expect(sendOutcome(409)).toBe("delivered");
+    expect([CHECK_ROW_COUNT, CHECK_ATTEMPTS, CHECK_LAST_STATUS]).toEqual([1, 2, 409]);
+    expect(c.check.asked).toContain(`「2回目: ${CHECK_LAST_STATUS}」`);
+    expect(c.check.asked).toContain(`${CHECK_ROW_COUNT}行ある`);
+    expect(c.check.explain).toContain(`${CHECK_ROW_COUNT}行のまま`);
+    const stage = dedupSheetStage(DEDUP_VARIANTS[0] as never, "check");
+    expect(stage.split("9a7c51d0").length - 1).toBe(CHECK_ROW_COUNT);
+    expect(stage).toContain(`2回目: ${CHECK_LAST_STATUS}`);
+    // The scene of the 6-4-a 予想 (a table that adds) is not the 確認's.
+    expect(c.check.asked).not.toContain("足していく");
   });
 
   it("keeps the words and the touch sheet in order: the notes after a send come under the heading", () => {

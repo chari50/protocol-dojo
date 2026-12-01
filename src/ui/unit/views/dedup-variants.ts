@@ -67,7 +67,7 @@ export const DEDUP_WORDS: readonly [string, string][] = [
   [RECEIVER_LABEL.append, "受けた1件を、そのまま1行ずつ足していく表です。measurement_id は見ません。"],
   [
     RECEIVER_LABEL.key,
-    "前に受けた measurement_id なら足さずに 409 を返し、初めての番号なら表に足して 200 を返す受け口です。409 は「前に受けた」という返事なので、この製品は届いた印として outbox から消します（前の結果を 200 で返す受け口もあります）。",
+    "前に受けた measurement_id なら足さずに 409 を返し、初めての番号なら表に足して 200 を返す受け口です。この受け口では、409 は「前に受けた」という返事です。この製品は 409 を届いた印として outbox から消します（前の結果を 200 で返す受け口もあります）。",
   ],
   [
     RECEIVER_LABEL.series,
@@ -214,14 +214,20 @@ export function dedupVars(v: DedupVariant): Record<string, string> {
 
 // ---------------------------------------------------------------- 確認
 
-/** The 確認's scene: AHU-1's 還気温度 read at 13:10, two rows in a table that adds every request. */
+/**
+ * The 確認's scene: AHU-1's 還気温度 read at 13:10, sent to a receiver that knows measurement_id.
+ * The first reply was lost (a timeout), the second attempt got 409, and the table keeps one row.
+ */
 export const CHECK_TAG = "AHU-1.RA-T";
-export const CHECK_ROWS: readonly { timestamp: string; value: number; id: string }[] = [
-  { timestamp: "13:10:00", value: 24.3, id: "9a7c51d0-…" },
-  { timestamp: "13:10:00", value: 24.3, id: "9a7c51d0-…" },
-];
-/** Rows the check's table keeps: from the engine (a reply lost once, a table that adds). */
-export const CHECK_ROW_COUNT = deliveryRun("reply", "append", 1).rows;
+const CHECK_RUN = deliveryRun("reply", "key", 1);
+/** Rows the check's table keeps, and the gateway's attempts and last status: from the engine. */
+export const CHECK_ROW_COUNT = CHECK_RUN.rows;
+export const CHECK_ATTEMPTS = CHECK_RUN.attempts.length;
+export const CHECK_LAST_STATUS = CHECK_RUN.attempts.at(-1)?.seen ?? null;
+export const CHECK_ROWS: readonly { timestamp: string; value: number; id: string }[] = Array.from(
+  { length: CHECK_ROW_COUNT },
+  () => ({ timestamp: "13:10:00", value: 24.3, id: "9a7c51d0-…" }),
+);
 
 // ---------------------------------------------------------------- sheet
 
@@ -238,6 +244,7 @@ export function dedupSheetStage(_v: DedupVariant, step: "predict" | "check"): st
     "画面の図（確認の上に出ます）:",
     "",
     `- クラウドの表（${CHECK_TAG} の 13:10 の行）: ${CHECK_ROWS.map((r) => `${r.timestamp}・${r.value}・measurement_id ${r.id}`).join(" ／ ")}`,
+    `- ゲートウェイの記録（この1件）: 1回目: タイムアウト ／ 2回目: ${CHECK_LAST_STATUS}`,
   ].join("\n");
 }
 

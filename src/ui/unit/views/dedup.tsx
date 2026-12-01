@@ -3,6 +3,7 @@ import { Icon } from "../../parts/Icon";
 import { RoutePath } from "../../parts/route-path";
 import { useLog } from "../../shell/log-context";
 import {
+  CHECK_LAST_STATUS,
   CHECK_ROWS,
   CHECK_TAG,
   CUT_LABEL,
@@ -84,6 +85,11 @@ function Stage(p: P) {
             </tbody>
           </table>
         </figure>
+        <ul class="t7-rows t7-tight" aria-label="ゲートウェイの記録（この1件）">
+          <li>ゲートウェイの記録（この1件）</li>
+          <li>1回目: タイムアウト</li>
+          <li>2回目: {CHECK_LAST_STATUS}</li>
+        </ul>
       </div>
     );
   return (
@@ -233,8 +239,9 @@ function AfterTerm() {
         製品の例: この道場が手本にしている facility-point-gateway（GitHub
         で公開されている、読み取り専用のゲートウェイ）は、1件ごとの measurement_id を、本文と、HTTP の
         Idempotency-Key という欄の両方に入れて送ります。この欄は IETF で話し合っている案（Internet-Draft。まだ
-        RFC ではありません）です。受け口が 409 を返したときも、届いたとして outbox
-        から消します。同じ秒に同じ点を2回読んだ値は、outbox の中で1件にまとまります。
+        RFC ではありません）です。受け口が 409 を返したときも、理由を問わず届いたとして outbox
+        から消します。同じ秒に同じ点を2回読んだ値は、あとから入れようとした方は outbox
+        に入れず、前の1件だけが残ります。
       </span>
     </p>
   );

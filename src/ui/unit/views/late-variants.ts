@@ -191,7 +191,7 @@ export const LATE_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const PREMISE = `問いとは別の日の、給気温度の場面です。${hhmm(SCENE.cutFrom)} に回線が切れ、${hhmm(SCENE.cutTo)} に戻った。給気温度は 13:30 ごろから上がっていた。`;
+export const PREMISE = `問いとは別の日の、給気温度の場面です。${hhmm(SCENE.cutFrom)} に回線が切れ、${hhmm(SCENE.cutTo)} に戻りました。給気温度は 13:30 ごろから上がっていました。`;
 
 // ---------------------------------------------------------------- 予想
 
