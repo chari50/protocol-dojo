@@ -103,11 +103,7 @@ export interface TzCard {
  */
 export const TZ_CARDS: readonly TzCard[] = [
   { key: "jst-offset", written: "2026-11-30T08:20:00+09:00" },
-  {
-    key: "utc-z",
-    written: "2026-11-29T23:20:00Z",
-    extra: "日付が前の日になっていても、同じ瞬間です。",
-  },
+  { key: "utc-z", written: "2026-11-29T23:20:00Z" },
   { key: "jst-as-z", written: "2026-11-30T08:20:00Z" },
   { key: "utc-as-jst", written: "2026-11-29T23:20:00+09:00" },
   { key: "no-offset", written: "2026-11-30T08:20:00" },
@@ -115,7 +111,7 @@ export const TZ_CARDS: readonly TzCard[] = [
     key: "product",
     written: "2026-11-29T23:20:00+00:00",
     extra:
-      "この道場が手本にしている製品 facility-point-gateway は、この形で送ります。読んだ時刻を UTC にそろえ、末尾に +00:00 を付けます（実際は秒の下に小数も付きます）。",
+      "この道場が手本にしている製品 facility-point-gateway は、この形で送ります。読んだ時刻を時差 0 にそろえ、末尾に +00:00 を付けます（実際は秒の下に小数も付きます）。",
   },
 ];
 
@@ -177,16 +173,24 @@ export function tzFeedback(last: NonNullable<TzProgress["last"]>): string {
   const p = placed(c.written, TOUCH_READ);
   const extra = c.extra ?? "";
   if (p.kind === "depends")
-    return `そうです。時差がないので、日本時間として読む側では ${p.asLocal}、時差 0 として読む側では ${p.asUtc} に並びます。RFC 3339 の書き方では、時差は省きません。${extra}`;
+    return `そうです。時差がないので、日本時間として読む側では ${p.asLocal}、時差 0 として読む側では ${p.asUtc} に並びます。インターネットの時刻の書き方の決まり（RFC 3339）では、時差は省きません。${extra}`;
   const where = dayClock(at(TOUCH_READ) + p.shiftS * 1000);
   const off = offsetText(c.written);
   if (p.kind === "same")
     return off.startsWith("+09")
       ? `そうです。日本時間の数字に +09:00 が付いているので、そのまま ${where} です。${extra}`
-      : `そうです。時差 0 の時刻なので、9時間足すと日本時間の ${where} です。${extra}`;
+      : `そうです。時差 0 の時刻なので、${addNine(c.written, where)}${extra}`;
   if (p.kind === "later")
     return `そうです。日本時間の数字に Z を付けたため、時差 0 の時刻と読まれ、${formatShift(p.shiftS)}の、${where} に並びます。${extra}`;
-  return `そうです。時差 0 の数字に +09:00 を付けたため、日本時間の時刻と読まれ、${formatShift(p.shiftS)}の、${where} に並びます。${extra}`;
+  return `そうです。時差 0 で書くべき ${c.written.slice(11, 16)} に +09:00 を付けたため、日本時間の時刻と読まれ、${formatShift(p.shiftS)}の、${where} に並びます。${extra}`;
+}
+
+/** 「29日の 23:20 に9時間足すと、日付が1日進んで日本時間の 30日の 08:20 です。」, or 「9時間足すと日本時間の 08:20 です。」 */
+function addNine(written: string, where: string): string {
+  const wDay = Number(written.slice(8, 10));
+  const rDay = Number(TOUCH_READ.slice(8, 10));
+  if (wDay === rDay) return `9時間足すと日本時間の ${where} です。`;
+  return `${wDay}日の ${written.slice(11, 16)} に9時間足すと、日付が1日進んで日本時間の ${rDay}日の ${where} です。同じ瞬間です。`;
 }
 
 /** What the graph draws for a card: points (epoch ms) and whether they are off. */
@@ -205,14 +209,14 @@ export function graphPoints(c: TzCard): { ms: number; label: string; kind: "ok" 
 export const TZ_WORDS: readonly [string, string][] = [
   [
     "時差（+09:00 など）",
-    "時刻の末尾に付け、その時刻が世界の基準の時刻より何時間進んでいるかを表します。日本時間は +09:00 です。",
+    "時刻の末尾に付け、その時刻が基準の時刻（時差 0）より何時間何分ずれているかを表します。+ は進み、- は遅れです。日本時間は +09:00 です。時差 0 の時刻を日本時間で見るときは、9時間足します。",
   ],
   ["Z", "時差 0 の印です。+00:00 と同じ瞬間を表します。"],
   ["グラフ", "日本時間で表示します。点線が、本当に読んだ時刻（08:20）です。"],
 ];
 
 export const TZ_DONE =
-  "時差を付けて書けば、日本時間でも時差 0 でも、同じ瞬間を指せます。数字と時差の組み合わせを違えると、点は9時間ずれます。";
+  "時差を付けて書けば、日本時間でも時差 0 でも、同じ瞬間を指せます。数字と時差の組み合わせを間違えると、点は9時間ずれます。";
 
 /** The 確認's scene (fixed text, as in the question). */
 export const CHECK_READ = ASK_READ;

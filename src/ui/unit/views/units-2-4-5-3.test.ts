@@ -98,12 +98,18 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars }) => {
     expect(c.check.undecidable).toMatch(/^実は、この情報で決められます。/);
   });
 
-  it("asks for the term with a question; the term is in the glossary and in the 触る screen", () => {
+  it("asks for the term with a question; the term is shown once before, not beside its definition", () => {
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).not.toContain(c.term.word);
     const sheet = getUnitView(sim)?.sheetTouch?.(unit, []) ?? "";
-    for (const part of c.term.word.split("と")) expect(sheet).toContain(part);
+    const before = `${sheet}\n${unit.sections.確認 ?? ""}`;
+    for (const part of c.term.word.split("と")) expect(before).toContain(part);
+    // L-055: no 「語（定義）」 or 「定義（語）」 on the screens before the term.
+    for (const part of c.term.word.split("と")) {
+      expect(before).not.toMatch(new RegExp(`${part}[）)]`));
+      expect(before).not.toMatch(new RegExp(`[（(]${part}`));
+    }
   });
 
   it("never calls a Trap or a notification a 返事 (L-044)", () => {
@@ -157,7 +163,10 @@ describe("2-4 compare", () => {
   it("keeps the earlier units' devices: AHU-1 還気温度 (2-1, 2-2) and UPS-1 (2-3)", () => {
     expect(read("2-1").sections.確認).toContain("AHU-1 の還気温度");
     expect(read("2-3").sections.触る).toContain("UPS-1");
-    expect(COMPARE_ALIASES.map(([, b]) => b).join("")).toMatch(/プル.*プッシュ/);
+    // The aliases give the Web shapes without the term's words (L-055); the done text uses them once.
+    expect(COMPARE_ALIASES.map(([, b]) => b).join("")).not.toMatch(/プル|プッシュ/);
+    expect(COMPARE_DONE.match(/プッシュ/g)).toHaveLength(1);
+    expect(COMPARE_DONE.match(/プル/g)).toHaveLength(1);
     expect(COMPARE_DONE).toContain("900秒");
   });
 });
@@ -166,8 +175,13 @@ describe("5-3 timezone", () => {
   it("the 確認's 22:05 and 04:05Z come from the engine", () => {
     const u = read("5-3");
     expect(clockAt(instantOf("2026-11-30T13:05:00Z"), 540)).toBe("22:05");
-    expect(u.sections.確認).toContain("22:05");
+    // The 確認's error is the direction (+9 h instead of −9 h), not the 予想's 「Z on Japan time」.
+    expect(clockAt(instantOf("2026-11-30T22:05:00Z"), 540)).toBe("07:05");
+    expect(u.sections.確認).toContain("9時間足して 2026-11-30T22:05:00Z");
+    expect(u.sections.確認).not.toContain("2026-11-30T13:05:00Z");
     expect(u.sections.確認).toContain("2026-11-30T04:05:00Z");
+    // UTC is said once before the term, in the 確認's wrong option only (L-055).
+    expect(u.sections.確認?.match(/UTC/g)).toHaveLength(1);
     expect(ASK_READ).toBe("2026-11-30T13:05:00+09:00");
   });
 
@@ -197,6 +211,8 @@ describe("5-3 timezone", () => {
     for (const x of TZ_CARDS)
       expect(tzFeedback({ card: x, pick: tzPickOf(x), right: true })).toMatch(/^そうです。/);
     const product = TZ_CARDS.find((x) => x.key === "product");
-    expect(product && tzFeedback({ card: product, pick: "same", right: true })).toContain("UTC");
+    expect(product && tzFeedback({ card: product, pick: "same", right: true })).toContain("時差 0 にそろえ");
+    for (const x of TZ_CARDS)
+      expect(tzFeedback({ card: x, pick: tzPickOf(x), right: true })).not.toContain("UTC");
   });
 });

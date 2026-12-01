@@ -13,12 +13,18 @@ import { type CutScene, noticesCut, type ReadWay, secondsToNextAsk } from "../..
 
 export const WAY_LABEL: Record<ReadWay, string> = { poll: "ポーリング", cov: "COV", trap: "Trap" };
 export const WAYS: readonly ReadWay[] = ["poll", "cov", "trap"];
+/** The table's column headings: the protocol beside the name (the buttons keep WAY_LABEL). */
+export const WAY_HEAD: Record<ReadWay, string> = {
+  poll: "ポーリング",
+  cov: "COV（BACnet）",
+  trap: "Trap（SNMP）",
+};
 
 export type RowKey = "who" | "miss" | "fix";
 export const ROW_LABEL: Record<RowKey, string> = {
   who: "だれが始めるか",
   miss: "何を取りこぼすか",
-  fix: "どう補うか",
+  fix: "弱点の補い方",
 };
 export const ROWS: readonly RowKey[] = ["who", "miss", "fix"];
 
@@ -47,8 +53,9 @@ export const COMPARE_VARIANTS: readonly CompareVariant[] = [
     point: "還気温度",
     premises: [
       "ゲートウェイは 0秒に COV で購読し、3000秒（50分）ごとに購読し直す",
-      "値が変わると、機器が通知を送る",
-      "購読した 600秒後から、通信が10分切れる",
+      "購読の期限は 3600秒（60分）",
+      "値が幅以上変わると、機器が通知を送る",
+      "購読した 600秒（10分）後から、通信が10分切れる",
     ],
     scene: { way: "cov", renew: 3000, cutAt: 600, cutS: CUT_S },
   },
@@ -58,7 +65,10 @@ export const COMPARE_VARIANTS: readonly CompareVariant[] = [
     subject: "60秒ごとに読む点",
     device: "空調機 AHU-1",
     point: "還気温度",
-    premises: ["ゲートウェイは 0秒から 60秒ごとに読みに行く", "読み始めて 630秒後から、通信が10分切れる"],
+    premises: [
+      "ゲートウェイは 0秒から 60秒ごとに読みに行く",
+      "読み始めて 630秒（10分30秒）後から、通信が10分切れる",
+    ],
     scene: { way: "poll", interval: 60, first: 0, cutAt: 630, cutS: CUT_S },
   },
   {
@@ -71,7 +81,7 @@ export const COMPARE_VARIANTS: readonly CompareVariant[] = [
     premises: [
       "UPS-1 は、状態が変わると Trap を送る",
       "ゲートウェイは UDP の 162 番で待ち、読みには行かない",
-      "600秒後から、通信が10分切れる",
+      "600秒（10分）後から、通信が10分切れる",
     ],
     scene: { way: "trap", cutAt: 600, cutS: CUT_S },
   },
@@ -125,7 +135,7 @@ export const COMPARE_CARDS: readonly CompareCard[] = [
   {
     key: "who-trap",
     row: "who",
-    text: "機器が自分から送り、ゲートウェイは受け口を開けて待つ",
+    text: "申し込みがなくても機器が自分から送り、ゲートウェイは受け口を開けて待つ",
     way: "trap",
     note: "Trap は機器が始める知らせです。ゲートウェイは UDP の 162 番で待ち、受け取っても返事をしません（2-3）。",
   },
@@ -139,9 +149,9 @@ export const COMPARE_CARDS: readonly CompareCard[] = [
   {
     key: "who-poll2",
     row: "who",
-    text: "ゲートウェイの問い合わせに、機器が返事で値を返す",
+    text: "ゲートウェイがたずねたときだけ、機器が返事で値を返す",
     way: "poll",
-    note: "問い合わせに返事が来る形も、ポーリングです。返事が来なければ、ゲートウェイはそこで通信の切れ目に気づけます。",
+    note: "問い合わせに返事が来る形も、ポーリングです。返事が来なければ、ゲートウェイはそこで通信の切れ目に気づけます（2-1）。",
   },
   {
     key: "miss-poll",
@@ -155,21 +165,21 @@ export const COMPARE_CARDS: readonly CompareCard[] = [
     row: "miss",
     text: "UDP の 162 番に届くはずだった知らせが、途中で消えた分",
     way: "trap",
-    note: "Trap は送りっぱなしで、途中で消えても送り直されません（2-3）。",
+    note: "Trap は送りっぱなしで、途中で消えても送り直されません（2-3）。COV の通知も、確認を求めない形（Unconfirmed）なら、同じく途中で消えても送り直されません。",
   },
   {
     key: "miss-cov",
     row: "miss",
     text: "機器に設定された幅より小さい変化",
     way: "cov",
-    note: "幅（COV_Increment）より小さい変化は、決まりどおり知らされません（2-2）。",
+    note: "温度のようなアナログの点では、幅（COV_Increment）より小さい変化は知らされません（2-2）。発停のような2値の点は、変わるたびに知らされます。",
   },
   {
     key: "miss-cov2",
     row: "miss",
     text: "申し込みの期限が切れたあとの変化",
     way: "cov",
-    note: "購読の期限が切れると、通知は黙って止まります（2-2）。",
+    note: "購読の期限が切れると、通知は黙って止まります（2-2）。機器によっては、再起動で購読が消え、期限の前でも通知が黙って止まります。",
   },
   {
     key: "fix-poll",
@@ -181,30 +191,30 @@ export const COMPARE_CARDS: readonly CompareCard[] = [
   {
     key: "fix-trap",
     row: "fix",
-    text: "ときどき UPS の状態を読みに行き、届かなかった知らせに気づく",
+    text: "知らせを待つのに加えて、ときどき UPS-1（2-3 で停電を知らせていた機器）の状態を読みに行き、届かなかった知らせに気づく",
     way: "trap",
     note: "Trap に加えてときどき状態を読めば、消えた知らせにも気づけます（2-3）。",
   },
   {
     key: "fix-cov",
     row: "fix",
-    text: "期限の前に申し込み直し、ときどき値も読みに行く",
+    text: "通知を待つのに加えて、期限の前に申し込み直し、ときどき値も読みに行く",
     way: "cov",
     note: "期限の前に購読し直し、ときどき読みに行けば、通知が来ないのが「変わっていない」のか「切れている」のかを見分けられます。",
   },
   {
     key: "fix-trap2",
     row: "fix",
-    text: "受け取った側が返事をする知らせ（Inform）に、機器が対応しているかを確かめる",
+    text: "受け取った側が返事をする形の知らせ（Inform）に、機器が対応しているかを確かめる",
     way: "trap",
-    note: "Inform なら、受け取った側が返事（Response）を返すので、届いたかを送る側が確かめられます（RFC 3416 §4.2.7）。対応しているかは機器しだいです。",
+    note: "Inform は、受け取った側が返事（Response）を返す形です（SNMP の決まり RFC 3416）。届いたかが分かるのは送る側（機器）で、届かなければ機器が送り直せます。通信が切れていることにゲートウェイが気づけるようになるわけではないので、ときどき読むことは続けます。対応しているかは機器しだいです。",
   },
 ];
 
 const ROW_RETRY: Record<RowKey, string> = {
   who: "だれが最初に相手へ送るかを考えて、もう一度選びましょう。",
   miss: "その読み方で、どんなときに値や知らせが来ないかを考えて、もう一度選びましょう。",
-  fix: "その読み方の取りこぼしを、どうやって見つけるかを考えて、もう一度選びましょう。",
+  fix: "このカードは、どの読み方の弱点を補う方法かを考えて、もう一度選びましょう。",
 };
 
 export interface CompareProgress {
@@ -251,16 +261,22 @@ export const COMPARE_WORDS: readonly [string, string][] = [
 
 /** The words other trades use for the same two shapes (opened on demand). */
 export const COMPARE_ALIASES: readonly [string, string][] = [
-  ["中央監視で聞く言い方の例", "決まった間隔で集める「定周期収集」と、状態が変わったときの知らせ「状変」"],
+  [
+    "中央監視で聞く言い方の例",
+    "決まった間隔で集める「定周期収集」と、状態が変わったときの知らせ「状変」。状変は、発停や警報のような点に使うことが多い言い方です。",
+  ],
   [
     "Web で聞く言い方の例",
-    "決まった間隔で取りに行く「定期的な GET（プル）」と、相手から届く「Webhook（プッシュ）」",
+    "決まった間隔で GET を送って取りに行く形と、相手から Webhook で届く形。Webhook は、届かなかったときに送り直すサービスもあり、送りっぱなしの Trap とは違います。",
   ],
 ];
 
-/** Shown when every card is placed. */
+/** Said in the 触る instruction too: which column a 補い方 card goes to. */
+export const FIX_ROW_HINT = "弱点の補い方の行では、補われる側の読み方の列に置きます。";
+
+/** Shown when every card is placed. The term's two words are used once, without their definition (L-055). */
 export const COMPARE_DONE =
-  "知らせてもらう読み方（COV・Trap）は通信を減らせますが、知らせが来ないことに気づく役は、こちらから読む読み方が持ちます。この道場が手本にしている製品 facility-point-gateway は、COV の購読を読み取り専用の外として使わず、SNMP も Get で読みます。決まった間隔で読み、変わったときだけ送る設定でも、900秒（既定）送らなければ今の値を送って、「変わっていない」と「止まっている」をクラウドで見分けられるようにしています。";
+  "COV・Trap のようなプッシュの読み方は通信を減らせますが、知らせが来ないことに気づく役は、ポーリングのようなプルの読み方が持ちます。この道場が手本にしている製品 facility-point-gateway は、COV の購読を使いません。購読すると機器の中に購読の記録が残り、機器が持てる数にも限りがあるので、今は読み取り専用の範囲に入れていません。SNMP も Trap を待たず、Get で読みに行きます。読んだ値を変わったときだけクラウドへ送る設定の点でも、ゲートウェイは900秒（既定）クラウドへ送っていなければ今の値を送ります。クラウドの側で「変わっていない」と「ゲートウェイが止まっている」を見分けるためです。";
 
 /** The 確認's two points (fixed text, same as the question). */
 export const CHECK_ROWS: readonly [string, string][] = [
@@ -275,7 +291,7 @@ export function compareSheetTouch(): string {
     "",
     ...COMPARE_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `場面: 表の列は ${WAYS.map((w) => WAY_LABEL[w]).join("・")}、行は ${ROWS.map((r) => ROW_LABEL[r]).join("・")} です。カードが1枚ずつ出ます（${COMPARE_CARDS.length}枚。1つの欄に2枚入ることもあります）。カードを読み、${WAYS.map((w) => WAY_LABEL[w]).join("・")} のボタンから、どの列に置くかを選びます。違うときは、行ごとの「〜を考えて、もう一度選びましょう。」が返り、同じカードで選び直します。`,
+    `場面: 表の列は ${WAYS.map((w) => WAY_HEAD[w]).join("・")}、行は ${ROWS.map((r) => ROW_LABEL[r]).join("・")} です。${FIX_ROW_HINT}カードが1枚ずつ出ます（${COMPARE_CARDS.length}枚。1つの欄に2枚入ることもあります）。カードを読み、${WAYS.map((w) => WAY_LABEL[w]).join("・")} のボタンから、どの列に置くかを選びます。違うときは、行ごとの「〜を考えて、もう一度選びましょう。」が返り、同じカードで選び直します。`,
     "",
     ...COMPARE_CARDS.map((c, i) => `${i + 1}. （${ROW_LABEL[c.row]}）${c.text}`),
     "",

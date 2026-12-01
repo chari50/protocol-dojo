@@ -1144,6 +1144,20 @@ export const TEST_VECTORS: readonly TestVector[] = [
     note: "UTC の数字に +09:00 を付けると9時間前の瞬間を指す",
   },
   {
+    id: "tz-utc-wrong-way",
+    calc: "tz_clock",
+    input: { ts: "2026-11-30T22:05:00Z", display_offset_min: 540 },
+    expected: "07:05",
+    note: "日本時間の 13:05 に9時間足して Z を付けると、日本時間では次の日の 07:05（5-3 の確認）",
+  },
+  {
+    id: "tz-shift-utc-wrong-way",
+    calc: "tz_shift",
+    input: { ts: "2026-11-30T22:05:00Z", true_ts: "2026-11-30T13:05:00+09:00" },
+    expected: "18時間あと",
+    note: "時差 0 にそろえるときに9時間足すと、正しい時刻より18時間あとの瞬間を指す",
+  },
+  {
     id: "tz-shift-product",
     calc: "tz_shift",
     input: { ts: "2026-11-30T04:05:00+00:00", true_ts: "2026-11-30T13:05:00+09:00" },

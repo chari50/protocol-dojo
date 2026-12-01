@@ -17,6 +17,7 @@ import {
   compareVars,
   ROW_LABEL,
   ROWS,
+  WAY_HEAD,
   WAY_LABEL,
   WAYS,
 } from "./compare-variants";
@@ -135,7 +136,7 @@ function Table({ placed }: { placed: readonly string[] }) {
           </th>
           {WAYS.map((w) => (
             <th key={w} scope="col">
-              {WAY_LABEL[w]}
+              {WAY_HEAD[w]}
             </th>
           ))}
         </tr>
