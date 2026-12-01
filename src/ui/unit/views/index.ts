@@ -35,3 +35,5 @@ import "./verify";
 import "./whois";
 import "./tsdb";
 import "./series";
+import "./dedup";
+import "./late";

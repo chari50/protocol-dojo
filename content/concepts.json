@@ -1196,7 +1196,8 @@
     "match": [
       "outbox"
     ],
-    "term_id": "T6-OUTBOX-01"
+    "term_id": "T6-OUTBOX-01",
+    "primer": "concept-primers/SEND-OUTBOX.md"
   },
   {
     "id": "SEND-RETRY",
@@ -1211,7 +1212,8 @@
         "再送"
       ],
       "it": "指数バックオフ"
-    }
+    },
+    "primer": "concept-primers/SEND-RETRY.md"
   },
   {
     "id": "SEND-IDEMP",
@@ -1224,7 +1226,8 @@
       "en": "idempotency",
       "site": [],
       "it": "冪等性"
-    }
+    },
+    "term_id": "T6-IDEMP-01"
   },
   {
     "id": "SEND-SCHEMA",
@@ -1316,7 +1319,8 @@
       "en": "late data",
       "site": [],
       "it": "遅延到着データ"
-    }
+    },
+    "term_id": "T7-REAGG-01"
   },
   {
     "id": "DB-RETAIN",
