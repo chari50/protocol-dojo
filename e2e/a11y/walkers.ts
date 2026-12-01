@@ -312,6 +312,19 @@ WALKERS.stateval = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+// ---- 2-4 compare (cards into the 3 × 3 table) and 5-3 timezone (written times onto the graph)
+WALKERS.compare = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "cm-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.timezone = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "tz-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {

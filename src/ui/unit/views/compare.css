@@ -1,0 +1,177 @@
+/* ---- 2-4 compare (3 read ways) and 5-3 timezone (tokens only, see tokens.css) */
+.cm-pad {
+  height: 100%;
+  justify-content: center;
+  gap: 8px;
+}
+.cm-scene,
+.cm-card {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--muted);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cm-scene b,
+.cm-card b {
+  display: block;
+  font-size: 15px;
+}
+.cm-scene ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+.cm-card small {
+  display: block;
+  color: var(--ink-2);
+}
+.cm-card span {
+  display: block;
+  color: var(--ink-2);
+}
+.cm-picks .pr-pick {
+  flex: 1 1 calc(33% - 4px);
+}
+.cm-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.cm-rows li {
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--muted);
+  background: var(--surface-2);
+}
+/* L-109: one dense line per premise so all three fit above the drawer at 390px. */
+.cm-rows b {
+  margin-right: 0.5em;
+}
+.cm-rows .cm-bad {
+  color: var(--danger);
+  font-weight: 700;
+}
+.cm-table {
+  width: 100%;
+  margin: 8px 0 12px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--surface);
+  color: var(--ink);
+}
+.cm-table caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+.cm-table th,
+.cm-table td {
+  border: 1px solid var(--muted);
+  padding: 4px 6px;
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.cm-table thead th,
+.cm-table tbody th {
+  background: var(--surface-2);
+}
+.cm-table thead th:first-child {
+  width: 22%;
+}
+.cm-table td span {
+  display: block;
+}
+.cm-table td span + span {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--muted);
+}
+.cm-table .cm-empty {
+  color: var(--ink-2);
+}
+.cm-alias {
+  margin: 0 0 24px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.cm-alias summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cm-alias dt {
+  font-weight: 700;
+}
+.cm-alias dd {
+  margin: 0 0 6px;
+}
+/* 5-3: the written time and the graph strip */
+.tz-ts {
+  font-family: var(--f-mono);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tz-graph {
+  margin: 0;
+}
+.tz-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tz-graph figcaption {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.tz-axis {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.tz-tick {
+  fill: var(--ink-2);
+  font-size: 10px;
+  font-family: var(--f-mono);
+}
+.tz-read {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.tz-read-label {
+  fill: var(--ink);
+  font-size: 10px;
+}
+.tz-pt {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.tz-pt.off {
+  fill: var(--danger);
+}
+.tz-pt.maybe {
+  fill: var(--surface);
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+.tz-pt-label {
+  fill: var(--ink);
+  font-size: 10px;
+  font-family: var(--f-mono);
+}

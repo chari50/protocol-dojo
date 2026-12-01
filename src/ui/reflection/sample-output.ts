@@ -1,5 +1,6 @@
 import {
   applyScale,
+  clockAt,
   combineWords,
   distinctHosts,
   encodeWords,
@@ -9,6 +10,7 @@ import {
   hex16,
   hexBytesToNumber,
   hiddenFailures,
+  instantOf,
   ipv4Network,
   missingFields,
   modbusWireAddress,
@@ -18,6 +20,7 @@ import {
   rawForScale,
   readDocAddress,
   readFunctionCode,
+  secondsToNextAsk,
   stateText,
   tsGapSeconds,
 } from "../../engine";
@@ -296,6 +299,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `対応表が 0 満水・1 正常 の機器では、1 は「${stateText({ 0: "満水", 1: "正常" }, 1)}」です。`,
     fix: "数の意味は ==機器の資料の対応表== で確かめてから、文字に直します。",
+  },
+  {
+    id: "s-compare",
+    unit: "2-4",
+    text: "還気温度は COV で受けるので、通信が切れても次の変化の通知で分かり、ときどき読みに行く設定は外します。",
+    wrong: true,
+    why: `通信が切れると通知が来なくなり、値が変わらないときと同じに見えます（例では、購読し直すまで ${(secondsToNextAsk({ way: "cov", renew: 3000, cutAt: 600, cutS: 600 }) ?? 0) / 60}分気づけません）。`,
+    fix: "COV の点も==ときどき読みに行き==、通知が来ないのが==変わっていないのか、切れているのか==を見分けます。",
+  },
+  {
+    id: "s-timezone",
+    unit: "5-3",
+    text: `日本時間の 13:05 に読んだ値の時刻は、2026-11-30T13:05:00Z と書いて送ります。`,
+    wrong: true,
+    why: `Z は時差 0 の印なので、日本時間のグラフでは ${clockAt(instantOf("2026-11-30T13:05:00Z"), 540)} の値になり、9時間ずれます。`,
+    fix: "==2026-11-30T13:05:00+09:00== か、9時間引いた ==2026-11-30T04:05:00Z== と書きます。",
   },
   {
     id: "s-readonly",
