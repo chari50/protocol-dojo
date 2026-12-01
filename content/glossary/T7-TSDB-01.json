@@ -1,0 +1,15 @@
+{
+  "id": "T7-TSDB-01",
+  "version": 1,
+  "theme": 7,
+  "word": {
+    "ja": "時系列DB",
+    "en": "time-series database",
+    "spec_id": "InfluxDB の _time 列・Flux の range()、Prometheus の sample（値とミリ秒の時刻）"
+  },
+  "definition": "読んだ回ごとに、時刻と値を組にして1件ずつためておき、時刻の範囲を決めて取り出すデータベース。点ごとに最新の値だけを上書きして持つ表とは違い、前の値も残る。",
+  "field_example": "AHU-1 の還気温度を10分ごとに読むと、1日で144件たまる。13:00〜14:00 を取り出すと、13:00 から 13:50 に読んだ6件が出る（14:00 ちょうどの1件は次の範囲に入る）。",
+  "ai_mistake": "値の時刻を残さず、クラウドが受け取った順から時刻を付け直す設計を出す。outbox からまとめて届いた値が、届いた時刻に並んでしまう。",
+  "ai_rule": "1件ごとにゲートウェイが付けた時刻（gateway_ts、json_v1 では timestamp）を値と一緒に入れ、取り出すときはその時刻の列で範囲を決めること。クラウドが受けた時刻（received_ts）は別の列に残すこと。",
+  "source": "InfluxDB v2 文書「InfluxDB data elements」（Timestamp）、Flux 文書「range() function」、Prometheus 文書「Data model」、facility-point-gateway の src/gateway/output/json_v1.py・src/gateway/latest.py"
+}

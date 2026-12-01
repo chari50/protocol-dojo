@@ -36,7 +36,7 @@ export function agreesAt(
 }
 
 /** Whether a value is inside a plausible range (what a range check alone looks at). */
-export function inRange(value: number, min: number, max: number): boolean {
+export function inValidRange(value: number, min: number, max: number): boolean {
   if (min > max) throw new RangeError(`min > max: ${min} > ${max}`);
   return value >= min && value <= max;
 }

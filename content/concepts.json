@@ -1283,7 +1283,12 @@
         "時系列DB"
       ],
       "it": "TSDB"
-    }
+    },
+    "term_id": "T7-TSDB-01",
+    "match": [
+      "時系列DB"
+    ],
+    "primer": "concept-primers/DB-TSDB.md"
   },
   {
     "id": "DB-SERIES",
@@ -1296,7 +1301,8 @@
       "en": "series key / field",
       "site": [],
       "it": "ラベルとメトリクス値"
-    }
+    },
+    "term_id": "T7-SERIES-01"
   },
   {
     "id": "DB-LATE",

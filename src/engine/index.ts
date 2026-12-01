@@ -231,8 +231,27 @@ export {
   type TrapResult,
   trap,
 } from "./trap";
+export {
+  closedRangeCount,
+  DAY_MIN,
+  type DbRecord,
+  dayReadMinutes,
+  dayRecords,
+  hhmm,
+  inRange,
+  latestTableCount,
+  minuteOf,
+  rangeCount,
+  rangeMinutes,
+  SAMPLE_GATEWAY,
+  SAMPLE_SITE,
+  sampleDayRecords,
+  sampleTemp,
+  seriesCount,
+  seriesKey,
+} from "./tsdb";
 export { TEST_VECTORS, type TestVector } from "./vectors";
-export { agreeingNeighbour, agreesAt, inRange, readAt, valueAt } from "./verify";
+export { agreeingNeighbour, agreesAt, inValidRange, readAt, valueAt } from "./verify";
 export {
   answersWhoIs,
   type BacnetDevice,

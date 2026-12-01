@@ -53,6 +53,7 @@ import { exposesSecret, redact } from "./secret";
 import { outboxBacklog, retryAfterWait, retryDelaySeconds, sendOutcome } from "./send";
 import { distinctHosts, holdSeconds, type LineDevice, roundWaits, serialRead } from "./serial";
 import { THEME4_CALCS } from "./theme4-calcs";
+import { THEME7_CALCS } from "./theme7-calcs";
 import { THEME23_CALCS } from "./theme23-calcs";
 import { THEME25_CALCS } from "./theme25-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
@@ -98,6 +99,7 @@ function form(input: CalcInput): DocForm {
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
   ...THEME4_CALCS,
+  ...THEME7_CALCS,
   ...THEME25_CALCS,
   ...THEME23_CALCS,
   diag_stage: (input) => {

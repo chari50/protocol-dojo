@@ -118,7 +118,8 @@ test.describe("home at 320px", () => {
     await expect(now.locator(".map-chip")).toHaveText("いま");
     const target = await page.locator(".home-dock .primary").getAttribute("href");
     await expect(now).toHaveAttribute("href", target ?? "");
-    await expect(map.getByText("準備中です").first()).toBeVisible();
+    // Since 7-1, every theme has a unit, so no theme says 準備中.
+    await expect(map.getByText("準備中です")).toHaveCount(0);
     // The primary action stays in the first viewport and nothing scrolls sideways.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(".home-dock .primary")).toBeInViewport({ ratio: 1 });

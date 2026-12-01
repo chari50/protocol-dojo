@@ -4,7 +4,7 @@ import {
   agreesAt,
   answersWhoIs,
   directRead,
-  inRange,
+  inValidRange,
   planReadBlocks,
   readAt,
   readQuantityReply,
@@ -70,7 +70,7 @@ describe("checking a list against the device (3-5)", () => {
     expect(readAt(dev, 13)).toMatchObject({ kind: "exception", code: 2 });
   });
   it("only the meter tells them apart; the range does not", () => {
-    expect(inRange(20.3, 0, 50)).toBe(true);
+    expect(inValidRange(20.3, 0, 50)).toBe(true);
     expect(agreesAt(dev, 11, 16, 0.5)).toBe(false);
     expect(agreeingNeighbour(dev, 11, 16, 0.5)).toBe(12);
     expect(agreeingNeighbour(dev, 11, 99, 0.5)).toBeNull();

@@ -5,7 +5,7 @@ import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { findTerm } from "../../../core/glossary";
 import {
   agreesAt,
-  inRange,
+  inValidRange,
   MAX_READ_REGISTERS,
   planReadBlocks,
   registersCovered,
@@ -222,7 +222,7 @@ describe("3-5 verify", () => {
   it("every listed value is in a plausible range; only the meter separates them", () => {
     for (const r of ROWS) {
       const v = DEVICE_MAP.holding_register?.[r.doc + 1] ?? Number.NaN;
-      expect(inRange(v, 0, r.unit === "%" ? 100 : 50)).toBe(true);
+      expect(inValidRange(v, 0, r.unit === "%" ? 100 : 50)).toBe(true);
     }
     expect(ROWS.map((r) => rowAgrees(r))).toEqual([true, false, false, false]);
     // More rows than answers (L-043): 4 rows, 2 answers.
