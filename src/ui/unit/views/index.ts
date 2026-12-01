@@ -25,3 +25,5 @@ import "./scalefind";
 import "./stateval";
 import "./pointrow";
 import "./serial";
+import "./compare";
+import "./timezone";

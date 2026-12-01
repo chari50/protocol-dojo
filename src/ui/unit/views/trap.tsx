@@ -156,6 +156,7 @@ registerReadingView<TrapVariant, TrapResult>({
   sim: "trap",
   termId: "T2-TRAP-01",
   variants: TRAP_VARIANTS,
+  nextPreview: "2-4",
   knob: {
     label: "ポーリングの間隔",
     options: TRAP_POLLS,

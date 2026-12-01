@@ -142,7 +142,7 @@ test.describe("units 2-1〜2-3 (still)", () => {
     await expect(page.locator(".wo-fix")).toContainText("RFC 3416 §4.2.7");
     await next(page).click();
     const done = await term(page, "2-3", "T2-TRAP-01", "変化通知", "Trap");
-    expect(done?.payload.next_preview_unit).toBeUndefined();
+    expect(done?.payload.next_preview_unit).toBe("2-4");
   });
 });
 

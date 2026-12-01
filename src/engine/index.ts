@@ -32,6 +32,14 @@ export {
 export { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {
+  type CutScene,
+  nextAsk,
+  noticesCut,
+  READ_WAYS,
+  type ReadWay,
+  secondsToNextAsk,
+} from "./compare";
+export {
   type CovCase,
   type CovInput,
   type CovResult,
@@ -166,6 +174,15 @@ export {
   threeTimesIso,
   tsGapSeconds,
 } from "./timestamps";
+export {
+  clockAt,
+  formatShift,
+  instantOf,
+  offsetOf,
+  type Placement,
+  placeOnGraph,
+  utcZ,
+} from "./timezone";
 export {
   getsPerHour,
   getTimes,
