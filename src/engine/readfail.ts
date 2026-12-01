@@ -68,7 +68,7 @@ export function requestsSent(c: ReadCase, retries = PRODUCT_RETRIES): number {
   return c.kind === "refused" ? 0 : attemptsFor(c, retries);
 }
 
-export interface Attempt {
+export interface ReadAttempt {
   /** Seconds from the start of the read when this attempt starts. */
   at: number;
   /** Seconds the attempt lasts (timeout_s when nothing comes back). */
@@ -85,12 +85,12 @@ export function attemptTimeline(
   timeoutS = PRODUCT_TIMEOUT_S,
   retries = PRODUCT_RETRIES,
   replyS = 0,
-): Attempt[] {
+): ReadAttempt[] {
   if (!(timeoutS > 0) || !(replyS >= 0)) throw new RangeError("timeout_s は正の数、replyS は 0 以上です");
   const n = attemptsFor(c, retries);
   const lasts = c.kind === "silent" ? timeoutS : c.kind === "refused" ? 0 : replyS;
   const sleeps = backoffSleeps(retries);
-  const out: Attempt[] = [];
+  const out: ReadAttempt[] = [];
   let t = 0;
   for (let i = 0; i < n; i++) {
     out.push({ at: round3(t), lasts });
@@ -111,7 +111,7 @@ export function giveUpSeconds(
     return holdSeconds(timeoutS, retries);
   }
   const t = attemptTimeline(c, timeoutS, retries, replyS);
-  const last = t.at(-1) as Attempt;
+  const last = t.at(-1) as ReadAttempt;
   return round3(last.at + last.lasts);
 }
 

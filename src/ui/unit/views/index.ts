@@ -38,3 +38,5 @@ import "./series";
 import "./readfail";
 import "./float32";
 import "./signed";
+import "./dedup";
+import "./late";
