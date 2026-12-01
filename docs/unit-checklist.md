@@ -9,6 +9,7 @@
 - [ ] 比べる・使うプロトコルや用語は、前の単元で紹介済み（L-003）。
 - [ ] 学ぶ順は「全体像 → 実務 → 細部」になっている。
 - [ ] 単元の frontmatter に level・teaches・requires・probes・choice_concepts・mentor_note を書いた。requires の概念を教える単元が前にあり、入門の単元が教える概念には content/concept-primers の前提カードがある（check:content が確かめる。L-019）。requires に書いたすべての概念に、concepts.json の primer と前提カードがある（src/content/concepts.test.ts が確かめる。L-240・L-245）。
+- [ ] teaches に書く概念を、前の単元の choice_concepts がすでに指していないかを `grep -rn <概念ID> content/units` で確かめた。指しているなら、後の単元は deepens にする（concepts.test の「前の単元だけを指す」。L-040・L-140）。
 - [ ] ファイルの書き換えは Edit か、scratchpad のスクリプトで行う。ヒアドキュメントや && でつないだ sed は worktree のガードに止められる（L-211・L-227）。
 
 ## 書くとき

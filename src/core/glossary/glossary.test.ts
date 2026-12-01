@@ -168,7 +168,7 @@ describe("「AIに渡す」 export", () => {
     const md = buildAiMarkdown(glossary, [4]);
     expect(md).toContain("### ワード順");
     expect(md).not.toContain("### 変化通知");
-    expect(md).toContain("## 用語（1語）");
+    expect(md).toContain(`## 用語（${glossary.filter((e) => e.theme === 4).length}語）`);
     const md2 = buildAiMarkdown(glossary, [2, 3]);
     expect(md2).toContain("### 変化通知");
     expect(md2).toContain("### ポーリング");

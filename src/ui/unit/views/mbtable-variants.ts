@@ -87,7 +87,14 @@ export const MBTABLE_VARIANTS: readonly MbTableVariant[] = [
         raw: 1,
         states: ["停止", "運転"],
       },
-      { key: "cmd", name: "ファンの運転指令", table: "coil", number: 1, raw: 1, states: ["停止", "運転"] },
+      {
+        key: "cmd",
+        name: "ファンの運転指令",
+        table: "coil",
+        number: 1,
+        raw: 1,
+        states: ["停止指令", "運転指令"],
+      },
     ],
   },
   {
@@ -112,7 +119,14 @@ export const MBTABLE_VARIANTS: readonly MbTableVariant[] = [
         raw: 0,
         states: ["なし", "あり"],
       },
-      { key: "cmd", name: "ポンプの運転指令", table: "coil", number: 2, raw: 1, states: ["停止", "運転"] },
+      {
+        key: "cmd",
+        name: "ポンプの運転指令",
+        table: "coil",
+        number: 2,
+        raw: 1,
+        states: ["停止指令", "運転指令"],
+      },
     ],
   },
   {
@@ -139,7 +153,7 @@ export const MBTABLE_VARIANTS: readonly MbTableVariant[] = [
         unit: "℃",
       },
       { key: "run", name: "運転状態", table: "discrete_input", number: 1, raw: 1, states: ["停止", "運転"] },
-      { key: "cmd", name: "運転指令", table: "coil", number: 1, raw: 1, states: ["停止", "運転"] },
+      { key: "cmd", name: "運転指令", table: "coil", number: 1, raw: 1, states: ["停止指令", "運転指令"] },
     ],
   },
 ];

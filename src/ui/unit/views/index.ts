@@ -20,5 +20,8 @@ import "./sort";
 import "./quality";
 import "./timestamps";
 import "./diag";
+import "./rawvalue";
+import "./scalefind";
+import "./stateval";
 import "./pointrow";
 import "./serial";
