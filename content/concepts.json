@@ -35,6 +35,7 @@
       ],
       "it": "1つの値の系列と、その一覧（台帳）"
     },
+    "term_id": "T3-POINTLIST-01",
     "primer": "concept-primers/SYS-POINT.md",
     "match": [
       "ポイントリスト",
@@ -796,6 +797,7 @@
       "it": "リソースを指す識別子の組"
     },
     "term_id": "T1-POINTADDR-01",
+    "primer": "concept-primers/ADDR-POINT.md",
     "match": [
       "アドレス"
     ]
@@ -862,6 +864,7 @@
       ],
       "it": "同じ接続先の中の宛先番号"
     },
+    "term_id": "T3-UNITID-01",
     "primer": "concept-primers/ADDR-MBUNIT.md",
     "match": [
       "ユニットID"

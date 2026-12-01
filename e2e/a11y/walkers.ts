@@ -220,6 +220,30 @@ export const WALKERS: Record<string, Walker> = {
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
     4: (page) => pickTerm(page),
   },
+  // ---- theme 3: 3-1 pointrow (sort the list's cells), 3-4 serial (unit identifier and the line)
+  pointrow: {
+    1: (page) => predictFirst(page),
+    2: (page) => tryPicksUntilDone(page, "pl-card"),
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
+  serial: {
+    1: (page) => predictFirst(page),
+    2: async (page) => {
+      const read = page.getByRole("button", { name: "読む", exact: true });
+      const up = page.getByRole("button", { name: "ユニットIDを1つ上げる" });
+      // Read every unit identifier the knob offers, then switch one meter off and read the line.
+      for (let i = 0; i < 5; i++) {
+        await read.click();
+        await up.click();
+      }
+      await page.locator(".sl-ctl button[aria-pressed]").click();
+      await page.getByRole("button", { name: "3台を順に読む" }).click();
+      await expect(page.locator(".nextbar .btn")).toBeEnabled();
+    },
+    3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+    4: (page) => pickTerm(page),
+  },
   // ---- theme 5: 5-5 diag
   diag: {
     1: (page) => predictFirst(page),

@@ -1,0 +1,15 @@
+{
+  "id": "T3-POINTLIST-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "ポイントリスト",
+    "en": "point list",
+    "spec_id": "facility-point-gateway の points.csv（PointConfig の列: protocol・device_id・object_type・object_instance・modbus_device・register_kind・address・tag_name・point_name・unit など）"
+  },
+  "definition": "読む点を1行に1点ずつ並べ、点名称・機器・種別・アドレス・単位などを書いた一覧表。ゲートウェイは、一覧に載せた点だけを、機器とアドレスの欄の組で読む。",
+  "field_example": "設計図書の「PM-31 有効電力・機器 PM-31・入力レジスタ・アドレス 0・kW」の行は、points.csv では modbus_device=PM-31、register_kind=input_register、address=0、unit=kW になる。点名称は point_name に書くが、送る1件（json_v1）には入らない。",
+  "ai_mistake": "点名称があればゲートウェイが名前から点を探せると考え、アドレスの列を空けた設定を出す。",
+  "ai_rule": "ポイントリストから設定を作るときは、機器を指す列と、機器の中の1点を指す列（種別・アドレス）を1行ずつ埋めること。点名称は人が読むための名前として扱い、読む相手を決める欄の代わりにしないこと。",
+  "source": "facility-point-gateway src/gateway/config/models.py（PointConfig）・src/gateway/output/json_v1.py・README.md"
+}

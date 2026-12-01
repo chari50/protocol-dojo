@@ -24,7 +24,7 @@ import {
 } from "./address";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
-import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, failingStage } from "./diag";
+import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, exceptionHex, failingStage } from "./diag";
 import { busyWari } from "./incident";
 import {
   DOC_FORMS,
@@ -37,6 +37,7 @@ import {
   readFunctionCode,
 } from "./modbus-table";
 import { isoWithOffset } from "./payload";
+import { isPointsCsvColumn, jsonV1Key, type PointRow, pointRowProblem } from "./pointrow";
 import {
   FAULTS,
   type Fault,
@@ -48,6 +49,7 @@ import {
 } from "./quality";
 import { READING_CALCS } from "./reading-calcs";
 import { applyScale, float32Registers, rawForScale, registerRange } from "./scale";
+import { distinctHosts, holdSeconds, type LineDevice, roundWaits, serialRead } from "./serial";
 import { THEME4_CALCS } from "./theme4-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
@@ -72,6 +74,15 @@ function table(input: CalcInput) {
   if (!(MODBUS_TABLES as readonly string[]).includes(t))
     throw new TypeError(`table は ${MODBUS_TABLES.join("・")} のどれかです`);
   return t as (typeof MODBUS_TABLES)[number];
+}
+/** 3-4: `units` (station numbers in line order) and `off` (those that do not answer). */
+function lineOf(input: CalcInput): LineDevice[] {
+  const units = input.units;
+  const off = input.off ?? [];
+  if (!Array.isArray(units) || !units.every((u) => typeof u === "number"))
+    throw new TypeError("units は数値の配列です");
+  if (!Array.isArray(off)) throw new TypeError("off は数値の配列です");
+  return units.map((u) => ({ name: `ユニットID ${u}`, unitId: u, answers: !off.includes(u) }));
 }
 function form(input: CalcInput): DocForm {
   const f = str(input, "form");
@@ -101,6 +112,39 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
     return stage ? DIAG_STAGE_LABELS[stage] : "値が来る";
   },
   device_row: (input) => deviceRow(num(input, "points"), num(input, "failing")),
+  // ---- 3-1: a point list row → points.csv and json_v1 (pointrow.ts)
+  json_v1_key: (input) => {
+    const c = str(input, "column");
+    if (!isPointsCsvColumn(c)) throw new TypeError(`column ${c} は points.csv の列ではありません`);
+    const p = str(input, "protocol");
+    if (p !== "bacnet" && p !== "modbus") throw new TypeError("protocol は bacnet か modbus です");
+    return jsonV1Key(c, p) ?? "送らない";
+  },
+  point_row_check: (input) => {
+    const row = input.row;
+    if (!row || typeof row !== "object" || Array.isArray(row))
+      throw new TypeError("row は列と値の組で書いてください");
+    return pointRowProblem(row as PointRow) ?? "OK";
+  },
+  // ---- 3-4: meters behind one Modbus-TCP to serial converter (serial.ts)
+  distinct_hosts: (input) => {
+    const h = input.hosts;
+    if (!Array.isArray(h) || !h.every((x) => typeof x === "string"))
+      throw new TypeError("hosts は文字列の配列です");
+    return distinctHosts(h as string[]);
+  },
+  serial_reply: (input) => {
+    const r = serialRead(lineOf(input), num(input, "unit"));
+    return r.kind === "value" ? r.device : `例外 ${exceptionHex(r.code)}`;
+  },
+  serial_hold: (input) => holdSeconds(num(input, "timeout_s"), num(input, "retries")),
+  serial_wait: (input) => {
+    const slot = roundWaits(lineOf(input), num(input, "timeout_s"), num(input, "retries"))[
+      num(input, "index")
+    ];
+    if (!slot) throw new RangeError("index が線の機器の外です");
+    return slot.waitedS;
+  },
   wordorder: (input) => {
     const r = input.registers;
     const o = input.order;

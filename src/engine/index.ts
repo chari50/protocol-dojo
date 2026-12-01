@@ -98,6 +98,18 @@ export {
   productItemJson,
 } from "./payload";
 export {
+  isPointsCsvColumn,
+  jsonV1Item,
+  jsonV1Key,
+  POINTS_CSV_COLUMNS,
+  type PointRead,
+  type PointRow,
+  type PointsCsvColumn,
+  pointRowProblem,
+  REQUIRED_REFS,
+  type RowProtocol,
+} from "./pointrow";
+export {
   type PollingInput,
   type PollingResult,
   type PollingSignalInput,
@@ -133,6 +145,19 @@ export {
   rawForScale,
   registerRange,
 } from "./scale";
+export {
+  BACKOFF_CAP_S,
+  backoffSeconds,
+  backoffSleeps,
+  distinctHosts,
+  GATEWAY_TARGET_FAILED,
+  holdSeconds,
+  type LineDevice,
+  type RoundSlot,
+  roundWaits,
+  type SerialReply,
+  serialRead,
+} from "./serial";
 export { bitAsBool, type StateTable, stateCount, stateNumbers, stateText } from "./states";
 export {
   formatGap,
