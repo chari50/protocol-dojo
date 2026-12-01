@@ -1,0 +1,140 @@
+/* Units 6-1 (https), 6-2 (outbox) and 8-2 (secret). Builds on intro.css (pr-*, rg-*) and
+   safety.css (sf-*). Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+.hs-scene {
+  gap: 10px;
+}
+
+/* 予想・確認: who sends what to whom, one line each */
+.hs-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hs-flow li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  min-width: 0;
+}
+.hs-flow li .icon {
+  flex: none;
+  font-size: 20px;
+  color: var(--accent);
+}
+.hs-flow li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 6-1 触る: the request and the reply line on the card */
+.hs-req {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+.hs-recall {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.sf-card .hs-reply {
+  margin-top: 6px;
+  font-family: var(--f-mono);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* 6-2 触る: the line switch, the clock and the counters */
+.ob-ctl {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ob-ctl .rg-form {
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.ob-counts {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ob-counts div {
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  padding: 6px 8px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ob-counts div.ob-box {
+  border: 2px solid var(--accent);
+}
+.ob-counts dt {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.ob-counts dd {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ob-state {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.ob-state b {
+  color: var(--ink);
+}
+.ob-rows {
+  margin-top: 8px;
+}
+.ob-premise {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* 8-2 触る: one settings line on the card, and the file after the edits */
+.sc-line {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--lcd-bg);
+  color: var(--lcd-ink);
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.sc-yaml {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+
+/* The yaml wraps (dr-json), so the figure never needs its own scroll; a scroll box with nothing to focus fails axe at 320px. */
+figure.wo-json.sc-file {
+  overflow: visible;
+}

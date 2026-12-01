@@ -25,3 +25,6 @@ import "./scalefind";
 import "./stateval";
 import "./pointrow";
 import "./serial";
+import "./https";
+import "./outbox";
+import "./secret";
