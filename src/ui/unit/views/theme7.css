@@ -118,6 +118,12 @@
 .t7-recs th {
   font-weight: 700;
 }
+.t7-recs .t7-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
 .t7-item {
   margin: 0;
   font-family: var(--f-mono);

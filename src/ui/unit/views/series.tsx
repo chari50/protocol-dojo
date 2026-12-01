@@ -156,7 +156,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
             ))}
           </tbody>
         </table>
-        <p class="cap" data-testid="se-failed">
+        <p class="t7-note" data-testid="se-failed">
           {FAILED_NOTE}
         </p>
       </div>
