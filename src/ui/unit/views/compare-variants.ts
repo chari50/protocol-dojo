@@ -280,8 +280,9 @@ export const COMPARE_DONE =
 
 /** The 確認's two points (fixed text, same as the question). */
 export const CHECK_ROWS: readonly [string, string][] = [
-  ["空調機 AHU-1 の還気温度", "COV で購読（機器に設定された幅 0.5℃・購読には期限）"],
+  ["空調機 AHU-1 の還気温度", "COV で購読（機器に設定された幅 0.5℃・購読の期限 3600秒）"],
   ["UPS-1 の状態", "Trap で受ける（UDP の 162 番で待つ）"],
+  ["気づきたい長さ", "通信が切れてから10分以内"],
 ];
 
 /** The 触る screen as text for `npm run sheet`. */

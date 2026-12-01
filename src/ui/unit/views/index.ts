@@ -27,3 +27,6 @@ import "./pointrow";
 import "./serial";
 import "./compare";
 import "./timezone";
+import "./https";
+import "./outbox";
+import "./secret";

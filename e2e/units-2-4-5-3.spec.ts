@@ -106,13 +106,7 @@ test.describe("units 2-4 and 5-3", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
     await expect(page.locator(".cm-rows")).toContainText("幅 0.5℃");
-    await check(
-      page,
-      "設計",
-      /期限が来る前に購読し直します/,
-      /ときどきの読み取りは止めます/,
-      "ときどき読みに行き",
-    );
+    await check(page, "設計", /50分ごとに購読し直します/, /1時間ごとに読みに行きます/, "10分より短い間隔");
     await term(
       page,
       "機器のほうから送ってくる形と、こちらから取りに行く形。この2つを、Web の言葉で何と呼ぶでしょう？",
@@ -159,7 +153,7 @@ test.describe("units 2-4 and 5-3", () => {
       page,
       "Z や +00:00 が表す、時差 0 の世界の基準の時刻を、何と呼ぶでしょう？",
       "これを UTC（協定世界時）と呼びます。",
-      "ISO 8601",
+      "RFC 3339",
       "UTC",
     );
     await page.getByRole("button", { name: "もう1つ" }).click();

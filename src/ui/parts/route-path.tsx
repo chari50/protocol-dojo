@@ -20,29 +20,33 @@ export const ROUTE_SEGMENTS = [
 
 export type SegmentId = (typeof ROUTE_SEGMENTS)[number]["id"];
 
-function describe(open: readonly SegmentId[], focus?: SegmentId): string {
+function describe(open: readonly SegmentId[], focus?: SegmentId, inner = true): string {
   const segs = ROUTE_SEGMENTS.map((s) => {
     const state = open.includes(s.id) ? "（通った）" : s.id === focus ? "（いまの区間）" : "";
     return `区間${s.id}は${s.from}から${s.to}まで、${s.how}${state}`;
   }).join("。");
-  return `値の道のり。①センサー、②制御盤、③ゲートウェイ（中に outbox）、④クラウドの4地点。${segs}。`;
+  const gw = inner ? "③ゲートウェイ（中に outbox）" : "③ゲートウェイ";
+  return `値の道のり。①センサー、②制御盤、${gw}、④クラウドの4地点。${segs}。`;
 }
 
 export function RoutePath({
   open = [],
   focus,
   caption = "値の道のり",
+  inner = true,
 }: {
   /** 区間 already passed. */
   open?: readonly SegmentId[];
   /** The 区間 this screen is about. */
   focus?: SegmentId;
   caption?: string;
+  /** false hides 「outbox」 inside the gateway (6-2's 予想, whose 用語 is that word). */
+  inner?: boolean;
 }) {
   return (
     <figure class="rp" data-testid="route-path">
       <figcaption class="rp-cap">{caption}</figcaption>
-      <div class="rp-row" role="img" aria-label={describe(open, focus)}>
+      <div class="rp-row" role="img" aria-label={describe(open, focus, inner)}>
         {ROUTE_POINTS.map((p, i) => {
           const seg = ROUTE_SEGMENTS[i];
           const cls = seg
@@ -53,7 +57,7 @@ export function RoutePath({
               <div class="rp-pt">
                 <span class="rp-no">{p.no}</span>
                 <span class="rp-name">{p.name}</span>
-                {"inner" in p ? <span class="rp-inner">{p.inner}</span> : null}
+                {inner && "inner" in p ? <span class="rp-inner">{p.inner}</span> : null}
               </div>
               {seg ? (
                 <div class={`rp-seg${cls}`}>

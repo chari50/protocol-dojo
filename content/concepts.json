@@ -1160,7 +1160,9 @@
     },
     "match": [
       "HTTPS"
-    ]
+    ],
+    "term_id": "T6-API-01",
+    "primer": "concept-primers/SEND-HTTPS.md"
   },
   {
     "id": "SEND-TOKEN",
@@ -1193,7 +1195,8 @@
     },
     "match": [
       "outbox"
-    ]
+    ],
+    "term_id": "T6-OUTBOX-01"
   },
   {
     "id": "SEND-RETRY",
@@ -1430,7 +1433,8 @@
       "en": "secrets handling",
       "site": [],
       "it": "シークレット管理"
-    }
+    },
+    "term_id": "T8-ENVVAR-01"
   },
   {
     "id": "SAFE-WRITE",
