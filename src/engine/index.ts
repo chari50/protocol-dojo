@@ -196,6 +196,24 @@ export {
   type TrapResult,
   trap,
 } from "./trap";
+export {
+  DAY_MIN,
+  type DbRecord,
+  dayReadMinutes,
+  dayRecords,
+  hhmm,
+  inRange,
+  latestTableCount,
+  minuteOf,
+  rangeCount,
+  rangeMinutes,
+  SAMPLE_GATEWAY,
+  SAMPLE_SITE,
+  sampleDayRecords,
+  sampleTemp,
+  seriesCount,
+  seriesKey,
+} from "./tsdb";
 export { TEST_VECTORS, type TestVector } from "./vectors";
 export {
   type ByteName,

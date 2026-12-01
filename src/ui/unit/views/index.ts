@@ -28,3 +28,5 @@ import "./serial";
 import "./https";
 import "./outbox";
 import "./secret";
+import "./tsdb";
+import "./series";

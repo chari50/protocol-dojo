@@ -1,3 +1,5 @@
+import { THEME7_VECTORS } from "./theme7-vectors";
+
 /**
  * Fixed test vectors checked against real protocol libraries by hand
  * (and, where possible, in CI). Calculations must reproduce these exactly.
@@ -1179,4 +1181,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
     expected: "false",
     note: "0 は false",
   },
+  // ---- 7-1・7-2: time-series DB (tsdb.ts)
+  ...THEME7_VECTORS,
 ];

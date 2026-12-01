@@ -1,0 +1,130 @@
+/* Units 7-1 (tsdb) and 7-2 (series). Builds on intro.css (pr-*, rg-*) and send.css (hs-*, ob-*).
+   Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+/* 7-1: the day from 00:00 to 24:00 with one range marked (no reads drawn) */
+.t7-day {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.t7-bar {
+  position: relative;
+  height: 22px;
+  border-radius: 8px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  overflow: hidden;
+}
+.t7-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}
+.t7-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.t7-day .cap {
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+/* 7-1 触る: where it is kept, and the two ends of the range */
+.t7-stores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.t7-knobs {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.t7-count {
+  grid-template-columns: 1fr;
+}
+.t7-rows {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 0 24px;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.t7-rows li {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--muted);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+/* 7-2 触る: the DB's columns as the cards are sorted, and the records sent */
+.t7-cols {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.t7-cols > div {
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+  padding: 6px 8px;
+  min-width: 0;
+}
+.t7-cols dt {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.t7-cols dd {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.t7-recs {
+  margin: 10px 0 0;
+  padding-bottom: 24px;
+}
+.t7-recs table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+}
+.t7-recs caption {
+  text-align: left;
+  font-family: var(--f-body, inherit);
+  font-size: 12px;
+  color: var(--ink-2);
+  padding-bottom: 4px;
+}
+.t7-recs th,
+.t7-recs td {
+  text-align: left;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--muted);
+  color: var(--ink);
+}
+.t7-recs th {
+  font-weight: 700;
+}
+.t7-item {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+.t7-rows.t7-tight {
+  margin: 0;
+  padding: 0;
+}
