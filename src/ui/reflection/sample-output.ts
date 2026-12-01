@@ -14,6 +14,7 @@ import {
   hourReads,
   instantOf,
   ipv4Network,
+  MAX_READ_REGISTERS,
   missingFields,
   modbusWireAddress,
   outboxBacklog,
@@ -23,12 +24,18 @@ import {
   rawForScale,
   readDocAddress,
   readFunctionCode,
+  registersCovered,
+  requestsFor,
   savedMean,
   secondsToNextAsk,
   seriesCount,
   stateText,
   tsGapSeconds,
+  valueAt,
+  whoIs,
 } from "../../engine";
+import { DEVICE_MAP as VERIFY_MAP } from "../unit/views/verify-variants";
+import { DEVICES as WHOIS_DEVICES, SUBNET as WHOIS_SUBNET } from "../unit/views/whois-variants";
 
 /** 5-1's run of reads (the true values, one a minute): the line is cut from the 5th read. */
 const Q_VALUES = [7.2, 7.3, 7.3, 7.4, 7.5, 7.5, 7.6, 7.6];
@@ -64,6 +71,10 @@ const fc = (n: number) => String(n).padStart(2, "0");
 const SUBNET_NET = "192.0.2.0/26";
 const SUBNET_FAR = "192.0.2.200";
 const ONLY_VALUE_MISSING = missingFields(["value"]).join("・");
+/** 3-5: AHU-8's 給気温度, one address after the list's 11. */
+const AHU8_NEIGHBOUR = valueAt(VERIFY_MAP, 12);
+/** 3-6: devices that answer a Who-Is without a range on the unit's subnet. */
+const WHOIS_ALL = whoIs(WHOIS_DEVICES, WHOIS_SUBNET, null).replies.length;
 
 /** A 20-second peak between two reads 60 seconds apart (recomputed in the tests). */
 export const SAMPLE_POLL = {
@@ -355,6 +366,30 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `回線が 13:35〜15:00 に切れると、14:10 に出した13時台の平均は、13時台に読んだ ${hourReads({ intervalMin: 10, hourMin: 780, cutFrom: 815, cutTo: 900 }).length}件のうち ${savedMean({ intervalMin: 10, hourMin: 780, cutFrom: 815, cutTo: 900 }, { offsetMin: 10, lookbackH: 1 }, 930)?.reads.length}件からのままです。`,
     fix: "毎時の処理で ==さかのぼって前の数時間も計算し直し==、遅れて届いた値が入った時間の平均を ==書き換えます==。",
+  },
+  {
+    id: "s-bulk",
+    unit: "2-5",
+    text: "保持レジスタ300個（続き番号）は、125個ずつ2回の要求に分けて読みます。",
+    wrong: true,
+    why: `1回で読める保持レジスタは ${MAX_READ_REGISTERS}個までで、2回では ${registersCovered(MAX_READ_REGISTERS, 2)}個までしか読めません。300個なら ${requestsFor(300, MAX_READ_REGISTERS)}回です。`,
+    fix: `300個は ==${requestsFor(300, MAX_READ_REGISTERS)}回==（例: 125個・125個・50個）に分けます。`,
+  },
+  {
+    id: "s-verify",
+    unit: "3-5",
+    text: "読めた還気温度が 0〜50℃ の範囲に入っていれば、資料どおりの点を読めていると判断します。",
+    wrong: true,
+    why: `番地が1つずれても、隣の点の値が例外なしに返ります（例: 隣の給気温度 ${AHU8_NEIGHBOUR}℃ も範囲に入ります）。`,
+    fix: "==携帯の計器の値と、決めた差で合うか== で確かめます。",
+  },
+  {
+    id: "s-whois",
+    unit: "3-6",
+    text: "IP アドレスの分かっている AHU-1 も、読む前に範囲を付けない Who-Is を送って確かめます。",
+    wrong: true,
+    why: `範囲を付けない Who-Is には、放送が着いた機器がみな返事をします（例の建物では ${WHOIS_ALL}台）。読む機器が決まっていれば要りません。`,
+    fix: "IP アドレスの分かっている機器は ==Who-Is を送らずに直接読みます==。",
   },
   {
     id: "s-readonly",

@@ -55,6 +55,7 @@ import { outboxBacklog, retryAfterWait, retryDelaySeconds, sendOutcome } from ".
 import { distinctHosts, holdSeconds, type LineDevice, roundWaits, serialRead } from "./serial";
 import { THEME4_CALCS } from "./theme4-calcs";
 import { THEME7_CALCS } from "./theme7-calcs";
+import { THEME23_CALCS } from "./theme23-calcs";
 import { THEME25_CALCS } from "./theme25-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
@@ -102,6 +103,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME7_CALCS,
   ...THEME25_CALCS,
   ...LATE_DUP_CALCS,
+  ...THEME23_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");
     if (!["ok", "refused", "timeout"].includes(connect))
