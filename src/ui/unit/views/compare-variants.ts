@@ -271,7 +271,7 @@ export const COMPARE_ALIASES: readonly [string, string][] = [
   ],
 ];
 
-/** Said in the 触る instruction too: which column a 補い方 card goes to. */
+/** The 触る instruction in content/units/2-4.md says this: which column a 補い方 card goes to (tested). */
 export const FIX_ROW_HINT = "弱点の補い方の行では、補われる側の読み方の列に置きます。";
 
 /** Shown when every card is placed. The term's two words are used once, without their definition (L-055). */
@@ -280,9 +280,9 @@ export const COMPARE_DONE =
 
 /** The 確認's two points (fixed text, same as the question). */
 export const CHECK_ROWS: readonly [string, string][] = [
-  ["空調機 AHU-1 の還気温度", "COV で購読（機器に設定された幅 0.5℃・購読の期限 3600秒）"],
-  ["UPS-1 の状態", "Trap で受ける（UDP の 162 番で待つ）"],
-  ["気づきたい長さ", "通信が切れてから10分以内"],
+  ["AHU-1 の還気温度", "COV で購読（幅 0.5℃・期限 3600秒）"],
+  ["UPS-1 の状態", "Trap で受ける（UDP の 162 番）"],
+  ["気づきたい長さ", "切れてから10分以内"],
 ];
 
 /** The 触る screen as text for `npm run sheet`. */
@@ -292,11 +292,11 @@ export function compareSheetTouch(): string {
     "",
     ...COMPARE_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `場面: 表の列は ${WAYS.map((w) => WAY_HEAD[w]).join("・")}、行は ${ROWS.map((r) => ROW_LABEL[r]).join("・")} です。${FIX_ROW_HINT}カードが1枚ずつ出ます（${COMPARE_CARDS.length}枚。1つの欄に2枚入ることもあります）。カードを読み、${WAYS.map((w) => WAY_LABEL[w]).join("・")} のボタンから、どの列に置くかを選びます。違うときは、行ごとの「〜を考えて、もう一度選びましょう。」が返り、同じカードで選び直します。`,
+    `場面: 表の列は ${WAYS.map((w) => WAY_HEAD[w]).join("・")}、行は ${ROWS.map((r) => ROW_LABEL[r]).join("・")} です。カードが1枚ずつ出ます（${COMPARE_CARDS.length}枚。1つの欄に2枚入ることもあります）。カードを読み、${WAYS.map((w) => WAY_LABEL[w]).join("・")} のボタンから、どの列に置くかを選びます。違うときは、行ごとの「〜を考えて、もう一度選びましょう。」が返り、同じカードで選び直します。`,
     "",
     ...COMPARE_CARDS.map((c, i) => `${i + 1}. （${ROW_LABEL[c.row]}）${c.text}`),
     "",
-    `「言い換えを開く」を押すと出る文: ${COMPARE_ALIASES.map(([a, b]) => `${a}: ${b}`).join("。")}`,
+    `「言い換えを開く」を押すと出る文: ${COMPARE_ALIASES.map(([a, b]) => `${a}: ${b}`).join(" ")}`,
     "",
     "選んだあとに出る文（正しく選ぶと出ます。上から順に解き、先に読まないでください）:",
     "",

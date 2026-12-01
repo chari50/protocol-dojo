@@ -47,13 +47,14 @@
   color: var(--ink);
 }
 .cm-rows li {
-  padding: 6px 10px;
+  padding: 4px 10px;
   border-radius: 10px;
   border: 1px solid var(--muted);
   background: var(--surface-2);
 }
+/* L-109: one dense line per premise so all three fit above the drawer at 390px. */
 .cm-rows b {
-  display: block;
+  margin-right: 0.5em;
 }
 .cm-rows .cm-bad {
   color: var(--danger);

@@ -14,6 +14,7 @@ import {
   compareProgress,
   compareSheetStage,
   compareVars,
+  FIX_ROW_HINT,
   WAY_LABEL,
   WAYS,
 } from "./compare-variants";
@@ -168,6 +169,7 @@ describe("2-4 compare", () => {
     expect(COMPARE_DONE.match(/プッシュ/g)).toHaveLength(1);
     expect(COMPARE_DONE.match(/プル/g)).toHaveLength(1);
     expect(COMPARE_DONE).toContain("900秒");
+    expect(read("2-4").sections.触る).toContain(FIX_ROW_HINT);
   });
 });
 
