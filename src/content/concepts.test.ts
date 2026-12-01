@@ -165,7 +165,7 @@ describe("course order and the teaching unit", () => {
 
   it("teachingUnit: teaches first, then introduces; undefined while no unit has it", () => {
     expect(teachingUnit("ADDR-BACDEV", units)?.id).toBe("1-7");
-    expect(teachingUnit("ADDR-WHOIS", units)?.id).toBe("1-9"); // introduced only, for now
+    expect(teachingUnit("ADDR-WHOIS", units)?.id).toBe("3-6"); // taught by 3-6 (1-9 introduces it)
     expect(teachingUnit("DB-SEMANTIC", units)).toBeUndefined();
   });
 

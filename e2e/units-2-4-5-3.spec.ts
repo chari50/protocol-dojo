@@ -114,9 +114,9 @@ test.describe("units 2-4 and 5-3", () => {
       "ヘッダーとボディ",
       "プッシュとプル",
     );
-    // 2-5 is not built yet: 「もう1つ」 goes home.
+    // 「もう1つ」 opens 2-5.
     await page.getByRole("button", { name: "もう1つ" }).click();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/u\/2-5$/);
 
     // ---- 5-3: 13:05 Japan time written with Z; then six written times onto the graph
     await page.goto("./#/u/5-3");
@@ -176,6 +176,7 @@ test.describe("units 2-4 and 5-3", () => {
       "2-2",
       "2-3",
       "2-4",
+      "2-5",
     ]);
   });
 

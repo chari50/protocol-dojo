@@ -1,0 +1,7 @@
+/* Units 2-5・3-5・3-6. No colours here: the rest reuses intro.css / val.css. */
+
+/* 3-6 ことば: a long katakana word breaks only where the view puts <wbr> (デバイス|インスタンス). */
+.wh-words dt {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
