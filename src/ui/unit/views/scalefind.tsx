@@ -22,7 +22,7 @@ import "./intro.css";
 import "./theme4.css";
 
 /**
- * Unit 4-2 「計器と比べる倍率」: one point at a time, try ×1・×0.1・×0.01 until the value agrees
+ * Unit 4-2 「計器と比べて直し方を確かめる」: one point at a time, try ×1・×0.1・×0.01 until the value agrees
  * with a handheld meter. Each try is a sim_action `scale`.
  */
 

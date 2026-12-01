@@ -1,7 +1,7 @@
 import { closestScale, engineeringValue, matchesMeter, matchingScales, SCALE_STEPS } from "../../../engine";
 
 /**
- * Unit 4-2 「計器と比べる倍率」: the gateway read a number from each point; a handheld meter
+ * Unit 4-2 「計器と比べて直し方を確かめる」: the gateway read a number from each point; a handheld meter
  * read the same spot. The learner tries ×1・×0.1・×0.01 until the value agrees with the
  * meter, so a forgotten scale (236℃) and a scale applied twice to a float32 that is
  * already in ℃ (an unneeded scale, 1.55℃) both show. Only inputs are written here; whether a scale agrees
@@ -61,7 +61,7 @@ const C = (
 const AHU4: readonly ScaleCardInput[] = [
   C("ra", "還気温度", 236, "int", "携帯温度計", 23.4, 0.5, "℃"),
   C("sa", "給気温度", 15.5, "float", "携帯温度計", 15.7, 0.5, "℃"),
-  C("rh", "還気湿度", 4870, "int", "携帯湿度計", 48, 3, "%"),
+  C("rh", "還気湿度", 4870, "int", "携帯湿度計", 48, 3, "%RH"),
   C("oa", "外気温度", 82, "int", "携帯温度計", 8, 0.5, "℃"),
 ];
 
@@ -165,7 +165,7 @@ export function scaleFeedback(last: NonNullable<ScaleProgress["last"]>): string 
 export const SCALE_WORDS: readonly [string, string][] = [
   [
     "携帯の計器",
-    "現場で同じ場所を測る、持ち運びの温度計などです。少しの差（温度なら ±0.5℃、湿度なら ±3%）は、計器の精度や測る位置の違いで出ます。",
+    "現場で同じ場所を測る、持ち運びの温度計などです。少しの差は、計器の精度や測る位置の違いで出ます。この画面では、温度 ±0.5℃・湿度 ±3%RH・流量 ±0.5 m³/h までの差を合うとみなします。",
   ],
   ["整数・1レジスタ", "1-4 で見た、小数点のない数です。読んだ数に倍率を掛けて、人が読む値にします。"],
   [
