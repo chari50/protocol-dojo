@@ -83,7 +83,7 @@ test.describe("unit 2-6", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "例外処理", "例外応答", "これを例外応答（exception response）");
+    await finishTerm(page, "無応答", "例外応答", "これを例外応答（exception response）");
     await completed(page, "2-6", "T2-EXCRESP-01", "3-1");
   });
 });
@@ -94,14 +94,14 @@ test.describe("unit 4-5", () => {
   test("tries the four orders and finds the one the thermometer agrees with", async ({ page }) => {
     await page.goto("./#/u/4-5");
 
-    // ---- 予想: version a, 23.5 read the other way round
+    // ---- 予想: version a, 17.4 read the other way round
     await expect(kicker(page)).toContainText("1 / 4");
-    await expect(page.getByText("23.5℃ の float32 を、2つのレジスタの順を逆にして読むと？")).toBeVisible();
-    await expect(page.getByTestId("fx-predict")).toContainText("41BC 0000");
+    await expect(page.getByText("17.4℃ の float32 を、2つのレジスタの順を逆にして読むと？")).toBeVisible();
+    await expect(page.getByTestId("fx-predict")).toContainText("418B 3333");
     await expect(page.getByTestId("fx-predict")).not.toContainText("e-41");
     await page.getByRole("button", { name: "元の値に近い数", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("2.36e-41");
+    await expect(page.locator(".wo-reveal")).toContainText("4.17e-8");
     await next(page).click();
 
     // ---- 触る
@@ -132,7 +132,7 @@ test.describe("unit 4-5", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "丸め誤差", "非正規化数", "これを非正規化数（subnormal number）");
+    await finishTerm(page, "固定小数点数", "非正規化数", "これを非正規化数（subnormal number）");
     await completed(page, "4-5", "T4-SUBNORMAL-01", "4-6");
   });
 });

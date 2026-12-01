@@ -196,7 +196,22 @@ export const THEME246_VECTORS: readonly TestVector[] = [
     calc: "float_swapped_size",
     input: { value: 23.5 },
     expected: "tiny",
-    note: "予想の版 a",
+    note: "4-4 の触るの値（4-5 の触るの場面）",
+  },
+  {
+    id: "float-swapped-17.4",
+    calc: "float_swapped",
+    input: { value: 17.4 },
+    expected: 4.1736e-8,
+    tolerance: 1e-3,
+    note: "17.4 は 418B 3333。逆にすると 3333 418B で約 4.17e-08（予想の版 a）",
+  },
+  {
+    id: "float-swapped-size-17.4",
+    calc: "float_swapped_size",
+    input: { value: 17.4 },
+    expected: "tiny",
+    note: "予想の版 a（4-4 で見せた 23.5 と別の値）",
   },
   {
     id: "float-swapped-minus-12.3",

@@ -55,7 +55,7 @@ export interface Float32Variant {
 }
 
 export const FLOAT32_VARIANTS: readonly Float32Variant[] = [
-  { id: "4-5-a", value: 23.5 },
+  { id: "4-5-a", value: 17.4 },
   { id: "4-5-b", value: -12.3 },
   { id: "4-5-h", holdout: true, value: 18.7 },
 ];
@@ -67,6 +67,10 @@ export const SIZE_TEXT: Readonly<Record<SizeClass, string>> = {
 };
 
 const spaced = (bytes: readonly number[]) => bytes.map(hex8).join(" ");
+/** A reading with a minus that reads as one in Japanese text (U+2212); e-41 keeps its hyphen. */
+export const fmtReading = (n: number): string => formatReading(n).replace(/^-/, "−");
+/** A plain number with U+2212 for its minus. */
+const fmtValue = (n: number): string => (n < 0 ? `−${String(-n)}` : String(n));
 
 /** The bytes of `value` as a device keeping it in ABCD holds them. */
 export const abcdBytes = (value: number) => orderedBytes(encodeWords(value, "ABCD"), "ABCD");
@@ -76,13 +80,13 @@ export const swappedBytes = (value: number) => orderedBytes(encodeWords(value, "
 export function float32Vars(v: Float32Variant): Record<string, string> {
   const right = sizeClass(swappedReading(v.value));
   const others = (["tiny", "huge", "other"] as const).filter((c) => c !== right);
-  const read = formatReading(swappedReading(v.value));
+  const read = fmtReading(swappedReading(v.value));
   return {
-    value: String(v.value),
+    value: fmtValue(v.value),
     right: SIZE_TEXT[right],
     w1: SIZE_TEXT[others[0] ?? "other"],
     w2: SIZE_TEXT[others[1] ?? "other"],
-    answer: `${SIZE_TEXT[right]}です。${v.value} は float32 で ${spaced(abcdBytes(v.value))} です。2つのレジスタを逆にすると ${spaced(swappedBytes(v.value))} になり、${read} と出ます。`,
+    answer: `${SIZE_TEXT[right]}です。${fmtValue(v.value)} は float32 で ${spaced(abcdBytes(v.value))} です。2つのレジスタを逆にすると ${spaced(swappedBytes(v.value))} になり、${read} と出ます。`,
   };
 }
 
@@ -127,10 +131,10 @@ export function partsLine(p: Float32Parts): string {
   const sign = p.sign === 1 ? "符号が 1 なのでマイナス、" : "";
   if (p.kind === "normal") {
     const pow = powerOfTwo(p);
-    return `${sign}2 の ${minus(pow)} 乗（${p.exponent} − ${FLOAT32_BIAS}）× ${shortSignificand(p)} = ${minus(Number(formatReading(p.value)))}`;
+    return `${sign}2 の ${minus(pow)} 乗（${p.exponent} − ${FLOAT32_BIAS}）× ${shortSignificand(p)} = ${fmtReading(p.value)}`;
   }
   if (p.kind === "tiny")
-    return `指数の8ビットがすべて 0 なので、${sign}残りの23ビットの数 ${p.fraction} × 2 の ${minus(TINY_POWER)} 乗 = ${formatReading(p.value)}`;
+    return `指数の8ビットがすべて 0 なので、${sign}残りの23ビットの数 ${p.fraction} × 2 の ${minus(TINY_POWER)} 乗 = ${fmtReading(p.value)}`;
   if (p.kind === "zero") return "32ビットとも 0 なので 0";
   return "指数の8ビットがすべて 1 なので、数ではない値（無限大か NaN）";
 }
@@ -140,16 +144,16 @@ export function orderRows(r: OrderRead): [string, string][] {
   const set = PRODUCT_ORDER_SETTINGS[r.order];
   return [
     ["4バイト", spaced(r.bytes)],
-    ["読んだ値", `${formatReading(r.value)}℃（温度計 ${METER}℃）`],
+    ["読んだ値", `${fmtReading(r.value)}℃（温度計 ${METER}℃）`],
     ["中身", partsLine(r.parts)],
     ["points.csv", `word_order ${set.word_order}・byte_order ${set.byte_order}`],
   ];
 }
 
 export function orderFeedback(r: OrderRead): string {
-  const head = `${r.order} でつなぐと ${formatReading(r.value)} です。`;
+  const head = `${r.order} でつなぐと ${fmtReading(r.value)} です。`;
   if (r.agrees)
-    return `${head}温度計の ${METER}℃ と ±${TOLERANCE}℃ で合いました。指数の8ビット ${r.parts.exponent} から ${FLOAT32_BIAS} を引いて、2 の ${powerOfTwo(r.parts)} 乗の ${2 ** powerOfTwo(r.parts)}。${2 ** powerOfTwo(r.parts)} × ${significand(r.parts)} = ${formatReading(r.value)} です。この機器は、2つ目のレジスタに上位のワードを入れています。`;
+    return `${head}温度計の ${METER}℃ と ±${TOLERANCE}℃ で合いました。指数の8ビット ${r.parts.exponent} から ${FLOAT32_BIAS} を引いて、2 の ${powerOfTwo(r.parts)} 乗の ${2 ** powerOfTwo(r.parts)}。${2 ** powerOfTwo(r.parts)} × ${significand(r.parts)} = ${fmtReading(r.value)} です。この機器は、2つ目のレジスタに上位のワードを入れています。`;
   if (r.parts.kind === "tiny")
     return `${head}指数の8ビットがすべて 0 になり、0 にとても近い数として読まれました。温度として出る数ではありません。`;
   return `${head}温度計と合いません。`;
@@ -213,7 +217,7 @@ export const FLOAT32_DONE =
 export function predictFacts(v: Float32Variant): string[] {
   const regs = encodeWords(v.value, "ABCD");
   return [
-    `機器が入れた値: ${v.value}℃（float32）`,
+    `機器が入れた値: ${fmtValue(v.value)}℃（float32）`,
     `2つのレジスタ: ${hex16(regs[0])} ${hex16(regs[1])}（16進数。1つ目が上位）`,
     "読む側: 2つ目のレジスタを上位にしてつなぐ",
   ];

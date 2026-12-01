@@ -48,6 +48,7 @@ import {
   signedVars,
 } from "./signed-variants";
 import { fill } from "./wordorder-content";
+import { VARIANT_INPUTS } from "./wordorder-variants";
 import "./index";
 
 const read = (id: string) =>
@@ -217,6 +218,11 @@ describe("4-5 float32", () => {
     expect(p.done).toBe(true);
     expect(FLOAT32_DONE).not.toMatch(/故障|交換/);
     expect(FLOAT32_WORDS.map(([, d]) => d).join("")).not.toContain("故障");
+  });
+
+  it("asks the 予想 with values 4-4 did not show (L-300)", () => {
+    const seen = new Set(VARIANT_INPUTS.map((v) => v.value));
+    for (const v of FLOAT32_VARIANTS) expect(seen.has(v.value), String(v.value)).toBe(false);
   });
 
   it("keeps the title and goal free of the touch reading (L-197)", () => {

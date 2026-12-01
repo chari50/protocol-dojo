@@ -111,6 +111,6 @@ describe("signed and unsigned (4-6)", () => {
     expect(() => int16Register(32768)).toThrow(RangeError);
     expect(scaledInt(65521, "int16", 0.1)).toBe(-1.5);
     expect(scaledInt(65521, "uint16", 0.1)).toBe(6552.1);
-    expect(scaledInt(65436, "int16", 0.1)).toBe(-10);
+    expect(scaledInt(65506, "int16", 0.1)).toBe(-3);
   });
 });
