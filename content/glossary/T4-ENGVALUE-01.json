@@ -1,0 +1,15 @@
+{
+  "id": "T4-ENGVALUE-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "工学値",
+    "en": "engineering value",
+    "spec_id": "value = raw × scale + offset"
+  },
+  "definition": "機器の中の数（生の値）を、レジスタ表の倍率と足す数で直した、人が読む単位の値。生の値とは別の数になることが多い。",
+  "field_example": "生の値 582・倍率 ×0.1・足す数 −50 なら 8.2℃。facility-point-gateway は points.csv の scale・offset で直してから value に入れて送り、生の値は送らない。",
+  "ai_mistake": "レジスタ表に倍率 ×0.1 とある点の生の値 235 を、そのまま value に 235 として入れる設定を出す。",
+  "ai_rule": "機器から読んだ数を送るときは、レジスタ表の倍率と足す数を点ごとに確かめ、value には直したあとの値を入れること。倍率が資料にないときは推測せず質問すること。",
+  "source": "facility-point-gateway の PointConfig.scale・offset（src/gateway/config/models.py）と json_v1（src/gateway/output/json_v1.py）"
+}

@@ -2,6 +2,7 @@ import {
   applyScale,
   combineWords,
   encodeWords,
+  engineeringValue,
   formatGap,
   formatReading,
   hex16,
@@ -14,6 +15,7 @@ import {
   rawForScale,
   readDocAddress,
   readFunctionCode,
+  stateText,
   tsGapSeconds,
 } from "../../engine";
 
@@ -227,6 +229,30 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: "間隔を短くしても、ping が通らない・502 番に断られる・ユニットIDが違う、といった原因は残り、問い合わせだけが増えます。",
     fix: "設定を変える前に、==ping → 502 番 → ユニットID → 返事の中身（例外）== の順に確かめ、止まっている段を見つけます。",
+  },
+  {
+    id: "s-rawvalue",
+    unit: "4-1",
+    text: "レジスタ表に倍率 ×0.1 とある還気温度は、機器が返した 235 をそのまま value に入れて送ります。",
+    wrong: true,
+    why: `機器が返す 235 は生の値です。×0.1 を掛けた ${engineeringValue(235, 0.1)} が、人が読む値（工学値）です。`,
+    fix: `value には ==生の値 × 倍率 ＋ 足す数== で直した値（例では ==${engineeringValue(235, 0.1)}==）を入れます。`,
+  },
+  {
+    id: "s-scale",
+    unit: "4-2",
+    text: `float32 で読んだ給気温度の 15.5 に、レジスタ表の倍率 0.1 を掛けて ${engineeringValue(15.5, 0.1)} として送ります。`,
+    wrong: true,
+    why: "float32 の点は読んだときから℃の値で、倍率を掛けると10分の1になります（二重掛け）。",
+    fix: "float32 の点には ==倍率を掛けず==、==携帯の計器の値と照合== してから送ります。",
+  },
+  {
+    id: "s-state",
+    unit: "4-3",
+    text: "排水ポンプの満水の警報（入力ビット）が 1 になったら、満水として知らせます。",
+    wrong: true,
+    why: `対応表が 0 満水・1 正常 の機器では、1 は「${stateText({ 0: "満水", 1: "正常" }, 1)}」です。`,
+    fix: "数の意味は ==機器の資料の対応表== で確かめてから、文字に直します。",
   },
   {
     id: "s-readonly",

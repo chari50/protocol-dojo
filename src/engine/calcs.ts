@@ -48,6 +48,7 @@ import {
 } from "./quality";
 import { READING_CALCS } from "./reading-calcs";
 import { applyScale, float32Registers, rawForScale, registerRange } from "./scale";
+import { THEME4_CALCS } from "./theme4-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
 
@@ -81,6 +82,7 @@ function form(input: CalcInput): DocForm {
 
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
+  ...THEME4_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");
     if (!["ok", "refused", "timeout"].includes(connect))

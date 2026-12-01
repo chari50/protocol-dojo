@@ -241,6 +241,26 @@ export const WALKERS: Record<string, Walker> = {
   },
 };
 
+// ---- theme 4: 4-1 rawvalue, 4-2 scalefind, 4-3 stateval (card by card, .pr-pick buttons)
+WALKERS.rawvalue = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "rv-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.scalefind = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "sf-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.stateval = {
+  1: (page) => predictFirst(page),
+  2: (page) => tryPicksUntilDone(page, "st-card"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
   for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {

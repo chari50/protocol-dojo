@@ -255,7 +255,8 @@
     "primer": "concept-primers/NUM-SCALE.md",
     "match": [
       "倍率"
-    ]
+    ],
+    "term_id": "T4-SCALE-01"
   },
   {
     "id": "NUM-FLOAT",
@@ -334,7 +335,12 @@
         "発停"
       ],
       "it": "列挙型（enum）"
-    }
+    },
+    "term_id": "T4-MULTISTATE-01",
+    "primer": "concept-primers/NUM-STATE.md",
+    "match": [
+      "対応表"
+    ]
   },
   {
     "id": "NUM-INT",
@@ -1041,7 +1047,12 @@
         "工学値"
       ],
       "it": "内部表現と表示値"
-    }
+    },
+    "term_id": "T4-ENGVALUE-01",
+    "primer": "concept-primers/VAL-RAW.md",
+    "match": [
+      "生の値"
+    ]
   },
   {
     "id": "VAL-QUALITY",
