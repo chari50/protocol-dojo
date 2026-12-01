@@ -44,8 +44,9 @@ export const SCENE_LABEL: Readonly<Record<RetryScene, string>> = {
   reject: "400（JSON の形を受け付けない）",
 };
 export const SCENE_TEXT: Readonly<Record<RetryScene, string>> = {
-  busy: `API が混んでいて、最初の${BUSY_FOR_S / 60}分は 429 を返し、そのあとは受け取ります（待つ長さの指定は付きません）。`,
-  reject: "API が、この1件の JSON の形を受け付けず、何度送っても 400 を返します。",
+  busy: `API が混んでいて、最初の${BUSY_FOR_S / 60}分は 429 を返し、そのあとは受け取ります。待つ長さを返事で指定することもありますが、この場面では付きません。`,
+  reject:
+    "API が、この1件の JSON の形を受け付けず、400 を返します。JSON の形や中身を受け付けない返事は、何度送っても変わりません。",
 };
 export const HOW_LABEL: Readonly<Record<RetryHow, string>> = {
   fixed: `${FIXED_EVERY_S}秒ごとに送る`,
@@ -85,16 +86,16 @@ export function runNote(scene: RetryScene, how: RetryHow): string {
       return `30分のうち ${r.requests}回送りました。最初の${BUSY_FOR_S / 60}分の ${r.requests - 1}回は 429 で、${clock(r.deliveredAt ?? 0)} の回で届きました。混んでいる API に、${FIXED_EVERY_S}秒ごとに要求を重ねています。`;
     if (how === "backoff") {
       const fixed = retryRun("busy", "fixed");
-      return `${r.requests}回送り、${clock(r.deliveredAt ?? 0)} の回で届きました。429 の間に送ったのは ${r.requests - 1}回です。届くのは${FIXED_EVERY_S}秒ごとより ${secText((r.deliveredAt ?? 0) - (fixed.deliveredAt ?? 0))} 遅れますが、要求は ${fixed.requests}回から ${r.requests}回に減りました。`;
+      return `${r.requests}回送り、${clock(r.deliveredAt ?? 0)} の回で届きました。429 の間に送ったのは ${r.requests - 1}回です。届くのは${FIXED_EVERY_S}秒ごとより ${secText((r.deliveredAt ?? 0) - (fixed.deliveredAt ?? 0))} 遅れますが、送った回数は ${fixed.requests}回から ${r.requests}回に減りました。`;
     }
     return `1回送って 429 が返り、1件を別の置き場に移しました。API が${BUSY_FOR_S / 60}分で戻っても、この1件は、人が戻すまで届きません。`;
   }
   if (how === "aside")
-    return "1回送って 400 が返り、1件を別の置き場に移しました。送る列から外れ、何が受け付けられなかったかを、人が JSON を見て確かめられます。";
+    return "1回送って 400 が返り、1件を別の置き場に移しました。outbox から外れ、何が受け付けられなかったかを、人が JSON を見て確かめられます。";
   const pre =
     how === "fixed"
       ? `30分で ${r.requests}回送り、${r.requests}回とも 400 でした。outbox に入れたときの JSON のまま送るので、返事は変わりません。`
-      : `${r.requests}回送り、${r.requests}回とも 400 でした。要求は減りましたが、返事は変わりません。`;
+      : `${r.requests}回送り、${r.requests}回とも 400 でした。送った回数は減りましたが、返事は変わりません。`;
   return `${pre}この1件は outbox に残り、${RETENTION_H}時間たつと、送れないまま消えます（6-2）。`;
 }
 
@@ -129,33 +130,33 @@ export const RETRY_WORDS: readonly [string, string][] = [
   ],
   [
     "別の置き場",
-    "送る列から外して、人が確かめるまで取っておく所です。この製品は quarantine と呼び、既定で30日残します。",
+    "outbox から外して、人が確かめるまで取っておく所です。この製品は quarantine と呼び、既定で30日残します。",
   ],
   [
     "取り出す数",
-    "回線が戻ると、この製品は outbox から50件ずつ取り出し、1件ずつ送ります。429 や返事なしが来たら、取り出した残りは outbox に戻し、次の回に回します。",
+    "回線が戻ると、この製品は outbox から古い順に50件ずつ取り出し、1件ずつ送ります。429・503 や返事なしが来たら、取り出した残りは outbox に戻し、次の回に回します。400 などが返った件は別の置き場に移し、残りはそのまま送り続けます。",
   ],
 ];
 
 export const RETRY_PREMISE_LEAD = "問いとは場面が違います。";
-export const RETRY_PREMISE = `GW-1 が、AHU-1 の還気温度の1件を API へ送ります。返事と送り直し方を選ぶと、${RUN_WINDOW_S / 60}分を進めます。1回の送りの中の、1〜2秒あけた試し直し（この製品は3回まで）は、1回と数えます。`;
+export const RETRY_PREMISE = `GW-1 が、AHU-1 の還気温度の1件を API へ送ります。返事と送り直し方を選ぶと、${RUN_WINDOW_S / 60}分を進めます（${clock(RUN_WINDOW_S)} ちょうどは入れません）。429 や返事なしのときの、1〜2秒あけた試し直し（この製品は3回まで）は、1回と数えます。400 では試し直しません。`;
 
 export const RETRY_DONE = `${RUNS.length}つをためしました。同じ送り方でも、返事によって、送った回数と1件の行き先が変わりました。`;
 
 /** Said after the term (AfterTerm): what the product does with each reply. */
-export const RETRY_PRODUCT = `製品の例: facility-point-gateway は、429・408・425・5xx と返事がない回は、outbox に残して 30秒・60秒・120秒…（長くても${LONGEST_WAIT_S / 60}分）と間を広げて送り直し、Retry-After があれば${RETRY_AFTER_CAP_S}秒まで待ちます。400・404・422 などは別の置き場（quarantine）に移し、原因を直して gateway requeue-quarantine で戻すまで送りません。401・403 はトークンを確かめるようログに出し、5分ごとに送り直します。`;
+export const RETRY_PRODUCT = `製品の例: facility-point-gateway は、429・408・425・5xx と返事がない回は、outbox に残して 30秒・60秒・120秒…（長くても${LONGEST_WAIT_S / 60}分）と間を広げて送り直し（この待ちに、ばらつきは付けません）、Retry-After があれば${RETRY_AFTER_CAP_S}秒まで待ちます。400・404・422 などは別の置き場（quarantine）に移し、原因を直して gateway requeue-quarantine で戻すまで送りません。401・403 はトークンを確かめるようログに出し、5分ごとに送り直します。`;
 
 // ---------------------------------------------------------------- 予想
 
 export interface RetryVariant {
   id: string;
   holdout?: boolean;
-  /** How long the API is down (503), s. */
+  /** How long the API answers 503 (maintenance), s. */
   downS: number;
 }
 
 export const RETRY_VARIANTS: readonly RetryVariant[] = [
-  { id: "6-3-a", downS: 3600 },
+  { id: "6-3-a", downS: 5400 },
   { id: "6-3-b", downS: 3 * 3600 },
   { id: "6-3-h", holdout: true, downS: 2 * 3600 },
 ];
@@ -164,13 +165,14 @@ export function retryVars(v: RetryVariant): Record<string, string> {
   const times = backoffTimes(v.downS);
   const noCap = backoffTimes(v.downS, false).length;
   const every30 = fixedTimes(v.downS, 30).length;
-  const firstSix = times.slice(0, 6).map(secText).join("・");
+  const last = times.at(-1) ?? 0;
+  const next = last + LONGEST_WAIT_S;
   return {
     d: secText(v.downS),
     right: String(times.length),
     w1: String(noCap),
     w2: String(every30),
-    answer: `${times.length}回です。送る時刻は ${firstSix}…で、待つ間が${LONGEST_WAIT_S / 60}分に届いてからは${LONGEST_WAIT_S / 60}分ごとです。上限がなければ、待つ間は16分・32分…と伸び、${noCap}回になります。次の画面で、返事の種類ごとに送り直し方を比べましょう。`,
+    answer: `${times.length}回です。送る時刻は ${times.map(secText).join("・")} です。待つ間が${LONGEST_WAIT_S / 60}分に届いてからは、ずっと${LONGEST_WAIT_S / 60}分ごとです。次の ${secText(next)} の回で届きますが、${secText(v.downS)}を過ぎているので数えません。上限がなければ、待つ間は16分・32分…と伸び、${noCap}回になります。次の画面で、返事の種類ごとに送り直し方を比べましょう。`,
   };
 }
 
@@ -196,9 +198,9 @@ export function retrySheetStage(v: RetryVariant, step: "predict" | "check"): str
 export function predictLines(v: RetryVariant): string[] {
   return [
     "GW-1: outbox の1件を API へ送る",
-    `API: ${secText(v.downS)}のあいだ止まり、503 を返す（そのあと戻る）`,
+    `API: 保守のため${secText(v.downS)}のあいだ 503 を返し続ける（そのあと受け取る）`,
     `送り直し: 失敗するたびに、待つ間を 30秒・60秒・120秒…と倍にする。待つ間は長くても${LONGEST_WAIT_S / 60}分`,
-    "数え方: 止まった時刻の最初の1回も数える。1回の送りの中の、1〜2秒あけた試し直しは1回と数える",
+    "数え方: 503 が返り始めた時刻の最初の1回も数える。503 が終わったあとに届いた回は数えない。1回の送りの中の、1〜2秒あけた試し直しは1回と数える",
   ];
 }
 

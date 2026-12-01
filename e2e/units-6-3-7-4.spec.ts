@@ -69,10 +69,10 @@ test.describe("units 6-3 and 7-4", () => {
 
   test("6-3: the sends predicted, two replies × three ways run, then the 422 mistake", async ({ page }) => {
     await page.goto("./#/u/6-3");
-    await expect(page.getByText("API が1時間止まった。間を倍に広げて送り直すと、何回送る？")).toBeVisible();
+    await expect(page.getByText("API が1時間30分、503 を返し続けた。そのあいだに、何回送る？")).toBeVisible();
     await expect(page.getByTestId("rt-predict")).toContainText("最初の1回も数える");
-    await expect(page.getByRole("button", { name: "7回", exact: true })).toBeVisible();
-    await predict(page, "120回", "8回です。");
+    await expect(page.getByRole("button", { name: "8回", exact: true })).toBeVisible();
+    await predict(page, "180回", "10回です。");
 
     await expect(page.getByTestId("task-count")).toContainText("0 / 6");
     await run(page, "429（混んでいる）", "10秒ごとに送る").click();
@@ -110,7 +110,7 @@ test.describe("units 6-3 and 7-4", () => {
 
   test("6-3: a reload keeps the runs", async ({ page }) => {
     await page.goto("./#/u/6-3");
-    await predict(page, "わからない", "8回です。");
+    await predict(page, "わからない", "10回です。");
     await run(page, "429（混んでいる）", "間を倍に広げる").click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
@@ -123,7 +123,7 @@ test.describe("units 6-3 and 7-4", () => {
   }) => {
     await page.goto("./#/u/7-4");
     await expect(
-      page.getByText("半年後にグラフを見ると、この日の13時台でいちばん高い値は何℃？"),
+      page.getByText("半年後にグラフを見ると、13時台でいちばん高く描かれるのは何℃？"),
     ).toBeVisible();
     await expect(page.getByTestId("rn-predict")).toContainText("生の値は30日");
     await predict(page, "29.5℃", "25.4℃です。");

@@ -4,6 +4,7 @@
  */
 import { aggregate, highest, hourSeenHighest, rowsPerYear, seenAt, TOUCH_PLAN, touchDay } from "./retain";
 import {
+  backoffSendsToDelivery,
   backoffTimes,
   fixedTimes,
   RETRY_HOWS,
@@ -45,6 +46,8 @@ function how(input: CalcInput): RetryHow {
 export const RETRY_RETAIN_CALCS: Readonly<Record<string, (input: CalcInput) => number | string>> = {
   /** 6-3: sends of one failing item in [0, window_s) with the widening wait (cap: false leaves the cap out). */
   retry_backoff_tries: (input) => backoffTimes(num(input, "window_s"), input.cap !== false).length,
+  /** 6-3: sends counted up to the one that goes through at window_s (the 予想's other reading). */
+  retry_backoff_to_delivery: (input) => backoffSendsToDelivery(num(input, "window_s"), input.cap !== false),
   /** 6-3: sends of one failing item in [0, window_s) every every_s seconds. */
   retry_fixed_tries: (input) => fixedTimes(num(input, "window_s"), num(input, "every_s")).length,
   /** 6-3: requests one item costs in the 触る's 30 minutes. */

@@ -4,7 +4,7 @@ import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
-import { backoffTimes, productHow, retryRun, sendOutcome } from "../../../engine";
+import { backoffSendsToDelivery, backoffTimes, productHow, retryRun, sendOutcome } from "../../../engine";
 import { getUnitView } from "../registry";
 import { parseDrillContent } from "./drill/content";
 import {
@@ -180,7 +180,7 @@ describe("6-3 retry", () => {
   const c = parseDrillContent(unit.sections);
 
   it("takes every 予想 answer from the engine; the cap and the every-30 s counts are the options", () => {
-    expect(RETRY_VARIANTS.map((v) => retryVars(v).right)).toEqual(["8", "16", "12"]);
+    expect(RETRY_VARIANTS.map((v) => retryVars(v).right)).toEqual(["10", "16", "12"]);
     for (const v of RETRY_VARIANTS) {
       const x = retryVars(v);
       expect(x.right).toBe(String(backoffTimes(v.downS).length));
@@ -191,7 +191,20 @@ describe("6-3 retry", () => {
       const fig = retrySheetStage(v, "predict");
       expect(fig).toContain("最初の1回も数える");
       expect(fig).not.toContain(`${x.right}回`);
+      expect(fig).toContain("届いた回は数えない");
     }
+  });
+
+  it("keeps the other counting reading off every answer (L-145・L-308)", () => {
+    // Counting the send that goes through as well must not give the answer, with or without the
+    // cap: otherwise a learner who forgot the cap or misread what to count is marked right.
+    for (const v of RETRY_VARIANTS) {
+      const right = backoffTimes(v.downS).length;
+      expect(backoffSendsToDelivery(v.downS), v.id).not.toBe(right);
+      expect(backoffSendsToDelivery(v.downS, false), v.id).not.toBe(right);
+    }
+    // The 1-hour version this unit first had fails the guard, which is why 6-3-a is 1時間30分.
+    expect(backoffSendsToDelivery(3600, false)).toBe(backoffTimes(3600).length);
   });
 
   it("runs the 触る from the engine, as the product's classify_response decides", () => {
@@ -260,8 +273,13 @@ describe("7-4 retain", () => {
     const stmts = c.check.statements.map((s) => s.text).join("\n");
     expect(stmts).toContain(`${ROWS_HOUR_YEAR}件`);
     expect(stmts).toContain(`${ROWS_RAW_YEAR}件`);
-    // The 触る never says to keep the maximum: the 確認 makes the learner choose it.
-    expect(retainSheetTouch()).not.toContain("最大");
+    // The 触る says an hour can keep its maximum, but never that this need wants it: the 確認 makes
+    // the learner choose it (L-117・L-299).
+    const touch = retainSheetTouch();
+    expect(touch).toContain("最大や最小にすることもできます");
+    expect(touch).not.toContain("平均と最大");
+    expect(touch).not.toContain("最大は捨て");
+    expect(touch).not.toContain("最大を残");
   });
 
   it("keeps the words before the notes on the sheet", () => {

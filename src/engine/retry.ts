@@ -44,6 +44,16 @@ export function backoffTimes(windowS: number, cap = true): number[] {
   return out;
 }
 
+/**
+ * The sends counted up to the one that goes through, when the API takes the item again at windowS:
+ * the sends in [0, windowS) and the first one at or after windowS. This is the 予想's other reading
+ * (count the delivering send too); the 予想 counts only [0, windowS), and a guard test keeps this
+ * count, with and without the cap, off every version's answer (L-145・L-308).
+ */
+export function backoffSendsToDelivery(windowS: number, cap = true): number {
+  return backoffTimes(windowS, cap).length + 1;
+}
+
 /** The times of the sends of one failing item sent again every `everyS` seconds, in [0, windowS). */
 export function fixedTimes(windowS: number, everyS: number): number[] {
   checkWindow(windowS);

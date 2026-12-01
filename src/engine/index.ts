@@ -181,6 +181,7 @@ export {
 } from "./retain";
 export {
   BUSY_FOR_S,
+  backoffSendsToDelivery,
   backoffTimes,
   FIXED_EVERY_S,
   fixedTimes,
