@@ -1,4 +1,5 @@
 import {
+  aggregate,
   applyScale,
   clockAt,
   combineWords,
@@ -23,6 +24,7 @@ import {
   readDocAddress,
   readFunctionCode,
   registersCovered,
+  rejectedPile,
   requestsFor,
   secondsToNextAsk,
   seriesCount,
@@ -282,6 +284,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "送れなかった値は ==上書きせず==、==読んだ回ごとに1件ずつ== outbox に残して、古い順に送り直します。",
   },
   {
+    id: "s-retry",
+    unit: "6-3",
+    text: "API から 422 が返った件も、outbox に残して、通るまで1分ごとに送り直します。",
+    wrong: true,
+    why: `outbox の件は入れたときの JSON のまま送るので、何度送っても 422 のままです。10分ごとに読む点なら、72時間で ${rejectedPile(600, 60).kept}件がたまり、1分に ${rejectedPile(600, 60).perMinute}回の要求になります。`,
+    fix: "422 が返った件は ==送り直さず==、==別の置き場に移して== 中身を確かめ、原因を直してから送ります。",
+  },
+  {
     id: "s-secret",
     unit: "8-2",
     text: "API のトークンは、gateway.yaml に token: abc123 と書いて、チームの共有フォルダに置きます。",
@@ -331,6 +341,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
       ["tag_name", "value"],
     )}本の系列になります。`,
     fix: "値は ==読んだ回ごとに記録する列（フィールド）== に入れ、系列は ==点（tag_name）ごと== に分けます。",
+  },
+  {
+    id: "s-retain",
+    unit: "7-4",
+    text: "1年分は1時間ごとの平均を残し、最大は捨てます。",
+    wrong: true,
+    why: `短い山は平均で均されます。18.0℃ が4回と 21.0℃ が2回の1時間は、平均 ${aggregate([18, 18, 21, 21, 18, 18], "mean").toFixed(1)}℃ で、20℃ を超えた回が見えません。`,
+    fix: "1時間ごとに ==平均と最大== を残し、超えた回があったかは ==最大== で確かめます。",
   },
   {
     id: "s-compare",

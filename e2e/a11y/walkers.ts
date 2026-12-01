@@ -399,6 +399,24 @@ WALKERS.series = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+// ---- 6-3 retry (every reply × way, one tap each), 7-4 retain (every age, one tap each)
+const tapAllThenDone = async (page: Page, buttons: string) => {
+  const n = await page.locator(buttons).count();
+  for (let i = 0; i < n; i++) await page.locator(buttons).nth(i).click();
+  await expect(page.locator(".pr-done")).toBeVisible();
+};
+WALKERS.retry = {
+  1: (page) => predictFirst(page),
+  2: (page) => tapAllThenDone(page, ".rt-how"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.retain = {
+  1: (page) => predictFirst(page),
+  2: (page) => tapAllThenDone(page, ".rn-stage .rg-form"),
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
