@@ -104,7 +104,7 @@ test.describe("units 6-4 and 7-3", () => {
     await pick(page, "受け手", "番号を見る受け口");
     await page.getByRole("button", { name: "送る", exact: true }).click();
     await expect(page.getByTestId("dd-rows")).toHaveText("1行");
-    await expect(page.getByTestId("dd-gateway")).toContainText("409 → 届いたとして outbox から消す");
+    await expect(page.getByTestId("dd-gateway")).toContainText("2回目: 409（送り直しはここまで）");
     await expect(next(page)).toBeDisabled();
 
     await pick(page, "受け手", "点と時刻で上書きする DB");
@@ -117,9 +117,7 @@ test.describe("units 6-4 and 7-3", () => {
     await next(page).click();
 
     await expect(page.getByTestId("dd-check")).toContainText("9a7c51d0");
-    await expect(page.getByRole("list", { name: "ゲートウェイの記録（この1件）" })).toContainText(
-      "2回目: 409",
-    );
+    await expect(page.getByTestId("dd-check")).toContainText("2回目 409");
     await check(
       page,
       "説明",

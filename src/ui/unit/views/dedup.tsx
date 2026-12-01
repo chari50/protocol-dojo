@@ -3,7 +3,7 @@ import { Icon } from "../../parts/Icon";
 import { RoutePath } from "../../parts/route-path";
 import { useLog } from "../../shell/log-context";
 import {
-  CHECK_LAST_STATUS,
+  CHECK_LOG,
   CHECK_ROWS,
   CHECK_TAG,
   CUT_LABEL,
@@ -84,12 +84,8 @@ function Stage(p: P) {
               ))}
             </tbody>
           </table>
+          <p class="t7-note">{CHECK_LOG}</p>
         </figure>
-        <ul class="t7-rows t7-tight" aria-label="ゲートウェイの記録（この1件）">
-          <li>ゲートウェイの記録（この1件）</li>
-          <li>1回目: タイムアウト</li>
-          <li>2回目: {CHECK_LAST_STATUS}</li>
-        </ul>
       </div>
     );
   return (

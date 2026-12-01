@@ -234,7 +234,10 @@ describe("6-4 dedup", () => {
     expect(c.check.explain).toContain(`${CHECK_ROW_COUNT}行のまま`);
     const stage = dedupSheetStage(DEDUP_VARIANTS[0] as never, "check");
     expect(stage.split("9a7c51d0").length - 1).toBe(CHECK_ROW_COUNT);
-    expect(stage).toContain(`2回目: ${CHECK_LAST_STATUS}`);
+    expect(stage).toContain(`2回目 ${CHECK_LAST_STATUS}`);
+    // 触る never says what this product does with a 409: that is 6-1's (L-117).
+    const touch = dedupSheetTouch();
+    expect(touch).not.toMatch(/409[^。]*outbox から消/);
     // The scene of the 6-4-a 予想 (a table that adds) is not the 確認's.
     expect(c.check.asked).not.toContain("足していく");
   });

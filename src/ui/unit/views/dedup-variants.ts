@@ -67,7 +67,7 @@ export const DEDUP_WORDS: readonly [string, string][] = [
   [RECEIVER_LABEL.append, "受けた1件を、そのまま1行ずつ足していく表です。measurement_id は見ません。"],
   [
     RECEIVER_LABEL.key,
-    "前に受けた measurement_id なら足さずに 409 を返し、初めての番号なら表に足して 200 を返す受け口です。この受け口では、409 は「前に受けた」という返事です。この製品は 409 を届いた印として outbox から消します（前の結果を 200 で返す受け口もあります）。",
+    "前に受けた measurement_id なら足さずに 409 を返し、初めての番号なら表に足して 200 を返す受け口です。この受け口では、409 は「前に受けた」という返事です（前の結果を 200 で返す受け口もあります）。",
   ],
   [
     RECEIVER_LABEL.series,
@@ -122,6 +122,8 @@ export function dedupSim(actions: readonly Record<string, unknown>[]): DedupSim 
 export function gatewayLine(a: Attempt, i: number): string {
   const n = `${i + 1}回目`;
   if (a.seen === null) return `${n}: 返事なし（${API_TIMEOUT_S}秒待って打ち切り）→ outbox に残して送り直す`;
+  // What the product does with a 409 is 6-1's and the 確認's question, so 触る only logs it (L-117).
+  if (a.seen === 409) return `${n}: ${a.seen}（送り直しはここまで）`;
   return `${n}: ${a.seen} → 届いたとして outbox から消す`;
 }
 
@@ -156,7 +158,7 @@ export function taskText(k: Task): { title: string; done: string } {
   if (k === "reply-key")
     return {
       title,
-      done: `残ったのは ${r.rows}行です。2回目の measurement_id が1回目と同じなので、受け口は足さずに ${r.attempts[1]?.status} を返しました。この製品は ${r.attempts[1]?.status} も届いたとして outbox から消します。`,
+      done: `残ったのは ${r.rows}行です。2回目の measurement_id が1回目と同じなので、受け口は足さずに ${r.attempts[1]?.status} を返しました。ゲートウェイの送り直しも、ここで終わりました。`,
     };
   return {
     title,
@@ -228,6 +230,8 @@ export const CHECK_ROWS: readonly { timestamp: string; value: number; id: string
   { length: CHECK_ROW_COUNT },
   () => ({ timestamp: "13:10:00", value: 24.3, id: "9a7c51d0-…" }),
 );
+/** The gateway's log of the 確認's item, on one line so the stage stays above the drawer (L-109). */
+export const CHECK_LOG = `ゲートウェイの記録: 1回目 タイムアウト → 2回目 ${CHECK_LAST_STATUS}`;
 
 // ---------------------------------------------------------------- sheet
 
@@ -244,7 +248,7 @@ export function dedupSheetStage(_v: DedupVariant, step: "predict" | "check"): st
     "画面の図（確認の上に出ます）:",
     "",
     `- クラウドの表（${CHECK_TAG} の 13:10 の行）: ${CHECK_ROWS.map((r) => `${r.timestamp}・${r.value}・measurement_id ${r.id}`).join(" ／ ")}`,
-    `- ゲートウェイの記録（この1件）: 1回目: タイムアウト ／ 2回目: ${CHECK_LAST_STATUS}`,
+    `- 表の下の1行: ${CHECK_LOG}`,
   ].join("\n");
 }
 
