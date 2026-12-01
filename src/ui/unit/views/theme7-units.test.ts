@@ -66,8 +66,7 @@ const UNITS = [
     variants: TSDB_VARIANTS,
     vars: (v: unknown) => tsdbVars(v as never),
     done: TSDB_DONE,
-    /** The 触る texts the term's word (or its parts) is used in before the term (L-013). */
-    touch: [TSDB_DONE],
+    /** The term's word, or its parts: kept off the whole 触る screen (L-055・L-166). */
     parts: ["時系列DB"],
   },
   {
@@ -76,7 +75,6 @@ const UNITS = [
     variants: SERIES_VARIANTS,
     vars: (v: unknown) => seriesVars(v as never),
     done: SERIES_DONE,
-    touch: CARDS.map((c) => c.note),
     parts: ["タグ", "フィールド"],
   },
 ] as const;
@@ -88,6 +86,7 @@ const ABSOLUTE = [
   "ゼロ",
   "だけ",
   "どれも",
+  "どの回も",
   "絶対",
   "常に",
   "一切",
@@ -96,9 +95,11 @@ const ABSOLUTE = [
 ];
 const REASONS = ["ので、", "よう、", "ように、", "ため、"];
 
-describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, touch, parts }) => {
+describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
   const unit = read(id);
   const c = parseDrillContent(unit.sections);
+  /** The whole 触る screen as text: the words, controls, notes after a pick and the done text. */
+  const touch = getUnitView(sim)?.sheetTouch?.(unit, []) ?? "";
 
   it("has its view registered with the sheet texts, and one holdout", () => {
     expect(unit.sim).toBe(sim);
@@ -146,13 +147,15 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, touch, parts 
       expect(t).not.toMatch(/\{\w+\}/);
   });
 
-  it("asks for the term, names it after the pick, and uses the word on 触る first (L-013)", () => {
+  it("asks for the term, names it after the pick, and uses the word once in the 確認, not on 触る (L-013・L-055・L-166)", () => {
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
     expect(c.term.question).not.toContain(c.term.word);
     expect(c.term.name).toBe(`これを${c.term.word}と呼びます。`);
-    for (const w of parts) expect(touch.join("\n"), w).toContain(w);
+    expect(touch).not.toBe("");
+    for (const w of parts) expect(touch, w).not.toContain(w);
+    expect(`${c.check.asked}\n${c.check.explain}`).toContain(c.term.word);
     expect(unit.title).not.toContain(c.term.word);
     expect(unit.goal).not.toContain(c.term.word);
   });
@@ -162,7 +165,7 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, touch, parts 
   });
 
   it("says 返事 nowhere (a notice is not a reply, L-044)", () => {
-    const all = [...Object.values(unit.sections), done, ...touch].join("\n");
+    const all = [...Object.values(unit.sections), done, touch].join("\n");
     expect(all).not.toContain("返事");
   });
 });
@@ -256,6 +259,8 @@ describe("7-2 series", () => {
     const last = CARDS.at(-1);
     expect(CARDS.slice(0, -1).some((c) => c.col === last?.col)).toBe(true);
     expect(CARDS.at(-1)?.key).not.toBe("measurement_id");
+    // A card's face is a value as sent, not a hint about how it changes (L-056).
+    for (const c of CARDS) expect(c.shown).not.toMatch(/ごと|違う|変わ|同じ/);
     for (const col of COLS) expect(CARDS.some((c) => c.col === col)).toBe(true);
   });
 

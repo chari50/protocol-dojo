@@ -83,14 +83,14 @@ export const CARDS: readonly Card[] = [
     key: "tag_name",
     shown: '"AHU-1.RA-T"',
     col: "series",
-    note: `そうです。tag_name は点ごとに決まった名前で、読んだ回では変わりません。この${N}件は、tag_name で ${seriesWith()}本の系列（AHU-1.RA-T と AHU-1.SA-T）に分かれます。InfluxDB の文書の言い方では、tag_name はタグに入れる項目です。`,
+    note: `そうです。tag_name は点ごとに決まった名前で、読んだ回では変わりません。この${N}件は、tag_name で ${seriesWith()}本の系列（AHU-1.RA-T と AHU-1.SA-T）に分かれます。`,
     retry: "下の表で、同じ点の行どうしを比べ、この項目が変わるかを見て、もう一度選びましょう。",
   },
   {
     key: "value",
     shown: "24.1",
     col: "read",
-    note: `そうです。value は読んだ回ごとに変わります。系列を分ける列に入れると、この${N}件は ${seriesWith("value")}本の系列に分かれ、1つの点の値が1本に並びません。InfluxDB の文書の言い方では、value はフィールドに入れる項目です。`,
+    note: `そうです。value は読んだ回ごとに変わります。系列を分ける列に入れると、この${N}件は ${seriesWith("value")}本の系列に分かれ、1つの点の値が1本に並びません。`,
     retry: "下の表で、AHU-1.RA-T の3行を上から比べて、もう一度選びましょう。",
   },
   {
@@ -102,7 +102,7 @@ export const CARDS: readonly Card[] = [
   },
   {
     key: "measurement_id",
-    shown: '"…"（1件ごとに違う）',
+    shown: '"6f1c2a9e-…"',
     col: "read",
     note: `そうです。measurement_id は、ゲートウェイ・tag_name・読んだ時刻から作る番号で、読んだ回ごとに違い、送り直しても変わりません。そのため、同じ1件が2回届いたことが分かります。系列を分ける列に入れると、この${N}件は ${seriesWith("measurement_id")}本の系列に分かれ、系列の数が読むたびに増え続けます。`,
     retry:

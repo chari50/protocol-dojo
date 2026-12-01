@@ -99,20 +99,21 @@ test.describe("units 7-1 and 7-2", () => {
     await tap(page, "終わりを1時間遅くする", 10);
     await expect(n).toHaveText("144件");
     await expect(page.getByTestId("t7-rows")).toContainText("ほか 140件");
-    await expect(page.locator(".pr-done")).toContainText("時系列DB");
+    await expect(page.locator(".pr-done")).toContainText("3つをためしました");
+    await expect(page.locator(".pr-done")).not.toContainText("時系列DB");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
     await check(
       page,
-      /どれも、ほかの回と同じ形の1件/,
+      /値が前の回と同じでも/,
       /その received_ts で範囲を決めて/,
       "読んだ時刻（gateway_ts）の列",
     );
     await term(
       page,
       "読んだ回ごとに時刻と値を組にしてため、時刻の範囲を決めて取り出すデータベースを、何と呼ぶでしょう？",
-      "最新値の表",
+      "キー・バリューストア",
       "時系列DB",
     );
     await finish(page, "7-1", "T7-TSDB-01", "7-2");
@@ -148,7 +149,7 @@ test.describe("units 7-1 and 7-2", () => {
     await expect(card).toContainText('"tag_name"');
     await expect(page.getByTestId("se-recs")).toContainText("13:00・13:10・13:20 に読んだ6件");
     for (const [key, pick, has] of [
-      ["tag_name", "系列を分ける列", "タグに入れる項目"],
+      ["tag_name", "系列を分ける列", "2本の系列"],
       ["value", "読んだ回ごとに記録する列", "6本の系列"],
       ["site_id", "系列を分ける列", "ほかの現場から届く件"],
       ["measurement_id", "読んだ回ごとに記録する列", "送り直し"],
@@ -170,11 +171,11 @@ test.describe("units 7-1 and 7-2", () => {
     await next(page).click();
 
     await expect(page.getByTestId("se-check")).toContainText("comm_error");
-    await check(page, /comm_error の回もそこに残します/, /末尾に「（切断）」を付けて/, "読んだ回で変えず");
+    await check(page, /gateway_id が違うので別の系列/, /末尾に「（切断）」を付けて/, "読んだ回で変えず");
     await term(
       page,
       "InfluxDB では、どの系列かを分ける列と、読んだ回ごとに記録する列。この2つを、何と呼ぶでしょう？",
-      "measurement_id と quality",
+      "ヘッダーとボディ",
       "タグとフィールド",
     );
     await expect(page.locator(".sf-product")).toContainText("ラベルと呼び、値は1つだけです");
