@@ -70,6 +70,17 @@ export {
   covSignal,
 } from "./cov";
 export {
+  API_TIMEOUT_S,
+  type Attempt,
+  CUTS,
+  type Cut,
+  type DeliveryRun,
+  deliveryRun,
+  lastSeen,
+  RECEIVERS,
+  type Receiver,
+} from "./dedup";
+export {
   type ConnectResult,
   type DeviceState,
   DIAG_STAGE_LABELS,
@@ -96,6 +107,18 @@ export {
   valueCandidates,
 } from "./engvalue";
 export { busyShare, busyWari, requestsPerSecond } from "./incident";
+export {
+  arrivalMinute,
+  arrivedBy,
+  hourReads,
+  type Job,
+  type LateScene,
+  lateReads,
+  meanOf,
+  runsFor,
+  type SavedMean,
+  savedMean,
+} from "./late";
 export {
   DOC_FORMS,
   type DocAddress,

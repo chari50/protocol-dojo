@@ -418,6 +418,41 @@ WALKERS.retain = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 6-4 dedup (where the line breaks, who receives, send), 7-3 late (the clock and the job)
+WALKERS.dedup = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    // Every task: [where it breaks, who receives] by position, then send.
+    const group = (name: string) => page.getByRole("group", { name }).locator(".rg-form");
+    const send = () => page.getByRole("button", { name: "送る", exact: true }).click();
+    for (const [cut, recv] of [
+      [2, 0],
+      [1, 0],
+      [2, 1],
+      [2, 2],
+    ] as const) {
+      await group("切れる所").nth(cut).click();
+      await group("受け手").nth(recv).click();
+      await send();
+    }
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.late = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const group = (name: string) => page.getByRole("group", { name }).locator(".rg-form");
+    await group("集計の作り").nth(0).click();
+    await group("時計").nth(1).click();
+    await group("集計の作り").nth(1).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
   for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {

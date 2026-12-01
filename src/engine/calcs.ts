@@ -26,6 +26,7 @@ import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, exceptionHex, failingStage } from "./diag";
 import { busyWari } from "./incident";
+import { LATE_DUP_CALCS } from "./late-dup-calcs";
 import {
   DOC_FORMS,
   type DocForm,
@@ -103,6 +104,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME4_CALCS,
   ...THEME7_CALCS,
   ...THEME25_CALCS,
+  ...LATE_DUP_CALCS,
   ...THEME23_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");
