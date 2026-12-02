@@ -26,6 +26,7 @@ import {
   TASKS,
   TERM_LINES,
 } from "./semtags-variants";
+import "./semtags-review";
 import "./intro.css";
 import "./safety.css";
 import "./send.css";

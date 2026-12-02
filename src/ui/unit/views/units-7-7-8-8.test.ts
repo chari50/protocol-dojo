@@ -4,6 +4,7 @@ import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES, checkTermInAsked, checkTermInConcepts } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
+import type { ReviewItem } from "../../../core/progress/review";
 import {
   connectTo,
   effectiveMode,
@@ -13,6 +14,7 @@ import {
   SEM_PREDICT_POINTS,
   SEM_TOUCH_POINTS,
 } from "../../../engine";
+import { reviewQuestion } from "../../review/questions";
 import { getUnitView } from "../registry";
 import { parseDrillContent } from "./drill/content";
 import {
@@ -33,6 +35,7 @@ import {
   DISCHARGE_SET,
   RETURN_SET,
   SEARCH_RULE,
+  CHECK_LINES as SEM_CHECK_LINES,
   SEM_DONE,
   SEM_PRODUCT,
   SEM_VARIANTS,
@@ -460,5 +463,43 @@ describe("8-8 opcsec", () => {
     expect(cut).toBeGreaterThan(0);
     expect(sheet.indexOf(OPC_DONE)).toBeGreaterThan(cut);
     for (const [w] of OPC_WORDS) expect(sheet.indexOf(w)).toBeLessThan(cut);
+  });
+});
+
+describe("7-7・8-8 in the spaced review and 30秒 review", () => {
+  const units = [read("7-7"), read("8-8")];
+  const find = (id: string) => units.find((u) => u.id === id);
+  const item = (unit: string, q: string, variant: string | null): ReviewItem => ({
+    unit_id: unit,
+    item_unit: unit,
+    q,
+    variant_id: variant,
+    axis: "x",
+    protocol: null,
+    holdout: false,
+    due: true,
+    attempt: 0,
+  });
+
+  it("7-7 carries the 確認 figure as facts: 室温 is only there (L-398)", () => {
+    const u = units[0];
+    expect(u?.review_q.length).toBeGreaterThan(0);
+    for (const q of u?.review_q ?? [])
+      for (const v of [null, ...(u?.variants ?? []).map((x) => x.id)]) {
+        const shown = reviewQuestion(item("7-7", q, v), find)?.question;
+        expect(shown?.facts, q).toEqual([...SEM_CHECK_LINES]);
+        expect(shown?.facts?.join(" ")).toContain("室温");
+        expect(shown?.asked).not.toContain("室温");
+      }
+  });
+
+  it("8-8 is decided by its question alone: the log line and who holds the certificate are in it", () => {
+    expect(units[1]?.review_q.length).toBeGreaterThan(0);
+    for (const q of units[1]?.review_q ?? []) {
+      const shown = reviewQuestion(item("8-8", q, null), find)?.question;
+      expect(shown?.asked).toContain("信用する証明書の一覧にない");
+      expect(shown?.asked).toContain("R-1 の管理者が持っている");
+      expect(shown?.asked).toContain("作り直された");
+    }
   });
 });
