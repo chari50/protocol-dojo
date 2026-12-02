@@ -126,7 +126,7 @@ test.describe("units 7-5 and 7-6", () => {
     await next(page).click();
 
     await expect(page.getByTestId("sk-check")).toContainText("300点");
-    await check(page, "設計", /unit は点ごとに1つだけなので/, /分の単位に丸めて/, "時刻の列");
+    await check(page, "設計", /unit は点ごとに1つだけ決まっていて/, /日付に丸めて/, "時刻の列");
     await term(page, "スループット", "カーディナリティ", "gateway_points_failing");
     await finish(page, "7-6", "T7-CARD-01", "8-1");
   });

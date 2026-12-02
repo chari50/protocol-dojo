@@ -4,7 +4,7 @@ import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES, checkTermInConcepts } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
-import { aggOf, seriesAfter, shareOf } from "../../../engine";
+import { aggOf, lastOf, meanTimesHours, seriesAfter, shareOf } from "../../../engine";
 import { getUnitView } from "../registry";
 import {
   TASKS as AG_TASKS,
@@ -31,6 +31,7 @@ import {
   seriesSheetTouch,
   seriesSim,
   seriesVars,
+  stateNote,
 } from "./serieskeys-variants";
 import { fill } from "./wordorder-content";
 import "./index";
@@ -227,6 +228,8 @@ describe("7-5 aggkind", () => {
       const n = aggNumbers(v);
       expect(n.w1).toBe(aggOf(v.reads, "span"));
       expect(n.w2).not.toBe(n.right);
+      // The near miss is the meter's number now, not the mean of the differences (L-321・L-327).
+      expect(n.w2).toBe(lastOf(v.reads));
       expect(v.reads).not.toContain(n.right);
       // The deciding rule (the mean, how many reads) is on the figure (L-165).
       const fig = aggSheetStage(v, "predict");
@@ -249,6 +252,19 @@ describe("7-5 aggkind", () => {
     expect(aggSim([{ action: "agg", point: "x", kind: "mean" }]).cells.size).toBe(0);
     expect(cellNote("kwh", "span")).toContain(`+${aggOf(TOUCH_READS.kwh, "span")} kWh`);
     expect(cellNote("kwh", "mean")).toContain("使った量ではありません");
+    // The mean power × 6 h and the energy used both come from the engine (L-325).
+    const est = meanTimesHours(TOUCH_READS.kw, 6);
+    expect(est).toBe(245);
+    expect(cellNote("kw", "mean")).toContain(`約 ${est} kWh`);
+    expect(cellNote("kw", "mean")).toContain(`${aggOf(TOUCH_READS.kwh, "span")} kWh`);
+    expect(cellNote("kw", "max")).toContain("デマンド");
+  });
+
+  it("says in which row each difference goes, so the day's 24 are 0時台〜23時台 (L-328)", () => {
+    expect(c.check.asked).toContain("その1時間の始まりの時刻の行");
+    expect(c.check.asked).toContain("読んだ有効電力のいちばん高い値");
+    const v = AGG_VARIANTS[0];
+    if (v) expect(aggSheetStage(v, "check")).toContain("始まりの時刻の行");
   });
 
   it("asks the 確認 about averaging hourly amounts, which neither 予想 nor 触る show (L-117・L-317)", () => {
@@ -309,16 +325,28 @@ describe("7-6 serieskeys", () => {
     ).toBe(0);
   });
 
-  it("asks the 確認 about a rounded timestamp, which 触る never adds (L-117・L-317)", () => {
+  it("asks the 確認 about a timestamp rounded to the date, which 触る never adds (L-117・L-326)", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    expect(wrong).toContain("分の単位に丸めて");
+    expect(wrong).toContain("日付に丸めて");
     const t = seriesSheetTouch();
     expect(t).not.toContain("timestamp");
     expect(t).not.toContain("丸め");
     expect(c.check.asked).toContain("300点");
-    const perRead = [{ kinds: 1, perRead: true }];
-    expect(c.check.explain).toContain(`${seriesAfter(300, 10, 1, perRead)}本`);
-    expect(c.check.explain).toContain(`${seriesAfter(300, 10, 365, perRead)}本`);
+    const perDay = [{ kinds: 1, perDay: true }];
+    expect(c.check.explain).toContain(`${seriesAfter(300, 10, 1, perDay)}本`);
+    expect(c.check.explain).toContain(`${seriesAfter(300, 10, 30, perDay)}本`);
+    expect(c.check.explain).toContain(`${seriesAfter(300, 10, 365, perDay)}本`);
+    expect(seriesAfter(300, 10, 365, perDay)).toBe(109500);
+    expect(c.check.explain).toContain("索引");
+  });
+
+  it("says why quality does not multiply a per-read column, and that counts are running totals", () => {
+    expect(stateNote(new Set(["unit", "quality", "measurement_id"]))).toContain(
+      "quality を入れても数は変わりません",
+    );
+    expect(stateNote(new Set(["measurement_id"]))).not.toContain("quality");
+    expect(seriesSheetTouch()).toContain("それまでにできた系列の合計");
+    expect(seriesSheetTouch()).toContain("unit・quality・measurement_id");
   });
 
   it("is previewed by 7-5 through its 予想, and previews 8-1's 予想", () => {

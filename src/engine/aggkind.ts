@@ -43,6 +43,23 @@ export function midpointOf(values: readonly number[]): number {
   return round1(((values[0] as number) + (values.at(-1) as number)) / 2);
 }
 
+/** The last reading: what a table shows when it takes the meter's number now (a near miss for the mean). */
+export function lastOf(values: readonly number[]): number {
+  need(values);
+  return values.at(-1) as number;
+}
+
+/**
+ * The mean of power readings (kW) × the hours they span, to a whole kWh: the rough energy used
+ * (4-7). With readings once an hour the changes between them are missed, so it can differ a
+ * little from the meter's last − first.
+ */
+export function meanTimesHours(values: readonly number[], hours: number): number {
+  need(values);
+  if (!Number.isFinite(hours) || hours <= 0) throw new RangeError("時間は正の数にしてください");
+  return Math.round((values.reduce((a, b) => a + b, 0) / values.length) * hours);
+}
+
 /** An amount shared over `parts` equal parts (to 0.1): what the mean of `parts` amounts is. */
 export function shareOf(total: number, parts: number): number {
   if (!Number.isFinite(total) || !Number.isInteger(parts) || parts <= 0)

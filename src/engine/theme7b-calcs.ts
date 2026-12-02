@@ -2,7 +2,7 @@
  * Calculations of units 7-5 (aggkind.ts) and 7-6 (serieskeys.ts), registered in CALCS (calcs.ts)
  * so `computed:` and TEST_VECTORS are checked against the same functions the views use.
  */
-import { type AggKind, aggOf, midpointOf, shareOf, sumOf } from "./aggkind";
+import { type AggKind, aggOf, lastOf, meanTimesHours, midpointOf, shareOf, sumOf } from "./aggkind";
 import { addedSeries, type KeyColumn, maxSeries, readsIn, seriesAfter } from "./serieskeys";
 
 type CalcInput = Record<string, unknown>;
@@ -31,6 +31,7 @@ function columns(input: CalcInput): KeyColumn[] {
     if (c === "quality") return { kinds: 4 };
     if (c === "unit" || c === "site_id" || c === "gateway_id") return { kinds: 1 };
     if (c === "measurement_id" || c === "timestamp") return { kinds: 1, perRead: true };
+    if (c === "timestamp_date") return { kinds: 1, perDay: true };
     throw new TypeError(`列 ${String(c)} は数え方がありません`);
   });
 }
@@ -42,6 +43,10 @@ export const THEME7B_CALCS: Readonly<Record<string, (input: CalcInput) => number
   agg_sum: (input) => sumOf(nums(input, "values")),
   /** 7-5: the near miss, the mean of the first and the last readings. */
   agg_mid: (input) => midpointOf(nums(input, "values")),
+  /** 7-5: the near miss, the last reading (the meter's number now). */
+  agg_last: (input) => lastOf(nums(input, "values")),
+  /** 7-5: the mean power × the hours, the rough energy used (4-7). */
+  mean_times_hours: (input) => meanTimesHours(nums(input, "values"), num(input, "hours")),
   /** 7-5: an amount shared over equal parts (the mean of the parts). */
   share_of: (input) => shareOf(num(input, "total"), num(input, "parts")),
   /** 7-6: the most series, the counts multiplied. */

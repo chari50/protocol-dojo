@@ -6,11 +6,14 @@ import type { TestVector } from "./vectors";
  * - 7-5: 2340 + 2365 + 2410 + 2428 + 2457 = 12000, ÷ 5 = 2400 (the mean of a meter's readings,
  *   not what was used); 2457 − 2340 = 117 kWh used. The touch day's 7 readings of 還気温度・有効電力・
  *   電力量 are summed up by mean / highest / last − first. 24 hourly amounts adding up to 960 kWh
- *   have the mean 40 kWh.
+ *   have the mean 40 kWh. The near miss "the meter's number now" is the last reading (2457). The touch
+ *   day's mean power 286 ÷ 7 = 40.86 kW × 6 h = 245.1 → 245 kWh, against 5464 − 5210 = 254 kWh.
  * - 7-6: series = the product of the counts (Prometheus data model: a change of any label's value
  *   makes a new time series). quality has 4 values (facility-point-gateway model.py Quality), unit
  *   one per point. A column new on every read makes one series per read: 144 reads a day at 10
- *   minutes, so 12 points are 1728 series after a day, 630720 after 365 days.
+ *   minutes, so 12 points are 1728 series after a day, 630720 after 365 days. timestamp rounded to
+ *   the date makes one more series per point every day: 300 points are 300 after a day, 109500
+ *   after 365 days.
  */
 const A = [2340, 2365, 2410, 2428, 2457];
 const B = [8120, 8155, 8170, 8226, 8254];
@@ -102,6 +105,16 @@ export const THEME7B_VECTORS: readonly TestVector[] = [
     input: { values: KWH, kind: "span" },
     expected: 254,
     note: "5464 − 5210",
+  },
+  { id: "agg-last-a", calc: "agg_last", input: { values: A }, expected: 2457, note: "13:00 に読んだ値" },
+  { id: "agg-last-b", calc: "agg_last", input: { values: B }, expected: 8254, note: "13:00 に読んだ値" },
+  { id: "agg-last-h", calc: "agg_last", input: { values: H }, expected: 662, note: "13:00 に読んだ値" },
+  {
+    id: "agg-kw-mean-6h",
+    calc: "mean_times_hours",
+    input: { values: KW, hours: 6 },
+    expected: 245,
+    note: "286 ÷ 7 × 6 = 245.1",
   },
   // ---- 7-5 確認: the mean of 24 hourly amounts
   {
@@ -221,5 +234,34 @@ export const THEME7B_VECTORS: readonly TestVector[] = [
     input: { points: 300, interval_min: 10, days: 365, columns: ["timestamp"] },
     expected: 15768000,
     note: "300 × 144 × 365",
+  },
+  // ---- 7-6 確認: timestamp rounded to the date, 300 points
+  {
+    id: "ser-check-date-1",
+    calc: "series_after",
+    input: { points: 300, interval_min: 10, days: 1, columns: ["timestamp_date"] },
+    expected: 300,
+    note: "300 × 1日",
+  },
+  {
+    id: "ser-check-date-30",
+    calc: "series_after",
+    input: { points: 300, interval_min: 10, days: 30, columns: ["timestamp_date"] },
+    expected: 9000,
+    note: "300 × 30日",
+  },
+  {
+    id: "ser-check-date-365",
+    calc: "series_after",
+    input: { points: 300, interval_min: 10, days: 365, columns: ["timestamp_date"] },
+    expected: 109500,
+    note: "300 × 365日",
+  },
+  {
+    id: "ser-check-date-quality-365",
+    calc: "series_after",
+    input: { points: 300, interval_min: 10, days: 365, columns: ["timestamp_date", "quality"] },
+    expected: 438000,
+    note: "300 × 4 × 365日",
   },
 ];

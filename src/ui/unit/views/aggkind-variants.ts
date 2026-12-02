@@ -1,4 +1,4 @@
-import { AGG_KINDS, type AggKind, aggOf, midpointOf, sumOf } from "../../../engine";
+import { AGG_KINDS, type AggKind, aggOf, lastOf, meanTimesHours, sumOf } from "../../../engine";
 
 /**
  * Unit 7-5: the same span summed up as a mean, a highest value and last − first, for a state
@@ -38,7 +38,7 @@ export function predictNumbers(v: AggVariant): { right: number; w1: number; w2: 
   return {
     right: aggOf(v.reads, "mean"),
     w1: aggOf(v.reads, "span"),
-    w2: midpointOf(v.reads),
+    w2: lastOf(v.reads),
     sum: sumOf(v.reads),
   };
 }
@@ -51,7 +51,7 @@ export function aggVars(v: AggVariant): Record<string, string> {
     right: String(n.right),
     w1: String(n.w1),
     w2: String(n.w2),
-    answer: `${kwh(n.right)} です。5回の値の合計 ${n.sum} を 5 で割った数で、PM-9 のメーターの数の、この4時間の真ん中あたりです。最初と最後の2回だけの平均（${n.w2}）とも違います。この4時間に使った量は ${last} − ${first} = ${kwh(n.w1)} で、平均の欄からは分かりません。次の画面で、点ごとにまとめ方を比べましょう。`,
+    answer: `${kwh(n.right)} です。5回の値の合計 ${n.sum} を 5 で割った数で、PM-9 のメーターに出ていた値を5回分ならした、4時間の中ほどの値です。最後に読んだ値（${n.w2}）は 13:00 のメーターの数で、平均ではありません。この4時間に使った量は ${last} − ${first} = ${kwh(n.w1)} で、平均の欄からは分かりません。次の画面で、点ごとにまとめ方を比べましょう。`,
   };
 }
 
@@ -84,6 +84,12 @@ export const TOUCH_READS: Record<PointKey, readonly number[]> = {
   kwh: [5210, 5246, 5290, 5338, 5385, 5430, 5464],
 };
 
+/** Hours between the first and the last touch reading. */
+export const TOUCH_HOURS = TOUCH_TIMES.length - 1;
+/** The touch day's mean power × 6 h (about 245 kWh) and the energy used, last − first (254 kWh). */
+export const TOUCH_ESTIMATE_KWH = meanTimesHours(TOUCH_READS.kw, TOUCH_HOURS);
+export const TOUCH_USED_KWH = aggOf(TOUCH_READS.kwh, "span");
+
 const plain = (n: number) => (n < 0 ? `−${String(-n)}` : String(n));
 const signed = (n: number) => (n < 0 ? `−${String(-n)}` : `+${String(n)}`);
 
@@ -103,8 +109,8 @@ export function cellNote(p: PointKey, k: AggKind): string {
       span: `最後 − 最初は ${c}。始まりと終わりの温度の違いで、途中で上がって下がったことは入りません。`,
     },
     kw: {
-      mean: `平均 ${c}。読んだ瞬間の電力の平均です。時間を掛けると、使った電力量の目安になります（4-7）。`,
-      max: `最大 ${c}。電力がいちばん高かった回の値です。`,
+      mean: `平均 ${c}。読んだときの電力の平均です。時間を掛けると、使った電力量の目安になります（4-7）。この6時間なら約 ${kwh(TOUCH_ESTIMATE_KWH)} で、電力量の差 ${kwh(TOUCH_USED_KWH)} と少しずれます。1時間に1回しか読んでいないので、その間の変化は入らないからです。`,
+      max: `最大 ${c}。読んだ回のうち、電力がいちばん高かった回の値です。読んだ回と回の間の山や、30分ごとの平均（デマンド）の最大は入りません。`,
       span: `最後 − 最初は ${c}。始まりと終わりの電力の違いで、使った量ではありません。`,
     },
     kwh: {
@@ -173,7 +179,7 @@ export const AGG_WORDS: readonly [string, string][] = [
   ["最後 − 最初", "最後に読んだ値から、最初に読んだ値を引いた数です。"],
   [
     "3つの点",
-    "AHU-1 の還気温度と PM-9 の有効電力は、読んだ瞬間の状態を表す値です。PM-9 の電力量は、使うほど増えていく数です（4-8。この6時間に一周も再起動もありません）。",
+    "AHU-1 の還気温度と PM-9 の有効電力は、読んだときの状態を表す値です。PM-9 の電力量は、使うほど増えていく数です（4-8。この6時間に一周も再起動もありません）。",
   ],
 ];
 
@@ -187,6 +193,7 @@ export const TOUCH_SCENE =
 export const CHECK_FACTS: readonly string[] = [
   "読む点: PM-9 の電力量・有効電力、AHU-1 の還気温度（1時間ごと）",
   "DB に入れるもの: 読んだ値と、電力量の前の回との差",
+  "差を入れる行: その1時間の始まりの時刻の行（0:00〜1:00 の差は 0:00 の行）",
 ];
 
 export function aggSheetStage(v: AggVariant, step: "predict" | "check"): string {

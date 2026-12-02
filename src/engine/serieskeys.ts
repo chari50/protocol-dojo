@@ -44,13 +44,17 @@ export interface KeyColumn {
   kinds: number;
   /** The value is new on every read (measurement_id, timestamp). */
   perRead?: boolean;
+  /** The value is new every day (timestamp rounded to the date): one more series per day. */
+  perDay?: boolean;
 }
 
 /**
  * The most series after `days` days for `points` points read every `intervalMin` minutes, with
  * tag_name and these extra columns telling series apart. With a per-read column every read is
- * its own series (each read has one value of every other column), so the count is the reads;
- * otherwise it is points × the kinds of every column, whatever the days.
+ * its own series (each read has one value of every other column), so the count is the reads.
+ * With a per-day column (timestamp rounded to the date) each day makes a new set of series, so
+ * the count is points × the kinds of every column × the days. Otherwise it is points × the kinds
+ * of every column, whatever the days.
  */
 export function seriesAfter(
   points: number,
@@ -61,5 +65,6 @@ export function seriesAfter(
   if (!Number.isInteger(points) || points < 1) throw new RangeError("点の数は1以上の整数にしてください");
   if (columns.some((c) => c.perRead)) return points * readsIn(intervalMin, days);
   readsIn(intervalMin, days);
-  return maxSeries([points, ...columns.map((c) => c.kinds)]);
+  const perDay = columns.some((c) => c.perDay) ? days : 1;
+  return maxSeries([points, ...columns.map((c) => c.kinds), perDay]);
 }

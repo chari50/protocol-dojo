@@ -21,7 +21,16 @@ export {
 } from "./address";
 // ---- 3-7 OPC UA names, 3-8 SNMP Get
 export * from "./addrnames-scenes";
-export { AGG_KINDS, type AggKind, aggOf, midpointOf, shareOf, sumOf } from "./aggkind";
+export {
+  AGG_KINDS,
+  type AggKind,
+  aggOf,
+  lastOf,
+  meanTimesHours,
+  midpointOf,
+  shareOf,
+  sumOf,
+} from "./aggkind";
 export {
   allOn,
   bitPatterns,

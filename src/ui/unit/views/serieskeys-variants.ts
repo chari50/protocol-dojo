@@ -77,7 +77,7 @@ export function predictFacts(v: SeriesVariant): string[] {
   const keys = v.group === "site" ? "site_id・tag_name・quality" : "gateway_id・tag_name・unit";
   const extra =
     v.extra === "quality"
-      ? `quality: 読んだ回ごとに ${QUALITY_VALUES.join("・")} のどれか`
+      ? `quality: 読んだ回ごとに ${QUALITY_VALUES.join("・")} のどれか（どの点にも${QUALITY_KINDS}種類すべてが出たとして数える）`
       : `unit: 点ごとに1つに決まっていて変わらない。使っている単位は ${UNIT_KINDS.join("・")}`;
   return [
     head,
@@ -141,8 +141,12 @@ export function keysText(on: ReadonlySet<ColKey>): string {
 export function stateNote(on: ReadonlySet<ColKey>): string {
   const [day, , year] = countsFor(on);
   const keys = keysText(on);
-  if (on.has("measurement_id"))
-    return `${keys}: measurement_id は読んだ回ごとに違うので、読むたびに新しい系列ができます。1日で ${countText(day ?? 0)}、1年後は ${countText(year ?? 0)}で、日がたつほど増え続けます。`;
+  if (on.has("measurement_id")) {
+    const q = on.has("quality")
+      ? "1回の読みで quality は1つに決まるので、quality を入れても数は変わりません。"
+      : "";
+    return `${keys}: measurement_id は読んだ回ごとに違うので、読むたびに新しい系列ができます。${q}1日で ${countText(day ?? 0)}、1年後は ${countText(year ?? 0)}で、日がたつほど増え続けます。`;
+  }
   if (on.has("quality"))
     return `${keys}: 1つの点が quality の${QUALITY_KINDS}種類で分かれ、いちばん多くて ${TOUCH_POINTS} × ${QUALITY_KINDS} = ${countText(day ?? 0)}です。1年後も ${countText(year ?? 0)}で、それより増えません。`;
   if (on.has("unit"))
@@ -157,14 +161,20 @@ export const TASKS: readonly { key: ColKey; label: string; doneText: string }[] 
 ];
 
 export const SERIES_WORDS: readonly [string, string][] = [
-  ["系列を分ける列", "7-2 で見た、どの系列かを分ける列です。値の組が1つでも違えば、別の系列になります。"],
+  [
+    "系列を分ける列",
+    "7-2 で見た、どの系列かを分ける列です。値の組が1つでも違えば、別の系列になります。DB によってはタグ（InfluxDB）・ラベル（Prometheus）と呼びます。",
+  ],
   ["unit", "点ごとに決まった単位の文字です（4-7）。"],
   ["quality", `読んだ回ごとに、${QUALITY_VALUES.join("・")} のどれかが入ります（5-1）。`],
   [
     "measurement_id",
     "この製品が1件ごとに付ける番号です。gateway_id・tag_name・読んだ時刻（秒まで）から作るので、読んだ回ごとに違います（6-4）。",
   ],
-  ["いちばん多い場合", "quality は、どの点にも4種類すべてが出たとして数えます。"],
+  [
+    "いちばん多い場合",
+    `1日後・30日後・1年後の数は、それまでにできた系列の合計です。quality は、どの点にも${QUALITY_KINDS}種類すべてが出たとして数えます。`,
+  ],
 ];
 
 export const SERIES_DONE = "読んだ回ごとに新しい値になる列を入れたときだけ、系列の数は増え続けました。";
@@ -185,7 +195,7 @@ export function seriesSheetStage(v: SeriesVariant, step: "predict" | "check"): s
 }
 
 export function seriesSheetTouch(): string {
-  const steps: ColKey[][] = [["unit"], ["unit", "quality"], ["quality"], ["quality", "measurement_id"]];
+  const steps: ColKey[][] = [["unit"], ["unit", "quality"], ["unit", "quality", "measurement_id"]];
   return [
     "画面の文（触るで学習者が読むもの）:",
     "",
@@ -199,7 +209,7 @@ export function seriesSheetTouch(): string {
     "",
     ...TASKS.map((t, i) => `${i + 1}. ${t.label}`),
     "",
-    "ためしたあとに出る文（ためすまでは出ません。上から順に解き、先に読まないでください）:",
+    "ためしたあとに出る文（ためすまでは出ません。上から順に解き、先に読まないでください）。文は、いま入っている列の組み合わせごとに変わります。ためすことを上から押したときの文:",
     "",
     ...steps.map((s) => {
       const on = new Set(s);
