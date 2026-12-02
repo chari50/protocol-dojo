@@ -9,6 +9,7 @@ import { THEME57_VECTORS } from "./theme57-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
 import { THEME568_VECTORS } from "./theme568-vectors";
 import { THEME656_VECTORS } from "./theme656-vectors";
+import { THEME6786_VECTORS } from "./theme6786-vectors";
 import { UNITCOUNT_VECTORS } from "./unitcount-vectors";
 
 /**
@@ -1378,4 +1379,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME568_VECTORS,
   // ---- 6-5・6-6: the shape's version, HTTPS or MQTT (schema.ts, mqtt.ts)
   ...THEME656_VECTORS,
+  // ---- 6-7・8-6: MQTT when the line drops, SNMP on the wire (mqttcut.ts, snmpwire.ts)
+  ...THEME6786_VECTORS,
 ];
