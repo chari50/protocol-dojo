@@ -1,0 +1,16 @@
+/* Units 6-7 (mqttcut) and 8-6 (snmpwire). Builds on intro.css (rg-*), send.css (ob-*, hs-*),
+   theme7.css (t7-*), units-5-4-5-7.css (st-*) and units-6-5-6-6.css (sv-three, mq-two, mq-send).
+   Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+/* 6-7 触る: the level (three), then where the line drops (two); 8-6: version, then word */
+.ob-ctl.sv-three + .ob-ctl.mq-two,
+.ob-ctl.mq-two + .ob-ctl.mq-two {
+  margin-top: 6px;
+}
+
+/* 8-6 触る: the copied packets, readable at 390px */
+.cw-pkt li {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}

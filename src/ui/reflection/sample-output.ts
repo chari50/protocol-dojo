@@ -595,6 +595,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "分析アプリにも届けるなら、==AHU-1 のトピックの購読を足します==。",
   },
   {
+    id: "s-mqtt-level",
+    unit: "6-7",
+    text: "届け方の段階を 2 にしたので、MQTT のサーバーが止まっても値はなくならず、ゲートウェイの outbox は外します。",
+    wrong: true,
+    why: "段階が決めるのは publish した1件の受け渡しです。サーバーが止まっている間に読んだ値は publish できず、outbox がなければ届きません。",
+    fix: "outbox は ==外さず==、止まっている間に読んだ値は ==outbox にためて==、つなぎ直したあとに送ります。",
+  },
+  {
+    id: "s-snmp-word",
+    unit: "8-6",
+    text: "ゲートウェイは読み取りだけなので、UPS の SNMP の合言葉は public のままにします。",
+    wrong: true,
+    why: "public は多くの機器の工場出荷の値で、同じネットのだれでも当てて読めます。v2c では、変えた合言葉も途中で写せば読めます。",
+    fix: "合言葉は ==推測されにくい、読み取りだけを許す値に変え==、機器が対応していれば ==v3（authPriv）で読みます==。",
+  },
+  {
     id: "s-agg-kind",
     unit: "7-5",
     text: "電力量計の1日の使用量は、1時間ごとの使用量（前の回との差）を24個平均して出します。",
