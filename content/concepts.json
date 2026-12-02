@@ -1464,7 +1464,8 @@
       "site": [],
       "it": "副作用のある API"
     },
-    "term_id": "T8-WRITE-01"
+    "term_id": "T8-WRITE-01",
+    "primer": "concept-primers/SAFE-WRITE.md"
   },
   {
     "id": "SAFE-COMMUNITY",

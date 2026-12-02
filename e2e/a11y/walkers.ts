@@ -755,7 +755,27 @@ WALKERS.serieskeys = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
-
+// ---- 8-4 guards (each guard taken off once), 8-5 segment (rule lines added, one inbound tried and taken off)
+WALKERS.guards = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const g = page.getByRole("group", { name: "守り（押すと外す・戻す）" }).locator(".rg-form");
+    for (const i of [0, 1, 2]) await g.nth(i).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.segment = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const r = page.getByRole("group", { name: "規則の行（押すと足す・外す）" }).locator(".rg-form");
+    for (const i of [0, 1, 3, 3]) await r.nth(i).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 // ---- 6-7 mqttcut (level 0 before, level 1 after, level 2 after), 8-6 snmpwire (v2c public, v2c changed, v3)
 WALKERS.mqttcut = {
   1: (page) => predictFirst(page),

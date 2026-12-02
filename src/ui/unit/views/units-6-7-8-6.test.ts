@@ -24,6 +24,7 @@ import {
   READS,
   runLines,
 } from "./mqttcut-variants";
+import { SEGMENT_VARIANTS, segmentVars } from "./segment-variants";
 import {
   CHANGED_WORD,
   copiedLines,
@@ -348,6 +349,8 @@ describe("8-6 snmpwire", () => {
       expect(snmpWireSheetStage(v, "predict")).toContain(SHAPE_V2C);
       // 8-5's 予想 values are not reused (L-300).
       for (const old of ["2", "3", "4"]) expect(x.right, v.id).not.toBe(old);
+      // …and, now that 8-5 is merged, none of its final 予想 answers either.
+      for (const s of SEGMENT_VARIANTS) expect(x.right, `${v.id} vs ${s.id}`).not.toBe(segmentVars(s).right);
     }
   });
 
