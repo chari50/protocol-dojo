@@ -58,3 +58,5 @@ import "./semtags";
 import "./opcsec";
 import "./schema";
 import "./mqtt";
+import "./aggkind";
+import "./serieskeys";

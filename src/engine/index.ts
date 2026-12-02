@@ -21,6 +21,16 @@ export {
 } from "./address";
 // ---- 3-7 OPC UA names, 3-8 SNMP Get
 export * from "./addrnames-scenes";
+export {
+  AGG_KINDS,
+  type AggKind,
+  aggOf,
+  lastOf,
+  meanTimesHours,
+  midpointOf,
+  shareOf,
+  sumOf,
+} from "./aggkind";
 // ---- 3-9 BACnet broadcasts across IP subnets
 export * from "./bbmd";
 export {
@@ -388,6 +398,14 @@ export {
   type SerialReply,
   serialRead,
 } from "./serial";
+export {
+  addedSeries,
+  type KeyColumn,
+  maxSeries,
+  QUALITY_VALUES,
+  readsInDays,
+  seriesAfter,
+} from "./serieskeys";
 export {
   asInt16,
   type IntType,
