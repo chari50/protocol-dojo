@@ -43,6 +43,14 @@ describe("wordStates (見直すとよい)", () => {
     expect(reviewWords([missBacdev()], units)).toEqual(["ADDR-BACDEV"]);
   });
 
+  it("leaves out the unit's own words while it is in progress: the list is not a way round the 用語 step (L-238)", () => {
+    // 1-9 item 0 points at SAFE-PERMIT, which 1-9 itself teaches
+    const missPermit = ev("check_answer", "1-9", { answer: "statement-0", correct: false, choice_index: 0 });
+    expect(wordStates([missPermit], units).get("SAFE-PERMIT")).toBe("review");
+    expect(reviewWords([missPermit], units)).not.toContain("SAFE-PERMIT");
+    expect(reviewWords([missPermit, ev("unit_completed", "1-9")], units)).toContain("SAFE-PERMIT");
+  });
+
   it("reads older events by their answer field", () => {
     const old = ev("check_answer", "1-9", { answer: "statement-3", correct: false });
     expect(wordStates([old], units).get("ADDR-BACDEV")).toBe("review");
@@ -89,7 +97,12 @@ describe("wordStates (見直すとよい)", () => {
   });
 
   it("the same events imported twice give the same words (union by event_id)", () => {
-    const list = [missBacdev(), ev("check_answer", "1-7", { correct: false, choice_index: 1 })];
+    // 1-7 is completed: its own words (ADDR-MBREG, ADDR-BACDEV) are listed (ownWordsInProgress)
+    const list = [
+      missBacdev(),
+      ev("check_answer", "1-7", { correct: false, choice_index: 1 }),
+      ev("unit_completed", "1-7"),
+    ];
     const store = createLogStore({ storage: null });
     store.merge(list);
     store.merge(list);
@@ -100,7 +113,8 @@ describe("wordStates (見直すとよい)", () => {
   it("the most recently missed word comes first", () => {
     const a = ev("check_answer", "1-7", { correct: false, choice_index: 1 });
     const b = missBacdev();
-    expect(reviewWords([a, b], units)).toEqual(["ADDR-BACDEV", "ADDR-MBREG"]);
-    expect(reviewWords([b, a], units)).toEqual(["ADDR-MBREG", "ADDR-BACDEV"]);
+    const done17 = ev("unit_completed", "1-7");
+    expect(reviewWords([a, b, done17], units)).toEqual(["ADDR-BACDEV", "ADDR-MBREG"]);
+    expect(reviewWords([b, a, done17], units)).toEqual(["ADDR-MBREG", "ADDR-BACDEV"]);
   });
 });

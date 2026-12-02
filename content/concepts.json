@@ -64,13 +64,13 @@
   },
   {
     "id": "SYS-CLOUD",
-    "name": "クラウドと API",
-    "short": "インターネットの向こうで値を受け取るサーバーと、その受け口（API）です。",
+    "name": "クラウドと受け口",
+    "short": "インターネットの向こうで値を受け取るサーバーと、その受け口です。",
     "needs": [],
     "aliases": {
-      "en": "cloud / API",
+      "en": "cloud / endpoint",
       "site": [],
-      "it": "HTTPS で受け付ける Web API"
+      "it": "HTTPS で受け付ける Web サーバー"
     },
     "primer": "concept-primers/SYS-CLOUD.md",
     "match": [
@@ -240,7 +240,7 @@
   },
   {
     "id": "NUM-SCALE",
-    "name": "倍率（工学値への換算）",
+    "name": "倍率（人が読む値への換算）",
     "short": "235 を ×0.1 して 23.5℃ にするような換算です。現場ではいちばん多い形です。",
     "needs": [
       "NUM-REG"
@@ -1009,7 +1009,7 @@
     "aliases": {
       "en": "payload",
       "site": [],
-      "it": "API に送る JSON の項目"
+      "it": "クラウドに送る JSON の項目"
     },
     "term_id": "T1-PAYLOAD-01",
     "primer": "concept-primers/VAL-PAYLOAD.md",

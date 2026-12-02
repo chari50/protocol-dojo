@@ -197,7 +197,8 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
       ),
     );
     expect(checkTermInConcepts(unit, concepts, primers)).toEqual([]);
-    // The concept this unit teaches (shown in the backtrack panel) does not name the word.
+    // The concept this unit teaches is not offered on its 戻るカード (L-238), but later units' cards
+    // show it; its name and short still do not name the word.
     const taught = concepts.find((x) => x.id === unit.teaches?.[0]);
     expect(taught?.name).not.toContain(c.term.word);
     expect(taught?.short).not.toContain(c.term.word);

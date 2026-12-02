@@ -63,16 +63,14 @@ const ONCE =
 /**
  * Units whose md still uses the 用語 answer alone before the 用語 step (warnings until fixed;
  * remove an entry when its unit is fixed — term-company.test.ts fails on a stale entry).
- * Taken on 2026-12-02 from origin/main 17c33e6 (#49); new units are never added.
+ * Taken on 2026-12-02 from origin/main 17c33e6 (#49); 1-3・1-8・1-9 removed after #50 (089c165).
+ * New units are never added.
  */
 export const TERM_COMPANY_KNOWN: Readonly<Record<string, string>> = {
   "1-1": TOPIC,
-  "1-3": TOPIC,
   "1-4": TOPIC,
   "1-5": TOPIC,
   "1-7": TOPIC,
-  "1-8": TOPIC,
-  "1-9": TOPIC,
   "2-3": TOPIC,
   "2-4": ONCE,
   "2-5": TOPIC,

@@ -103,10 +103,25 @@ describe("backtrackOffer", () => {
     expect(backtrackOffer(unit("1-9"), 3, units)).toEqual([
       { concept_id: "ADDR-BACDEV", to_unit: "1-7", later: null },
     ]);
-    // item 0 is about the permit, which 1-9 itself teaches: the card only
-    expect(backtrackOffer(unit("1-9"), 0, units)).toEqual([
-      { concept_id: "SAFE-PERMIT", to_unit: null, later: null },
-    ]);
+    // item 0 is about the permit, which 1-9 itself teaches: not offered (L-315). It stays in
+    // choice_concepts, so the wrong pick still marks it 「見直すとよい」.
+    expect(
+      unit("1-9").choice_concepts?.find((c) => c.step === "check" && c.choice === 0)?.concepts,
+    ).toContain("SAFE-PERMIT");
+    expect(backtrackOffer(unit("1-9"), 0, units)).toEqual([]);
+    expect(
+      wordStates(
+        [
+          ev(
+            "check_answer",
+            "1-9",
+            { answer: "statement-0", correct: false, choice_index: 0 },
+            unit("1-9").content_ver,
+          ),
+        ],
+        units,
+      ).get("SAFE-PERMIT"),
+    ).toBe("review");
     // item 2 is the answer: no choice_concepts, nothing offered
     expect(backtrackOffer(unit("1-9"), 2, units)).toEqual([]);
     expect(backtrackOffer(unit("3-3"), 0, units)).toEqual([
@@ -118,6 +133,18 @@ describe("backtrackOffer", () => {
     const u = unit("1-9");
     expect(checkChoiceIndex(u, { answer: "statement-3" })).toBe(3);
     expect(checkChoiceIndex(u, { answer: "statement-0", choice_index: 3 })).toBe(3);
+  });
+
+  it("never offers a concept the unit teaches or introduces: its card would name the 用語 answer early (L-315)", () => {
+    for (const u of units) {
+      const own = new Set([...(u.teaches ?? []), ...(u.introduces ?? [])]);
+      stepItems(u.sections.確認).forEach((_, i) => {
+        for (const r of backtrackOffer(u, i, units))
+          expect(own.has(r.concept_id), `${u.id} ${i}`).toBe(false);
+      });
+    }
+    // 1-1 item 2 points at SYS-GW (ゲートウェイ, the 用語 answer), which 1-1 teaches
+    expect(backtrackOffer(unit("1-1"), 2, units).map((r) => r.concept_id)).not.toContain("SYS-GW");
   });
 
   it(`offers at most ${MAX_OFFERED} words`, () => {
