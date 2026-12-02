@@ -17,6 +17,7 @@ import {
   mqttCutSheetTouch,
   mqttCutTouch,
   mqttCutVars,
+  OUTBOX_RULE,
   CHECK_LINES as QC_CHECK,
   predictCounts as qcCounts,
   predictLines as qcPredictLines,
@@ -278,7 +279,9 @@ describe("6-7 mqttcut", () => {
       // The rule that decides it is on the figure (L-165・L-359).
       const fig = mqttCutSheetStage(v, "predict");
       expect(fig).toContain(LEVEL_RULE);
-      expect(fig).toContain("outbox を持たない");
+      expect(fig).toContain(OUTBOX_RULE);
+      expect(fig).toContain("切れたことにすぐ気づいた");
+      expect(fig).toContain("返事待ちの値を送り直せる指定");
       expect(fig).toContain(`段階 ${v.level}`);
       // 6-6's 予想 values are not reused (L-300).
       for (const old of ["15", "5", "20", "18", "6", "24"]) expect(x.right, v.id).not.toBe(old);
@@ -294,6 +297,9 @@ describe("6-7 mqttcut", () => {
     const sheet = mqttCutSheetTouch();
     expect(sheet).not.toContain("outbox");
     expect(sheet).not.toContain("2時間");
+    // Judge items 1・3: the subscription level is stated, and the Will timing and the online re-publish are shown.
+    expect(sheet).toContain("段階 2 で購読");
+    expect(runLines({ level: 0, cut: "before" }).join()).toContain("online を publish し直した");
     const t = mqttCutTouch([
       { action: "run" },
       { action: "level", level: 1 },
@@ -344,6 +350,9 @@ describe("8-6 snmpwire", () => {
     expect(v3).not.toContain("public");
     expect(v3).not.toContain("= 24");
     expect(v3).toContain("利用者 gw-reader");
+    // Judge 6-7・8-6 item 4: more than the user name travels in clear (engine ID, HMAC, salt).
+    expect(v3).not.toContain("名前だけ");
+    expect(SNMP_WIRE_DONE).not.toContain("名前のほかは読めません");
     const t = snmpWireTouch([
       { action: "copy" },
       { action: "word", word: "changed" },

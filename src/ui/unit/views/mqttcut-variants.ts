@@ -73,7 +73,7 @@ export function mqttCutVars(v: MqttCutVariant): Record<string, string> {
     right: String(n.right),
     w1: String(n.otherWay),
     w2: String(n.all),
-    answer: `${n.right}個です。読んだのは 13:00〜${hm(READS - 1)} の${READS}個です。${hm(first)}〜${hm(last)} に読んだ${n.down.length}個は、つながっていない間に読んだ値で、この GW-1 は outbox を持たないので、送らずに捨てました。${tail}次の画面で、切れる所と段階を変えて確かめましょう。`,
+    answer: `${n.right}個です。読んだのは 13:00〜${hm(READS - 1)} の${READS}個です。${hm(first)}〜${hm(last)} に読んだ${n.down.length}個は、つながっていない間に読んだ値で、この GW-1 は outbox を持たず、メモリにもためないので、送らずに捨てました。${tail}次の画面で、切れる所と段階を変えて確かめましょう。`,
   };
 }
 
@@ -81,12 +81,16 @@ export function mqttCutVars(v: MqttCutVariant): Record<string, string> {
 export const LEVEL_RULE =
   "段階 0 は送りっぱなし。段階 1・2 は、サーバーの受け取りの返事が来るまで値を手元に持ち、来なければ、つなぎ直したあとに送り直す";
 
+/** What GW-1 does with values read while the line is down (the second premise, A-2). */
+export const OUTBOX_RULE =
+  "GW-1 は outbox を持たず、メモリにもためないので、つながっていない間に読んだ値は送らずに捨てる（返事待ちの値を持つのは段階の決まりで、outbox とは別）";
+
 export function predictLines(v: MqttCutVariant): string[] {
   return [
-    `GW-1: AHU-1 の還気温度を 13:00 から1分ごとに${READS}回読み、すぐ publish する（段階 ${v.level}）`,
+    `GW-1: AHU-1 の還気温度を 13:00 から1分ごと（毎分 00 秒）に${READS}回読み、すぐ publish する（段階 ${v.level}）`,
     `段階の決まり: ${LEVEL_RULE}`,
-    "GW-1 は outbox を持たない。つながっていない間に読んだ値は、送らずに捨てる",
-    `回線: ${hm(v.cutAfter)} の publish の直後に切れ、その値はサーバーに着かなかった。${hm(v.backAt)} に、前のつながりの続きとしてつなぎ直した`,
+    `回線: ${hm(v.cutAfter)} の publish の直後に切れ、その値はサーバーに着かなかった。GW-1 は切れたことにすぐ気づいた。${hm(v.backAt)} に、前のつながりの続きとして（返事待ちの値を送り直せる指定で）つなぎ直した`,
+    `${OUTBOX_RULE}`,
     "数える物: MQTT のサーバーに届いた値の個数",
   ];
 }
@@ -95,8 +99,8 @@ export function predictLines(v: MqttCutVariant): string[] {
 
 export const TASKS = [
   { id: "l0-before", level: 0, cut: "before", title: "段階 0 で、publish が着く前に切る" },
-  { id: "l1-after", level: 1, cut: "after", title: "段階 1 で、受け取りの返事が戻る前に切る" },
-  { id: "l2-after", level: 2, cut: "after", title: "段階 2 で、受け取りの返事が戻る前に切る" },
+  { id: "l1-after", level: 1, cut: "after", title: "段階 1 で、サーバーに着いたあと（返事が戻る前）に切る" },
+  { id: "l2-after", level: 2, cut: "after", title: "段階 2 で、サーバーに着いたあと（返事が戻る前）に切る" },
 ] as const;
 export type TaskId = (typeof TASKS)[number]["id"];
 
@@ -132,7 +136,7 @@ export function mqttCutTouch(actions: readonly Record<string, unknown>[]): MqttC
 
 export const CUT_LABEL: Readonly<Record<CutPoint, string>> = {
   before: "publish が着く前",
-  after: "受け取りの返事が戻る前",
+  after: "サーバーに着いたあと（返事が戻る前）",
 };
 
 /** The lines shown after a run (engine: how many times the app got the value). */
@@ -146,7 +150,8 @@ export function runLines(t: Tried): string[] {
     );
   else lines.push("サーバーは受け取り、保存アプリへ配ったが、受け取りの返事が GW-1 に戻る前に回線が切れた");
   lines.push(
-    `MQTT のサーバー: GW-1 が切れたと気づき、預かっていた遺言「GW-1 offline」を ${STATUS_TOPIC} へ配った`,
+    `MQTT のサーバー: GW-1 とのつながりが切れたと分かった時点で（気づく前に GW-1 がつなぎ直してきたら、その時点で）、預かっていた遺言「GW-1 offline」を ${STATUS_TOPIC} へ配った`,
+    `つなぎ直したあと、GW-1 は ${STATUS_TOPIC} に online を publish し直した（しないと offline のまま残る）`,
   );
   if (!resends(t.level))
     lines.push("つなぎ直したあと: 段階 0 の GW-1 は、送った値を手元に残していないので、送り直さなかった");
@@ -167,7 +172,11 @@ export function runLines(t: Tried): string[] {
 export const MQTT_CUT_WORDS: readonly [string, string][] = [
   [
     "届け方の段階（0・1・2）",
-    "publish ごとに選ぶ、GW-1 と MQTT のサーバーのあいだの受け渡しの決まりです。数が大きいほど、受け取りの返事のやりとりが増えます。",
+    "publish ごとに選ぶ、GW-1 と MQTT のサーバーのあいだの受け渡しの決まりです。数が大きいほど、受け取りの返事のやりとりが増えます。サーバーが購読しているアプリへ配るときは、publish の段階と購読の段階の、低いほうで配ります。",
+  ],
+  [
+    "publish・購読",
+    "GW-1 がトピックの名前を付けてサーバーへ送るのが publish、そのトピックを受け取ると申し込んでおくのが購読です。",
   ],
   [
     "前のつながりの続き",
@@ -183,17 +192,18 @@ export const MQTT_CUT_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const MQTT_CUT_PREMISE = `問いとは別の場面です。GW-1 が 13:20 に、AHU-1 の還気温度（${TOUCH_VALUE} ℃）を ${TOPIC} へ1回 publish します。保存アプリがこのトピックを購読しています。publish のすぐあとに回線が切れ、30秒後に、前のつながりの続きとしてつなぎ直します。GW-1 は、つなぐときに遺言を預けています。上のボタンで段階と切れる所を選び、「切って、つなぎ直す」を押します。`;
+export const MQTT_CUT_PREMISE = `問いとは別の場面です。GW-1 が 13:20 に、AHU-1 の還気温度（${TOUCH_VALUE} ℃）を ${TOPIC} へ1回 publish します。保存アプリは、このトピックを段階 2 で購読しています。サーバーと保存アプリの間の回線は切れません。publish のすぐあとに回線が切れ、30秒後に、前のつながりの続きとしてつなぎ直します。GW-1 は、つなぐときに遺言を預けています。上のボタンで段階と切れる所を選び、「切って、つなぎ直す」を押します。`;
 
 export const MQTT_CUT_DONE = `${TASKS.length}つをためしました。段階 0 では、着かなかった値は送り直されませんでした。段階 1 では、返事だけが消えると、同じ値が保存アプリに2回届きました。段階 2 では、返事が消えても1回でした。`;
 
 export const MQTT_CUT_PRODUCT =
-  "製品の例: facility-point-gateway がネットワークで送るのは、いまは HTTPS の POST だけで、MQTT では送りません（MQTT と Sparkplug B の publish は、1.x 以降の予定に載っています）。送る値はどれも、まず SQLite の outbox（ディスクの上のファイル）に入り、API が 2xx か 409 を返した件を消します。回線が切れている間に読んだ値も outbox に残り、ゲートウェイを再起動しても消えずに、あとで送ります。保持期限（buffer.retention_hours、既定 72時間）か容量の上限（buffer.max_size_mb、既定 500MB）を超えた分は、古い順に捨てます。";
+  "製品の例: facility-point-gateway がネットワークで送るのは、いまは HTTPS の POST だけで、MQTT では送りません（MQTT の publish は、今後の予定に載っています）。送る値はどれも、まず SQLite の outbox（ディスクの上のファイル）に入り、API が 2xx か 409 を返した件を消します（この製品は、409 を「同じ値をもう受け取っている」という返事と読みます）。回線が切れている間に読んだ値も outbox に残り、ゲートウェイを再起動しても消えずに、あとで送ります。保持期限（buffer.retention_hours、既定 72時間）か容量の上限（buffer.max_size_mb、既定 500MB）を超えた分は、古い順に捨てます。";
 
 // ---------------------------------------------------------------- 確認
 
 export const CHECK_LINES: readonly string[] = [
   "GW-1 ─ publish（1分ごと）─ MQTT のサーバー ─ 保存アプリ（購読）",
+  "画面アプリ: 開いたときに購読し、最新の値を出す",
   "来月の点検: MQTT のサーバーが2時間止まる",
   "この製品には、まだ MQTT で送る機能はない（設計の話）",
 ];

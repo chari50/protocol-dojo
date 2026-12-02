@@ -77,7 +77,7 @@ test.describe("units 6-7 and 8-6", () => {
     await run();
     await expect(page.getByTestId("qc-result")).toContainText("保存アプリに届いた 13:20 の値: 0回");
     await inGroup(page, "段階", "1").click();
-    await inGroup(page, "切れる所", "受け取りの返事が戻る前").click();
+    await inGroup(page, "切れる所", "サーバーに着いたあと（返事が戻る前）").click();
     await run();
     await expect(page.getByTestId("qc-result")).toContainText("保存アプリに届いた 13:20 の値: 2回");
     await expect(next(page)).toBeDisabled();
@@ -93,7 +93,7 @@ test.describe("units 6-7 and 8-6", () => {
     await check(
       page,
       "設計",
-      /retain を付けて publish すると/,
+      /還気温度は retain を付けて publish します/,
       /届け方の段階を 2 にしたので/,
       "外しません",
     );
@@ -140,7 +140,7 @@ test.describe("units 6-7 and 8-6", () => {
     await term(
       page,
       "SNMP v2c で、メッセージに平文で添え、受けた側が、答えるか・何を許すかを決めるのに使う文字列を、何と呼ぶでしょう？",
-      "レルム",
+      "コンテキスト名",
       "コミュニティ",
       "v2c と v3 で読みます",
     );
