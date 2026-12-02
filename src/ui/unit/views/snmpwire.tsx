@@ -28,6 +28,7 @@ import "./theme7.css";
 import "./units-5-4-5-7.css";
 import "./units-6-5-6-6.css";
 import "./units-6-7-8-6.css";
+import "./units-6-7-8-6-review";
 
 /**
  * Unit 8-6 「SNMP の合言葉の守り方」: pick the SNMP version (sim_action `version`) and the word

@@ -26,6 +26,7 @@ import "./theme7.css";
 import "./units-5-4-5-7.css";
 import "./units-6-5-6-6.css";
 import "./units-6-7-8-6.css";
+import "./units-6-7-8-6-review";
 
 /**
  * Unit 6-7 「切れた回線と MQTT の届け方」: pick the delivery level (sim_action `level`) and where the

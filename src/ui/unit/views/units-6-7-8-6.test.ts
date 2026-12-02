@@ -5,6 +5,7 @@ import { ABSOLUTE_NEGATIVES, checkTermInAsked, checkTermInConcepts } from "../..
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
 import { copiesDelivered, countWordVisible, readsWhileDown, valuesDelivered } from "../../../engine";
+import { reviewQuestion } from "../../review/questions";
 import { getUnitView } from "../registry";
 import { parseDrillContent } from "./drill/content";
 import {
@@ -34,6 +35,7 @@ import {
   SNMP_WIRE_PRODUCT,
   SNMP_WIRE_VARIANTS,
   SNMP_WIRE_WORDS,
+  CHECK_LINES as SW_CHECK,
   snmpWireSheetStage,
   snmpWireSheetTouch,
   snmpWireTouch,
@@ -388,4 +390,37 @@ describe("8-6 snmpwire", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
     expect(wrong).toContain("public のまま");
   });
+});
+
+describe("6-7・8-6 in spaced review and the 30-second review", () => {
+  // checkQuestion copies only the 確認 text; the figure the options are judged against comes back as facts.
+  for (const [id, lines, must] of [
+    ["6-7", QC_CHECK, "2時間止まる"],
+    ["8-6", SW_CHECK, "Trap に添える合言葉は、読み取りの合言葉とは別の欄で、工場出荷のまま"],
+  ] as const) {
+    it(`${id} asks its 確認 again with the 確認 figure as facts`, () => {
+      const unit = read(id);
+      for (const q of unit.review_q)
+        for (const v of unit.variants ?? []) {
+          const shown = reviewQuestion(
+            {
+              unit_id: id,
+              item_unit: id,
+              q,
+              variant_id: v.id,
+              axis: unit.axis ?? "",
+              protocol: unit.protocol ?? null,
+              holdout: Boolean(v.holdout),
+              due: true,
+              attempt: 1,
+            },
+            (x) => (x === id ? unit : undefined),
+          )?.question;
+          expect(shown?.facts, `${q} ${v.id}`).toEqual([...lines]);
+          expect(shown?.facts?.join(), q).toContain(must);
+          expect(shown?.asked).toBe(parseDrillContent(unit.sections).check.asked);
+          expect(shown?.choices.filter((ch) => ch.correct)).toHaveLength(1);
+        }
+    });
+  }
 });
