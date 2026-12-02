@@ -21,6 +21,8 @@ export {
 } from "./address";
 // ---- 3-7 OPC UA names, 3-8 SNMP Get
 export * from "./addrnames-scenes";
+// ---- 3-9 BACnet broadcasts across IP subnets
+export * from "./bbmd";
 export {
   allOn,
   bitPatterns,
@@ -104,6 +106,8 @@ export {
   RECEIVERS,
   type Receiver,
 } from "./dedup";
+// ---- 2-9・3-9 scenes and calcs
+export * from "./deep-2-9-3-9";
 export {
   type ConnectResult,
   type DeviceState,
@@ -207,6 +211,8 @@ export {
   readFunctionCode,
   tableOfFunctionCode,
 } from "./modbus-table";
+// ---- 2-9 OPC UA notifications
+export * from "./opcsub";
 export {
   forwardedTo,
   readsIn,

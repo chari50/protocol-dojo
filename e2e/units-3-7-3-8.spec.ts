@@ -158,7 +158,7 @@ test.describe("units 3-7 and 3-8", () => {
       "MIB",
       "MIB の名前では書けません",
     );
-    await finish(page, "3-8", "T3-MIB-01", "4-1");
+    await finish(page, "3-8", "T3-MIB-01", "3-9");
   });
 
   test("3-8: a reload keeps the picks and the last Get", async ({ page }) => {
