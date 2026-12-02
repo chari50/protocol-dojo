@@ -187,7 +187,7 @@ function Touch({ s }: P) {
 defineDrill<BulkVariant>({
   sim: "bulk",
   variants: BULK_VARIANTS,
-  nextPreviewUnit: "3-1",
+  nextPreviewUnit: "2-6",
   vars: bulkVars,
   Stage,
   Touch,
