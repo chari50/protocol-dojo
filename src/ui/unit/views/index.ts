@@ -60,3 +60,5 @@ import "./schema";
 import "./mqtt";
 import "./aggkind";
 import "./serieskeys";
+import "./guards";
+import "./segment";

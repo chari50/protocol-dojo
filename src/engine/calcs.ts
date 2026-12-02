@@ -61,6 +61,7 @@ import { distinctHosts, holdSeconds, type LineDevice, roundWaits, serialRead } f
 import { THEME4_CALCS } from "./theme4-calcs";
 import { THEME7_CALCS } from "./theme7-calcs";
 import { THEME7B_CALCS } from "./theme7b-calcs";
+import { THEME8_CALCS } from "./theme8-calcs";
 import { THEME23_CALCS } from "./theme23-calcs";
 import { THEME25_CALCS } from "./theme25-calcs";
 import { THEME57_CALCS } from "./theme57-calcs";
@@ -126,6 +127,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME568_CALCS,
   ...THEME656_CALCS,
   ...THEME7B_CALCS,
+  ...THEME8_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");
     if (!["ok", "refused", "timeout"].includes(connect))
