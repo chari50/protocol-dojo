@@ -37,3 +37,5 @@ import "./tsdb";
 import "./series";
 import "./dedup";
 import "./late";
+import "./uanames";
+import "./oidtree";

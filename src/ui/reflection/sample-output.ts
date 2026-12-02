@@ -8,6 +8,7 @@ import {
   engineeringValue,
   formatGap,
   formatReading,
+  getWord,
   hex16,
   hexBytesToNumber,
   hiddenFailures,
@@ -17,6 +18,7 @@ import {
   MAX_READ_REGISTERS,
   missingFields,
   modbusWireAddress,
+  nodesByDisplayName,
   outboxBacklog,
   pointRowProblem,
   polling,
@@ -31,6 +33,8 @@ import {
   seriesCount,
   stateText,
   tsGapSeconds,
+  UA_TREE,
+  UPS1_AGENT,
   valueAt,
   whoIs,
 } from "../../engine";
@@ -75,6 +79,8 @@ const ONLY_VALUE_MISSING = missingFields(["value"]).join("・");
 const AHU8_NEIGHBOUR = valueAt(VERIFY_MAP, 12);
 /** 3-6: devices that answer a Who-Is without a range on the unit's subnet. */
 const WHOIS_ALL = whoIs(WHOIS_DEVICES, WHOIS_SUBNET, null).replies.length;
+/** 3-7: points of the unit's OPC UA server whose DisplayName is 還気温度. */
+const UA_SAME_DISPLAY = nodesByDisplayName(UA_TREE, "還気温度", "ja").length;
 
 /** A 20-second peak between two reads 60 seconds apart (recomputed in the tests). */
 export const SAMPLE_POLL = {
@@ -390,6 +396,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `範囲を付けない Who-Is には、放送が着いた機器がみな返事をします（例の建物では ${WHOIS_ALL}台）。読む機器が決まっていれば要りません。`,
     fix: "IP アドレスの分かっている機器は ==Who-Is を送らずに直接読みます==。",
+  },
+  {
+    id: "s-uanames",
+    unit: "3-7",
+    text: "OPC UA の還気温度は、画面に出る名前「還気温度」を node_id 列に書けば読めます。",
+    wrong: true,
+    why: `DisplayName は ${UA_SAME_DISPLAY}台の空調機に同じ「還気温度」があり、言語でも変わります。この製品も、ns=…;s=… の形でない node_id は読み込みません。`,
+    fix: "node_id には ==サーバーの属性の欄の ns=2;s=AHU-1.RA-T== を書きます。",
+  },
+  {
+    id: "s-oidtree",
+    unit: "3-8",
+    text: "UPS の sysUpTime は、末尾の .0 を付けない 1.3.6.1.2.1.1.3 で Get します。",
+    wrong: true,
+    why: `1台に1つの値は .0 を付けた OID にあります。.0 がないと、値の代わりに ${getWord(UPS1_AGENT, [1, 3, 6, 1, 2, 1, 1, 3])} が返ります。`,
+    fix: "==1.3.6.1.2.1.1.3.0== で Get します。",
   },
   {
     id: "s-readonly",

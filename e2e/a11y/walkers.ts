@@ -435,6 +435,42 @@ WALKERS.late = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 3-7 uanames (open items of the tree, the language), 3-8 oidtree (item, suffix, Get)
+WALKERS.uanames = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const items = page.getByRole("list", { name: "サーバーの木" }).getByRole("button");
+    const langs = page.getByRole("group", { name: "表示の言語" }).locator(".rg-form");
+    await items.nth(2).click();
+    await items.nth(5).click();
+    await langs.nth(1).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.oidtree = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    // Every task by position: [tree item, suffix], then Get.
+    const items = page.getByRole("list", { name: "UPS-1 の木" }).getByRole("button");
+    const suffixes = page.getByRole("group", { name: "番号の後ろに付けるもの" }).locator(".rg-form");
+    for (const [item, suffix] of [
+      [2, 1],
+      [5, 3],
+      [5, 1],
+      [0, 0],
+    ] as const) {
+      await items.nth(item).click();
+      await suffixes.nth(suffix).click();
+      await page.getByRole("button", { name: "Get する", exact: true }).click();
+    }
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
   for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {

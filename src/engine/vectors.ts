@@ -1,3 +1,4 @@
+import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
@@ -1351,4 +1352,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME7_VECTORS,
   // ---- 6-4・7-3: a send cut on the way, values that arrive late (dedup.ts, late.ts)
   ...LATE_DUP_VECTORS,
+  // ---- 3-7・3-8: OPC UA names, SNMP Get (uanames.ts, snmpget.ts)
+  ...ADDRNAMES_VECTORS,
 ];

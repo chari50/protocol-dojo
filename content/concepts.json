@@ -951,8 +951,8 @@
   },
   {
     "id": "ADDR-NODEID",
-    "name": "NodeId と名前",
-    "short": "OPC UA で読むときは NodeId を使います。DisplayName・BrowseName は別物です。",
+    "name": "OPC UA の点の指し方",
+    "short": "OPC UA で読む点は、名前空間の番号と識別子の組で指します。DisplayName・BrowseName は別物です。",
     "needs": [
       "ADDR-POINT"
     ],
@@ -971,16 +971,15 @@
   },
   {
     "id": "ADDR-OID",
-    "name": "OID と MIB",
-    "short": "SNMP の点の番号です。スカラーは末尾が .0、表はインデックスで指します。",
+    "name": "OID の木と末尾",
+    "short": "SNMP の点の番号です。1台に1つの値は末尾が .0、表の値は行のインデックスで指します。",
     "needs": [
       "ADDR-POINT"
     ],
     "aliases": {
-      "en": "OID / MIB",
+      "en": "OID",
       "site": [
-        "OID",
-        "MIB"
+        "OID"
       ],
       "it": "階層つきの識別子"
     },
