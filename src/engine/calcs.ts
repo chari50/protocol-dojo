@@ -23,9 +23,11 @@ import {
   modbusWireAddress,
 } from "./address";
 import { ADDRNAMES_CALCS } from "./addrnames-calcs";
+import { AUDIT_CALCS } from "./audit-calcs";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { DEEP_2_9_3_9_CALCS } from "./deep-2-9-3-9";
+import { DEEP_7_7_8_8_CALCS } from "./deep-7-7-8-8-calcs";
 import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, exceptionHex, failingStage } from "./diag";
 import { busyWari } from "./incident";
 import { LATE_DUP_CALCS } from "./late-dup-calcs";
@@ -67,6 +69,7 @@ import { THEME57_CALCS } from "./theme57-calcs";
 import { THEME246_CALCS } from "./theme246-calcs";
 import { THEME568_CALCS } from "./theme568-calcs";
 import { THEME656_CALCS } from "./theme656-calcs";
+import { THEME6786_CALCS } from "./theme6786-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { UNITCOUNT_CALCS } from "./unitcount-calcs";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
@@ -110,6 +113,8 @@ function form(input: CalcInput): DocForm {
 
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
+  // ---- 8-7 (audit.ts)
+  ...AUDIT_CALCS,
   ...RETRY_RETAIN_CALCS,
   ...THEME4_CALCS,
   ...THEME7_CALCS,
@@ -119,11 +124,13 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME246_CALCS,
   ...ADDRNAMES_CALCS,
   ...DEEP_2_9_3_9_CALCS,
+  ...DEEP_7_7_8_8_CALCS,
   ...UNITCOUNT_CALCS,
   ...NOTIFY_CALCS,
   ...THEME57_CALCS,
   ...THEME568_CALCS,
   ...THEME656_CALCS,
+  ...THEME6786_CALCS,
   ...THEME7B_CALCS,
   ...THEME8_CALCS,
   diag_stage: (input) => {

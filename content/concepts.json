@@ -984,7 +984,8 @@
     "term_id": "T3-OID-01",
     "match": [
       "OID"
-    ]
+    ],
+    "primer": "concept-primers/ADDR-OID.md"
   },
   {
     "id": "ADDR-VERIFY",
@@ -1261,18 +1262,17 @@
   },
   {
     "id": "SEND-QOS",
-    "name": "QoS・retain・LWT",
-    "short": "MQTT の届け方の段階と、最後の値を残す設定・切れたときの遺言の設定です。",
+    "name": "届け方の段階・retain・遺言",
+    "short": "MQTT の受け渡しの段階（0・1・2）と、最後の値を残す印・切れたときに配る遺言の設定です。",
     "needs": [
       "SEND-MQTT"
     ],
     "aliases": {
-      "en": "QoS / retain / LWT",
-      "site": [
-        "QoS"
-      ],
+      "en": "MQTT delivery levels, retain and Will",
+      "site": [],
       "it": "配送保証のレベル"
-    }
+    },
+    "term_id": "T6-QOS-01"
   },
   {
     "id": "DB-TSDB",
@@ -1371,16 +1371,17 @@
   },
   {
     "id": "DB-SEMANTIC",
-    "name": "意味モデル",
-    "short": "Brick・Haystack で「何の点か」を機械に分かる形にすることです。",
+    "name": "何の点かを表す印",
+    "short": "建物ごとに違う点の名前とは別に、何の点かを決まった語の印で書き、同じ種類の点をプログラムで探せるようにします。",
     "needs": [
       "DB-SERIES"
     ],
     "aliases": {
-      "en": "semantic model",
+      "en": "Brick / Project Haystack tagging",
       "site": [],
-      "it": "オントロジー・タグ付け"
-    }
+      "it": "機械が読める点の説明"
+    },
+    "term_id": "T7-SEMANTIC-01"
   },
   {
     "id": "SAFE-PERMIT",
@@ -1449,7 +1450,8 @@
       "site": [],
       "it": "シークレット管理"
     },
-    "term_id": "T8-ENVVAR-01"
+    "term_id": "T8-ENVVAR-01",
+    "primer": "concept-primers/SAFE-SECRET.md"
   },
   {
     "id": "SAFE-WRITE",
@@ -1469,31 +1471,31 @@
   },
   {
     "id": "SAFE-COMMUNITY",
-    "name": "SNMP の community",
-    "short": "SNMP v2c の合言葉です。平文で流れます。対策の本命は SNMPv3 の USM（RFC 3414）です。",
+    "name": "SNMP の合言葉",
+    "short": "SNMP v2c の要求・返事・通知に平文で載る合言葉です。対策の本命は SNMPv3 の USM（RFC 3414）です。",
     "needs": [
       "READ-TRAP",
       "ADDR-OID"
     ],
     "aliases": {
-      "en": "SNMP community",
-      "site": [
-        "コミュニティ"
-      ],
+      "en": "SNMP v2c shared secret",
+      "site": [],
       "it": "平文の共有パスワード"
-    }
+    },
+    "term_id": "T8-COMMUNITY-01"
   },
   {
     "id": "SAFE-OPCSEC",
-    "name": "OPC UA のセキュリティ",
-    "short": "証明書・セキュリティポリシー・ユーザー権限です。",
+    "name": "OPC UA の証明書と暗号",
+    "short": "サーバーの証明書を一覧で確かめてからつなぎ、署名だけか署名と暗号かを選びます。ユーザーの権限も守りの1つです。",
     "needs": [
       "ADDR-NODEID"
     ],
     "aliases": {
-      "en": "OPC UA security",
+      "en": "OPC UA secure channel",
       "site": [],
       "it": "TLS に近い証明書と権限"
-    }
+    },
+    "term_id": "T8-SECPOLICY-01"
   }
 ]

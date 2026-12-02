@@ -141,6 +141,6 @@ test.describe("units 6-5 and 6-6", () => {
       "ブローカー",
       "HTTPS の POST だけで",
     );
-    await finish(page, "6-6", "T6-BROKER-01", "7-1");
+    await finish(page, "6-6", "T6-BROKER-01", "6-7");
   });
 });

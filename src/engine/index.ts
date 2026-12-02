@@ -31,6 +31,8 @@ export {
   shareOf,
   sumOf,
 } from "./aggkind";
+// ---- 8-7 checking a long AI design
+export { type AuditItem, auditDoc, auditErrors, auditFunctionCode, auditOk, auditSent } from "./audit";
 // ---- 3-9 BACnet broadcasts across IP subnets
 export * from "./bbmd";
 export {
@@ -118,6 +120,8 @@ export {
 } from "./dedup";
 // ---- 2-9・3-9 scenes and calcs
 export * from "./deep-2-9-3-9";
+// ---- 7-7 finding points by markers, 8-8 the OPC UA secure channel
+export * from "./deep-7-7-8-8-scenes";
 export {
   type ConnectResult,
   type DeviceState,
@@ -240,6 +244,9 @@ export {
   type Subscriber,
   sendsFor,
 } from "./mqtt";
+// ---- 6-7 MQTT when the line drops, 8-6 SNMP on the wire
+export * from "./mqttcut";
+export * from "./opcsec";
 // ---- 2-9 OPC UA notifications
 export * from "./opcsub";
 export {
@@ -400,6 +407,7 @@ export {
   TOUCH_FLOWS,
   TOUCH_RULES,
 } from "./segment-scenes";
+export * from "./semtags";
 export {
   AUTH_RETRY_S,
   type Backlog,
@@ -458,6 +466,7 @@ export {
   parseOid,
   snmpGet,
 } from "./snmpget";
+export * from "./snmpwire";
 export { bitAsBool, type StateTable, stateCount, stateNumbers, stateText } from "./states";
 export {
   BACNET_BITS,

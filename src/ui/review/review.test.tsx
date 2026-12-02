@@ -65,15 +65,17 @@ describe("review questions from content", () => {
   // checkQuestion copies only the 確認 text and choices. A unit whose 確認 needs a line that is
   // only in the figure above it (the Stage) registers a review question that gives the figure
   // back as facts (L-406). Every other unit on main states the figure's premises in the question.
-  // 6-7・7-7・8-6・8-7 come with their own branches; they are checked here once they are merged.
+  // Add a unit here when its 確認 relies on its figure.
   const FIGURE_DEPENDENT = ["5-8", "6-7", "7-7", "8-6", "8-7"];
 
   it("units whose 確認 needs the figure show the figure's lines as facts in review", () => {
-    const present = FIGURE_DEPENDENT.filter((id) => findUnit(id));
-    expect(present).toContain("5-8");
-    for (const id of present) {
+    let checked = 0;
+    for (const id of FIGURE_DEPENDENT) {
       const u = findUnit(id);
+      expect(u, `${id} is on main`).toBeDefined();
       if (!u) continue;
+      expect(u.review_q.length, `${id} has review_q`).toBeGreaterThan(0);
+      expect(u.variants?.length, `${id} has versions`).toBeGreaterThan(0);
       const figure = (getUnitView(u.sim)?.sheetStage?.(u, [], "check") ?? "")
         .split("\n")
         .filter((l) => l.startsWith("- "))
@@ -89,8 +91,14 @@ describe("review questions from content", () => {
           )?.question;
           expect(shown?.facts?.length, at).toBeGreaterThan(0);
           for (const line of figure) expect(shown?.facts, at).toContain(line);
+          checked++;
         }
     }
+    const expected = FIGURE_DEPENDENT.reduce((n, id) => {
+      const u = findUnit(id);
+      return n + (u ? u.review_q.length * (u.variants?.length ?? 0) : 0);
+    }, 0);
+    expect(checked).toBe(expected);
   });
 
   it("1-1-q1 asks for the order on the holdout registers, with exactly one order matching", () => {

@@ -1,5 +1,7 @@
 import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
+import { AUDIT_VECTORS } from "./audit-vectors";
 import { DEEP_2_9_3_9_VECTORS } from "./deep-2-9-3-9-vectors";
+import { DEEP_7_7_8_8_VECTORS } from "./deep-7-7-8-8-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { NOTIFY_VECTORS } from "./notify-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
@@ -11,6 +13,7 @@ import { THEME57_VECTORS } from "./theme57-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
 import { THEME568_VECTORS } from "./theme568-vectors";
 import { THEME656_VECTORS } from "./theme656-vectors";
+import { THEME6786_VECTORS } from "./theme6786-vectors";
 import { UNITCOUNT_VECTORS } from "./unitcount-vectors";
 
 /**
@@ -31,6 +34,8 @@ export interface TestVector {
 export const TEST_VECTORS: readonly TestVector[] = [
   // ---- 6-3・7-4: sending again, keeping old values (retry.ts, retain.ts)
   ...RETRY_RETAIN_VECTORS,
+  // ---- 8-7: checking a long AI design (audit.ts)
+  ...AUDIT_VECTORS,
   {
     id: "wordorder-abcd-23.5",
     calc: "wordorder",
@@ -1370,6 +1375,8 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...ADDRNAMES_VECTORS,
   // ---- 2-9・3-9: OPC UA notifications, BACnet broadcasts across subnets (opcsub.ts, bbmd.ts)
   ...DEEP_2_9_3_9_VECTORS,
+  // ---- 7-7・8-8: finding points by markers, the OPC UA secure channel (semtags.ts, opcsec.ts)
+  ...DEEP_7_7_8_8_VECTORS,
   // ---- 4-7・4-8: units mixed up, counters that wrap or restart (engunits.ts, counter.ts)
   ...UNITCOUNT_VECTORS,
   // ---- 2-7・2-8: notifications with an answer, subscriptions lost on a restart (inform.ts, resub.ts)
@@ -1380,6 +1387,8 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME568_VECTORS,
   // ---- 6-5・6-6: the shape's version, HTTPS or MQTT (schema.ts, mqtt.ts)
   ...THEME656_VECTORS,
+  // ---- 6-7・8-6: MQTT when the line drops, SNMP on the wire (mqttcut.ts, snmpwire.ts)
+  ...THEME6786_VECTORS,
   // ---- 7-5・7-6: summing a span up, counting series (aggkind.ts, serieskeys.ts)
   ...THEME7B_VECTORS,
   // ---- 8-4・8-5: three guards against a write, networks split at a firewall (guards.ts, segment.ts)

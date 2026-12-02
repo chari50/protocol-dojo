@@ -12,6 +12,7 @@ import { TermPara } from "../../TermText";
 import { fill } from "../wordorder-content";
 import { CheckPanel } from "./check";
 import { type DrillContent, parseDrillContent } from "./content";
+import { ReviewSheet, reviewedIds, TermReview } from "./review";
 import { type DrillState, type DrillVariant, drillState } from "./state";
 import "../wordorder.css";
 import "./drill.css";
@@ -34,7 +35,7 @@ export interface DrillSpec<V extends DrillVariant> {
   variants: readonly V[];
   /** Values for {placeholders} in the unit's text; every number comes from src/engine. */
   vars: (v: V) => Record<string, string>;
-  /** Unit previewed as tomorrow's question (read by the home). */
+  /** Unit previewed as tomorrow's question (read by the home); "" for the last unit, which previews none. */
   nextPreviewUnit: string;
   Stage: ComponentType<DrillProps<V>>;
   /** The 触る drawer body, below the instruction. */
@@ -143,7 +144,16 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
               content: contentOf(unit),
               t: (text: string) => fill(text, vars),
             };
-            return <After {...p} />;
+            // A unit that adds no word (8-7) shows its review cards, all opened, above the card.
+            const review = p.content.review;
+            return review ? (
+              <>
+                <ReviewSheet items={review} />
+                <After {...p} />
+              </>
+            ) : (
+              <After {...p} />
+            );
           },
         }
       : {}),
@@ -253,24 +263,52 @@ function TermStep<V extends DrillVariant>(
 ) {
   const { unit, s, content, emit, setAdvance, next, After } = p;
   const y = content.term;
-  useAdvance(setAdvance, s.termAdded, s.termAdded ? "" : "説明に合う語を選ぶと完了できます");
+  // A unit that adds no word (content.review, 8-7) is done once every card is opened. The cards
+  // are read from this attempt's sim_actions, so they start closed again on a new attempt; that
+  // is on purpose (recalling is the step) and nothing more is saved.
+  const review = content.review;
+  const opened = review ? reviewedIds(s.actions, review) : null;
+  const done = review ? opened?.size === review.length : s.termAdded;
+  useAdvance(
+    setAdvance,
+    done,
+    done
+      ? ""
+      : review
+        ? "語を思い出してから、カードをすべて開くと完了できます"
+        : "説明に合う語を選ぶと完了できます",
+  );
+  const lastOpen = review && opened && opened.size === review.length - 1;
   const finish = (more: boolean) => {
-    emit({ type: "unit_completed", payload: { next_preview_unit: next } });
+    emit({ type: "unit_completed", payload: next ? { next_preview_unit: next } : {} });
     location.hash = more && findUnit(next) ? href.unit(next) : href.home();
   };
   return (
     <div class="wo-step">
       <p class="wo-q wo-name">{y.question}</p>
-      <TermPicker
-        termId={unit.term_id}
-        unitId={unit.id}
-        choices={y.choices}
-        name={y.name}
-        onAdded={() =>
-          emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
-        }
-      />
-      {s.termAdded && (
+      {review && opened ? (
+        <TermReview
+          items={review}
+          opened={opened}
+          variantId={s.variant.id}
+          emit={(e) => {
+            emit(e);
+            if (next && lastOpen && e.type === "sim_action" && !opened.has(String(e.payload?.unit)))
+              emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } });
+          }}
+        />
+      ) : (
+        <TermPicker
+          termId={unit.term_id}
+          unitId={unit.id}
+          choices={y.choices}
+          name={y.name}
+          onAdded={() =>
+            next && emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
+          }
+        />
+      )}
+      {done && (
         <div class="wo-end">
           {After && <After {...p} />}
           <p class="wo-can">{y.canDo}</p>

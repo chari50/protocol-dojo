@@ -293,6 +293,25 @@ export const WALKERS: Record<string, Walker> = {
   },
 };
 
+// ---- 8-7 audit (mark one setting per part, check it, next part; 用語 opens every look-back card)
+WALKERS.audit = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    for (let part = 0; part < 3; part++) {
+      await page.locator(".au-line").first().click();
+      await page.getByRole("button", { name: "この段を確かめる", exact: true }).click();
+      const next = page.getByRole("button", { name: "次の段へ", exact: true });
+      if (part < 2) await next.click();
+    }
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: async (page) => {
+    while ((await page.locator(".au-open").count()) > 0) await page.locator(".au-open").first().click();
+    await expect(page.locator(".wo-can")).toBeVisible();
+  },
+};
+
 // ---- theme 4: 4-1 rawvalue, 4-2 scalefind, 4-3 stateval (card by card, .pr-pick buttons)
 WALKERS.rawvalue = {
   1: (page) => predictFirst(page),
@@ -701,6 +720,49 @@ WALKERS.statusmap = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 7-7 semtags (name search, markers on the two return points, then discharge on the supply point),
+// 8-8 opcsec (None, Basic256Sha256・Sign, SignAndEncrypt, the impostor, then the impostor with None)
+WALKERS.semtags = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const search = (n: number) => page.getByRole("group", { name: "探し方" }).locator(".btn").nth(n).click();
+    const mark = (point: string, n: number) =>
+      page
+        .getByRole("group", { name: `${point} の印` })
+        .locator(".rg-form")
+        .nth(n)
+        .click();
+    await search(0);
+    await mark("AHU-1.RA-T", 0);
+    await mark("AC-2.T1", 0);
+    await mark("AHU-1.SA-T", 1);
+    await search(1);
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.opcsec = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const read = () => page.getByRole("button", { name: "1回読む", exact: true }).click();
+    const pick = (group: string, n: number) =>
+      page.getByRole("group", { name: group }).locator(".rg-form").nth(n).click();
+    await read();
+    await pick("暗号の方式", 1);
+    await pick("守り方", 0);
+    await read();
+    await pick("守り方", 1);
+    await read();
+    await pick("相手", 1);
+    await read();
+    await pick("暗号の方式", 0);
+    await read();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 // ---- 6-5 schema (add + 1.1, ×10 + 1.1, ×10 + 2.0), 6-6 mqtt (HTTPS, MQTT, MQTT with the screen app subscribed)
 WALKERS.schema = {
   1: (page) => predictFirst(page),
@@ -771,6 +833,37 @@ WALKERS.segment = {
   2: async (page) => {
     const r = page.getByRole("group", { name: "規則の行（押すと足す・外す）" }).locator(".rg-form");
     for (const i of [0, 1, 3, 3]) await r.nth(i).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+// ---- 6-7 mqttcut (level 0 before, level 1 after, level 2 after), 8-6 snmpwire (v2c public, v2c changed, v3)
+WALKERS.mqttcut = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const run = () => page.getByRole("button", { name: "切って、つなぎ直す", exact: true }).click();
+    const level = () => page.getByRole("group", { name: "段階" }).locator(".rg-form");
+    await run();
+    await level().nth(1).click();
+    await page.getByRole("group", { name: "切れる所" }).locator(".rg-form").nth(1).click();
+    await run();
+    await level().nth(2).click();
+    await run();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.snmpwire = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const copy = () => page.getByRole("button", { name: "Get を写す", exact: true }).click();
+    await copy();
+    await page.getByRole("group", { name: "合言葉（v2c のとき）" }).locator(".rg-form").nth(1).click();
+    await copy();
+    await page.getByRole("group", { name: "版" }).locator(".rg-form").nth(1).click();
+    await copy();
     await expect(page.locator(".pr-done")).toBeVisible();
   },
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),

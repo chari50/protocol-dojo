@@ -1,0 +1,81 @@
+/* Units 7-7 (semtags) and 8-8 (opcsec). Builds on intro.css (pr-*, rg-*), send.css (ob-*, hs-*)
+   and theme7.css (t7-*). Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+/* 7-7・8-8 予想: a compact table in the body font (narrower than the mono font, so the rows stay on
+   one line at 320px while the letters stay at 11.5px, L-376) */
+.smt-recs,
+.oc-recs {
+  margin: 0;
+  padding-bottom: 0;
+}
+.smt-recs table,
+.oc-recs table {
+  font-family: var(--f-body);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.smt-recs td,
+.oc-recs td {
+  overflow-wrap: anywhere;
+  padding: 1px 8px 1px 0;
+}
+/* 7-7 触る: each point with its two marker buttons, then the two searches */
+.smt-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.smt-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.smt-head span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ob-ctl.smt-two,
+.ob-ctl.oc-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 4px;
+}
+.ob-ctl.smt-two .rg-form,
+.ob-ctl.oc-policy .rg-form {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.ob-ctl.smt-search {
+  grid-template-columns: 1fr;
+  margin-top: 10px;
+}
+.smt-result {
+  margin-top: 8px;
+}
+
+/* 8-8 触る: three policies, then the mode, the peer and the read button */
+.ob-ctl.oc-policy {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ob-ctl + .ob-ctl.oc-two {
+  margin-top: 6px;
+}
+.oc-read {
+  margin-top: 8px;
+}
+
+/* 8-8 予想: the two words under the pairs table; 触る: the mode line while the policy is None */
+.oc-words {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.ob-state.oc-none {
+  margin: 6px 0 0;
+}

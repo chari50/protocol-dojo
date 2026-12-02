@@ -1,0 +1,15 @@
+{
+  "id": "T7-SEMANTIC-01",
+  "version": 1,
+  "theme": 7,
+  "word": {
+    "ja": "意味モデル",
+    "en": "semantic model",
+    "spec_id": "Brick（Brick Ontology）・Project Haystack"
+  },
+  "definition": "点が何を測るか（還気・温度・センサーなど）と、どの機器・どの建物の点かを、決まった語と、点どうしのつながりで書き表し、プログラムが読んで同じ種類の点を探せるようにしたもの。建物ごとに違う点の名前には頼らない。Brick や Project Haystack がその例。",
+  "field_example": "空調機の給気温度の点に、Project Haystack の印 discharge air temp sensor を付けておく。名前が建物ごとに AC-E.SAT・北空調機 給気温度 と違っても、同じ印で探せば、給気温度の点を建物をまたいで並べてグラフにできる。",
+  "ai_mistake": "点の名前の略字（RA-T など）から何の点かを決め、どの建物でも同じ意味だと説明する。名前は建物ごとに作り手が決めるので、同じ略字が別の点を指すことがある。",
+  "ai_rule": "何の点かは、点の一覧の説明や機器の資料で確かめてから書くこと。建物をまたいで探すときは、名前の文字ではなく、決まった語の印で探すこと。",
+  "source": "Brick 文書「Introduction」 https://docs.brickschema.org/intro.html 、Project Haystack 文書「Points」 https://project-haystack.org/doc/docHaystack/Points"
+}

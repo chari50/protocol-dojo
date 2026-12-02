@@ -53,4 +53,15 @@ describe("renderedLines", () => {
     expect(text("5-7")).toEqual([PLAUSIBLE_PRODUCT]);
     expect(text("5-7")[0]).toContain("/metrics");
   });
+
+  it("reads 8-7's opened review cards (word and definition) above its product card", () => {
+    const u = units.find((x) => x.id === "8-7");
+    const card = u && getUnitView(u.sim)?.sheetAfterTerm?.(u, []);
+    const lines = card ? renderedLines(card, document) : [];
+    expect(lines).toHaveLength(7);
+    expect(lines[0]).toMatch(/^読む表の指定（3-2「.+」で覚えた語）: 機能コード: /);
+    expect(lines[1]).toContain("資料の番号の直し方（3-3");
+    expect(lines[1]).toContain(": 要求のアドレス: ");
+    expect(lines[6]).toMatch(/^製品の例: /);
+  });
 });
