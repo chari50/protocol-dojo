@@ -88,3 +88,25 @@ export function TermReview({
     </>
   );
 }
+
+/**
+ * The review cards with every card open, one line each (「観点（単元「題」で覚えた語）: 語: 定義」),
+ * for `npm run sheet`: what the 用語 step shows once all cards are opened.
+ */
+export function ReviewSheet({ items }: { items: readonly ReviewItem[] }) {
+  return (
+    <ul>
+      {items.map((it) => {
+        const from = findUnit(it.unitId);
+        const entry = from ? findTerm(from.term_id) : undefined;
+        return (
+          <li key={it.unitId}>
+            {it.label}（{it.unitId}
+            {from ? `「${from.title}」` : ""}で覚えた語）:{" "}
+            {entry ? `${entry.word.ja}: ${entry.definition}` : ""}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -22,7 +22,7 @@ const TABLES: readonly ModbusTable[] = ["coil", "discrete_input", "input_registe
 
 /**
  * One setting as YAML writes it: [fc, "40031", 3], [table, "30012", holding_register],
- * [address, "40031", 31], [scale, 0.1, 1], [time, received], [write, 6], [secret, token, abc], [fine].
+ * [address, "40031", 31], [scale, 0.1, 1], [time, received], [write, 6], [secret, token, abc], [tls, false], [fine].
  */
 function item(v: unknown): AuditItem {
   if (!Array.isArray(v)) throw new TypeError("設定は [種類, …] の並びです");
@@ -40,6 +40,10 @@ function item(v: unknown): AuditItem {
   }
   if (k === "write") return { kind: "write", fc: Number(a) };
   if (k === "secret") return { kind: "secret", key: String(a), value: String(b ?? "") };
+  if (k === "tls") {
+    if (typeof a !== "boolean") throw new TypeError("tls は true か false");
+    return { kind: "tls", verify: a };
+  }
   if (k === "fine") return { kind: "fine" };
   throw new TypeError(`設定の種類 ${String(k)} はありません`);
 }

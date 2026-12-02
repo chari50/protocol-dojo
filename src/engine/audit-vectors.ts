@@ -47,7 +47,8 @@ export const AUDIT_VECTORS: readonly TestVector[] = [
     expected: 3,
     note: "40018 は保持レジスタ（03）・アドレス 17・×0.1。04・40018・×10 はどれも誤り",
   },
-  // ---- 触る: the three parts of AHU-5's design
+  // ---- 触る: the three parts of AHU-5's design (2, 1 and 3 errors: a part's count says
+  // nothing about the next one)
   {
     id: "audit-touch-part1",
     calc: "audit_errors",
@@ -56,28 +57,27 @@ export const AUDIT_VECTORS: readonly TestVector[] = [
         ["fine"],
         ["table", "30012", "holding_register"],
         ["address", "30012", 12],
-        [
-          ["table", "30013", "input_register"],
-          ["address", "30013", 12],
-        ],
+        ["address", "30015", 14],
       ],
     },
     expected: 2,
-    note: "給気温度は入力レジスタで、アドレスは 11。還気温度（30013）の input_register・12 は合っている",
+    note: "給気温度は入力レジスタで、アドレスは 11。還気温度（30015）の 14 は合っている",
   },
   {
     id: "audit-touch-part2",
     calc: "audit_errors",
-    input: { settings: [["scale", 0.1, 1], ["scale", 0.1, 0.1], ["time", "received"], ["fine"]] },
-    expected: 2,
-    note: "scale を空（1）のままにするのと、クラウドが受け取った時刻を値の時刻にするのが誤り",
+    input: {
+      settings: [["scale", 0.1, 0.1], [["scale", 0.1, 0.1], ["fine"]], ["time", "received"], ["fine"]],
+    },
+    expected: 1,
+    note: "クラウドが受け取った時刻を値の時刻にするのだけが誤り。scale 0.1 と offset 0 は合っている",
   },
   {
     id: "audit-touch-part3",
     calc: "audit_errors",
-    input: { settings: [["write", 6], ["fine"], ["secret", "token", "abc123"], ["fine"]] },
-    expected: 2,
-    note: "機能コード 06 で書くのと、gateway.yaml に token の中身を書くのが誤り",
+    input: { settings: [["write", 6], ["fine"], ["secret", "token", "abc123"], ["tls", false]] },
+    expected: 3,
+    note: "機能コード 06 で書く・gateway.yaml に token の中身を書く・証明書の確認を外す（verify_tls: false）が誤り",
   },
   // ---- addresses and function codes
   {
@@ -109,11 +109,11 @@ export const AUDIT_VECTORS: readonly TestVector[] = [
     note: "12番目 − 1",
   },
   {
-    id: "audit-addr-30013",
+    id: "audit-addr-30015",
     calc: "audit_address",
-    input: { doc: "30013" },
-    expected: 12,
-    note: "13番目 − 1",
+    input: { doc: "30015" },
+    expected: 14,
+    note: "15番目 − 1",
   },
   {
     id: "audit-addr-30101",
@@ -135,13 +135,6 @@ export const AUDIT_VECTORS: readonly TestVector[] = [
   { id: "audit-fc-30012", calc: "audit_fc", input: { doc: "30012" }, expected: 4, note: "入力レジスタは 04" },
   { id: "audit-fc-10003", calc: "audit_fc", input: { doc: "10003" }, expected: 2, note: "入力ビットは 02" },
   // ---- what is sent
-  {
-    id: "audit-sent-162-1",
-    calc: "audit_sent",
-    input: { raw: 162, scale: 1 },
-    expected: 162,
-    note: "掛けずに送る",
-  },
   {
     id: "audit-sent-162-0.1",
     calc: "audit_sent",

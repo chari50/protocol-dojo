@@ -2,12 +2,14 @@
 // Writes an answer-free question sheet (Markdown) of the given units (src/content/sheet.ts).
 // {placeholders} get the first version's values, read from the unit's view through Vite,
 // so the numbers are the ones the app shows. A view with `sheetTouch` adds what its 触る
-// screen says (L-107); one with `sheetAfterTerm` adds the card shown after the term.
+// screen says (L-107); one with `sheetAfterTerm` adds the card shown after the term. The unit's
+// `requires` are listed as the 「使う言葉」 row at its entrance (name, teaching unit, short text).
 // Without -o, the sheet goes to stdout.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { createServer } from "vite";
+import { findConcept, teachingUnit } from "../src/content/concepts";
 import { parseUnit } from "../src/content/parse";
 import { questionSheet } from "../src/content/sheet";
 import type { getUnitView as GetUnitView } from "../src/ui/unit/registry";
@@ -76,6 +78,11 @@ try {
         const card = view?.sheetAfterTerm?.(unit, []);
         return card ? renderedLines(card, dom.window.document) : [];
       })(),
+      (unit.requires ?? []).map((cid) => {
+        const c = findConcept(cid);
+        const t = teachingUnit(cid, units);
+        return `${c?.name ?? cid}（${t ? `${t.id}「${t.title}」` : "教える単元なし"}）: ${c?.short ?? ""}`;
+      }),
     );
   });
   const text = sheets.join("\n---\n\n");

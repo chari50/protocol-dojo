@@ -12,7 +12,7 @@ import { TermPara } from "../../TermText";
 import { fill } from "../wordorder-content";
 import { CheckPanel } from "./check";
 import { type DrillContent, parseDrillContent } from "./content";
-import { reviewedIds, TermReview } from "./review";
+import { ReviewSheet, reviewedIds, TermReview } from "./review";
 import { type DrillState, type DrillVariant, drillState } from "./state";
 import "../wordorder.css";
 import "./drill.css";
@@ -144,7 +144,16 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
               content: contentOf(unit),
               t: (text: string) => fill(text, vars),
             };
-            return <After {...p} />;
+            // A unit that adds no word (8-7) shows its review cards, all opened, above the card.
+            const review = p.content.review;
+            return review ? (
+              <>
+                <ReviewSheet items={review} />
+                <After {...p} />
+              </>
+            ) : (
+              <After {...p} />
+            );
           },
         }
       : {}),

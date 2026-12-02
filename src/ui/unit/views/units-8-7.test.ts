@@ -52,15 +52,21 @@ const ABSOLUTE = [
   ...ABSOLUTE_NEGATIVES,
 ];
 const REASONS = ["ので、", "よう、", "ように、", "ため、"];
-/** The six things the curriculum's C table lists, and the earlier unit of each. */
+/**
+ * The six things the curriculum's C table lists, and the earlier unit of each. The 3-3 card is
+ * named by what is done (資料の番号の直し方), not by its word (要求のアドレス), so the card's label
+ * does not give the word away before it is opened.
+ */
 const CHECKLIST: readonly [string, string][] = [
   ["表と機能コード", "3-2"],
-  ["番地", "3-3"],
+  ["資料の番号の直し方", "3-3"],
   ["倍率", "4-2"],
   ["時刻", "5-2"],
   ["書き込み", "8-3"],
   ["秘密情報", "8-2"],
 ];
+/** The earlier units of 触る's errors: the C table's things but 倍率 (asked in 予想 and 確認), and 6-1's certificate check. */
+const TOUCH_ERROR_UNITS = ["3-2", "3-3", "5-2", "8-3", "8-2", "6-1"];
 
 describe("unit 8-7 audit", () => {
   it("is a required practice unit with its view, the sheet texts and one holdout", () => {
@@ -108,9 +114,13 @@ describe("unit 8-7 audit", () => {
 
   it("checks AHU-5's design in three parts, each error from a required unit before 8-7", () => {
     expect(PARTS).toHaveLength(3);
+    // L-393: the parts' error counts differ, so a checked part says nothing about the next one.
+    const counts = PARTS.map(partErrors);
+    expect(counts).toEqual([2, 1, 3]);
+    expect(new Set(counts).size).toBeGreaterThan(1);
     for (const p of PARTS) {
-      expect(partErrors(p)).toBe(2);
-      expect(p.lines.filter((l) => !lineOk(l))).toHaveLength(2);
+      expect(p.lines.filter((l) => !lineOk(l))).toHaveLength(partErrors(p));
+      expect(p.lines.some(lineOk)).toBe(true);
       for (const l of p.lines) {
         const from = units.find((u) => u.id === l.ref.unit);
         expect(from?.required, l.ref.unit).toBe(true);
@@ -120,12 +130,31 @@ describe("unit 8-7 audit", () => {
         if (!lineOk(l)) expect(unit.requires).toContain(l.ref.concept);
       }
     }
-    // The six things of the C table are each one error on 触る.
+    // Each error on 触る is one earlier unit's rule; 倍率 is asked in 予想 and 確認.
     const errorUnits = PARTS.flatMap((p) => p.lines.filter((l) => !lineOk(l)).map((l) => l.ref.unit));
-    expect([...errorUnits].sort()).toEqual(CHECKLIST.map(([, u]) => u).sort());
+    expect([...errorUnits].sort()).toEqual([...TOUCH_ERROR_UNITS].sort());
+    expect(c.check.statements.find((st) => st.correct)?.text).toContain("scale 列");
+    // L-393: no two settings of part 1 give the same address (a repeated number hints which is wrong).
+    const addrs = (PARTS[0]?.lines ?? []).flatMap((l) =>
+      l.items.flatMap((i) => (i.kind === "address" ? [i.address] : [])),
+    );
+    expect(new Set(addrs).size).toBe(addrs.length);
+    // The AHU-5 document's numbers are not next to each other, so address 12 reads no listed point.
+    expect(touch).toContain("1つ後ろの 30013（資料にない点）");
+    expect(touch).not.toContain("- 還気温度: 入力レジスタ 30013");
     expect(touch).toContain(`address 列は0から数えるので ${auditDoc("30012").address} です`);
     expect(touch).toContain(`機能コード ${String(auditFunctionCode("30012")).padStart(2, "0")} で読みます`);
-    expect(touch).toContain(`${auditSent(162, 1)} ℃ として送ります（正しくは ${auditSent(162, 0.1)} ℃）`);
+    expect(touch).toContain(`読んだ数 162 は ${auditSent(162, 0.1)} ℃`);
+    expect(touch).toContain(`0から数えると ${auditDoc("30015").address} です`);
+    expect(touch).toContain("verify_tls: false");
+    // The address word's example is not an answer on 触る (30001 → 0).
+    expect(AUDIT_WORDS.find(([w]) => w === "address 列")?.[1]).toContain(
+      `30001 なら ${auditDoc("30001").address}`,
+    );
+    // The sheet says the part's count is shown only after checking, and how many were caught is filled in.
+    expect(touch).toContain("押すまで、段の誤りの数は出ない");
+    expect(touch).not.toContain("印の数による");
+    expect(auditOk({ kind: "tls", verify: false })).toBe(false);
   });
 
   it("marks, checks and moves part by part, and is done after all three", () => {
@@ -170,6 +199,11 @@ describe("unit 8-7 audit", () => {
     expect(c.check.question).toContain(`誤っている${unit.claim_noun}はどれでしょう？`);
     expect(c.check.undecidable).toMatch(/^実は、この情報で決められます。質問に/);
     expect(wrong).toContain("scale 列を 100");
+    // L-054: the answer carries no reason clause that the true options lack.
+    expect(wrong).not.toContain("に合わせて");
+    expect(c.check.asked).toContain("多機能の電力計");
+    expect(c.check.asked).not.toContain("誤りがいくつか");
+    expect(c.check.explain).toContain("電圧の ×0.1 を scale 列 0.1 にしたのと同じく");
     // Another true option on the same topic (scale), and a new idea not on 触る.
     expect(right.some((t) => t.includes("scale 列は 0.1"))).toBe(true);
     expect(right.some((t) => t.includes("discrete_input"))).toBe(true);
@@ -245,5 +279,9 @@ describe("unit 8-7 audit", () => {
     expect(c.predict.question).toContain("誤りはいくつ");
     expect(c.term.tomorrow).toContain("組はいくつ");
     expect(c.term.tomorrow).not.toContain("証明書");
+    // 8-8's word is セキュリティポリシー: the question uses 8-8's 予想 words, not the word (L-342).
+    expect(c.term.tomorrow).not.toContain("セキュリティ");
+    expect(c.term.tomorrow).toContain("暗号の方式と守り方");
+    expect(c.term.tomorrow).not.toMatch(/\d/);
   });
 });

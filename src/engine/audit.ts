@@ -11,7 +11,9 @@
  * - time (5-2): a Modbus response has no time field; the value's time is when the gateway read
  *   it (the product sends that read time as `timestamp`), not when the cloud received it,
  * - writes (8-3): a read-only gateway sends the read function codes 01–04 only,
- * - secrets (8-2): a settings line must not hold the secret itself (exposesSecret).
+ * - secrets (8-2): a settings line must not hold the secret itself (exposesSecret),
+ * - TLS (6-1): https:// alone is not enough; the server's certificate is verified
+ *   (facility-point-gateway's ApiConfig.verify_tls, True by default).
  */
 import type { ModbusTable } from "./address";
 import { readDocAddress, readFunctionCode } from "./modbus-table";
@@ -33,6 +35,8 @@ export type AuditItem =
   | { kind: "write"; fc: number }
   /** One line of a settings file. */
   | { kind: "secret"; key: string; value: string }
+  /** Whether the server's certificate is verified when sending over https (verify_tls). */
+  | { kind: "tls"; verify: boolean }
   /** A setting with nothing to compare against the document (kept as it is). */
   | { kind: "fine" };
 
@@ -65,6 +69,8 @@ export function auditOk(item: AuditItem): boolean {
       return Number.isInteger(item.fc) && item.fc >= 1 && item.fc <= 4;
     case "secret":
       return !exposesSecret(item.key, item.value);
+    case "tls":
+      return item.verify;
     case "fine":
       return true;
   }

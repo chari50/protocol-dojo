@@ -12,11 +12,11 @@ import type { ModbusTable } from "../../../engine/address";
 /**
  * Unit 8-7 「長いAI出力の総点検」: a capstone with no new concept. The 予想 counts the errors of
  * three settings for one Modbus point against its document; 触る checks a long AI design for a
- * new air handler AHU-5 in three parts (表と番地・値と時刻・安全), one part at a time; the 確認 asks
+ * new air handler AHU-5 in three parts (表とアドレス・値と時刻・安全) with 2, 1 and 3 errors, one part at a time; the 確認 asks
  * which setting of an AI's corrected design for the meter PM-4 is still wrong. Every number comes
  * from src/engine/audit.ts (which reuses the 3-2・3-3・1-4・8-2 functions).
  *
- * Devices: AHU-5 (an air handler read over Modbus-TCP) and PM-4 (a power meter read over
+ * Devices: AHU-5 (an air handler read over Modbus-TCP) and PM-4 (a multi-function power meter read over
  * Modbus-TCP) are new in this unit; the 予想 points name no device. Their names are on the
  * screen only (L-091).
  *
@@ -24,10 +24,12 @@ import type { ModbusTable } from "../../../engine/address";
  * read function code (src/gateway/modbus/client.py: coil 01, discrete_input 02,
  * holding_register 03, input_register 04), address is zero-based and scale is multiplied
  * (src/gateway/config/models.py PointConfig: "Zero-based address", value = raw * scale + offset,
- * scale defaults to 1.0), the value's `timestamp` is the time the gateway read it
+ * scale defaults to 1.0, offset to 0), the value's `timestamp` is the time the gateway read it
  * (output/json_v1.py source_ts = read_at), unsent values wait in a local SQLite buffer
  * (README), only FC1–FC4 are sent (README 安全設計), and the API token is given by the name of
- * an environment variable (ApiAuthConfig.token_env; StrictModel forbids a `token:` key).
+ * an environment variable (ApiAuthConfig.token_env; StrictModel forbids a `token:` key), and
+ * the server certificate is verified unless verify_tls is false (ApiConfig.verify_tls = True;
+ * `gateway doctor` warns "verify_tls is false").
  */
 
 export const TABLE_JA: Record<ModbusTable, string> = {
@@ -60,7 +62,7 @@ export interface AuditVariant {
 }
 
 export const AUDIT_VARIANTS: readonly AuditVariant[] = [
-  { id: "8-7-a", point: "有効電力", doc: "40031", factor: 0.1, unit: "kW", fc: 3, address: 31, scale: 0.1 },
+  { id: "8-7-a", point: "電流", doc: "40031", factor: 0.1, unit: "A", fc: 3, address: 31, scale: 0.1 },
   { id: "8-7-b", point: "給気温度", doc: "30016", factor: 0.1, unit: "℃", fc: 3, address: 15, scale: 1 },
   {
     id: "8-7-h",
@@ -108,7 +110,7 @@ export function auditVars(v: AuditVariant): Record<string, string> {
   const [fcItem, addrItem, scaleItem] = predictItems(v) as [AuditItem, AuditItem, AuditItem];
   const rightFc = fc2(auditFunctionCode(v.doc));
   const fcText = `${t}は機能コード ${rightFc} で読むので、案の ${fc2(v.fc)} は${auditOk(fcItem) ? "合っています" : "誤りです"}（3-2）。`;
-  const addrText = `${v.doc} は${t}の ${d.number} 番目で、要求のアドレスは0から数えて ${d.address} なので、案の ${v.address} は${auditOk(addrItem) ? "合っています" : "誤りです"}（3-3）。`;
+  const addrText = `${v.doc} のように5けたで1から数える資料なら、${v.doc} は${t}の ${d.number} 番目です。要求のアドレスは0から数えて ${d.address} なので、案の ${v.address} は${auditOk(addrItem) ? "合っています" : "誤りです"}（3-3）。`;
   const scaleText = auditOk(scaleItem)
     ? `資料の ×${v.factor} のとおり ${v.factor} を掛けるので、合っています（4-2）。`
     : `資料の ×${v.factor} は読んだ数に ${v.factor} を掛けることなので、${v.scale === 1 ? "掛けずに送る案" : `${v.scale} を掛ける案`}は誤りです（4-2）。`;
@@ -125,7 +127,7 @@ export function auditVars(v: AuditVariant): Record<string, string> {
 /** AHU-5's document, shown above the design on 触る. */
 export const REF_ROWS: readonly { point: string; doc: string; factor: number; unit: string }[] = [
   { point: "給気温度", doc: "30012", factor: 0.1, unit: "℃" },
-  { point: "還気温度", doc: "30013", factor: 0.1, unit: "℃" },
+  { point: "還気温度", doc: "30015", factor: 0.1, unit: "℃" },
   { point: "給気温度の設定値", doc: "40021", factor: 0.1, unit: "℃" },
 ];
 
@@ -156,41 +158,42 @@ export interface AuditPart {
 }
 
 const SUPPLY = "30012";
-const RETURN = "30013";
+const RETURN = "30015";
+const SETPOINT = "40021";
+/** The register after the supply temperature's: what address 12 reads instead. */
+const NEXT_TO_SUPPLY = "30013";
 const SUPPLY_RAW = 162;
 const RETURN_RAW = 241;
 
 export const PARTS: readonly AuditPart[] = [
   {
     key: "p1",
-    title: "読む点と番地",
-    label: "段1（読む点と番地）に印を付けて確かめる",
+    title: "読む表とアドレス",
+    label: "段1（読む表とアドレス）に印を付けて確かめる",
     doneText: "資料の表の種類と番号に照らしました。",
     lines: [
       {
-        text: "gateway.yaml の Modbus の機器に AHU-5 を書き、points.csv の点は、この機器の名前で指す。",
+        text: "gateway.yaml の Modbus の機器に AHU-5（host と unit_id）を書き、points.csv の modbus_device 列に AHU-5 と書く。",
         items: [{ kind: "fine" }],
         ref: { unit: "3-1", concept: "SYS-POINT" },
-        after: "合っています。この製品は、gateway.yaml に書いた機器の、points.csv に載せた点だけを読みます。",
+        after:
+          "合っています。この製品は、gateway.yaml に書いた機器の、points.csv に載せた点だけを読みます。unit_id は、同じ host の先の機器を見分ける番号です（書かなければ 1）。",
       },
       {
         text: `給気温度（${SUPPLY}）は、register_kind 列を holding_register にする。`,
         items: [{ kind: "table", doc: SUPPLY, table: "holding_register" }],
         ref: { unit: "3-2", concept: "ADDR-MBTABLE" },
-        after: `${SUPPLY} は${TABLE_JA[auditDoc(SUPPLY).table]}です。register_kind は input_register にし、機能コード ${fc2(auditFunctionCode(SUPPLY))} で読みます。holding_register にすると、機能コード ${fc2(auditFunctionCode("40021"))} で保持レジスタを読みます。`,
+        after: `${SUPPLY} は${TABLE_JA[auditDoc(SUPPLY).table]}です。register_kind は input_register にし、機能コード ${fc2(auditFunctionCode(SUPPLY))} で読みます。holding_register にすると、機能コード ${fc2(auditFunctionCode(SETPOINT))} で保持レジスタの ${auditDoc(SUPPLY).number} 番目を読み、${TABLE_JA[auditDoc(SUPPLY).table]}の給気温度とは別の値になります（その番号がない機器なら、誤りの応答が返ります）。`,
       },
       {
         text: `給気温度（${SUPPLY}）は、address 列を ${auditDoc(SUPPLY).number} にする。`,
         items: [{ kind: "address", doc: SUPPLY, address: auditDoc(SUPPLY).number }],
         ref: { unit: "3-3", concept: "ADDR-MBREG" },
-        after: `${SUPPLY} は${TABLE_JA[auditDoc(SUPPLY).table]}の ${auditDoc(SUPPLY).number} 番目です。address 列は0から数えるので ${auditDoc(SUPPLY).address} です。${auditDoc(SUPPLY).number} にすると、隣の還気温度（${RETURN}）を読みます。`,
+        after: `${SUPPLY} は${TABLE_JA[auditDoc(SUPPLY).table]}の ${auditDoc(SUPPLY).number} 番目です。address 列は0から数えるので ${auditDoc(SUPPLY).address} です。${auditDoc(SUPPLY).number} にすると、1つ後ろの ${NEXT_TO_SUPPLY}（資料にない点）を読みます。`,
       },
       {
-        text: `還気温度（${RETURN}）は、register_kind 列を input_register、address 列を ${auditDoc(RETURN).address} にする。`,
-        items: [
-          { kind: "table", doc: RETURN, table: "input_register" },
-          { kind: "address", doc: RETURN, address: auditDoc(RETURN).address },
-        ],
+        text: `還気温度（${RETURN}）は、address 列を ${auditDoc(RETURN).address} にする。`,
+        items: [{ kind: "address", doc: RETURN, address: auditDoc(RETURN).address }],
         ref: { unit: "3-3", concept: "ADDR-MBREG" },
         after: `合っています。${RETURN} は${TABLE_JA[auditDoc(RETURN).table]}の ${auditDoc(RETURN).number} 番目で、0から数えると ${auditDoc(RETURN).address} です。`,
       },
@@ -203,23 +206,23 @@ export const PARTS: readonly AuditPart[] = [
     doneText: "資料の倍率と、値に付ける時刻に照らしました。",
     lines: [
       {
-        text: "給気温度は、scale 列を空のまま（既定の 1）にする。",
-        items: [{ kind: "scale", factor: 0.1, scale: 1 }],
-        ref: { unit: "4-2", concept: "NUM-SCALE" },
-        after: `資料は ×0.1 なので、scale 列は 0.1 です。空のままだと、読んだ数 ${SUPPLY_RAW} を ${auditSent(SUPPLY_RAW, 1)} ℃ として送ります（正しくは ${auditSent(SUPPLY_RAW, 0.1)} ℃）。`,
-      },
-      {
-        text: `還気温度は、scale 列を 0.1 にする（読んだ数 ${RETURN_RAW} は ${auditSent(RETURN_RAW, 0.1)} ℃）。`,
+        text: `給気温度は、scale 列を 0.1 にする（読んだ数 ${SUPPLY_RAW} は ${auditSent(SUPPLY_RAW, 0.1)} ℃）。`,
         items: [{ kind: "scale", factor: 0.1, scale: 0.1 }],
         ref: { unit: "4-2", concept: "NUM-SCALE" },
-        after: "合っています。資料の ×0.1 のとおりです。",
+        after: "合っています。資料の ×0.1 のとおり、読んだ数に 0.1 を掛けます。",
+      },
+      {
+        text: `還気温度は、scale 列を 0.1、offset 列を空のまま（既定の 0）にする（読んだ数 ${RETURN_RAW} は ${auditSent(RETURN_RAW, 0.1)} ℃）。`,
+        items: [{ kind: "scale", factor: 0.1, scale: 0.1 }, { kind: "fine" }],
+        ref: { unit: "4-2", concept: "NUM-SCALE" },
+        after: "合っています。資料には ×0.1 だけがあり、足す数はありません。",
       },
       {
         text: "Modbus の応答には時刻の欄がないので、値の時刻は、クラウドが受け取った時刻にする。",
         items: [{ kind: "time", from: "received" }],
         ref: { unit: "5-2", concept: "VAL-TSKIND" },
         after:
-          "回線が切れてゲートウェイの中にたまった値は、クラウドに届くのが遅れ、受け取った時刻は読んだ時刻とずれます。値の時刻は、ゲートウェイが読んだ時刻にします。この製品も、読んだ時刻を timestamp に入れて送ります。",
+          "Modbus の応答に時刻の欄がないのは本当です。だから、時刻はゲートウェイが付けます。回線が切れてゲートウェイの中にたまった値は、クラウドに届くのが遅れ、受け取った時刻は読んだ時刻とずれます。値の時刻は、ゲートウェイが読んだ時刻にします。この製品も、読んだ時刻を timestamp に入れて送ります。",
       },
       {
         text: "回線が切れている間に読んだ値は、ゲートウェイの中にためておき、つながったら送る。",
@@ -234,10 +237,10 @@ export const PARTS: readonly AuditPart[] = [
     key: "p3",
     title: "安全",
     label: "段3（安全）に印を付けて確かめる",
-    doneText: "読み取り専用の決まりと、秘密の置き場所に照らしました。",
+    doneText: "読み取り専用の決まりと、秘密の置き場所と、証明書の確認に照らしました。",
     lines: [
       {
-        text: "給気温度の設定値（40021）が資料の値とずれていたら、ゲートウェイから機能コード 06 で書き直す。",
+        text: `給気温度の設定値（${SETPOINT}）が、運用で決めた値とずれていたら、ゲートウェイから機能コード 06 で書き直す。`,
         items: [{ kind: "write", fc: 6 }],
         ref: { unit: "8-3", concept: "SAFE-WRITE" },
         after:
@@ -257,10 +260,11 @@ export const PARTS: readonly AuditPart[] = [
           "トークンの中身は、gateway.yaml に書きません。書くのは token_env: GATEWAY_API_TOKEN のような名前です。この製品は token: の欄を受け付けず、起動しません。",
       },
       {
-        text: "クラウドの API には HTTPS で送り、base_url は https:// で始める。",
-        items: [{ kind: "fine" }],
+        text: "試験のあいだは、証明書の確認を外し（verify_tls: false）、https:// で送る。",
+        items: [{ kind: "tls", verify: false }],
         ref: { unit: "6-1", concept: "SEND-HTTPS" },
-        after: "合っています。値もトークンも、暗号にした通信で送ります。",
+        after:
+          "https:// でも、相手の証明書を確かめないと、なりすましたサーバーにトークンと値を送ってしまいます。この製品の verify_tls は既定で true（確かめる）で、false にすると、点検のコマンド（gateway doctor）が注意を出します。",
       },
     ],
   },
@@ -349,7 +353,10 @@ export const AUDIT_WORDS: readonly [string, string][] = [
     "register_kind 列",
     "読む表です。input_register は入力レジスタ、holding_register は保持レジスタです。この製品は、この列から読む機能コードを決めます。",
   ],
-  ["address 列", "要求のアドレスです。表の中の番号から1を引いた、0から数える数を書きます。"],
+  [
+    "address 列",
+    "要求のアドレスです。資料の番号の、頭の1けた（表の種類）を除いた番号から1を引いた数です（30001 なら 0）。",
+  ],
   ["scale 列", "読んだ数に掛ける数です。空のときは 1 です。"],
   ["印", "怪しいと思った設定に付けます。根拠を言える所にだけ付けましょう。"],
 ];
@@ -358,11 +365,11 @@ export const TOUCH_SCENE =
   "問いとは別の機器です。新しく読む空調機 AHU-5（Modbus-TCP）の設計案を、AI が3つの段に分けて出しました。上の資料と、前の単元で学んだ決まりに照らして、1段ずつ点検します。";
 
 export const AUDIT_DONE =
-  "3つの段を、表と機能コード・番地・倍率・時刻・書き込み・秘密情報の観点で点検しました。";
+  "3つの段を、表と機能コード・アドレス・倍率・時刻・書き込み・秘密情報の観点で点検しました。";
 
 // ---------------------------------------------------------------- figures
 
-export const CHECK_CAPTION = "PM-4 の資料（Modbus-TCP の電力量計）";
+export const CHECK_CAPTION = "PM-4 の資料（Modbus-TCP の多機能の電力計）";
 export const CHECK_FACTS: readonly string[] = [
   "電圧: 入力レジスタ 30101・×0.1 V",
   "力率: 入力レジスタ 30105・×0.01",
@@ -390,7 +397,7 @@ export function auditSheetTouch(): string {
     "画面の図: AHU-5 の資料",
     ...REF_ROWS.map((r) => `- ${refLine(r)}`),
     "",
-    "AI の設計案（段ごとに出る。印を付けて「この段を確かめる」を押すと、次の段へ進める）:",
+    "AI の設計案（段ごとに出る。印を付けて「この段を確かめる」を押すと、次の段へ進める。押すまで、段の誤りの数は出ない）:",
     ...PARTS.flatMap((p, i) => [
       "",
       `段${i + 1}: ${p.title}`,
@@ -408,7 +415,7 @@ export function auditSheetTouch(): string {
         (l, j) =>
           `- 段${i + 1}の${j + 1}（${lineOk(l) ? "合っている" : "誤り"}）: 「${l.after}」 ${refText(l.ref)}`,
       ),
-      `- 段${i + 1}の終わり: 「この段の誤り ${partErrors(p)}つ・印を付けて見つけた誤り（印の数による）」`,
+      `- 段${i + 1}の終わり: 「この段の誤り ${partErrors(p)}つ・印を付けて見つけた誤り（印を付けて見つけた数が入ります）」`,
     ]),
     ...PARTS.map((p) => `- ${p.label}: 「${p.doneText}」`),
     `- 全部終えると: 「${AUDIT_DONE}」`,

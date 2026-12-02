@@ -47,6 +47,9 @@ test.describe("unit 8-7", () => {
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     await expect(next(page)).toBeDisabled();
     await expect(page.getByTestId("au-part")).toContainText("段1 / 3");
+    // Before 「この段を確かめる」, the part's error count is nowhere on the screen (L-393).
+    await expect(page.getByTestId("au-fb")).toHaveCount(0);
+    await expect(page.getByText(/この段の誤り/)).toHaveCount(0);
     await markLine(page, "給気温度（30012）は、register_kind 列を").click();
     await expect(markLine(page, "給気温度（30012）は、register_kind 列を")).toHaveAttribute(
       "aria-pressed",
@@ -59,20 +62,21 @@ test.describe("unit 8-7", () => {
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
     await page.getByRole("button", { name: "次の段へ" }).click();
 
-    // Part 2: both errors caught.
+    // Part 2: its one error caught; part 1's count said nothing about it.
     await expect(page.getByTestId("au-part")).toContainText("段2 / 3");
-    await markLine(page, "給気温度は、scale 列を空のまま").click();
+    await expect(page.getByText(/この段の誤り/)).toHaveCount(0);
     await markLine(page, "Modbus の応答には時刻の欄がない").click();
     await page.getByRole("button", { name: "この段を確かめる" }).click();
-    await expect(page.getByTestId("au-fb")).toHaveText("この段の誤り 2つ・印を付けて見つけた誤り 2つ");
-    await expect(page.getByTestId("au-part")).toContainText("162 ℃ として送ります（正しくは 16.2 ℃）");
+    await expect(page.getByTestId("au-fb")).toHaveText("この段の誤り 1つ・印を付けて見つけた誤り 1つ");
+    await expect(page.getByTestId("au-part")).toContainText("Modbus の応答に時刻の欄がないのは本当です。");
     await page.getByRole("button", { name: "次の段へ" }).click();
 
     // Part 3: a right setting marked too; going back shows part 2 again.
     await markLine(page, "読む間隔は").click();
     await page.getByRole("button", { name: "この段を確かめる" }).click();
     await expect(page.locator('[data-result="extra"]')).toContainText("合っています");
-    await expect(page.getByTestId("au-fb")).toHaveText("この段の誤り 2つ・印を付けて見つけた誤り 0つ");
+    await expect(page.getByTestId("au-fb")).toHaveText("この段の誤り 3つ・印を付けて見つけた誤り 0つ");
+    await expect(page.locator('[data-result="missed"]').last()).toContainText("verify_tls は既定で true");
     await page.getByRole("button", { name: "前の段を見る" }).click();
     await expect(page.getByTestId("au-part")).toContainText("段2 / 3");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
@@ -99,7 +103,7 @@ test.describe("unit 8-7", () => {
     await expect(page.locator(".tp-chips")).toHaveCount(0);
     await expect(page.getByTestId("review-count")).toHaveText("0 / 6");
     await expect(page.getByRole("button", { name: "今日はここまで" })).toHaveCount(0);
-    await page.getByRole("button", { name: /思い出してから開く.*（番地）/ }).click();
+    await page.getByRole("button", { name: /思い出してから開く.*（資料の番号の直し方）/ }).click();
     await expect(page.locator('[data-review="3-3"]')).toContainText("要求のアドレス");
     while ((await page.locator(".au-open").count()) > 0) await page.locator(".au-open").first().click();
     await expect(page.getByTestId("review-count")).toHaveText("6 / 6");

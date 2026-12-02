@@ -24,7 +24,12 @@ import { SECTION_TITLES, type Unit } from "./schema";
  * - `afterTerm` is what 用語と完了 shows once the term is added (a drill unit's AfterTerm card,
  *   such as what the product does). It goes in the 用語 section under SHEET_AFTER_TERM_NOTE,
  *   before 「> 明日の問い:」 as on the screen (at the end when there is none), so a reader
- *   sees every sentence of the unit in the screen's order.
+ *   sees every sentence of the unit in the screen's order. A unit whose 用語 has no question but
+ *   「> 見直す語:」 cards (8-7) gets SHEET_REVIEW_NOTE instead: its afterTerm lines are the
+ *   opened cards (word and definition) and then the card.
+ * - `uses` is the 「使う言葉」 row at the unit's entrance (its `requires`, each opening a 前提カード),
+ *   one line per concept. It goes under SHEET_USES_NOTE right below the title and order note,
+ *   since the learner can open those cards before the 問い.
  */
 export const SHEET_ORDER_NOTE = "> 上の節から順に解き、下の節を先に読まないでください。";
 
@@ -47,6 +52,14 @@ export const SHEET_REVEALED: Readonly<Partial<Record<string, readonly string[]>>
 
 export const SHEET_AFTER_TERM_NOTE =
   "用語を選んだあとに出る文（用語の答えを決めてから読んでください。「できること」「明日の問い」の上に出ます）:";
+
+export const SHEET_REVIEW_NOTE =
+  "カードをすべて開いたあとに出る文（観点ごとに語を思い出してから読んでください。「できること」「明日の問い」の上に出ます）:";
+
+export const SHEET_USES_NOTE =
+  "画面の入口の「使う言葉」（この単元の前に学んだ語。押すと前提カードが開きます）:";
+
+const REVIEW_FIELD = /^>\s?見直す語[:：]/m;
 
 export const SHEET_REVEAL_NOTE =
   "選んだあとに出る文（この節の答えを決めてから読んでください。用語の問いより前に画面に出ます）:";
@@ -99,10 +112,12 @@ export function questionSheet(
   touch = "",
   stages: Readonly<{ predict?: string; check?: string }> = {},
   afterTerm: readonly string[] = [],
+  uses: readonly string[] = [],
 ): string {
   const parts = [`# ${unit.id} ${unit.title}`];
   const headed = SECTION_TITLES.some((t) => hasAnswers(unit.sections[t]));
   if (headed) parts.push(SHEET_ORDER_NOTE);
+  if (uses.length) parts.push(`${SHEET_USES_NOTE}\n\n${uses.map((l) => `- ${l}`).join("\n")}`);
   for (const title of SECTION_TITLES) {
     let text = sheetSection(unit.sections[title], vars);
     const stage = (title === "問い" ? stages.predict : title === "確認" ? stages.check : undefined)?.trim();
@@ -113,7 +128,8 @@ export function questionSheet(
     const shown = fields && headed ? revealedLines(unit.sections[title], fields, vars) : [];
     if (shown.length && text !== "") text = `${text}\n\n${SHEET_REVEAL_NOTE}\n\n${shown.join("\n")}`;
     if (title === "用語" && afterTerm.length && text !== "") {
-      const card = `${SHEET_AFTER_TERM_NOTE}\n\n${afterTerm.map((l) => `- ${l}`).join("\n")}`;
+      const note = REVIEW_FIELD.test(unit.sections[title]) ? SHEET_REVIEW_NOTE : SHEET_AFTER_TERM_NOTE;
+      const card = `${note}\n\n${afterTerm.map((l) => `- ${l}`).join("\n")}`;
       const at = text.search(/^> 明日の問い[:：]/m);
       text = at < 0 ? `${text}\n\n${card}` : `${text.slice(0, at)}${card}\n\n${text.slice(at)}`;
     }
