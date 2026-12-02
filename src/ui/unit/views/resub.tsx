@@ -257,7 +257,7 @@ function AfterTerm() {
 defineDrill<ResubVariant>({
   sim: "resub",
   variants: RESUB_VARIANTS,
-  nextPreviewUnit: "3-1",
+  nextPreviewUnit: "2-9",
   vars: resubVars,
   Stage,
   Touch,
