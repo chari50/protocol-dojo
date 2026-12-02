@@ -1,4 +1,5 @@
 import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
+import { AUDIT_VECTORS } from "./audit-vectors";
 import { DEEP_2_9_3_9_VECTORS } from "./deep-2-9-3-9-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { NOTIFY_VECTORS } from "./notify-vectors";
@@ -30,6 +31,8 @@ export interface TestVector {
 export const TEST_VECTORS: readonly TestVector[] = [
   // ---- 6-3・7-4: sending again, keeping old values (retry.ts, retain.ts)
   ...RETRY_RETAIN_VECTORS,
+  // ---- 8-7: checking a long AI design (audit.ts)
+  ...AUDIT_VECTORS,
   {
     id: "wordorder-abcd-23.5",
     calc: "wordorder",
