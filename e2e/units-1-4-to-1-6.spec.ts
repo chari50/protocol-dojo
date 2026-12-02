@@ -58,7 +58,7 @@ async function term(page: Page, question: string, name: string, wrongWord: strin
   expect(await noHorizontalScroll(page)).toBe(true);
 }
 
-const plus = (page: Page) => page.getByRole("button", { name: "レジスタの整数を1増やす" });
+const plus = (page: Page) => page.getByRole("button", { name: "箱の整数を1増やす" });
 
 test.describe("units 1-4 to 1-6", () => {
   test.use({ viewport: { width: 320, height: 640 } });
@@ -67,7 +67,7 @@ test.describe("units 1-4 to 1-6", () => {
     await page.goto("./#/u/1-4");
 
     // ---- 1-4: one register, read at ×1 / ×0.1, and a float32 in two
-    await expect(page.getByText("温度の 23.5℃ は、レジスタ1つにそのまま入る？")).toBeVisible();
+    await expect(page.getByText("温度の 23.5℃ は、16ビットの箱にそのまま入る？")).toBeVisible();
     await predict(page, "そのまま入る", "そのままでは入りません。");
     await expect(page.getByTestId("raw")).toHaveText("230");
     await expect(page.getByTestId("reading")).toHaveText("23.0℃");
@@ -84,7 +84,7 @@ test.describe("units 1-4 to 1-6", () => {
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
     await page.getByRole("button", { name: "×1", exact: true }).click();
     await expect(page.getByTestId("reading")).toHaveText("235℃");
-    await expect(page.locator('.nc-list li[data-task="x1"] .tx')).toContainText("レジスタ表に書かれています");
+    await expect(page.locator('.nc-list li[data-task="x1"] .tx')).toContainText("資料の表に書かれています");
     await page.getByRole("button", { name: "float32（2つ）", exact: true }).click();
     await expect(page.locator(".rg-raw")).toHaveText(["16828", "0"]);
     await expect(page.getByTestId("reading")).toHaveText("23.5℃");

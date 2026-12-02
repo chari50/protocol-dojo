@@ -5,6 +5,7 @@ import {
   abbreviationsIn,
   checkAnswerCues,
   checkTermInAsked,
+  checkTermInChoices,
   checkTermInConcepts,
   checkTermSection,
   checkUnit,
@@ -256,6 +257,26 @@ describe("content checks: answer cues", () => {
     expect(commonRun("機器ごとに違う", "並べ方が機器ごとに違いがある")).toBe("機器ごとに違");
     expect(commonRun("{right} です", "{right} です")).toBe(" です");
     expect(commonRun("abc", "xyz")).toBe("");
+  });
+});
+
+describe("checkTermInChoices (L-238)", () => {
+  const term = "0〜9 と A〜F の16文字で数を書く書き方を、何と呼ぶでしょう？\n\n- 10進数\n- [x] 16進数\n";
+  it("warns when a 確認 item puts the word next to the 用語 question's definition", () => {
+    const check = "- 16進数は、0〜9 と A〜F の16文字で数を書きます。\n- 誤りはない";
+    expect(checkTermInChoices(term, check).join()).toMatch(/L-238/);
+  });
+  it("passes the word alone, or the definition alone", () => {
+    expect(checkTermInChoices(term, "- 16進数の 0A は、10進数で 10 です。")).toEqual([]);
+    expect(checkTermInChoices(term, "- 0〜9 と A〜F の16文字で数を書きます。")).toEqual([]);
+    expect(checkTermInChoices("説明だけ", "- 16進数")).toEqual([]);
+  });
+  it("finds none in the repository's units", () => {
+    const dir = new URL("../../content/units/", import.meta.url);
+    for (const n of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
+      const u = parseUnit(n, readFileSync(new URL(n, dir), "utf8"));
+      expect(checkTermInChoices(u.sections.用語, u.sections.確認), u.id).toEqual([]);
+    }
   });
 });
 

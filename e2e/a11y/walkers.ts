@@ -96,7 +96,7 @@ export const WALKERS: Record<string, Walker> = {
       // ＋ until the first task (the value at ×0.1) is done, then ×1, then float32.
       const count = page.getByTestId("task-count");
       for (let i = 0; i < 40 && !(await count.textContent())?.startsWith("1"); i++)
-        await page.getByRole("button", { name: "レジスタの整数を1増やす" }).click();
+        await page.getByRole("button", { name: "箱の整数を1増やす" }).click();
       await expect(count).toContainText("1 / 3");
       await page.locator(".rg-form").nth(0).click();
       await page.locator(".rg-form").nth(2).click();

@@ -136,6 +136,7 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
   // 5. The 用語 step must not show the answer above its chips.
   result.failures.push(...checkTermSection(unit.sections.用語));
   result.failures.push(...checkTermInAsked(unit.sections.用語, unit.sections.確認));
+  result.warnings.push(...checkTermInChoices(unit.sections.用語, unit.sections.確認));
 
   // 6. Warnings: shape of a 5-minute unit.
   checkShape(unit, ctx.seenAbbreviations, result.warnings);
@@ -476,6 +477,37 @@ export function checkTermInAsked(term: string, check: string): string[] {
         `確認の質問に用語の答え「${word}」が入っています。質問から外し、解説の終わりで1回だけ使ってください（L-187）。`,
       ]
     : [];
+}
+
+/** Characters in a row a 確認 item may share with the 用語 question's definition, next to the word. */
+export const TERM_CHOICE_RUN = 6;
+
+/**
+ * A 確認 item (read before the 用語 step) may use the term's word, but not together with the
+ * definition the 用語 question gives (「16進数は、0〜9 と A〜F の16文字で数を書きます」 for
+ * 「0〜9 と A〜F の16文字で数を書く書き方…を、何と呼ぶでしょう？」): the learner pairs them.
+ * Approximated as: the item contains the word and shares TERM_CHOICE_RUN or more characters in
+ * a row with the question (without 「何と呼ぶでしょう？」). A warning, because a shared run is
+ * only a sign; reword the item or change its definition part.
+ */
+export function checkTermInChoices(term: string, check: string): string[] {
+  const lines = term.split(/\r?\n/).map((l) => l.trim());
+  const word = lines.map((l) => /^- \[x\] (.+)$/.exec(l)?.[1]?.trim()).find(Boolean);
+  const question = lines.find(
+    (l) => l !== "" && !l.startsWith("-") && !l.startsWith(">") && !l.startsWith("<!--"),
+  );
+  if (!word || !question) return [];
+  const definition = question.replace(/(を、|これを)?何と呼ぶでしょう？$/, "");
+  const out: string[] = [];
+  for (const it of stepItems(check)) {
+    if (!it.text.includes(word)) continue;
+    const run = commonRun(it.text.split(word).join("{}"), definition);
+    if ([...run].length >= TERM_CHOICE_RUN)
+      out.push(
+        `確認の選択肢「${it.text}」に、用語の答え「${word}」と、用語の問いの定義「${run}」が並んでいます。語を言い換えるか、定義の部分を変えてください（L-055・L-166・L-238）。`,
+      );
+  }
+  return out;
 }
 
 /**

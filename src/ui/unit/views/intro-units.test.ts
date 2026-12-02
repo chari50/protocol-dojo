@@ -278,9 +278,9 @@ describe("1-4 register", () => {
 
   it("states the register list in the 確認 and its 決められない reply points to it (L-014)", () => {
     const c = parseDrillContent(read("1-4").sections);
-    expect(c.check.asked).toContain("float32（16ビット2つ）");
+    expect(c.check.asked).toContain("float32（箱2つ）");
     expect(c.check.asked).toContain("×0.1");
-    expect(c.check.undecidable).toContain("float32（16ビット2つ）");
+    expect(c.check.undecidable).toContain("float32（箱2つ）");
     expect(c.check.whole.map((w) => w.text)).toEqual(["誤りはない", "この情報では決められない"]);
   });
 

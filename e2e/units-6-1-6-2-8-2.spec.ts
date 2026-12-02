@@ -65,7 +65,7 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
 
   test("6-1: a 429 predicted, four replies handled, then the certificate check mistake", async ({ page }) => {
     await page.goto("./#/u/6-1");
-    await expect(page.getByText("API から 429 が返りました。この1件はどうなる？")).toBeVisible();
+    await expect(page.getByText("クラウドから 429 が返りました。この1件はどうなる？")).toBeVisible();
     await predict(page, "受け取られた。もう送らない", "時間をおいて送り直します。");
 
     await expect(page.getByTestId("hs-request")).toContainText("POST /v1/measurements");
@@ -89,7 +89,7 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
       await page.getByRole("button", { name: act, exact: true }).click();
       await expect(page.getByTestId("hs-fb")).toContainText(has);
     }
-    await expect(page.locator(".pr-done")).toContainText("API");
+    await expect(page.locator(".pr-done")).toContainText("クラウドの証明書");
     await expect(page.getByTestId("scene-count")).toContainText("4 / 4");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();

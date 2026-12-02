@@ -143,12 +143,17 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done }) => {
       expect(t).not.toMatch(/\{\w+\}/);
   });
 
-  it("asks for the term, names it after the pick, and uses the word on 触る first (L-013)", () => {
+  it("asks for the term, names it after the pick, and uses the word before it (L-013・L-238)", () => {
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
     expect(c.term.name).toBe(`これを${c.term.word}と呼びます。`);
-    expect(done).toContain(c.term.word);
+    if (id === "6-1") {
+      // L-238: 触る no longer says the word (term-touch.test.ts); the 確認 uses it, undefined.
+      expect(done).not.toContain(c.term.word);
+      const check = [c.check.asked, c.check.explain, ...c.check.statements.map((s) => s.text)].join("\n");
+      expect(check).toContain(c.term.word);
+    } else expect(done).toContain(c.term.word); // 6-2・8-2 are on term-touch.test.ts's KNOWN list
     // The title and goal do not say the term (L-096).
     expect(unit.title).not.toContain(c.term.word);
     expect(unit.goal).not.toContain(c.term.word);
