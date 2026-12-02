@@ -525,6 +525,38 @@ WALKERS.oidtree = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 4-7 engunits (point and unit buttons), 4-8 counter (meter, 1時間進める, restart)
+WALKERS.engunits = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const points = page.getByRole("group", { name: "見る点" }).getByRole("button");
+    const units = () => page.getByRole("group", { name: "points.csv の unit" }).getByRole("button");
+    await units().nth(1).click();
+    await points.nth(1).click();
+    await units().nth(1).click();
+    await units().nth(0).click();
+    await points.nth(0).click();
+    await units().nth(0).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.counter = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const meters = page.getByRole("group", { name: "見る値" }).getByRole("button");
+    const hour = () => page.getByRole("button", { name: "1時間進める", exact: true }).click();
+    for (let i = 0; i < 3; i++) await hour();
+    await meters.nth(1).click();
+    for (let i = 0; i < 2; i++) await hour();
+    await page.getByRole("button", { name: "再起動をはさんで1時間進める", exact: true }).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
   for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {

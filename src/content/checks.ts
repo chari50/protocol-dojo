@@ -12,6 +12,7 @@ import {
 } from "./concepts";
 import { ContentError, parseUnit } from "./parse";
 import type { Unit } from "./schema";
+import { checkTermCompany } from "./term-company";
 
 /**
  * Content checks run by `npm run check:content` (scripts/check-content.ts) and CI.
@@ -145,6 +146,11 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
   result.warnings.push(...checkAnswerCues(unit));
   const reason = reasonCue(unit.sections.確認);
   if (reason) result.warnings.push(reason);
+
+  // 8. L-358: before the 用語 step, the answer only next to its distractors.
+  const company = checkTermCompany(unit.id, unit.sections);
+  result.failures.push(...company.failures);
+  result.warnings.push(...company.warnings);
   return result;
 }
 
