@@ -72,7 +72,7 @@ test.describe("units 6-3 and 7-4", () => {
     await expect(page.getByText("API が1時間30分、503 を返し続けた。そのあいだに、何回送る？")).toBeVisible();
     await expect(page.getByTestId("rt-predict")).toContainText("最初の1回も数える");
     await expect(page.getByRole("button", { name: "8回", exact: true })).toBeVisible();
-    await predict(page, "180回", "10回です。");
+    await predict(page, "11回", "10回です。");
 
     await expect(page.getByTestId("task-count")).toContainText("0 / 6");
     await run(page, "429（混んでいる）", "10秒ごとに送る").click();
@@ -101,7 +101,7 @@ test.describe("units 6-3 and 7-4", () => {
     await term(
       page,
       "失敗するたびに、次に送り直すまでの待ち時間を長くしていくやり方を、何と呼ぶでしょう？",
-      "Retry-After",
+      "サーキットブレーカー",
       "バックオフ",
     );
     await expect(page.locator(".sf-product")).toContainText("requeue-quarantine");
@@ -149,7 +149,7 @@ test.describe("units 6-3 and 7-4", () => {
     await term(
       page,
       "細かく記録した値を、1時間ごとの平均などにまとめ、値の数を減らして残すことを、何と呼ぶでしょう？",
-      "保持期間",
+      "圧縮",
       "ダウンサンプリング",
     );
     await expect(page.locator(".sf-product")).toContainText("shard group");

@@ -1,8 +1,8 @@
 import {
   BUSY_FOR_S,
+  backoffSendsToDelivery,
   backoffTimes,
   FIXED_EVERY_S,
-  fixedTimes,
   LONGEST_WAIT_S,
   RETENTION_DEFAULT_S,
   RETRY_AFTER_CAP_S,
@@ -34,6 +34,14 @@ export function secText(s: number): string {
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
   return `${h ? `${h}時間` : ""}${m ? `${m}分` : ""}${sec ? `${sec}秒` : ""}`;
+}
+
+/** "0秒" / "30秒" / "60分30秒": minutes only, so a time past an hour is not read as the window (1時間30分). */
+export function minSecText(s: number): string {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  if (m === 0) return `${sec}秒`;
+  return `${m}分${sec ? `${sec}秒` : ""}`;
 }
 
 /** "10:00" (minutes:seconds from the first send). */
@@ -144,7 +152,7 @@ export const RETRY_PREMISE = `GW-1 が、AHU-1 の還気温度の1件を API へ
 export const RETRY_DONE = `${RUNS.length}つをためしました。同じ送り方でも、返事によって、送った回数と1件の行き先が変わりました。`;
 
 /** Said after the term (AfterTerm): what the product does with each reply. */
-export const RETRY_PRODUCT = `製品の例: facility-point-gateway は、429・408・425・5xx と返事がない回は、outbox に残して 30秒・60秒・120秒…（長くても${LONGEST_WAIT_S / 60}分）と間を広げて送り直し（この待ちに、ばらつきは付けません）、Retry-After があれば${RETRY_AFTER_CAP_S}秒まで待ちます。400・404・422 などは別の置き場（quarantine）に移し、原因を直して gateway requeue-quarantine で戻すまで送りません。401・403 はトークンを確かめるようログに出し、5分ごとに送り直します。`;
+export const RETRY_PRODUCT = `製品の例: facility-point-gateway は、429・408・425・5xx と返事がない回は、outbox に残して 30秒・60秒・120秒…（長くても${LONGEST_WAIT_S / 60}分）と間を広げて送り直します。この待ちに、ばらつき（ジッター）は付けません。1回の送りの中の試し直しでは、Retry-After があれば${RETRY_AFTER_CAP_S}秒まで待ちます。400・404・422 などは別の置き場（quarantine）に移し、gateway requeue-quarantine で戻すまで送りません。戻した件も入れたときの JSON のまま送るので、JSON の中身が原因なら、API の側で受け付けるようにしてから戻します。401・403 はトークンを確かめるようログに出し、5分ごとに送り直します。`;
 
 // ---------------------------------------------------------------- 予想
 
@@ -164,15 +172,15 @@ export const RETRY_VARIANTS: readonly RetryVariant[] = [
 export function retryVars(v: RetryVariant): Record<string, string> {
   const times = backoffTimes(v.downS);
   const noCap = backoffTimes(v.downS, false).length;
-  const every30 = fixedTimes(v.downS, 30).length;
+  const toDelivery = backoffSendsToDelivery(v.downS);
   const last = times.at(-1) ?? 0;
   const next = last + LONGEST_WAIT_S;
   return {
     d: secText(v.downS),
     right: String(times.length),
     w1: String(noCap),
-    w2: String(every30),
-    answer: `${times.length}回です。送る時刻は ${times.map(secText).join("・")} です。待つ間が${LONGEST_WAIT_S / 60}分に届いてからは、ずっと${LONGEST_WAIT_S / 60}分ごとです。次の ${secText(next)} の回で届きますが、${secText(v.downS)}を過ぎているので数えません。上限がなければ、待つ間は16分・32分…と伸び、${noCap}回になります。次の画面で、返事の種類ごとに送り直し方を比べましょう。`,
+    w2: String(toDelivery),
+    answer: `${times.length}回です。送る時刻は ${times.map(minSecText).join("・")} です。待つ間が${LONGEST_WAIT_S / 60}分に届いてからは、ずっと${LONGEST_WAIT_S / 60}分ごとです。次の ${minSecText(next)} の回で届きますが、${minSecText(v.downS)}を過ぎているので数えません（数えると ${toDelivery}回）。上限がなければ、待つ間は16分・32分…と伸び、${noCap}回になります。次の画面で、返事の種類ごとに送り直し方を比べましょう。`,
   };
 }
 
@@ -198,7 +206,7 @@ export function retrySheetStage(v: RetryVariant, step: "predict" | "check"): str
 export function predictLines(v: RetryVariant): string[] {
   return [
     "GW-1: outbox の1件を API へ送る",
-    `API: 保守のため${secText(v.downS)}のあいだ 503 を返し続ける（そのあと受け取る）`,
+    `API: 保守のため${secText(v.downS)}のあいだ 503 を返し続ける（Retry-After は付かない。そのあと受け取る）`,
     `送り直し: 失敗するたびに、待つ間を 30秒・60秒・120秒…と倍にする。待つ間は長くても${LONGEST_WAIT_S / 60}分`,
     "数え方: 503 が返り始めた時刻の最初の1回も数える。503 が終わったあとに届いた回は数えない。1回の送りの中の、1〜2秒あけた試し直しは1回と数える",
   ];

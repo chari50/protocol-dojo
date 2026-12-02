@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
@@ -170,6 +170,31 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     expect(wrongs.some((d) => `${c.check.asked}\n${c.check.explain}`.includes(d))).toBe(true);
   });
 
+  it("uses term distractors no card, term or other unit defines (L-295・L-307)", () => {
+    // A distractor may sit in another unit's term choices, but nowhere else: not in the concept
+    // cards (names, aliases, primers), the glossary, or another unit's text.
+    const wrongs = c.term.choices.filter((x) => x !== c.term.word);
+    const dir = new URL("../../../../content/", import.meta.url);
+    const primers = readdirSync(new URL("concept-primers/", dir)).map((f) =>
+      readFileSync(new URL(`concept-primers/${f}`, dir), "utf8"),
+    );
+    const others = readdirSync(new URL("units/", dir))
+      .filter((f) => f !== `${id}.md`)
+      .map((f) => readFileSync(new URL(`units/${f}`, dir), "utf8"));
+    for (const d of wrongs) {
+      expect(JSON.stringify(concepts), d).not.toContain(d);
+      expect(JSON.stringify(glossary), d).not.toContain(d);
+      for (const t of primers) expect(t, d).not.toContain(d);
+      for (const t of others) {
+        const rest = t
+          .split("\n")
+          .filter((l) => l.trim() !== `- ${d}`)
+          .join("\n");
+        expect(rest, d).not.toContain(d);
+      }
+    }
+  });
+
   it("has no number followed by 件 or 日 in the title, goal or can_do (L-094)", () => {
     for (const t of [unit.title, unit.goal, unit.can_do]) expect(t).not.toMatch(/\d+\s*[件日]/);
   });
@@ -192,6 +217,11 @@ describe("6-3 retry", () => {
       expect(fig).toContain("最初の1回も数える");
       expect(fig).not.toContain(`${x.right}回`);
       expect(fig).toContain("届いた回は数えない");
+      // The nearest misreading (count the send that goes through too) is an option of its own.
+      expect(x.w2).toBe(String(backoffSendsToDelivery(v.downS)));
+      expect(x.answer).toContain(`数えると ${x.w2}回`);
+      // Times are minutes only, so none reads like the window (L-308).
+      expect(x.answer).not.toMatch(/\d時間\d+秒/);
     }
   });
 
