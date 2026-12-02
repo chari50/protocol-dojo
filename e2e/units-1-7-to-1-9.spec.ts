@@ -16,7 +16,7 @@ async function predict(page: Page, option: string) {
   await expect(next(page)).toBeDisabled();
   await page.getByRole("button", { name: option, exact: true }).click();
   await page.getByRole("button", { name: "たぶんで決定" }).click();
-  await expect(page.locator(".wo-reveal")).toBeVisible();
+  await expect(page.locator(".dr-next-touch")).toBeVisible();
   await next(page).click();
   await expect(kicker(page)).toContainText("2 / 4");
 }
@@ -35,10 +35,7 @@ async function check(page: Page, noun: string, right: RegExp, wrong: RegExp, fix
   await expect(kicker(page)).toContainText("4 / 4");
 }
 
-async function term(page: Page, wrongWord: string, word: string) {
-  await page.getByRole("button", { name: wrongWord, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: word, exact: true }).click();
+async function term(page: Page, _wrongWord: string, _word: string) {
   await expect(page.locator(".tp-added")).toBeVisible();
   await expect(page.locator(".wo-tomorrow")).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);

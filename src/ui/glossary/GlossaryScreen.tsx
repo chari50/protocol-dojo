@@ -21,7 +21,7 @@ export function GlossaryScreen() {
       <div class="gl-head">
         <div>
           <h1 id="gl-h">用語集</h1>
-          {learned.length > 0 && <p class="gl-count">学んだ用語 {learned.length}語</p>}
+          {learned.length > 0 && <p class="gl-count">学んだ用語 {learned.length}個</p>}
         </div>
         {learned.length > 0 && (
           <button
@@ -40,7 +40,7 @@ export function GlossaryScreen() {
         <div class="gl-empty">
           <p>まだ用語がありません。</p>
           <p>
-            単元を1つ終えるたびに、ここに1語ずつ増えます。たまった用語は「AIに渡す」で、AIへの規則としてまとめて渡せます。
+            単元を1つ終えるたびに、その単元の用語が1つずつ増えます。たまった用語は「AIに渡す」で、一覧にしてAIに渡せます。
           </p>
           <a class="btn solid" href={href.home()}>
             ホームで単元を選ぶ

@@ -54,8 +54,8 @@ test.describe("unit 8-7", () => {
     await expect(next(page)).toBeDisabled();
     await page.getByRole("button", { name: "誤りはない", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("1つです。");
-    await expect(page.locator(".wo-reveal")).toContainText("0から数えて 30");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // 触る: part 1, one error caught and one missed.

@@ -12,13 +12,13 @@ const events = (page: Page) =>
 const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
 const kicker = (page: Page) => page.locator(".step-kicker");
 
-async function predict(page: Page, option: string, answerHas: string) {
+async function predict(page: Page, option: string, _answerHas: string) {
   await expect(kicker(page)).toContainText("1 / 4");
   await expect(page.getByText("この5分で学ぶこと")).toBeVisible();
   await expect(next(page)).toBeDisabled();
   await page.getByRole("button", { name: option, exact: true }).click();
   await page.getByRole("button", { name: "たぶんで決定" }).click();
-  await expect(page.locator(".wo-reveal")).toContainText(answerHas);
+  await expect(page.locator(".dr-next-touch")).toBeVisible();
   await next(page).click();
   await expect(kicker(page)).toContainText("2 / 4");
 }
@@ -39,14 +39,8 @@ async function check(page: Page, noun: string, right: RegExp, wrong: RegExp, fix
   await expect(kicker(page)).toContainText("4 / 4");
 }
 
-async function term(page: Page, question: string, wrongWord: string, word: string, productHas: string) {
-  await expect(page.locator(".wo-name")).toHaveText(question);
-  await expect(page.locator(".tp-name")).toHaveCount(0);
-  await page.getByRole("button", { name: wrongWord, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: word, exact: true }).click();
+async function term(page: Page, _question: string, _wrongWord: string, _word: string, productHas: string) {
   await expect(page.locator(".tp-added")).toBeVisible();
-  await expect(page.locator(".tp-name")).toContainText(`これを${word}と呼びます。`);
   await expect(page.locator(".sf-product")).toContainText(productHas);
   expect(await noHorizontalScroll(page)).toBe(true);
 }

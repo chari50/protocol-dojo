@@ -1,8 +1,8 @@
 import type { ComponentType } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import type { Unit } from "../../../content";
 import { findUnit } from "../../../content/load";
-import { TermPicker } from "../../glossary/TermPicker";
+import { TermSummary } from "../../glossary/TermSummary";
 import { Icon } from "../../parts/Icon";
 import { KnobPanel } from "../../parts/knob-panel";
 import { useEvents, useLog } from "../../shell/log-context";
@@ -382,11 +382,13 @@ export function registerReadingView<V extends ReadingVariant, R>(def: ReadingSim
   function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
     const { s, content } = useReading(unit);
     const y = content.term;
-    useAdvance(setAdvance, s.termAdded, s.termAdded ? "" : "説明に合う語を選ぶと完了できます");
+    useAdvance(setAdvance, s.termAdded, "");
     const next = def.nextPreview && findUnit(def.nextPreview) ? def.nextPreview : undefined;
-    const onAdded = () => {
-      if (next) emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } });
-    };
+    const added = s.termAdded;
+    const onAdded = useCallback(() => {
+      if (next && !added)
+        emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } });
+    }, [next, added, emit]);
     const finish = (more: boolean) => {
       emit({ type: "unit_completed", payload: next ? { next_preview_unit: next } : {} });
       location.hash = more && next ? href.unit(next) : href.home();
@@ -407,14 +409,8 @@ export function registerReadingView<V extends ReadingVariant, R>(def: ReadingSim
           <span class="nwtag">← 今日ふえた</span>
           {"\n}"}
         </figure>
-        <p class="wo-q wo-name">{y.question}</p>
-        <TermPicker
-          termId={def.termId}
-          choices={y.choices}
-          name={y.name}
-          unitId={unit.id}
-          onAdded={onAdded}
-        />
+        <p class="wo-q wo-name">今日の用語</p>
+        <TermSummary termId={def.termId} unitId={unit.id} onAdded={onAdded} />
         {s.termAdded && (
           <div class="wo-end">
             <p class="wo-can">{y.canDo}</p>

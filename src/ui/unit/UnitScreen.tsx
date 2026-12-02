@@ -9,7 +9,7 @@ import { href } from "../shell/router";
 import { MentorNote } from "./MentorNote";
 import { RequiresChips } from "./RequiresChips";
 import { ReturnBand } from "./ReturnBand";
-import { getUnitView, type UnitViewProps } from "./registry";
+import { getUnitView, type PageControl, type UnitViewProps } from "./registry";
 import { UnitFrame } from "./UnitFrame";
 
 export function UnitScreen({ id }: { id: string }) {
@@ -18,6 +18,7 @@ export function UnitScreen({ id }: { id: string }) {
   const events = useEvents();
   const step = unit ? currentStep(events, unit.id) : 1;
   const [advance, setAdvanceState] = useState<{ ok: boolean; hint?: string }>({ ok: true });
+  const [page, setPageState] = useState<PageControl | null>(null);
 
   // The 「◯-◯ の確認に戻る」 band (段階2) when this is the unit the learner went back to.
   const back = returnTarget(events);
@@ -37,7 +38,10 @@ export function UnitScreen({ id }: { id: string }) {
 
   // Each step decides again whether 「次へ」 is allowed. A layout effect, so the reset runs
   // before the view's own effects (which call setAdvance) instead of overwriting them.
-  useLayoutEffect(() => setAdvanceState({ ok: true }), [step]);
+  useLayoutEffect(() => {
+    setAdvanceState({ ok: true });
+    setPageState(null);
+  }, [step]);
 
   const emit = useCallback<UnitViewProps["emit"]>(
     (e) => {
@@ -58,6 +62,7 @@ export function UnitScreen({ id }: { id: string }) {
     (ok, hint) => setAdvanceState({ ok, hint }),
     [],
   );
+  const setPage = useCallback((p: PageControl | null) => setPageState(p), []);
 
   if (!unit) {
     return (
@@ -73,7 +78,7 @@ export function UnitScreen({ id }: { id: string }) {
   if (!view) throw new Error(`no unit view registered for sim "${unit.sim}" (${unit.path})`);
 
   const terms = learnedTermIds(events).length;
-  const props: UnitViewProps = { unit, step, emit, setAdvance };
+  const props: UnitViewProps = { unit, step, emit, setAdvance, setPage };
   const onNext = () => {
     if (step < 4) {
       log.append({ type: "step_entered", unit_id: unit.id, payload: { step: (step + 1) as Step } });
@@ -90,12 +95,13 @@ export function UnitScreen({ id }: { id: string }) {
     <UnitFrame
       title={`${unit.id} ${unit.title}`}
       step={step}
-      goal={unit.goal}
+      goal={page && !page.first ? undefined : unit.goal}
+      kicker={page?.kicker}
       stage={<view.Stage {...props} />}
       canAdvance={advance.ok}
       hint={advance.hint}
       nextLabel={step < 4 ? "次へ" : "完了"}
-      onNext={onNext}
+      onNext={page?.onNext ?? onNext}
       band={band ? <ReturnBand target={band} /> : undefined}
       entrance={
         <RequiresChips
@@ -111,7 +117,7 @@ export function UnitScreen({ id }: { id: string }) {
           <Icon name="menu_book" />
           <span class="vh">用語集 </span>
           <span>{terms}</span>
-          <span class="vh">語</span>
+          <span class="vh">個</span>
         </a>
       }
     >

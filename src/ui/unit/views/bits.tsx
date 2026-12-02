@@ -156,25 +156,18 @@ function Touch({ s }: P) {
   const prog = bitsProgress(s.actions, v.targets);
   return (
     <>
-      <dl class="p1-points" aria-label="ことば">
+      <dl class="p1-points" aria-label="用語">
         <div>
           <dt>ビット</dt>
-          <dd>
-            0 か 1
-            かを表す、スイッチ1つ分です。行の中では、左へ1つ進むごとに重みが2倍になります。上の行は、すぐ下の行の16倍です。
-          </dd>
+          <dd>0 か 1 かを表す、スイッチ1つ分です。左へ1つ進むごとに、重みが2倍になります。</dd>
         </div>
         <div>
           <dt>バイト</dt>
-          <dd>ビット8つのまとまりです。0〜{allOn(8)} を表せます。</dd>
+          <dd>ビット8つのまとまりです。0〜{allOn(8)} を表せます。スイッチ2行分です。</dd>
         </div>
         <div>
-          <dt>10進数</dt>
-          <dd>ふだん使う、0〜9 の10文字で数を書く書き方です。</dd>
-        </div>
-        <div>
-          <dt>A〜F</dt>
-          <dd>表示の中で、10〜15 を1文字で書くときに使う文字です。ビット4つが1文字になります。</dd>
+          <dt>16進数</dt>
+          <dd>0〜9 と A〜F（10〜15）の16文字で数を書く書き方です。スイッチ1行（4ビット）が1文字です。</dd>
         </div>
       </dl>
       <div class="wo-tried-h">

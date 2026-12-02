@@ -17,16 +17,28 @@ const events = (page: Page) =>
 const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
 const kicker = (page: Page) => page.locator(".step-kicker");
 
-async function predict(page: Page, option: string, answerHas: string) {
+/** 予想, after `intro` 「前提」 pages. The answer is not shown here: it comes after 触る. */
+async function predict(page: Page, option: string, intro = 0, question?: string) {
   await expect(kicker(page)).toContainText("1 / 4");
   await expect(page.getByText("この5分で学ぶこと")).toBeVisible();
+  for (let i = 1; i <= intro; i++) {
+    await expect(kicker(page)).toContainText(`前提 ${i}/${intro}`);
+    await next(page).click();
+  }
+  if (question) await expect(page.getByText(question)).toBeVisible();
   await expect(page.getByRole("button", { name: "わからない", exact: true })).toBeVisible();
   await expect(next(page)).toBeDisabled();
   await page.getByRole("button", { name: option, exact: true }).click();
   await page.getByRole("button", { name: "たぶんで決定" }).click();
-  await expect(page.locator(".wo-reveal")).toContainText(answerHas);
+  await expect(page.locator(".dr-next-touch")).toBeVisible();
   await next(page).click();
   await expect(kicker(page)).toContainText("2 / 4");
+}
+
+/** 答え合わせ on 触る, once its tasks are done. */
+async function answer(page: Page, has: string) {
+  await expect(page.locator(".dr-answer")).toContainText("答え合わせ");
+  await expect(page.locator(".dr-answer")).toContainText(has);
 }
 
 async function check(page: Page, right: RegExp, wrong: RegExp, fixHas: string) {
@@ -46,19 +58,16 @@ async function check(page: Page, right: RegExp, wrong: RegExp, fixHas: string) {
   await expect(kicker(page)).toContainText("4 / 4");
 }
 
-async function term(page: Page, question: string, name: string, wrongWord: string, word: string) {
-  await expect(page.locator(".wo-name")).toHaveText(question);
-  await expect(page.locator(".tp-name")).toHaveCount(0);
-  await page.getByRole("button", { name: wrongWord, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: word, exact: true }).click();
+/** 今日の用語: the glossary card, added as soon as it is shown (1-6 still lists its old quiz, unused). */
+async function term(page: Page, word: string) {
+  await expect(kicker(page)).toContainText("今日の用語");
   await expect(page.locator(".tp-added")).toBeVisible();
-  await expect(page.locator(".tp-name")).toContainText(name);
+  await expect(page.locator(".tp-word")).toContainText(word);
   await expect(page.locator(".wo-tomorrow")).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 }
 
-const plus = (page: Page) => page.getByRole("button", { name: "箱の整数を1増やす" });
+const plus = (page: Page) => page.getByRole("button", { name: "レジスタの整数を1増やす" });
 
 test.describe("units 1-4 to 1-6", () => {
   test.use({ viewport: { width: 320, height: 640 } });
@@ -66,11 +75,10 @@ test.describe("units 1-4 to 1-6", () => {
   test("goes through 1-4, 1-5 and 1-6 in order", async ({ page }) => {
     await page.goto("./#/u/1-4");
 
-    // ---- 1-4: one register, read at ×1 / ×0.1, and a float32 in two
-    await expect(page.getByText("温度の 23.5℃ は、16ビットの箱にそのまま入る？")).toBeVisible();
-    await predict(page, "そのまま入る", "そのままでは入りません。");
+    // ---- 1-4: the register and the scale (device → datasheet → gateway)
+    await predict(page, "そのまま 23.5 と入れる", 1, "還気温度 23.5℃ のような小数は、レジスタにどう入れる？");
     await expect(page.getByTestId("raw")).toHaveText("230");
-    await expect(page.getByTestId("reading")).toHaveText("23.0℃");
+    await expect(page.getByTestId("formula")).toHaveText("230 × 0.1 = 23.0℃");
     // ×1 first does not count: the value has to be made at ×0.1.
     await page.getByRole("button", { name: "×1", exact: true }).click();
     await expect(page.getByTestId("reading")).toHaveText("230℃");
@@ -84,28 +92,24 @@ test.describe("units 1-4 to 1-6", () => {
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
     await page.getByRole("button", { name: "×1", exact: true }).click();
     await expect(page.getByTestId("reading")).toHaveText("235℃");
-    await expect(page.locator('.nc-list li[data-task="x1"] .tx')).toContainText("資料の表に書かれています");
-    await page.getByRole("button", { name: "float32（2つ）", exact: true }).click();
-    await expect(page.locator(".rg-raw")).toHaveText(["16828", "0"]);
-    await expect(page.getByTestId("reading")).toHaveText("23.5℃");
+    await expect(page.locator('.nc-list li[data-task="x1"] .tx')).toContainText("倍率は届きません");
+    await page.getByRole("button", { name: "×0.01", exact: true }).click();
+    await expect(page.getByTestId("formula")).toHaveText("235 × 0.01 = 2.35℃");
+    await page.getByRole("button", { name: "×0.1", exact: true }).click();
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
+    await answer(page, "整数に直して入れます。");
+    // float32 is named only (4-5), never something to press here.
+    await expect(page.getByRole("button", { name: /float32/ })).toHaveCount(0);
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(page, /×0.1 を掛けて 23.5℃/, /1つ目の箱を読めば/, "2つの箱を続けて読み");
-    await term(
-      page,
-      "Modbus の機器が、値を 16ビットずつ入れておく入れ物を、何と呼ぶでしょう？",
-      "これをレジスタと呼びます。",
-      "バイト",
-      "レジスタ",
-    );
+    await check(page, /×0.1 を掛けて 23.5℃/, /一緒に送ってくる/, "通信では送られてきません");
+    await term(page, "レジスタ");
     await page.getByRole("button", { name: "もう1つ" }).click();
 
     // ---- 1-5: the subnet and the broadcast
     await expect(page).toHaveURL(/#\/u\/1-5$/);
-    await expect(page.getByText("192.0.2.0/24 のサブネットに、機器は最大何台置けるでしょう？")).toBeVisible();
-    await predict(page, "24台", "最大 254台です。");
+    await predict(page, "24台", 2, "192.0.2.0/24 のサブネットに、機器は最大何台置けるでしょう？");
     await expect(page.getByTestId("net")).toHaveText("192.0.2.0/24");
     await page.locator(".sn-send").click();
     await expect(page.getByTestId("sn-fb")).toContainText("5台のうち 5台が受け取りました");
@@ -121,6 +125,7 @@ test.describe("units 1-4 to 1-6", () => {
       /192\.0\.2\.200 は信号が着いても受け取りません/,
     );
     await expect(page.getByTestId("sent-count")).toContainText("2 / 2");
+    await answer(page, "最大 254台です。");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
@@ -130,13 +135,7 @@ test.describe("units 1-4 to 1-6", () => {
       /192\.0\.2\.200 の機器も自分あてとして受け取ります/,
       "自分あてではないとして捨てます",
     );
-    await term(
-      page,
-      "同じネットとみなす IPアドレスの範囲（192.0.2.0/24 など）を、何と呼ぶでしょう？",
-      "これをサブネットと呼びます。",
-      "IPアドレス",
-      "サブネット",
-    );
+    await term(page, "サブネット");
     await page.getByRole("button", { name: "もう1つ" }).click();
 
     // ---- 1-6: who speaks first, and what carries it
@@ -144,7 +143,7 @@ test.describe("units 1-4 to 1-6", () => {
     await expect(
       page.getByText("Modbus-TCP で電力量計の値を読むとき、先に話しかけるのはどちら？"),
     ).toBeVisible();
-    await predict(page, "ゲートウェイ", "ゲートウェイです。");
+    await predict(page, "ゲートウェイ");
     await expect(page.getByTestId("ro-card")).toContainText("Modbus-TCP で電力量計の値を読む");
     await page.getByRole("button", { name: "電力量計", exact: true }).click();
     await expect(page.getByTestId("ro-fb")).toContainText("待っている側です");
@@ -181,13 +180,7 @@ test.describe("units 1-4 to 1-6", () => {
       /UDP が同じ Get を送り直します/,
       "Get を送ったゲートウェイのアプリ",
     );
-    await term(
-      page,
-      "届いたかを確かめながら送る運び方と、確かめずに送る運び方の2つを、何と呼ぶでしょう？",
-      "これを TCP と UDPと呼びます。",
-      "ポート番号",
-      "TCP と UDP",
-    );
+    await term(page, "TCP と UDP");
     await page.getByRole("button", { name: "今日はここまで" }).click();
     await expect(page).toHaveURL(/#\/$/);
 
@@ -208,7 +201,7 @@ test.describe("units 1-4 to 1-6", () => {
 
   test("a reload mid-unit keeps the register", async ({ page }) => {
     await page.goto("./#/u/1-4");
-    await predict(page, "わからない", "そのままでは入りません。");
+    await predict(page, "わからない", 1);
     await plus(page).click();
     await plus(page).click();
     await page.reload();

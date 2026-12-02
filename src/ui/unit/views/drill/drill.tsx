@@ -1,9 +1,9 @@
 import type { ComponentChildren, ComponentType } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import type { Unit } from "../../../../content";
 import { findUnit } from "../../../../content/load";
 import type { LearnerEvent } from "../../../../core/log";
-import { TermPicker } from "../../../glossary/TermPicker";
+import { TermSummary } from "../../../glossary/TermSummary";
 import { Icon } from "../../../parts/Icon";
 import { useEvents } from "../../../shell/log-context";
 import { href } from "../../../shell/router";
@@ -12,6 +12,7 @@ import { TermPara } from "../../TermText";
 import { fill } from "../wordorder-content";
 import { CheckPanel } from "./check";
 import { type DrillContent, parseDrillContent } from "./content";
+import { IntroBody, setIntroPage, useIntroPage } from "./intro";
 import { ReviewSheet, reviewedIds, TermReview } from "./review";
 import { type DrillState, type DrillVariant, drillState } from "./state";
 import "../wordorder.css";
@@ -89,27 +90,12 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
     const { unit, s, content, t, emit, setAdvance } = p;
     const gate = spec.touchGate(s);
     useAdvance(setAdvance, gate.ok, gate.hint);
-    const opts = content.predict.options;
-    let echo: string | null = null;
-    if (s.prediction) {
-      const o = opts[s.prediction.choice];
-      const extra = o?.correct
-        ? "ここで中身を確かめましょう。"
-        : s.prediction.choice === opts.length - 1
-          ? "ここで確かめましょう。"
-          : "外れた分だけ、記憶に残りやすくなります。";
-      echo = `あなたの予想：${t(o?.text ?? "")}（${s.prediction.sure ? "確信あり" : "たぶん"}）。${extra}`;
-    }
     return (
       <div class="wo-step">
-        {echo && (
-          <p class="wo-echo">
-            <Icon name="how_to_vote-fill" />
-            <span>{echo}</span>
-          </p>
-        )}
+        {!gate.ok && <PredictEcho s={s} content={content} t={t} />}
         <TermPara class="wo-q" text={t(content.touch.instruction)} unit={unit} step="touch" emit={emit} />
         <spec.Touch {...p} />
+        {gate.ok && <AnswerCheck s={s} content={content} t={t} />}
       </div>
     );
   }
@@ -180,7 +166,99 @@ function Note() {
   );
 }
 
-function PredictStep<V extends DrillVariant>({ unit, s, content, t, emit, setAdvance }: DrillProps<V>) {
+/** The learner's prediction, shown at the top of 触る until the tasks are done. */
+function PredictEcho<V extends DrillVariant>({ s, content, t }: Pick<DrillProps<V>, "s" | "content" | "t">) {
+  if (!s.prediction) return null;
+  const o = content.predict.options[s.prediction.choice];
+  return (
+    <p class="wo-echo">
+      <Icon name="how_to_vote-fill" />
+      <span>
+        あなたの予想：{t(o?.text ?? "")}（{s.prediction.sure ? "確信あり" : "たぶん"}
+        ）。触って確かめましょう。
+      </span>
+    </p>
+  );
+}
+
+/**
+ * Sentences of the 答え that only lead to the next screen (「次の画面で…」). The 答え is shown
+ * after 触る now (予想 → 触る → 答え合わせ, 2026-12-02), so they are dropped there.
+ */
+export function answerForCheck(answer: string): string {
+  return (answer.match(/[^。]+。?/g) ?? [answer])
+    .filter((x) => !/次の画面/.test(x))
+    .join("")
+    .trim();
+}
+
+/** 「答え合わせ」: shown on 触る once its tasks are done — the prediction, hit or miss, and the 答え. */
+export function AnswerCheck<V extends DrillVariant>({
+  s,
+  content,
+  t,
+}: Pick<DrillProps<V>, "s" | "content" | "t">) {
+  const p = content.predict;
+  const pick = s.prediction ? p.options[s.prediction.choice] : undefined;
+  const right = p.options.find((o) => o.correct);
+  const dunno = s.prediction !== null && s.prediction.choice === p.options.length - 1 && !pick?.correct;
+  const verdict = !s.prediction
+    ? ""
+    : pick?.correct
+      ? "予想どおりでした。"
+      : dunno
+        ? "触って確かめたことが答えです。"
+        : "予想とちがいました。外れた分だけ、記憶に残りやすくなります。";
+  const answer = answerForCheck(t(p.answer));
+  return (
+    <div class="wo-reveal dr-answer" aria-live="polite">
+      <small>答え合わせ</small>
+      <b>答え：{t(right?.text ?? "")}</b>
+      {s.prediction && (
+        <p class="dr-answer-mine">
+          あなたの予想：{t(pick?.text ?? "")}。{verdict}
+        </p>
+      )}
+      <p>{answer}</p>
+    </div>
+  );
+}
+
+function PredictStep<V extends DrillVariant>(p: DrillProps<V>) {
+  const intro = p.unit.intro ?? [];
+  const page = useIntroPage(p.unit.id, intro.length, p.s.prediction !== null);
+  const { setPage, setAdvance, unit } = p;
+  const shown = intro[page];
+  useEffect(() => {
+    if (!setPage) return;
+    if (!shown) {
+      // The 問い after 前提 pages: 「この5分で学ぶこと」 was on the first page already.
+      setPage(intro.length ? { kicker: "予想", first: false } : null);
+      return;
+    }
+    setPage({
+      kicker: `前提 ${page + 1}/${intro.length}`,
+      first: page === 0,
+      onNext: () => setIntroPage(unit.id, page + 1),
+    });
+    setAdvance(true, page + 1 < intro.length ? "" : "次は予想です");
+  }, [setPage, setAdvance, shown, page, intro.length, unit.id]);
+  if (shown)
+    return (
+      <div class="wo-step">
+        <IntroBody page={{ title: p.t(shown.title), body: p.t(shown.body) }} />
+        {page > 0 && (
+          <button type="button" class="btn dr-intro-back" onClick={() => setIntroPage(unit.id, page - 1)}>
+            <Icon name="first_page" />
+            前のページ
+          </button>
+        )}
+      </div>
+    );
+  return <Predict {...p} />;
+}
+
+function Predict<V extends DrillVariant>({ unit, s, content, t, emit, setAdvance }: DrillProps<V>) {
   const p = content.predict;
   const [picked, setPicked] = useState<number | null>(null);
   useAdvance(
@@ -197,10 +275,6 @@ function PredictStep<V extends DrillVariant>({ unit, s, content, t, emit, setAdv
       payload: { choice: String(picked), text: opt ? t(opt.text) : "", sure, correct: Boolean(opt?.correct) },
     });
   };
-  const answer = t(p.answer);
-  const cut = answer.indexOf("。");
-  const head = cut < 0 ? answer : answer.slice(0, cut + 1);
-  const rest = cut < 0 ? "" : answer.slice(cut + 1);
   return (
     <div class="wo-step">
       <TermPara class="wo-q" text={t(p.question)} unit={unit} step="predict" emit={emit} />
@@ -238,10 +312,9 @@ function PredictStep<V extends DrillVariant>({ unit, s, content, t, emit, setAdv
               {s.prediction.sure ? "確信あり" : "たぶん"}・{t(p.options[s.prediction.choice]?.text ?? "")}
             </span>
           </div>
-          <div class="wo-reveal" aria-live="polite">
-            <b>{head}</b>
-            {rest && <p>{rest}</p>}
-          </div>
+          <p class="dr-next-touch" aria-live="polite">
+            答えはまだ出しません。次の「触る」で自分で確かめてから、答え合わせをします。
+          </p>
         </>
       )}
       <Note />
@@ -272,20 +345,21 @@ function TermStep<V extends DrillVariant>(
   useAdvance(
     setAdvance,
     done,
-    done
-      ? ""
-      : review
-        ? "語を思い出してから、カードをすべて開くと完了できます"
-        : "説明に合う語を選ぶと完了できます",
+    done ? "" : review ? "用語を思い出してから、カードをすべて開くと完了できます" : "",
   );
   const lastOpen = review && opened && opened.size === review.length - 1;
+  const previewed = s.termAdded;
+  const onAdded = useCallback(() => {
+    if (next && !previewed)
+      emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } });
+  }, [next, previewed, emit]);
   const finish = (more: boolean) => {
     emit({ type: "unit_completed", payload: next ? { next_preview_unit: next } : {} });
     location.hash = more && findUnit(next) ? href.unit(next) : href.home();
   };
   return (
     <div class="wo-step">
-      <p class="wo-q wo-name">{y.question}</p>
+      {review && <p class="wo-q wo-name">{y.question}</p>}
       {review && opened ? (
         <TermReview
           items={review}
@@ -298,15 +372,7 @@ function TermStep<V extends DrillVariant>(
           }}
         />
       ) : (
-        <TermPicker
-          termId={unit.term_id}
-          unitId={unit.id}
-          choices={y.choices}
-          name={y.name}
-          onAdded={() =>
-            next && emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
-          }
-        />
+        <TermSummary termId={unit.term_id} unitId={unit.id} onAdded={onAdded} />
       )}
       {done && (
         <div class="wo-end">

@@ -35,8 +35,8 @@ test.describe("unit 3-1", () => {
     await expect(page.getByTestId("pl-predict")).not.toContainText("0始まり");
     await page.getByRole("button", { name: "入る", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("入りません。");
-    await expect(page.locator(".wo-reveal")).toContainText("tag_name");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る: eight cells, one wrong pick first
@@ -84,11 +84,6 @@ test.describe("unit 3-1", () => {
 
     // ---- 用語
     await expect(kicker(page)).toContainText("4 / 4");
-    await expect(page.locator(".tp-name")).toHaveCount(0);
-    await page.getByRole("button", { name: "レジスタ表", exact: true }).click();
-    await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-    await page.getByRole("button", { name: "ポイントリスト", exact: true }).click();
-    await expect(page.locator(".tp-name")).toContainText("これをポイントリスト（point list）と呼びます。");
     await page.getByRole("button", { name: "もう1つ" }).click();
     await expect(page).toHaveURL(/#\/u\/3-2$/);
 
@@ -129,7 +124,7 @@ test.describe("unit 3-4", () => {
     await expect(page.getByTestId("sl-predict")).not.toContainText("局番");
     await page.getByRole("button", { name: "3通り", exact: true }).click();
     await page.getByRole("button", { name: "確信ありで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("1通りです。");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る
@@ -178,10 +173,6 @@ test.describe("unit 3-4", () => {
 
     // ---- 用語
     await expect(kicker(page)).toContainText("4 / 4");
-    await page.getByRole("button", { name: "ポート番号", exact: true }).click();
-    await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-    await page.getByRole("button", { name: "ユニットID", exact: true }).click();
-    await expect(page.locator(".tp-name")).toContainText("これをユニットID（unit identifier）と呼びます。");
     await page.getByRole("button", { name: "今日はここまで" }).click();
     await expect(page).toHaveURL(/#\/$/);
 

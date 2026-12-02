@@ -66,6 +66,19 @@ export function toHexBytes(value: number, bytes: number): string {
   return out.join(" ");
 }
 
+/** `value` in binary with `bits` digits, e.g. (5, 4) → "0101". The left digit is the heaviest. */
+export function toBinary(value: number, bits: number): string {
+  return numberToBits(value, bits)
+    .map((on) => (on ? "1" : "0"))
+    .join("");
+}
+
+/** A value 0–15 as one hex digit, e.g. 10 → "A", 15 → "F" (4 bits are one digit). */
+export function toHexDigit(value: number): string {
+  checkValue(value, checkWidth(4));
+  return value.toString(16).toUpperCase();
+}
+
 /** Hex bytes as written ("00 FF", "FF", "01 00") → the number. First byte is most significant. */
 export function hexBytesToNumber(hex: string): number {
   const parts = hex.trim().split(/\s+/);

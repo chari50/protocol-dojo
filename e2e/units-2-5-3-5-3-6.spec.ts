@@ -12,12 +12,8 @@ const events = (page: Page) =>
 const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
 const kicker = (page: Page) => page.locator(".step-kicker");
 
-async function finishTerm(page: Page, wrong: string, right: string, name: string) {
+async function finishTerm(page: Page, _wrong: string, _right: string, _name: string) {
   await expect(kicker(page)).toContainText("4 / 4");
-  await page.getByRole("button", { name: wrong, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: right, exact: true }).click();
-  await expect(page.locator(".tp-name")).toContainText(name);
   await page.getByRole("button", { name: "今日はここまで" }).click();
   await expect(page).toHaveURL(/#\/$/);
 }
@@ -35,8 +31,8 @@ test.describe("unit 2-5", () => {
     await expect(page.getByTestId("bk-predict")).not.toContainText("25");
     await page.getByRole("button", { name: "収まる", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("収まりません。");
-    await expect(page.locator(".wo-reveal")).toContainText("25秒");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る
@@ -102,7 +98,7 @@ test.describe("unit 3-5", () => {
     await expect(page.getByTestId("vf-predict")).not.toContainText("7.9");
     await page.getByRole("button", { name: "例外の返事が届く", exact: true }).click();
     await page.getByRole("button", { name: "確信ありで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("別の点の値が届きます。");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る
@@ -175,7 +171,7 @@ test.describe("unit 3-6", () => {
     await expect(page.getByTestId("wh-predict")).not.toContainText("返事");
     await page.getByRole("button", { name: "2台", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("3台です。");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る

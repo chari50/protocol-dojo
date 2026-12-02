@@ -190,8 +190,21 @@ export const unitFrontmatterSchema = z.object({
 
 export type UnitFrontmatter = z.infer<typeof unitFrontmatterSchema>;
 
+/**
+ * A 「前提」 page: what the learner reads before the 問い (a premise the question needs,
+ * a table to look at). Optional; a unit may have several, shown in order on step 1.
+ */
+export interface IntroPage {
+  /** The text after 「## 前提」 (may be ""). */
+  title: string;
+  /** The page body: paragraphs, 「- 」 lists, 「| 」 tables, ==marks==. */
+  body: string;
+}
+
 export interface Unit extends UnitFrontmatter {
   sections: Record<SectionTitle, string>;
+  /** 「前提」 pages before the 問い, in order. Absent when the unit has none. */
+  intro?: IntroPage[];
   /** Source path, for error messages. */
   path: string;
 }

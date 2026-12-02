@@ -1,9 +1,9 @@
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import type { Unit } from "../../../content";
 import { findUnit } from "../../../content/load";
 import { learnedTermIds } from "../../../core/glossary";
 import { WORD_ORDERS, type WordOrder } from "../../../engine";
-import { TermPicker } from "../../glossary/TermPicker";
+import { TermSummary } from "../../glossary/TermSummary";
 import { AhuCutaway } from "../../parts/ahu";
 import { Controller } from "../../parts/controller";
 import { ControllerCabinet } from "../../parts/controller-cabinet";
@@ -302,9 +302,16 @@ function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
   const { s, content } = useWordorder(unit);
   const events = useEvents();
   const y = content.term;
-  // Learned in an earlier attempt counts too: TermPicker then shows the added state.
+  // Learned in an earlier attempt counts too.
   const added = s.termAdded || learnedTermIds(events).includes(unit.term_id);
-  useAdvance(setAdvance, added, added ? "" : "説明に合う語を選ぶと完了できます");
+  useAdvance(setAdvance, added, "");
+  const onAdded = useCallback(() => {
+    if (!added)
+      emit({
+        type: "sim_action",
+        payload: { action: "next_preview", next_preview_unit: NEXT_PREVIEW_UNIT },
+      });
+  }, [added, emit]);
   const finish = (more: boolean) => {
     emit({ type: "unit_completed", payload: { next_preview_unit: NEXT_PREVIEW_UNIT } });
     location.hash = more && findUnit(NEXT_PREVIEW_UNIT) ? href.unit(NEXT_PREVIEW_UNIT) : href.home();
@@ -322,19 +329,8 @@ function TermStep({ unit, emit, setAdvance }: UnitViewProps) {
         <span class="nwtag">← 今日ふえた</span>
         {"\n}"}
       </figure>
-      <p class="wo-q wo-name">{y.question}</p>
-      <TermPicker
-        termId={unit.term_id}
-        unitId={unit.id}
-        choices={y.choices}
-        name={y.name}
-        onAdded={() =>
-          emit({
-            type: "sim_action",
-            payload: { action: "next_preview", next_preview_unit: NEXT_PREVIEW_UNIT },
-          })
-        }
-      />
+      <p class="wo-q wo-name">今日の用語</p>
+      <TermSummary termId={unit.term_id} unitId={unit.id} onAdded={onAdded} />
       {added && (
         <div class="wo-end">
           <p class="wo-can">{y.canDo}</p>

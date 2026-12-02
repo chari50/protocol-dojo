@@ -33,7 +33,7 @@ test.describe("unit 5-5", () => {
     await expect(page.getByTestId("dg-predict")).toContainText("3/3 points failing — DOWN");
     await page.getByRole("button", { name: "IP で行き来できるか", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("ポート（Modbus の受け口が開いているか）です。");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る: seven scenes, one wrong pick first
@@ -80,11 +80,6 @@ test.describe("unit 5-5", () => {
 
     // ---- 用語
     await expect(kicker(page)).toContainText("4 / 4");
-    await expect(page.locator(".tp-name")).toHaveCount(0);
-    await page.getByRole("button", { name: "ポーリング", exact: true }).click();
-    await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-    await page.getByRole("button", { name: "切り分け", exact: true }).click();
-    await expect(page.locator(".tp-name")).toContainText("これを切り分けと呼びます。");
     // 「もう1つ」 opens the next unit, 5-6.
     await page.getByRole("button", { name: "もう1つ" }).click();
     await expect(page).toHaveURL(/#\/u\/5-6$/);

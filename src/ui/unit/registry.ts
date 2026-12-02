@@ -15,6 +15,21 @@ export interface UnitViewProps {
   emit: (e: Omit<NewEvent, "unit_id">) => void;
   /** Enable or disable 「次へ」, with an optional one-line hint shown next to it. */
   setAdvance: (canAdvance: boolean, hint?: string) => void;
+  /**
+   * Take over 「次へ」 while the step shows one of several pages (the 「前提」 pages before the
+   * 問い): the frame shows `kicker` in place of the step name and calls `onNext`. null gives
+   * 「次へ」 back to the frame. Optional for views that have no pages.
+   */
+  setPage?: (page: PageControl | null) => void;
+}
+
+export interface PageControl {
+  /** Shown in place of the step name, e.g. 「前提 1/2」. */
+  kicker: string;
+  /** 「この5分で学ぶこと」 is shown on the first page only. */
+  first: boolean;
+  /** What 「次へ」 does; the frame's own step change when absent. */
+  onNext?: () => void;
 }
 
 export interface UnitView {

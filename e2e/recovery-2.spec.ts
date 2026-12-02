@@ -116,7 +116,6 @@ test.describe("戻る after a wrong 確認 answer", () => {
     await next(page).click();
     await expect(kicker(page)).toContainText("4 / 4");
     await expect(band(page)).toBeVisible();
-    await page.getByRole("button", { name: "アドレス", exact: true }).click();
     await expect(page.locator(".tp-added")).toBeVisible();
     // 「もう1つ」 would open 1-8; after a 「戻る」 the original unit opens instead.
     await page.getByRole("button", { name: "もう1つ" }).click();

@@ -28,11 +28,14 @@ import {
 } from "./protocols-variants";
 import {
   FORM_SCALE,
+  formulaText,
   REGISTER_MAX,
-  REGISTER_MAX_SCALED,
   REGISTER_VARIANTS,
+  type RegisterVariant,
   readAs,
+  readText,
   registerProgress,
+  registerSheetTouch,
   registerVars,
 } from "./register-variants";
 import { ROLE_CARDS, ROLES_VARIANTS, rolesFeedback, rolesProgress, rolesVars } from "./roles-variants";
@@ -121,13 +124,21 @@ describe.each(UNITS)("入門 unit $id", ({ id, sim, variants, vars }) => {
       expect(t).not.toMatch(/\{\w+\}/);
   });
 
-  it("asks for the term first and names it only after the pick", () => {
+  it("names the term in the body where it is first taught, and sums it up in 今日の用語", () => {
     const term = findTerm(unit.term_id);
     expect(term).toBeDefined();
-    expect(c.term.word).toBe(term?.word.ja);
-    expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
-    expect(c.term.question).not.toContain(c.term.word);
-    expect(c.term.name).toMatch(new RegExp(`${c.term.word}と呼びます。$`));
+    const word = term?.word.ja ?? "";
+    // 2026-12-02: the term is named (and explained) before the 用語 step, not hidden until it.
+    const body = [...(unit.intro ?? []).map((p) => p.body), unit.sections.問い, unit.sections.触る].join(
+      "\n",
+    );
+    if (id !== "1-1" && id !== "1-6") expect(body).toContain(word);
+    // 今日の用語 shows the glossary card; the old quiz (question, words, 名前) is gone from the
+    // units reworked so far (1-6 still has it: it is read but not shown).
+    if (id !== "1-6") {
+      expect(c.term.question).toBe("");
+      expect(c.term.choices).toEqual(["", "", ""]);
+    }
     expect(c.term.canDo).toContain("指摘できます");
   });
 
@@ -181,7 +192,7 @@ describe("1-2 protocols", () => {
     const vendor = CARDS.find((c) => c.key === "vendor");
     if (!vendor) throw new Error("no vendor");
     expect(judge(vendor, "via")).toBe("best");
-    expect(verdictText(vendor, "bacnet")).toContain("そのまま読めません");
+    expect(verdictText(vendor, "bacnet")).toContain("直接読めません");
   });
 
   it("takes Modbus as the PLC's common protocol and OPC UA as also fine (judge (2)-3)", () => {
@@ -266,39 +277,44 @@ describe("1-3 bits", () => {
 describe("1-4 register", () => {
   it("takes every number from the engine", () => {
     expect(REGISTER_MAX).toBe(65535);
-    expect(REGISTER_MAX_SCALED).toBe(6553.5);
     for (const v of REGISTER_VARIANTS) {
       expect(applyScale(v.raw, FORM_SCALE.x01)).toBe(v.value);
-      expect(v.words).toEqual(float32Registers(v.value));
       expect(v.start).toBeLessThan(v.raw);
     }
-    expect(REGISTER_VARIANTS[0]).toMatchObject({ value: 23.5, raw: 235, words: [16828, 0] });
+    expect(REGISTER_VARIANTS[0]).toMatchObject({ value: 23.5, raw: 235 });
     expect(readAs(235, "x1")).toBe(235);
+    expect(readText(235, "x001")).toBe("2.35");
+    expect(formulaText(235, "x01")).toBe("235 × 0.1 = 23.5");
   });
 
-  it("states the register list in the 確認 and its 決められない reply points to it (L-014)", () => {
-    const c = parseDrillContent(read("1-4").sections);
-    expect(c.check.asked).toContain("float32（箱2つ）");
-    expect(c.check.asked).toContain("×0.1");
-    expect(c.check.undecidable).toContain("float32（箱2つ）");
+  it("teaches that the scale is not sent: the 確認's answer is the claim that it is (2026-12-02)", () => {
+    const u = read("1-4");
+    const c = parseDrillContent(u.sections);
+    expect(c.check.statements.find((s) => s.correct)?.text).toContain("一緒に送ってくる");
+    expect(c.check.fix).toContain("通信では送られてきません");
     expect(c.check.whole.map((w) => w.text)).toEqual(["誤りはない", "この情報では決められない"]);
+    // レジスタ, not 箱, everywhere (2026-12-02 kengo).
+    const all = [...(u.intro ?? []).map((p) => p.body), ...Object.values(u.sections)].join("\n");
+    expect(all).not.toContain("箱");
+    // float32 is named only, never something to operate in 触る.
+    expect(registerSheetTouch(REGISTER_VARIANTS[0] as RegisterVariant)).not.toContain("float32");
   });
 
   it("does the three tasks in order, keeps the register in 0–65535, and reads payloads defensively", () => {
     const v = { raw: 235, start: 230 };
     expect(registerProgress([], v)).toMatchObject({ raw: 230, form: "x01", reached: 0 });
-    // float first does not count: the order is make → ×1 → float32.
-    expect(registerProgress([{ action: "register", raw: 230, form: "float" }], v).reached).toBe(0);
+    // ×1 first does not count: the order is make → ×1 → back to the datasheet's ×0.1.
+    expect(registerProgress([{ action: "register", raw: 235, form: "x1" }], v).reached).toBe(0);
     const p = registerProgress(
       [
         { action: "register", raw: 235, form: "x01" },
         { action: "register", raw: 70000, form: "x1" },
         { action: "register", raw: "235", form: "bogus" },
-        { action: "register", raw: 235, form: "float" },
+        { action: "register", raw: 235, form: "x01" },
       ],
       v,
     );
-    expect(p).toMatchObject({ raw: 235, form: "float", reached: 3, done: true });
+    expect(p).toMatchObject({ raw: 235, form: "x01", reached: 3, done: true });
     const edge = registerProgress([{ action: "register", raw: 65535, form: "x01", edge: "max" }], v);
     expect(edge.atEdge).toBe("max");
   });

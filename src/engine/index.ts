@@ -42,8 +42,10 @@ export {
   bitWeight,
   hexBytesToNumber,
   numberToBits,
+  toBinary,
   toggleBit,
   toHexBytes,
+  toHexDigit,
 } from "./bits";
 export { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 // ---- 2-5 bulk reads, 3-5 checking a register list, 3-6 Who-Is with a range

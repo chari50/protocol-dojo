@@ -70,7 +70,7 @@ export function ExportPanel({
             >
               {themes.has(t.no) && <Icon name="check" />}
               {t.no} {t.name}
-              <span class="gl-chip-n">{n}語</span>
+              <span class="gl-chip-n">{n}個</span>
             </button>
           );
         })}

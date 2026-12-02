@@ -32,12 +32,9 @@ async function check(page: Page, right: RegExp, wrong: RegExp, noun = "説明") 
   expect(await noHorizontalScroll(page)).toBe(true);
 }
 
-async function term(page: Page, unitId: string, termId: string, wrong: string, word: string) {
+async function term(page: Page, unitId: string, termId: string, _wrong: string, _word: string) {
   await expect(kicker(page)).toContainText("4 / 4");
   await expect(page.getByText("クラウドへ送るデータ")).toBeVisible();
-  await page.getByRole("button", { name: wrong, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: word, exact: true }).click();
   await expect(page.getByText("用語集に追加")).toBeVisible();
   await expect(page.getByText("誤りを指摘できます。", { exact: false })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);

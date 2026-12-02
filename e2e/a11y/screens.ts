@@ -54,7 +54,7 @@ export const UNITS: Unit[] = readdirSync(unitsDir)
  */
 const [FIRST, SECOND] = UNITS.filter((u) => u.required) as [Unit, Unit];
 
-const STEP_NAMES = ["予想", "触る", "確認", "用語と完了"];
+const STEP_NAMES = ["予想", "触る", "確認", "今日の用語"];
 
 function unitScreens(u: Unit): Screen[] {
   const out: Screen[] = [];

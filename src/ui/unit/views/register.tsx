@@ -1,12 +1,15 @@
+import type { ComponentChildren } from "preact";
 import { Icon } from "../../parts/Icon";
 import { useLog } from "../../shell/log-context";
 import { type DrillProps, defineDrill, Knob } from "./drill/drill";
 import { drillState } from "./drill/state";
 import {
+  datasheetRow,
   EDGE_TEXT,
   FORM_LABEL,
   FORMS,
   type Form,
+  formulaText,
   REGISTER_MAX,
   REGISTER_VARIANTS,
   REGISTER_WORDS,
@@ -19,22 +22,46 @@ import {
   taskText,
 } from "./register-variants";
 import "./intro.css";
+import "./register.css";
 
 /**
- * Unit 1-4 「16ビットの箱と小数」: one register (16 bits, read as a whole number 0–65535)
- * read at ×1 or ×0.1, and a float32 that takes two registers. Each change records the
- * register and the form (sim_action `register`); every reading comes from src/engine/scale.ts.
+ * Unit 1-4 「レジスタと倍率」: the value goes device → datasheet → gateway. The device's
+ * register holds a whole number (−／＋), the datasheet row gives the scale, and the gateway
+ * multiplies by the scale it is set to (×1・×0.1・×0.01), with the formula on screen. Each
+ * change records the register and the scale (sim_action `register`); every reading comes
+ * from src/engine/scale.ts.
  */
 
 type P = DrillProps<RegisterVariant>;
 
-/** A register as a box with its whole number. */
-function Box({ label, raw }: { label: string; raw: number | null }) {
+/** One row of the device's datasheet: the scale is written here, not sent by the device. */
+function DatasheetRow({ v }: { v: RegisterVariant }) {
+  const row = datasheetRow(v);
   return (
-    <div class="rg-box">
-      <span class="rg-blab">{label}</span>
-      <span class="rg-raw">{raw === null ? "？" : raw}</span>
-    </div>
+    <table class="rg-list rg-sheet">
+      <caption>
+        <Icon name="content_paste" />
+        機器の資料の表（1行）
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">点</th>
+          <th scope="col">型</th>
+          <th scope="col">倍率</th>
+          <th scope="col">単位</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{row.point}</th>
+          <td>{row.type}</td>
+          <td>
+            <b>{row.scale}</b>
+          </td>
+          <td>{row.unit}</td>
+        </tr>
+      </tbody>
+    </table>
   );
 }
 
@@ -53,16 +80,37 @@ function RegisterList() {
       <tbody>
         <tr>
           <th scope="row">還気温度（部屋から戻る空気）</th>
-          <td>整数（箱1つ）</td>
+          <td>uint16（整数）・レジスタ1つ</td>
           <td>×0.1</td>
         </tr>
         <tr>
           <th scope="row">給気温度（吹き出す空気）</th>
-          <td>float32（箱2つ）</td>
+          <td>float32（小数）・レジスタ2つ</td>
           <td>―</td>
         </tr>
       </tbody>
     </table>
+  );
+}
+
+/** The device and its register (the whole number). `knob` adds −／＋ (触る only). */
+function Device({ raw, knob }: { raw: number | null; knob?: ComponentChildren }) {
+  return (
+    <section class="rg-part rg-device" aria-label="機器（空調機）">
+      <div class="rg-part-h">
+        <Icon name="device_thermostat" />
+        <b>機器（空調機）</b>
+        <span>レジスタ 1つ（16ビット）</span>
+      </div>
+      <div class="rg-reg">
+        <span class="rg-blab">レジスタの中身（整数）</span>
+        <span class="rg-raw" data-testid="raw">
+          {raw === null ? "？" : raw}
+        </span>
+      </div>
+      {knob}
+      <p class="rg-note">機器が送るのは、この整数だけです。</p>
+    </section>
   );
 }
 
@@ -76,19 +124,78 @@ function Stage(p: P) {
         <RegisterList />
       </div>
     );
+  if (step === 4)
+    return (
+      <div class="wo-scene dr-pad rg-scene rg-flow">
+        <Device raw={v.raw} />
+        <DatasheetRow v={v} />
+        <Gateway raw={v.raw} form="x01" unit={v.unit} />
+      </div>
+    );
   return (
     <div class="wo-scene dr-pad rg-scene">
       <div class="rg-row">
-        <Box label="箱" raw={step === 1 ? null : v.raw} />
+        <div class="rg-box">
+          <span class="rg-blab">レジスタ</span>
+          <span class="rg-raw">？</span>
+        </div>
         <span class="rg-arrow" aria-hidden="true">
-          {step === 1 ? "←" : "×0.1 →"}
+          ←
         </span>
         <span class="rg-tag">
-          {v.what} {v.value}
+          {v.point} {v.value}
           {v.unit}
         </span>
       </div>
     </div>
+  );
+}
+
+/** The gateway: the scale it is set to, the formula and the value it sends. */
+function Gateway({
+  raw,
+  form,
+  unit,
+  onForm,
+}: {
+  raw: number;
+  form: Form;
+  unit: string;
+  onForm?: (f: Form) => void;
+}) {
+  return (
+    <section class="rg-part rg-gw" aria-label="ゲートウェイ">
+      <div class="rg-part-h">
+        <Icon name="cloud_upload" />
+        <b>ゲートウェイ</b>
+        <span>倍率の設定</span>
+      </div>
+      {onForm && (
+        <fieldset class="rg-forms" aria-label="ゲートウェイの倍率">
+          {FORMS.map((f) => (
+            <button key={f} type="button" class="rg-form" aria-pressed={form === f} onClick={() => onForm(f)}>
+              {FORM_LABEL[f]}
+            </button>
+          ))}
+        </fieldset>
+      )}
+      <div class="lcd rg-lcd">
+        <div class="row">
+          <span class="lbl">計算</span>
+          <span class="val rg-formula" data-testid="formula">
+            {formulaText(raw, form)}
+            {unit}
+          </span>
+        </div>
+        <div class="row">
+          <span class="lbl">クラウドへ送る値</span>
+          <span class="val" data-testid="reading">
+            {readText(raw, form)}
+            {unit}
+          </span>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -105,77 +212,41 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
     });
   const step = (dir: 1 | -1) => {
     const n = now();
-    if (n.form === "float") return;
     const next = n.raw + dir;
     if (next > REGISTER_MAX) return send(REGISTER_MAX, n.form, "max");
     if (next < 0) return send(0, n.form, "min");
     send(next, n.form);
   };
-  const isFloat = prog.form === "float";
-  const reading = isFloat ? String(v.value) : readText(prog.raw, prog.form as Exclude<Form, "float">);
-  const said = isFloat
-    ? `float32 です。箱2つ（${v.words[0]} と ${v.words[1]}）を組み合わせて ${v.value}${v.unit} と読みます。`
-    : `箱は ${prog.raw}、倍率 ${FORM_LABEL[prog.form]} で ${reading}${v.unit} と読みます。`;
+  const said = `レジスタは ${prog.raw}。ゲートウェイの倍率は ${FORM_LABEL[prog.form]} で、${formulaText(prog.raw, prog.form)}${v.unit} です。`;
   return (
-    <div class="wo-scene dr-pad rg-scene">
-      <div class="controller">
-        <div class="ctl-head">
-          <span>箱</span>
-          <span class="proto">16ビットの入れ物</span>
-        </div>
-        <div class="rg-row">
-          {isFloat ? (
-            <>
-              <Box label="1つ目" raw={v.words[0]} />
-              <Box label="2つ目" raw={v.words[1]} />
-            </>
-          ) : (
-            <Box label="箱" raw={prog.raw} />
-          )}
-        </div>
-        <div class="lcd rg-lcd">
-          <div class="row">
-            <span class="lbl">読む値</span>
-            <span class="val" data-testid="reading">
-              {reading}
-              {v.unit}
-            </span>
-          </div>
-        </div>
-        <Knob
-          label="箱の整数"
-          prevLabel="箱の整数を1減らす"
-          nextLabel="箱の整数を1増やす"
-          onPrev={() => step(-1)}
-          onNext={() => step(1)}
-        >
-          <span class="dr-count">
-            {isFloat ? (
-              "float32 では使いません"
-            ) : (
-              <>
-                整数 <b data-testid="raw">{prog.raw}</b>
-              </>
-            )}
-          </span>
-        </Knob>
-        <fieldset class="rg-forms" aria-label="読み方">
-          {FORMS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              class="rg-form"
-              aria-pressed={prog.form === f}
-              onClick={() => send(now().raw, f)}
-            >
-              {FORM_LABEL[f]}
-            </button>
-          ))}
-        </fieldset>
-        <p class="rg-edge" data-testid="edge">
-          {prog.atEdge ? EDGE_TEXT[prog.atEdge] : ""}
-        </p>
-      </div>
+    <div class="wo-scene dr-pad rg-scene rg-flow">
+      <Device
+        raw={prog.raw}
+        knob={
+          <Knob
+            label="レジスタの整数"
+            prevLabel="レジスタの整数を1減らす"
+            nextLabel="レジスタの整数を1増やす"
+            onPrev={() => step(-1)}
+            onNext={() => step(1)}
+          >
+            <span class="dr-count">1ずつ変わります</span>
+          </Knob>
+        }
+      />
+      <p class="rg-down" aria-hidden="true">
+        <Icon name="arrow_drop_down" />
+        届くのは整数 {prog.raw} だけ
+      </p>
+      <DatasheetRow v={v} />
+      <p class="rg-down" aria-hidden="true">
+        <Icon name="arrow_drop_down" />
+        倍率は資料を見て、人がゲートウェイに設定します
+      </p>
+      <Gateway raw={prog.raw} form={prog.form} unit={v.unit} onForm={(f) => send(now().raw, f)} />
+      <p class="rg-edge" data-testid="edge">
+        {prog.atEdge ? EDGE_TEXT[prog.atEdge] : ""}
+      </p>
       <span class="vh" aria-live="polite">
         {said}
       </span>
@@ -188,7 +259,7 @@ function Touch({ s }: P) {
   const prog = registerProgress(s.actions, v);
   return (
     <>
-      <dl class="p1-points" aria-label="ことば">
+      <dl class="p1-points" aria-label="用語">
         {REGISTER_WORDS.map(([dt, dd]) => (
           <div key={dt}>
             <dt>{dt}</dt>
@@ -213,7 +284,7 @@ function Touch({ s }: P) {
               </span>
               <span>
                 <b>{tx.title}</b>
-                <span class="tx">{on ? tx.done : "制御盤で ためしましょう。"}</span>
+                <span class="tx">{on ? tx.done : "上の絵で ためしましょう。"}</span>
               </span>
             </li>
           );

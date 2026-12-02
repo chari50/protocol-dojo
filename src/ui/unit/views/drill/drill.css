@@ -478,3 +478,89 @@
     animation: none;
   }
 }
+
+/* 前提 pages before the 問い (2026-12-02) */
+.dr-intro {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.dr-intro-h {
+  font-family: var(--f-display);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.dr-intro ul {
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+}
+.dr-intro mark {
+  background: var(--accent-soft);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+.dr-intro-note {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  font-size: 14px;
+}
+.dr-intro-note b {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dr-intro-tablewrap {
+  overflow-x: auto;
+}
+.dr-intro-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dr-intro-table th,
+.dr-intro-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 8px;
+  text-align: center;
+}
+.dr-intro-table td:nth-child(4),
+.dr-intro-table th:nth-child(4) {
+  border-left: 1px solid var(--line);
+}
+.dr-intro-table th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+.dr-intro-table td:nth-child(2),
+.dr-intro-table td:nth-child(5) {
+  font-family: var(--f-mono);
+  letter-spacing: 0.08em;
+}
+.dr-intro-back {
+  justify-self: start;
+  margin-top: 4px;
+}
+.dr-next-touch {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.dr-answer {
+  margin-top: 12px;
+}
+.dr-answer small {
+  display: block;
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.dr-answer-mine {
+  margin: 4px 0;
+}

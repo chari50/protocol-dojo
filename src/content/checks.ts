@@ -2,17 +2,9 @@ import { parse as parseYaml } from "yaml";
 import { valuesAgree } from "../engine/calcs";
 import { CALCS, type CalcFn } from "../engine/index";
 import { checkConcepts } from "./concept-checks";
-import {
-  type Concept,
-  ConceptsError,
-  offeredConcepts,
-  parseConcepts,
-  parsePrimer,
-  stepItems,
-} from "./concepts";
+import { type Concept, ConceptsError, parseConcepts } from "./concepts";
 import { ContentError, parseUnit } from "./parse";
 import type { Unit } from "./schema";
-import { checkTermCompany } from "./term-company";
 
 /**
  * Content checks run by `npm run check:content` (scripts/check-content.ts) and CI.
@@ -91,8 +83,6 @@ export function checkUnits(files: readonly UnitFile[], options: CheckOptions = {
         r.failures.push(...u.failures);
         r.warnings.push(...u.warnings);
       }
-      const unit = parsed.find((x) => x.id === r.id);
-      if (unit) r.failures.push(...checkTermInConcepts(unit, list, options.primerTexts ?? new Map()));
     }
   }
   return [...results, global];
@@ -134,10 +124,7 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
   // 4. Stated numbers must agree with the engine.
   checkComputed(unit, ctx.calcs, result);
 
-  // 5. The 用語 step must not show the answer above its chips.
-  result.failures.push(...checkTermSection(unit.sections.用語));
-  result.failures.push(...checkTermInAsked(unit.sections.用語, unit.sections.確認));
-  result.warnings.push(...checkTermInChoices(unit.sections.用語, unit.sections.確認));
+  // 5. (removed 2026-12-02) The term is now named where it is first taught; nothing hides it.
 
   // 6. Warnings: shape of a 5-minute unit.
   checkShape(unit, ctx.seenAbbreviations, result.warnings);
@@ -146,11 +133,6 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
   result.warnings.push(...checkAnswerCues(unit));
   const reason = reasonCue(unit.sections.確認);
   if (reason) result.warnings.push(reason);
-
-  // 8. L-358: before the 用語 step, the answer only next to its distractors.
-  const company = checkTermCompany(unit.id, unit.sections);
-  result.failures.push(...company.failures);
-  result.warnings.push(...company.warnings);
   return result;
 }
 
@@ -315,7 +297,13 @@ function checkShape(unit: Unit, seen: Set<string>, warnings: string[]): void {
     );
   }
 
-  const text = [unit.title, unit.goal, unit.can_do, ...Object.values(unit.sections)].join("\n");
+  const text = [
+    unit.title,
+    unit.goal,
+    unit.can_do,
+    ...(unit.intro ?? []).map((p) => `${p.title}\n${p.body}`),
+    ...Object.values(unit.sections),
+  ].join("\n");
   const fresh = [...abbreviationsIn(text)].filter((a) => !seen.has(a));
   if (fresh.length > 1) {
     warnings.push(
@@ -437,154 +425,6 @@ export function commonRun(a: string, b: string): string {
     }
   }
   return best;
-}
-
-// ---------------------------------------------------------------- 用語
-
-/**
- * A 用語 section with word chips ("- [x] 語") starts with a question that does not
- * contain the word, and names the word in 「> 名前:」 (shown only after the pick).
- * Sections without chips (u0, the sample) are not checked.
- */
-export function checkTermSection(src: string): string[] {
-  const lines = src.split(/\r?\n/).map((l) => l.trim());
-  const word = lines.map((l) => /^- \[x\] (.+)$/.exec(l)?.[1]?.trim()).find(Boolean);
-  if (!word) return [];
-  const out: string[] = [];
-  const question = lines.find(
-    (l) => l !== "" && !l.startsWith("-") && !l.startsWith(">") && !l.startsWith("<!--"),
-  );
-  if (!question) out.push("用語の1行目に、語を答えてもらう問いを書いてください。");
-  else if (question.includes(word))
-    out.push(
-      `用語の1行目に答えの「${word}」が入っています。1行目は問いにして、名前は「> 名前:」に書いてください。`,
-    );
-  if (!lines.some((l) => /^>\s?名前[:：]\s*\S/.test(l)))
-    out.push(`用語に「> 名前:」がありません。「これを${word}と呼びます。」のように書いてください。`);
-  return out;
-}
-
-/**
- * L-187: the 確認's question (「> 質問:」, read before the 用語 step) must not contain the
- * term's word, or the learner copies it into the 用語 pick. Use the word in the 解説 instead.
- */
-export function checkTermInAsked(term: string, check: string): string[] {
-  const word = term
-    .split(/\r?\n/)
-    .map((l) => /^- \[x\] (.+)$/.exec(l.trim())?.[1]?.trim())
-    .find(Boolean);
-  if (!word) return [];
-  const asked = check
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => /^>\s?質問[:：]/.test(l));
-  return asked.some((l) => l.includes(word))
-    ? [
-        `確認の質問に用語の答え「${word}」が入っています。質問から外し、解説の終わりで1回だけ使ってください（L-187）。`,
-      ]
-    : [];
-}
-
-/** Characters in a row a 確認 item may share with the 用語 question's definition, next to the word. */
-export const TERM_CHOICE_RUN = 6;
-
-/**
- * A 確認 item (read before the 用語 step) may use the term's word, but not together with the
- * definition the 用語 question gives (「16進数は、0〜9 と A〜F の16文字で数を書きます」 for
- * 「0〜9 と A〜F の16文字で数を書く書き方…を、何と呼ぶでしょう？」): the learner pairs them.
- * Approximated as: the item contains the word and shares TERM_CHOICE_RUN or more characters in
- * a row with the question (without 「何と呼ぶでしょう？」). A warning, because a shared run is
- * only a sign; reword the item or change its definition part.
- */
-export function checkTermInChoices(term: string, check: string): string[] {
-  const lines = term.split(/\r?\n/).map((l) => l.trim());
-  const word = lines.map((l) => /^- \[x\] (.+)$/.exec(l)?.[1]?.trim()).find(Boolean);
-  const question = lines.find(
-    (l) => l !== "" && !l.startsWith("-") && !l.startsWith(">") && !l.startsWith("<!--"),
-  );
-  if (!word || !question) return [];
-  const definition = question.replace(/(を、|これを)?何と呼ぶでしょう？$/, "");
-  const out: string[] = [];
-  for (const it of stepItems(check)) {
-    if (!it.text.includes(word)) continue;
-    const run = commonRun(it.text.split(word).join("{}"), definition);
-    if ([...run].length >= TERM_CHOICE_RUN)
-      out.push(
-        `確認の選択肢「${it.text}」に、用語の答え「${word}」と、用語の問いの定義「${run}」が並んでいます。語を言い換えるか、定義の部分を変えてください（L-055・L-166・L-238）。`,
-      );
-  }
-  return out;
-}
-
-/**
- * Unit → concepts that checkTermInConcepts leaves out. Keep it short; each entry says why
- * the card does not give the 用語 answer away.
- * - 1-7 (answer 「アドレス」, the point's address) and NET-IP: the word is only part of
- *   「IPアドレス」, the machine's address taught in 1-5, a different thing. 1-7 itself must
- *   say IPアドレス (a Modbus device is the IP address and unit ID) in its 予想 answer, 触る
- *   and 確認, so the card adds nothing, and no concept name can avoid the word.
- */
-export const TERM_IN_CONCEPT_ALLOWED: Readonly<Record<string, readonly string[]>> = {
-  "1-7": ["NET-IP"],
-};
-
-/**
- * L-315: the concepts a unit can show before its 用語 step must not carry the term's word in
- * their name, short, aliases (en・site・it) or primer (figure and note, as parsePrimer reads
- * it: comments are never shown). The card puts them next to a definition, so the learner
- * reads the answer there. What the screen can show, and so what is checked:
- * - `requires`: the 「使う言葉」 chips and their 前提カード at the entrance (and the dotted
- *   words of the text, a smaller card of the same concepts);
- * - after a wrong 確認 pick, the 戻るカード of that item: offeredConcepts, the same function
- *   BacktrackPanel uses. So the item that is the answer ([x]) is skipped (picking it is not
- *   wrong), predict-step choice_concepts are skipped (never offered), concepts past
- *   MAX_OFFERED are skipped, and so are the concepts the unit itself teaches or introduces
- *   (they stay in choice_concepts for wordStates only).
- * A pair in TERM_IN_CONCEPT_ALLOWED is not checked; each says why.
- */
-export function checkTermInConcepts(
-  unit: Pick<Unit, "sections" | "requires" | "choice_concepts" | "teaches" | "introduces"> & {
-    id?: string;
-  },
-  concepts: readonly Concept[],
-  primerTexts: ReadonlyMap<string, string>,
-): string[] {
-  const word = (unit.sections.用語 ?? "")
-    .split(/\r?\n/)
-    .map((l) => /^- \[x\] (.+)$/.exec(l.trim())?.[1]?.trim())
-    .find(Boolean);
-  if (!word) return [];
-  const offered = stepItems(unit.sections.確認 ?? "").flatMap((it, i) =>
-    it.marked ? [] : offeredConcepts(unit, i),
-  );
-  const allowed = new Set(unit.id ? (TERM_IN_CONCEPT_ALLOWED[unit.id] ?? []) : []);
-  const ids = new Set([...(unit.requires ?? []), ...offered].filter((id) => !allowed.has(id)));
-  const out: string[] = [];
-  for (const id of ids) {
-    const c = concepts.find((x) => x.id === id);
-    if (!c) continue;
-    const fields: [string, string][] = [
-      ["name", c.name],
-      ["short", c.short],
-      ["aliases.en", c.aliases?.en ?? ""],
-      ["aliases.site", (c.aliases?.site ?? []).join("・")],
-      ["aliases.it", c.aliases?.it ?? ""],
-      ["primer", c.primer ? shownPrimer(primerTexts.get(c.primer) ?? "") : ""],
-    ];
-    const hit = fields.filter(([, text]) => text.includes(word)).map(([k]) => k);
-    if (hit.length)
-      out.push(
-        `用語の答え「${word}」が、戻るカード・前提カードに出る概念 ${id} の ${hit.join("・")} に入っています。用語の問いより前に読めてしまうので、外してください（L-315）。`,
-      );
-  }
-  return out;
-}
-
-/** The text of a primer file that PrimerCard shows: the figure (label and lines) and the note. */
-function shownPrimer(src: string): string {
-  if (!src) return "";
-  const p = parsePrimer(src);
-  return [p.figure?.label ?? "", ...(p.figure?.lines ?? []), p.note].join("\n");
 }
 
 // ---------------------------------------------------------------- helpers

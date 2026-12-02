@@ -1,5 +1,5 @@
 /**
- * Unit 1-2 「現場の4つのことば」: device cards matched to the protocol they are most often
+ * Unit 1-2 「現場の4つのプロトコル」: device cards matched to the protocol they are most often
  * read with. Field practice, not a rule: a card can also accept a second protocol that is
  * common enough (`alsoOk`), and the texts say 「多い」, never 「必ず」.
  * The メーカー独自の盤 speaks none of the four and is read through the maker's converter.
@@ -35,8 +35,8 @@ export const PROTOS: Record<ProtoKey, { name: string; tile?: string; by: string;
   via: {
     name: "どれでもない（変換器が要る）",
     tile: "変換器",
-    by: "決めたところ: なし（メーカーごとの方式を、メーカーの変換器で標準のことばに直す）",
-    where: "4つのどれでも、そのままでは読めない盤",
+    by: "決めたところ: そのメーカー独自（業界の標準ではない）",
+    where: "4つのどのプロトコルでも直接は読めない盤。メーカーの変換器で標準のプロトコルに直してから読む",
   },
 };
 
@@ -78,7 +78,7 @@ export const CARDS: readonly DeviceCard[] = [
     what: "PLC は、工場の機械を決めた順番どおりに動かす制御装置です。",
     best: "modbus",
     alsoOk: ["opcua"],
-    note: "メーカーごとのことばで話す PLC も多くあります。OPC UA は、新しい機種や、値をまとめて出すサーバーで使います。",
+    note: "メーカー独自のプロトコルで話す PLC も多くあります。OPC UA は、新しい機種や、値をまとめて出すサーバーで使います。",
   },
   {
     key: "ups",
@@ -91,7 +91,7 @@ export const CARDS: readonly DeviceCard[] = [
   {
     key: "vendor",
     name: "メーカー独自の盤",
-    what: "メーカーが自社だけの話し方で作った盤です。",
+    what: "メーカーが自社だけの決まりで作った盤です。",
     best: "via",
     alsoOk: [],
   },
@@ -112,13 +112,14 @@ export function verdictText(card: DeviceCard, pick: ProtoKey): string {
   const v = judge(card, pick);
   if (card.best === "via") {
     return v === "best"
-      ? "そうです。この盤は4つのことばを話せないので、メーカーの変換器を通して読みます。"
-      : `この盤はメーカー独自の話し方なので、${p} ではそのまま読めません。`;
+      ? "そうです。この盤は4つのプロトコルのどれも話さないので、メーカーの変換器を通して読みます。"
+      : `この盤はメーカー独自の決まりで話すので、${p} では直接読めません。`;
   }
   const note = card.note ?? "";
   if (v === "best") return `そうです。${card.name}は ${best} で読めるものが多いです。${note}`;
   if (v === "ok") return `${p} で読める${card.name}もあります。いちばんよく見るのは ${best} です。${note}`;
-  if (pick === "via") return `${card.name}は、ふつうは4つのことばのどれかで読めます。もう一度選びましょう。`;
+  if (pick === "via")
+    return `${card.name}は、ふつうは4つのプロトコルのどれかで読めます。もう一度選びましょう。`;
   return `${card.name}で ${p} は多くありません。もう一度選びましょう。`;
 }
 

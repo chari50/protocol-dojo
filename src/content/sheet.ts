@@ -128,7 +128,7 @@ const hasAnswers = (src: string) => /^\s*- \[[xX]\] /m.test(src);
 
 /** The whole sheet of one unit, as Markdown. */
 export function questionSheet(
-  unit: Pick<Unit, "id" | "title" | "sections">,
+  unit: Pick<Unit, "id" | "title" | "sections"> & Partial<Pick<Unit, "intro">>,
   vars: Readonly<Record<string, string>> = {},
   touch = "",
   stages: Readonly<{ predict?: string; check?: string }> = {},
@@ -139,6 +139,10 @@ export function questionSheet(
   const headed = SECTION_TITLES.some((t) => hasAnswers(unit.sections[t]));
   if (headed) parts.push(SHEET_ORDER_NOTE);
   if (uses.length) parts.push(`${SHEET_USES_NOTE}\n\n${uses.map((l) => `- ${l}`).join("\n")}`);
+  // 「前提」 pages come before the 問い, as on the screen.
+  const fillVars = (t: string) => t.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+  for (const page of unit.intro ?? [])
+    parts.push(`## 前提${page.title ? ` ${fillVars(page.title)}` : ""}\n\n${fillVars(page.body)}`);
   for (const title of SECTION_TITLES) {
     let text = sheetSection(unit.sections[title], vars);
     const stage = (title === "問い" ? stages.predict : title === "確認" ? stages.check : undefined)?.trim();

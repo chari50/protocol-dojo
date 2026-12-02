@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
-import { ABSOLUTE_NEGATIVES, checkTermInConcepts } from "../../../content/checks";
+import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
-import { checkTermCompany, TERM_COMPANY_KNOWN } from "../../../content/term-company";
 import { findTerm, glossary } from "../../../core/glossary";
 import {
   BIP_SUBNETS,
@@ -180,8 +179,6 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, stage, parts 
     expect(check.split(c.term.word).length - 1).toBe(1);
     expect(c.check.explain).toContain(c.term.word);
     // L-358: the one use is inside a 「・」 list with the distractors and a fourth word.
-    expect(id in TERM_COMPANY_KNOWN).toBe(false);
-    expect(checkTermCompany(id, unit.sections)).toEqual({ failures: [], warnings: [] });
     const list = c.check.explain.split("。").find((x) => x.includes(c.term.word)) ?? "";
     const wrongs = c.term.choices.filter((x) => x !== c.term.word);
     for (const d of wrongs) expect(list, d).toContain(d);
@@ -200,20 +197,6 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, stage, parts 
       const before = `${fill(c.predict.answer, vars(variants[0]))}\n${check}`;
       expect(before.split(d).length - 1, d).toBe(1);
     }
-    // L-315: the 前提カード・戻るカード of this unit's concepts never show the word.
-    const primers = new Map(
-      concepts.flatMap((x) =>
-        x.primer
-          ? [
-              [
-                x.primer,
-                readFileSync(new URL(`../../../../content/${x.primer}`, import.meta.url), "utf8"),
-              ] as const,
-            ]
-          : [],
-      ),
-    );
-    expect(checkTermInConcepts(unit, concepts, primers)).toEqual([]);
     const taught = concepts.find((x) => x.id === unit.teaches?.[0]);
     for (const w of parts) {
       expect(taught?.name).not.toContain(w);
