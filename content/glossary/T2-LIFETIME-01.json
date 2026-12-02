@@ -1,0 +1,15 @@
+{
+  "id": "T2-LIFETIME-01",
+  "version": 1,
+  "theme": 2,
+  "word": {
+    "ja": "Lifetime",
+    "en": "subscription lifetime",
+    "spec_id": "SubscribeCOV の Lifetime"
+  },
+  "definition": "BACnetのSubscribeCOVで購読を申し込むときに付ける、購読が続く長さ(秒)。その長さが過ぎる前に購読し直さないと、通知が止まる。",
+  "field_example": "Lifetimeを3600秒にして50分ごとに購読し直す。制御盤が再起動して購読の記録が消えても、次に購読し直した時点で通知が戻り、直後にいまの値の通知が1回届く。",
+  "ai_mistake": "「購読は起動時に1回すればよい」と書く。期限が来れば通知は止まり、制御盤が再起動すると購読が消えることもある。",
+  "ai_rule": "COVの購読を使うなら、Lifetimeより短い間隔で購読し直す手順と、通知が止まってよい長さを書くこと。再起動で購読が消えるかは機器の資料で確かめること。",
+  "source": "ANSI/ASHRAE 135 BACnet(SubscribeCOV。節番号は原文で確かめてから書く)"
+}

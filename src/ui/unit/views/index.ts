@@ -48,6 +48,8 @@ import "./opcsub";
 import "./bipnet";
 import "./engunits";
 import "./counter";
+import "./inform";
+import "./resub";
 import "./stale";
 import "./plausible";
 import "./clock";

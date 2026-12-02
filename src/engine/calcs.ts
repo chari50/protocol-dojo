@@ -39,6 +39,7 @@ import {
   readDocAddress,
   readFunctionCode,
 } from "./modbus-table";
+import { NOTIFY_CALCS } from "./notify-calcs";
 import { isoWithOffset } from "./payload";
 import { isPointsCsvColumn, jsonV1Key, type PointRow, pointRowProblem } from "./pointrow";
 import {
@@ -116,6 +117,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...ADDRNAMES_CALCS,
   ...DEEP_2_9_3_9_CALCS,
   ...UNITCOUNT_CALCS,
+  ...NOTIFY_CALCS,
   ...THEME57_CALCS,
   ...THEME568_CALCS,
   diag_stage: (input) => {
