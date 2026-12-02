@@ -1,0 +1,51 @@
+/* Units 5-6 (clock) and 5-8 (statusmap). Builds on intro.css (pr-*, rg-*), send.css (ob-*),
+   theme7.css (t7-*) and units-5-4-5-7.css (st-*). Colours only via tokens; shape borders use
+   --muted or --accent (L-263). */
+
+/* 5-6 触る: GW-2's clock, five buttons in one row (44px each fits 320px) */
+.ob-ctl.ck-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.ob-ctl.ck-five .rg-form {
+  padding: 4px 2px;
+}
+.st-table.ck-table tr[data-gw="GW-2"] td {
+  background: var(--surface-2);
+}
+.st-table.ck-table tr.ck-key td {
+  font-weight: 700;
+}
+
+/* 5-8 触る: which device, its marks, and the item it sends */
+.sm-bits {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ob-ctl.sm-bits .rg-form,
+.ob-ctl.sm-ua .rg-form {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  word-break: break-all;
+}
+.sm-fixed {
+  margin: 4px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.sm-out {
+  margin: 8px 0 0;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.sm-out b {
+  color: var(--accent);
+}
+.st-table.sm-table tr td:nth-child(2) {
+  font-weight: 700;
+}
+.st-table.sm-table tr[data-seen="false"] td:nth-child(2) {
+  color: var(--muted);
+  font-weight: 400;
+}

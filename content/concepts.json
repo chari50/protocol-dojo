@@ -959,7 +959,8 @@
     "term_id": "T3-NODEID-01",
     "match": [
       "NodeId"
-    ]
+    ],
+    "primer": "concept-primers/ADDR-NODEID.md"
   },
   {
     "id": "ADDR-OID",
@@ -1120,8 +1121,8 @@
   },
   {
     "id": "VAL-CLOCK",
-    "name": "時計合わせ（NTP）",
-    "short": "ゲートウェイの時計がずれると、全部の時刻がずれます。NTP で合わせます。",
+    "name": "ゲートウェイの時計合わせ",
+    "short": "ゲートウェイの時計がずれると、送る時刻が全部ずれます。",
     "needs": [
       "VAL-TSKIND",
       "NET-IP"
@@ -1133,7 +1134,8 @@
         "時刻同期"
       ],
       "it": "時刻同期"
-    }
+    },
+    "term_id": "T5-NTP-01"
   },
   {
     "id": "SEND-HTTPS",
