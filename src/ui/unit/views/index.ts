@@ -50,3 +50,5 @@ import "./engunits";
 import "./counter";
 import "./stale";
 import "./plausible";
+import "./clock";
+import "./statusmap";

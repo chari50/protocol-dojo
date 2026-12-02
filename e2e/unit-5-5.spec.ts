@@ -85,8 +85,9 @@ test.describe("unit 5-5", () => {
     await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
     await page.getByRole("button", { name: "切り分け", exact: true }).click();
     await expect(page.locator(".tp-name")).toContainText("これを切り分けと呼びます。");
+    // 「もう1つ」 opens the next unit, 5-6.
     await page.getByRole("button", { name: "もう1つ" }).click();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/u\/5-6$/);
 
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual(["T5-DIAG-01"]);

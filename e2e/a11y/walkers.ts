@@ -639,3 +639,31 @@ WALKERS.plausible = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+
+// ---- 5-6 clock (GW-2's clock +4, −4, then fixed), 5-8 statusmap (bits one by one, two at once, OPC UA)
+WALKERS.clock = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const offs = page.getByRole("group", { name: "GW-2 の時計" }).locator(".rg-form");
+    await offs.nth(4).click();
+    await offs.nth(0).click();
+    await offs.nth(2).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.statusmap = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const bits = () => page.getByRole("group", { name: "AHU-1 のビット" }).locator(".rg-form");
+    for (const i of [0, 1, 0, 1, 2]) await bits().nth(i).click();
+    await page.getByRole("group", { name: "機器" }).locator(".rg-form").nth(1).click();
+    const ua = page.getByRole("group", { name: "R-1 の StatusCode" }).locator(".rg-form");
+    await ua.nth(1).click();
+    await ua.nth(2).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};

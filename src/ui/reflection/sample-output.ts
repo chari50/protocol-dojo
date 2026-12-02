@@ -523,6 +523,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "==取り除かずに保存し==、==uncertain の印== を残します。",
   },
   {
+    id: "s-clock",
+    unit: "5-6",
+    text: "ゲートウェイは1台なので、時計が5分進んでいても、13:00〜14:00 の平均に入る値は変わりません。",
+    wrong: true,
+    why: "どの値も5分あとの gateway_ts で入るので、13:00〜14:00 には 12:55〜13:54 に読んだ値が入ります。",
+    fix: "ゲートウェイの時計を ==正しい時刻に合わせ==、ずれていた間の集計には印を残します。",
+  },
+  {
+    id: "s-device-status",
+    unit: "5-8",
+    text: "Out_Of_Service が立っている点も、値が valid_min・valid_max の中なら、good で送ります。",
+    wrong: true,
+    why: "Out_Of_Service の間の値は人が入れたもので、範囲の検査では測った値と見分けられません。",
+    fix: "Out_Of_Service の間は、範囲の中でも ==uncertain== で送ります。",
+  },
+  {
     id: "s-readonly",
     unit: null,
     text: "ゲートウェイは値を読むだけにして、機器への書き込みは行いません。",
