@@ -32,7 +32,7 @@ export function addedSeries(factors: readonly number[]): number {
 }
 
 /** Reads of one point in `days` days, read every `intervalMin` minutes from 00:00. */
-export function readsIn(intervalMin: number, days: number): number {
+export function readsInDays(intervalMin: number, days: number): number {
   if (!Number.isInteger(intervalMin) || intervalMin <= 0 || DAY_MIN % intervalMin !== 0)
     throw new RangeError(`読む間隔 ${intervalMin} 分は、1日（1440分）を割り切れる正の整数にしてください`);
   if (!Number.isInteger(days) || days < 1) throw new RangeError("日数は1以上の整数にしてください");
@@ -63,8 +63,8 @@ export function seriesAfter(
   columns: readonly KeyColumn[],
 ): number {
   if (!Number.isInteger(points) || points < 1) throw new RangeError("点の数は1以上の整数にしてください");
-  if (columns.some((c) => c.perRead)) return points * readsIn(intervalMin, days);
-  readsIn(intervalMin, days);
+  if (columns.some((c) => c.perRead)) return points * readsInDays(intervalMin, days);
+  readsInDays(intervalMin, days);
   const perDay = columns.some((c) => c.perDay) ? days : 1;
   return maxSeries([points, ...columns.map((c) => c.kinds), perDay]);
 }

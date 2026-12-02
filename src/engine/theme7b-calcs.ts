@@ -3,7 +3,7 @@
  * so `computed:` and TEST_VECTORS are checked against the same functions the views use.
  */
 import { type AggKind, aggOf, lastOf, meanTimesHours, midpointOf, shareOf, sumOf } from "./aggkind";
-import { addedSeries, type KeyColumn, maxSeries, readsIn, seriesAfter } from "./serieskeys";
+import { addedSeries, type KeyColumn, maxSeries, readsInDays, seriesAfter } from "./serieskeys";
 
 type CalcInput = Record<string, unknown>;
 
@@ -54,7 +54,7 @@ export const THEME7B_CALCS: Readonly<Record<string, (input: CalcInput) => number
   /** 7-6: the near miss, the last count added instead of multiplied. */
   added_series: (input) => addedSeries(nums(input, "factors")),
   /** 7-6: reads of one point in some days. */
-  reads_in: (input) => readsIn(num(input, "interval_min"), num(input, "days")),
+  reads_in: (input) => readsInDays(num(input, "interval_min"), num(input, "days")),
   /** 7-6: the most series after some days with tag_name and these columns. */
   series_after: (input) =>
     seriesAfter(num(input, "points"), num(input, "interval_min"), num(input, "days"), columns(input)),
