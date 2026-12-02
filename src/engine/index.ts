@@ -60,6 +60,17 @@ export {
   type ReadWay,
   secondsToNextAsk,
 } from "./compare";
+// ---- 4-7 engineering units mixed up, 4-8 values that count up and go back to 0
+export {
+  advance,
+  COUNTER32_MAX,
+  rawDelta,
+  restarted,
+  type UptimeRead,
+  usableDelta,
+  wrapDelta,
+  wrapDeltaOffByOne,
+} from "./counter";
 export {
   type CovCase,
   type CovInput,
@@ -97,6 +108,22 @@ export {
   GATEWAY_EXCEPTIONS,
   stageNumber,
 } from "./diag";
+export {
+  addedUp,
+  cloudEnergy,
+  cToF,
+  energyFromKw,
+  forgotFactor,
+  fToC,
+  graphCelsius,
+  POWER_UNITS,
+  type PowerUnit,
+  roundTo,
+  steadyEnergy,
+  steadyRun,
+  TEMP_UNITS,
+  type TempUnit,
+} from "./engunits";
 export {
   closestScale,
   decimalPlaces,

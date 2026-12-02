@@ -4,6 +4,7 @@ import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
+import { UNITCOUNT_VECTORS } from "./unitcount-vectors";
 
 /**
  * Fixed test vectors checked against real protocol libraries by hand
@@ -1360,4 +1361,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...LATE_DUP_VECTORS,
   // ---- 3-7・3-8: OPC UA names, SNMP Get (uanames.ts, snmpget.ts)
   ...ADDRNAMES_VECTORS,
+  // ---- 4-7・4-8: units mixed up, counters that wrap or restart (engunits.ts, counter.ts)
+  ...UNITCOUNT_VECTORS,
 ];

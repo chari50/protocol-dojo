@@ -1,0 +1,15 @@
+{
+  "id": "T4-ACCUM-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "積算値",
+    "en": "accumulated value",
+    "spec_id": "SNMP の Counter32（RFC 2578 §7.1.6）、電力量計の電力量（kWh）"
+  },
+  "definition": "数え始めてからの合計を持ち、時間とともに増えていく値。最大値の次に 0 に戻る（一周する）ほか、機器が起動し直したときにも 0 から数え直すことがある。使った量は、2回の値の差から出す。",
+  "field_example": "0〜999999 kWh を数える電力量計が 999990 から 15 になったら、使った量は 25 kWh。SNMP の Counter32 は 4294967295 の次に 0 に戻る。差がマイナスでも、sysUpTime が戻っていれば一周ではなく再起動。",
+  "ai_mistake": "差がマイナスになったら、いつも一周したとみなして最大値を足す（再起動を見落とし、とても大きな数を出す）。電力量計にも 2^32 を足す。",
+  "ai_rule": "差がマイナスの回は、sysUpTime など再起動を示す値を同じ回に読んで確かめ、再起動の回の差は使わないこと。最大値は機器の資料で確かめること。",
+  "source": "RFC 2578 §7.1.6、RFC 3418（sysUpTime）、facility-point-gateway の devclock.py・devicehealth.py"
+}

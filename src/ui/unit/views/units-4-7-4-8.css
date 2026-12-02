@@ -1,0 +1,70 @@
+/* Units 4-7・4-8. Colours are tokens only; the rest reuses val.css (graph) and theme246.css (buttons). */
+
+/* 4-7: the graph's grid lines, with 0℃ stronger. */
+.eu-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.eu-zero {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+/* 4-8: the table of reads (four columns fit 288px in the mono face). */
+.ct-table {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.ct-table .cap {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ct-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.ct-table th {
+  font-family: var(--f-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-align: right;
+  padding: 0 2px;
+}
+.ct-table td {
+  text-align: right;
+  padding: 1px 2px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ct-table th:first-child,
+.ct-table td:first-child {
+  text-align: left;
+}
+.ct-table tr.hot td {
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+.ct-table td.neg {
+  color: var(--danger);
+}
+.ct-ctl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.ct-ctl.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ct-ctl .btn {
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.3;
+}
