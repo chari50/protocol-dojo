@@ -36,7 +36,7 @@ export const COLUMN_JA: Readonly<Record<OidVariant["column"], string>> = {
 export const OID_VARIANTS: readonly OidVariant[] = [
   { id: "3-8-a", line: 3, column: "upsOutputVoltage" },
   { id: "3-8-b", line: 2, column: "upsOutputVoltage" },
-  { id: "3-8-h", holdout: true, line: 1, column: "upsOutputPower" },
+  { id: "3-8-h", holdout: true, line: 2, column: "upsOutputPower" },
 ];
 
 export const LINES = Object.keys(upsObject("upsOutputVoltage").values).map(Number);

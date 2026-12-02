@@ -958,12 +958,11 @@
       "ADDR-POINT"
     ],
     "aliases": {
-      "en": "NodeId",
+      "en": "OPC UA point addressing",
       "site": [
-        "NodeId",
-        "ノードID"
+        "ns=2;s=…"
       ],
-      "it": "ノードの一意な識別子"
+      "it": "名前空間つきの識別子"
     },
     "term_id": "T3-NODEID-01",
     "match": [

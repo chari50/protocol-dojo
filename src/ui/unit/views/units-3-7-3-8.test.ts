@@ -1,18 +1,20 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
-import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
+import { ABSOLUTE_NEGATIVES, checkTermInConcepts } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
 import {
   getWord,
   nodesByBrowseName,
   nodesByDisplayName,
+  oidText,
   parseOid,
   productAcceptsNodeId,
   UA_TABLE_BEFORE,
   UA_TREE,
   UPS1_AGENT,
+  upsObject,
 } from "../../../engine";
 import { getUnitView } from "../registry";
 import { parseDrillContent } from "./drill/content";
@@ -177,7 +179,24 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
       expect(done, d).not.toContain(d);
       expect(conceptsText, d).not.toContain(d);
     }
+    // #48: every distractor is used exactly once before the 用語 step (予想の答え or 確認).
+    const before = `${fill(c.predict.answer, vars(variants[0]))}\n${unit.sections.確認}`;
+    for (const d of wrongs) expect(before.split(d).length - 1, d).toBe(1);
     expect(wrongs.some((d) => `${c.check.asked}\n${c.check.explain}`.includes(d))).toBe(true);
+    // L-315: the 前提カード・戻るカード of this unit's concepts never show the word.
+    const primers = new Map(
+      concepts.flatMap((x) =>
+        x.primer
+          ? [
+              [
+                x.primer,
+                readFileSync(new URL(`../../../../content/${x.primer}`, import.meta.url), "utf8"),
+              ] as const,
+            ]
+          : [],
+      ),
+    );
+    expect(checkTermInConcepts(unit, concepts, primers)).toEqual([]);
     // The concept this unit teaches (shown in the backtrack panel) does not name the word.
     const taught = concepts.find((x) => x.id === unit.teaches?.[0]);
     expect(taught?.name).not.toContain(c.term.word);
@@ -274,7 +293,13 @@ describe("3-8 oidtree", () => {
   const c = parseDrillContent(unit.sections);
 
   it("takes the 予想 answer from the engine: the row index, not .0 nor counted from 0", () => {
-    expect(OID_VARIANTS.map((v) => oidVars(v).right)).toEqual([".3", ".2", ".1"]);
+    expect(OID_VARIANTS.map((v) => oidVars(v).right)).toEqual([".3", ".2", ".2"]);
+    // The holdout's whole OID is not one the 確認 shows (#48: it must stay unseen).
+    const check = unit.sections.確認 ?? "";
+    for (const v of OID_VARIANTS.filter((x) => x.holdout)) {
+      const whole = `${oidText(upsObject(v.column).oid)}${oidVars(v).right}`;
+      expect(check, v.id).not.toMatch(new RegExp(`${whole.replace(/\./g, "\\.")}(?![.\\d])`));
+    }
     for (const v of OID_VARIANTS) {
       const x = oidVars(v);
       expect(x.w1).toBe(".0");

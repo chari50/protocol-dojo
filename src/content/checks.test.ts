@@ -5,6 +5,7 @@ import {
   abbreviationsIn,
   checkAnswerCues,
   checkTermInAsked,
+  checkTermInConcepts,
   checkTermSection,
   checkUnit,
   checkUnits,
@@ -265,5 +266,32 @@ describe("checkTermInAsked (L-187)", () => {
   it("passes when the word is only in the 解説, or there are no chips", () => {
     expect(checkTermInAsked(term, "> 質問: 値が大きすぎる。\n\n> 解説: ワード順が逆です。")).toEqual([]);
     expect(checkTermInAsked("説明だけ", "> 質問: ワード順")).toEqual([]);
+  });
+});
+
+describe("checkTermInConcepts (L-315)", () => {
+  const sections = { 問い: "", 触る: "", 確認: "", 用語: "何と呼ぶ？\n\n- [x] NodeId\n- セッション\n" };
+  const concept = (aliases: { en?: string; site: string[]; it?: string }, primer?: string) => ({
+    id: "ADDR-X",
+    name: "点の指し方",
+    short: "名前空間と識別子の組です。",
+    needs: [],
+    aliases,
+    ...(primer ? { primer } : {}),
+  });
+  it("warns when a 戻るカード concept carries the term's word in its aliases or primer", () => {
+    const unit = {
+      sections,
+      requires: [],
+      choice_concepts: [{ step: "check" as const, choice: 0, concepts: ["ADDR-X"] }],
+    };
+    expect(checkTermInConcepts(unit, [concept({ en: "NodeId", site: [] })], new Map()).join()).toMatch(
+      /ADDR-X の aliases\.en/,
+    );
+    const p = "concept-primers/ADDR-X.md";
+    expect(
+      checkTermInConcepts(unit, [concept({ site: [] }, p)], new Map([[p, "NodeId で指します"]])).join(),
+    ).toMatch(/primer/);
+    expect(checkTermInConcepts(unit, [concept({ en: "point addressing", site: [] })], new Map())).toEqual([]);
   });
 });

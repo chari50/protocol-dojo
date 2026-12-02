@@ -36,6 +36,8 @@ export interface CheckOptions {
   concepts?: unknown;
   /** Primer files that exist, as "concept-primers/<id>.md". Needed with `concepts`. */
   primers?: ReadonlySet<string>;
+  /** Primer bodies by path ("concept-primers/<id>.md"), for the term-leak check (L-315). */
+  primerTexts?: ReadonlyMap<string, string>;
 }
 
 export const CONCEPTS_PATH = "content/concepts.json";
@@ -77,9 +79,12 @@ export function checkUnits(files: readonly UnitFile[], options: CheckOptions = {
     global.warnings.push(...out.warnings);
     for (const r of results) {
       const u = r.id ? out.units.get(r.id) : undefined;
-      if (!u) continue;
-      r.failures.push(...u.failures);
-      r.warnings.push(...u.warnings);
+      if (u) {
+        r.failures.push(...u.failures);
+        r.warnings.push(...u.warnings);
+      }
+      const unit = parsed.find((x) => x.id === r.id);
+      if (unit) r.warnings.push(...checkTermInConcepts(unit, list, options.primerTexts ?? new Map()));
     }
   }
   return [...results, global];
@@ -464,6 +469,44 @@ export function checkTermInAsked(term: string, check: string): string[] {
         `確認の質問に用語の答え「${word}」が入っています。質問から外し、解説の終わりで1回だけ使ってください（L-187）。`,
       ]
     : [];
+}
+
+/**
+ * L-315: the concepts a unit can show before its 用語 step — its `requires` (前提カード) and the
+ * concepts of its `choice_concepts` (戻るカード after a wrong pick) — must not carry the term's
+ * word in their name, short, aliases (en・site・it) or primer body. The card puts them next to
+ * a definition, so the learner reads the answer there.
+ */
+export function checkTermInConcepts(
+  unit: Pick<Unit, "sections" | "requires" | "choice_concepts">,
+  concepts: readonly Concept[],
+  primerTexts: ReadonlyMap<string, string>,
+): string[] {
+  const word = (unit.sections.用語 ?? "")
+    .split(/\r?\n/)
+    .map((l) => /^- \[x\] (.+)$/.exec(l.trim())?.[1]?.trim())
+    .find(Boolean);
+  if (!word) return [];
+  const ids = new Set([...(unit.requires ?? []), ...(unit.choice_concepts ?? []).flatMap((c) => c.concepts)]);
+  const out: string[] = [];
+  for (const id of ids) {
+    const c = concepts.find((x) => x.id === id);
+    if (!c) continue;
+    const fields: [string, string][] = [
+      ["name", c.name],
+      ["short", c.short],
+      ["aliases.en", c.aliases?.en ?? ""],
+      ["aliases.site", (c.aliases?.site ?? []).join("・")],
+      ["aliases.it", c.aliases?.it ?? ""],
+      ["primer", c.primer ? (primerTexts.get(c.primer) ?? "") : ""],
+    ];
+    const hit = fields.filter(([, text]) => text.includes(word)).map(([k]) => k);
+    if (hit.length)
+      out.push(
+        `用語の答え「${word}」が、戻るカード・前提カードに出る概念 ${id} の ${hit.join("・")} に入っています。用語の問いより前に読めてしまうので、外してください（L-315）。`,
+      );
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- helpers
