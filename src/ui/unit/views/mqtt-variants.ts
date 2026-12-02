@@ -10,7 +10,7 @@ import { forwardedTo, readsIn, type SendMethod, type Subscriber, sendsFor } from
  */
 
 export const TOPIC = "site1/AHU-1/RA-T";
-export const OTHER_TOPIC = "site1/AHU-7/RA-T";
+export const OTHER_TOPIC = "site1/AHU-1/SA-T";
 export const TOUCH_VALUE = 23.5;
 
 // ---------------------------------------------------------------- 予想
@@ -172,10 +172,10 @@ export const MQTT_WORDS: readonly [string, string][] = [
 
 export const MQTT_PREMISE = `問いとは別の場面です。GW-1 が AHU-1 の還気温度（${TOUCH_VALUE} ℃）を1回送ります。保存アプリも画面アプリも HTTPS の API を持っていますが、ゲートウェイの送り先には保存アプリの API だけを設定しています。保存アプリは MQTT のサーバーでもこのトピックを購読しています。画面アプリは、はじめは何も購読していません。上のボタンで送り方と画面アプリの購読を選び、「1回送る」を押します。`;
 
-export const MQTT_DONE = `${TASKS.length}つをためしました。HTTPS では、ゲートウェイが送り先の API を指定し、その API が返事をしました。MQTT では、ゲートウェイはトピックに1回送り、受け取るアプリは購読で決まりました。MQTT のサーバーが受け取ったかは返せますが、どのアプリが受け取ったかは、ゲートウェイには返ってきません。`;
+export const MQTT_DONE = `${TASKS.length}つをためしました。HTTPS では、ゲートウェイが送り先の API を指定し、その API が返事をしました。MQTT では、ゲートウェイはトピックを付けて1回送りました。MQTT のサーバーが受け取ったかは返せますが、どのアプリが受け取ったかは、ゲートウェイには返ってきません。`;
 
 export const MQTT_PRODUCT =
-  "製品の例: facility-point-gateway は、いまは HTTPS の POST だけで送り、MQTT では送りません。MQTT（と Sparkplug B）で publish する機能は、1.x 以降の予定（ROADMAP）に載っています。HTTPS では、API が 2xx（受け取った）か、409（同じ件をもう受け取っている）を返した件だけを outbox から消すので、API が受け取ったかを1件ずつ確かめられます。MQTT で送る作りにするなら、受け取ったアプリが保存できたかをどう確かめるかも、設計で決めておきます。たとえば、保存アプリが保存できたことを別の返事で送り返す作りにします。";
+  "製品の例: facility-point-gateway がネットワークで送るのは、いまは HTTPS の POST だけで、MQTT では送りません。MQTT（と Sparkplug B）で publish する機能は、1.x 以降の予定（ROADMAP）に載っています。HTTPS では、API が 2xx か 409 を返した件を、届いた件として outbox から消すので、API が受け取ったかを1件ずつ確かめられます（この製品は、409 を「同じ件をもう受け取っている」という返事と読みます）。MQTT で送る作りにするなら、受け取ったアプリが保存できたかをどう確かめるかも、設計で決めておきます。たとえば、保存アプリが保存できたことを別の返事で送り返す作りにします。";
 
 // ---------------------------------------------------------------- 確認
 

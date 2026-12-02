@@ -9,7 +9,7 @@ import type { TestVector } from "./vectors";
  */
 
 const AHU1 = "site1/AHU-1/RA-T";
-const AHU7 = "site1/AHU-7/RA-T";
+const AHU1SA = "site1/AHU-1/SA-T";
 
 export const THEME656_VECTORS: readonly TestVector[] = [
   {
@@ -162,9 +162,9 @@ export const THEME656_VECTORS: readonly TestVector[] = [
   {
     id: "mqtt-forwarded-check",
     calc: "mqtt_forwarded",
-    input: { topic: AHU1, subs: [[AHU1], [AHU1], [AHU7]] },
+    input: { topic: AHU1, subs: [[AHU1], [AHU1], [AHU1SA]] },
     expected: 2,
-    note: "6-6 確認: AHU-1 のトピックを購読する保存アプリ・画面アプリの2つ。AHU-7 だけの分析アプリには配られない",
+    note: "6-6 確認: AHU-1 のトピックを購読する保存アプリ・画面アプリの2つ。AHU-1 の給気温度だけを購読する分析アプリには配られない",
   },
   {
     id: "mqtt-forwarded-touch-one",

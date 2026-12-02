@@ -90,14 +90,14 @@ test.describe("units 6-5 and 6-6", () => {
     await check(
       page,
       "設計",
-      /名前を変えた形は、schema_version を 2.0/,
+      /1\.2 で tag_name と tag を両方送るあいだは/,
       /中身は変わらず名前が変わるので/,
       "schema_version を 2.0 にし",
     );
     await term(
       page,
-      "前の形に合わせて作った受け手が、手を入れないと正しく読めなくなる、送る形の変え方を、何と呼ぶでしょう？",
-      "非推奨",
+      "前の形に合わせて作った受け手が、手を入れないと正しく読めなくなると分かっていて行う、送る形の変え方を、何と呼ぶでしょう？",
+      "デグレード",
       "破壊的変更",
       "ADR 0012",
     );
@@ -126,12 +126,12 @@ test.describe("units 6-5 and 6-6", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
-    await expect(page.getByTestId("mq-check")).toContainText("分析アプリ: 購読 site1/AHU-7/RA-T");
+    await expect(page.getByTestId("mq-check")).toContainText("分析アプリ: 購読 site1/AHU-1/SA-T");
     await check(
       page,
       "説明",
-      /1回の publish で、保存アプリと画面アプリの両方に届きます/,
-      /分析アプリも同じ MQTT のサーバーにつないでいるので/,
+      /同じ中身の1件が届きます/,
+      /分析アプリも AHU-1 のトピックを購読しているので/,
       "AHU-1 の還気温度のトピックを購読しているアプリ",
     );
     await term(
@@ -139,7 +139,7 @@ test.describe("units 6-5 and 6-6", () => {
       "MQTT で、publish された値を受け取り、そのトピックを購読しているクライアントへ配る、間に立つサーバーを、何と呼ぶでしょう？",
       "ブリッジ",
       "ブローカー",
-      "HTTPS の POST だけで送り",
+      "HTTPS の POST だけで",
     );
     await finish(page, "6-6", "T6-BROKER-01", "7-1");
   });

@@ -164,7 +164,8 @@ export function receiverNote(change: TouchChange, bump: Bump): string {
     return `${head}schema_version の左の数が ${version.split(".")[0]} なので、読まずに保留の箱へ移しました。グラフにこの1件は出ません。`;
   if (o === "misread")
     return `${head}value を今までどおり ℃ の値と読み、${misreadValue(TOUCH_VALUE, FACTOR)} ℃ をグラフに描きました。左の数は 1 で、unit も degC のままなので、1件を見ても形が変わったことに気づけません。`;
-  return `${head}知らない maintenance は読まずに飛ばし、value の ${TOUCH_VALUE} ℃ を今までどおり描きました。`;
+  const keep = bump === "keep" ? "この形でも読めますが、決まりでは、項目を足したら右の数を上げます。" : "";
+  return `${head}知らない maintenance は読まずに飛ばし、value の ${TOUCH_VALUE} ℃ を今までどおり描きました。${keep}`;
 }
 
 /** 「ことば」 of 触る. */
@@ -192,7 +193,7 @@ export const SCHEMA_PREMISE = `問いとは別の点の場面です。ゲート�
 export const SCHEMA_DONE = `${TASKS.length}つをためしました。value の意味を変えたのに左の数が 1 のままだと、受け手は気づかずに ${misreadValue(TOUCH_VALUE, FACTOR)} ℃ と描きました。意味を変えるときは左の数を上げれば、受け手は読み違えずに保留の箱へ移せます。右の数は、受け手が新しい項目を使い始めてよいかを見分けるために上げます。`;
 
 export const SCHEMA_PRODUCT =
-  "製品の例: facility-point-gateway の送る1件には、schema_version が入っています。製品の版 0.7 で schema_version 1.0 を入れ、製品の版 0.9 で maintenance と tags を足したとき、右の数を上げて schema_version 1.1 にしました（ECHONET Lite の値だけは schema_version 1.2 ですが、これは例外として決めた版です）。項目を足す変更は右の数を上げ、項目の名前を変える・外す・型や意味を変えるなど、受け手が読めなくなる変更は左の数を上げる、と決めています（ADR 0012）。受け手には、知らない項目を無視し、左の数で読み分けるよう求めています。非推奨は、今は読めるが、先の版で外す予定の項目に付ける見出しです。";
+  "製品の例: facility-point-gateway の送る1件には、schema_version が入っています。製品の版 0.7 で schema_version 1.0 を入れました。開発中の次の版 0.9 では、maintenance と tags を足すので、右の数を上げて schema_version 1.1 にします（ECHONET Lite の値だけは schema_version 1.2 ですが、これは例外として決めた版です）。項目を足す変更は右の数を上げ、項目の名前を変える・外す・型や意味を変えるなど、受け手が読めなくなる変更は左の数を上げ、リリースノートに書く、と決めています（ADR 0012）。受け手には、知らない項目を無視し、左の数で読み分けるよう求めています。";
 
 // ---------------------------------------------------------------- 確認
 

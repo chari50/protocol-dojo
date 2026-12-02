@@ -8,7 +8,7 @@
     "spec_id": "Semantic Versioning 2.0.0（Summary）、facility-point-gateway ADR 0012"
   },
   "definition": "前の形に合わせて作った受け手が、手を入れないと正しく読めなくなる、送る形の変え方。項目の名前を変える・外す、型や意味を変えるなどがあたる。版の番号の左の数を上げて、受け手が見分けられるようにする。",
-  "field_example": "tag_name を tag に変えるなら、schema_version を 1.1 から 2.0 にし、受け手を 2.0 も読めるように直してから、ゲートウェイを替える。項目を足すだけなら 1.2 にする。",
+  "field_example": "PM-9 の有効電力の value を kW から W の値に変えて送るなら、項目の名前は同じでも、schema_version の左の数を上げ、受け手を新しい形も読めるように直してから、ゲートウェイを替える。任意の項目を足すだけなら、右の数を上げる。",
   "ai_mistake": "中身が同じで名前が変わるだけだからと、schema_version をそのままにする。受け手は形が変わったことに気づけず、点を決められなかったり、値を読み違えたりする。",
   "ai_rule": "送る形を変える案を出すときは、前の形の受け手が読めるかを書き、読めなくなる変更なら版の左の数を上げ、受け手の改修と切り替えの順を書くこと。",
   "source": "Semantic Versioning 2.0.0 https://semver.org/ 、facility-point-gateway の docs/adr/0012-payload-contract-v1.md・src/gateway/output/json_v1.py・docs/contract/json_v1.schema.json"

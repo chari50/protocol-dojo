@@ -335,7 +335,7 @@ describe("6-6 mqtt", () => {
     expect(forwardedTo(TOPIC, CHECK_SUBSCRIBERS)).toEqual(["保存アプリ", "画面アプリ"]);
     const sheet = mqttSheetTouch();
     expect(sheet).not.toContain(OTHER_TOPIC);
-    expect(sheet).not.toContain("AHU-7");
+    expect(sheet).not.toContain("SA-T");
     expect(sheet).not.toContain("分析アプリ");
     expect(sentLines({ method: "mqtt", sub: true }).join()).toContain("保存アプリ・画面アプリ");
     expect(sentLines({ method: "mqtt", sub: false }).join()).not.toContain("画面アプリ");
@@ -354,7 +354,7 @@ describe("6-6 mqtt", () => {
     for (const text of [mqttSheetTouch(), MQTT_PRODUCT, unit.sections.確認 ?? "", unit.mentor_note ?? ""]) {
       expect(text).not.toMatch(/QoS|retain|LWT|遺言/i);
     }
-    expect(MQTT_PRODUCT).toContain("HTTPS の POST だけで送り");
+    expect(MQTT_PRODUCT).toContain("ネットワークで送るのは、いまは HTTPS の POST だけ");
   });
 
   it("keeps the words before the notes on the sheet", () => {

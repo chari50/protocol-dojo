@@ -8,7 +8,7 @@
     "spec_id": "OASIS MQTT Version 5.0 §1.2 Terminology（規格の中の名前は Server）"
   },
   "definition": "MQTT で、publish された値を受け取り、そのトピックを購読しているクライアントへ配る、間に立つサーバー。規格の文では Server と書かれる。送る側も受け取る側も、ここへ自分からつなぎに行く。",
-  "field_example": "ゲートウェイは site1/AHU-1/RA-T のトピックに1回 publish する。保存アプリと画面アプリがそのトピックを購読していれば、2つとも値を受け取る。AHU-7 のトピックだけを購読しているアプリには配られない。",
+  "field_example": "ゲートウェイが site2/CH-1/CHWS-T（冷凍機 CH-1 の冷水の出口温度）のトピックに1回 publish する。監視アプリと記録アプリがそのトピックを購読していれば、2つとも値を受け取る。site2/CH-2/CHWS-T だけを購読しているアプリには配られない。",
   "ai_mistake": "同じ MQTT のサーバーにつないでいれば、どのアプリにも値が届くと説明する。届くのは、そのトピックを購読しているアプリ。",
   "ai_rule": "MQTT の構成を出すときは、トピックの名前と、どのアプリがどのトピックを購読するかを並べて書くこと。届いたかの確かめ方も、設計の中で書くこと。",
   "source": "OASIS MQTT Version 5.0 §1.2 https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html 、facility-point-gateway の ROADMAP.md（1.x 以降）"
