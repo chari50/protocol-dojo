@@ -1246,7 +1246,7 @@
   {
     "id": "SEND-MQTT",
     "name": "MQTT",
-    "short": "ブローカーを介して、トピックに publish する送り方です。",
+    "short": "MQTT のサーバーを介して、トピックに publish する送り方です。",
     "needs": [
       "NET-CS",
       "VAL-JSON"

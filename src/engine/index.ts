@@ -194,6 +194,14 @@ export {
   tableOfFunctionCode,
 } from "./modbus-table";
 export {
+  forwardedTo,
+  readsIn,
+  SEND_METHODS,
+  type SendMethod,
+  type Subscriber,
+  sendsFor,
+} from "./mqtt";
+export {
   isoWithOffset,
   localClock,
   missingFields,
@@ -301,6 +309,20 @@ export {
   rawForScale,
   registerRange,
 } from "./scale";
+export {
+  BUMPS,
+  type Bump,
+  bumpVersion,
+  misreadValue,
+  neededBump,
+  OUTCOMES,
+  type Outcome,
+  parseVersion,
+  receive,
+  SCHEMA_CHANGES,
+  type SchemaChange,
+  type Version,
+} from "./schema";
 export { exposesSecret, REDACTED, redact } from "./secret";
 export {
   AUTH_RETRY_S,

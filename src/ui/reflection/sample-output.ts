@@ -520,6 +520,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "Out_Of_Service の間は、範囲の中でも ==uncertain== で送ります。",
   },
   {
+    id: "s-schema-version",
+    unit: "6-5",
+    text: "tag_name を tag に変えても中身は変わらないので、schema_version は 1.1 のままにします。",
+    wrong: true,
+    why: "1.1 の受け手は tag を知らない項目として飛ばし、tag_name がないので、どの点の値かを決められません。",
+    fix: "名前を変えるときは ==schema_version を 2.0 にし==、受け手を直してから切り替えます。",
+  },
+  {
+    id: "s-mqtt-topic",
+    unit: "6-6",
+    text: "分析アプリも同じ MQTT のサーバーにつないでいるので、AHU-1 のトピックの値は分析アプリにも届きます。",
+    wrong: true,
+    why: "値が配られるのは、そのトピックを購読しているアプリです。つないでいるだけでは届きません。",
+    fix: "分析アプリにも届けるなら、==AHU-1 のトピックの購読を足します==。",
+  },
+  {
     id: "s-readonly",
     unit: null,
     text: "ゲートウェイは値を読むだけにして、機器への書き込みは行いません。",

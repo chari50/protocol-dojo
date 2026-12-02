@@ -6,6 +6,7 @@ import { THEME23_VECTORS } from "./theme23-vectors";
 import { THEME57_VECTORS } from "./theme57-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
 import { THEME568_VECTORS } from "./theme568-vectors";
+import { THEME656_VECTORS } from "./theme656-vectors";
 import { UNITCOUNT_VECTORS } from "./unitcount-vectors";
 
 /**
@@ -1369,4 +1370,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME57_VECTORS,
   // ---- 5-6・5-8: the gateway's clock, a device's state marks (clock.ts, statusmap.ts)
   ...THEME568_VECTORS,
+  // ---- 6-5・6-6: the shape's version, HTTPS or MQTT (schema.ts, mqtt.ts)
+  ...THEME656_VECTORS,
 ];
