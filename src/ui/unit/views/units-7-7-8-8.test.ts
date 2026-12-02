@@ -287,7 +287,7 @@ describe("7-7 semtags", () => {
     expect(findByMarkers(SEM_PREDICT_POINTS, parseMarkers(RETURN_SET)).map((p) => p.name)).toEqual([
       "AHU-1.RA-T",
       "AHU-2.TE-1",
-      "北空調機 還気温度",
+      "北AC 還気温度",
     ]);
     expect(findByName(SEM_PREDICT_POINTS, "RA-T").map((p) => p.name)).toEqual(["AHU-1.RA-T"]);
   });
@@ -402,7 +402,7 @@ describe("8-8 opcsec", () => {
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
       const fig = opcSheetStage(v, "predict");
       expect(fig).toContain("暗号: 鍵を持つ相手しか読めない形");
-      expect(fig).toContain("None（署名も暗号もしない）");
+      expect(fig).toContain("None ／ None");
       // No address on the figure: its numbers would match an answer (L-332).
       expect(fig).not.toContain("192.0.2");
       expect(fig).not.toContain("Aes128_Sha256_RsaOaep ／ SignAndEncrypt");

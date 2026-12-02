@@ -6,7 +6,7 @@ import type { TestVector } from "./vectors";
  *
  * 7-7 予想 (six points): 1 AHU-1.RA-T return air temp sensor・2 AHU-1.SA-T discharge air temp
  * sensor・3 AHU-1.RA-RH return air humidity sensor・4 AHU-2.TE-1 return air temp sensor・
- * 5 北空調機 還気温度 return air temp sensor・6 北空調機 給気温度 discharge air temp sensor. A marker search
+ * 5 北AC 還気温度 return air temp sensor・6 北AC 給気温度 discharge air temp sensor. A marker search
  * picks a point only when it carries every marker asked for; a name search reads the letters.
  *
  * 8-8 (OPC 10000-2 §4.8): Sign leaves the content readable, SignAndEncrypt does not, None does

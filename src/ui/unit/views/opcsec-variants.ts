@@ -44,9 +44,14 @@ export const OPC_VARIANTS: readonly OpcVariant[] = [
 const pairLabel = (p: OfferedPair) =>
   p.mode === "None" ? "None ／ None（署名も暗号もしない）" : `${p.policy} ／ ${p.mode}`;
 
-/** One row of the 予想 table: the policy and the mode, side by side. */
-export const pairCells = (p: OfferedPair): [string, string] =>
-  p.mode === "None" ? ["None", "None（署名も暗号もしない）"] : [p.policy, p.mode];
+/**
+ * One row of the 予想 table: the policy and the mode, side by side. Plain names only, so each row
+ * keeps 40px or more to spare at 320px; CI's fonts are wider than local ones (L-376).
+ */
+export const pairCells = (p: OfferedPair): [string, string] => [
+  p.mode === "None" ? "None" : p.policy,
+  p.mode,
+];
 
 export function predictCounts(v: OpcVariant) {
   const pairs = OPC_OFFERED[v.offered] ?? [];
@@ -75,7 +80,7 @@ export const PREDICT_WORDS = "暗号: 鍵を持つ相手しか読めない形に
 
 /** The 予想 figure as text: the head, one line per pair, then the two words (for the sheet). */
 export function predictLines(v: OpcVariant): string[] {
-  return [...predictCounts(v).pairs.map(pairLabel), PREDICT_WORDS];
+  return [...predictCounts(v).pairs.map((p) => pairCells(p).join(" ／ ")), PREDICT_WORDS];
 }
 
 // ---------------------------------------------------------------- 触る

@@ -71,7 +71,7 @@ test.describe("units 7-7 and 8-8", () => {
   }) => {
     await page.goto("./#/u/7-7");
     await expect(page.getByText("印 return・air・temp・sensor の4つを全部持つ点はいくつ？")).toBeVisible();
-    await expect(page.getByTestId("smt-predict")).toContainText("北空調機 還気温度");
+    await expect(page.getByTestId("smt-predict")).toContainText("北AC 還気温度");
     await predict(page, "1点", "3点です。");
 
     const ret = "return air temp sensor";

@@ -31,8 +31,8 @@ export const SEM_PREDICT_POINTS: readonly TaggedPoint[] = [
   p("A館", "AHU-1.SA-T", "discharge air temp sensor"),
   p("A館", "AHU-1.RA-RH", "return air humidity sensor"),
   p("A館", "AHU-2.TE-1", "return air temp sensor"),
-  p("B館", "北空調機 還気温度", "return air temp sensor"),
-  p("B館", "北空調機 給気温度", "discharge air temp sensor"),
+  p("B館", "北AC 還気温度", "return air temp sensor"),
+  p("B館", "北AC 給気温度", "discharge air temp sensor"),
 ];
 
 /** 触る: three points without markers yet; `about` is the description in the building's list. */
