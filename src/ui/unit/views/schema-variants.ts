@@ -46,8 +46,8 @@ export const SCHEMA_VARIANTS: readonly SchemaVariant[] = [
 ];
 
 const CHANGE_LINE: Readonly<Record<SchemaVariant["change"], string>> = {
-  add: "PM-9 の有効電力の1件に、unit_code（単位を決まった記号で書く項目）を足した。value はそのまま",
-  meaning: `PM-9 の有効電力の value を、倍率を掛ける前の ×${FACTOR} の整数で送るようにした。項目の名前は value のまま`,
+  add: "PM-9 の有効電力の1件に、unit_code（unit とは別に、単位を決まった一覧の記号で書く項目。unit は残す）を足した。value はそのまま",
+  meaning: `PM-9 の有効電力の value を、${FACTOR}倍した整数で送るようにした（12.5 kW なら倍率 ×0.1 を掛ける前の 125）。項目の名前は value のまま`,
 };
 
 export function predictOutcome(v: SchemaVariant): Exclude<Outcome, "missing"> {
@@ -83,7 +83,7 @@ export const RECEIVER_RULE =
 
 export function predictLines(v: SchemaVariant): string[] {
   return [
-    `受け手: schema_version ${PREDICT_FROM} の形に合わせて作ったクラウドのアプリ。1件の value を、kW の目盛りのグラフに描く`,
+    `受け手: schema_version の左の数が 1 の形（1.x）を読むアプリ。クラウドにあり、1件の value を、kW の目盛りのグラフに描く`,
     RECEIVER_RULE,
     `ゲートウェイの更新で変えたこと: ${CHANGE_LINE[v.change]}`,
     `更新のあとの schema_version: ${v.version}（前は ${PREDICT_FROM}）`,
@@ -101,7 +101,7 @@ export type TouchChange = (typeof TOUCH_CHANGES)[number];
 
 export const CHANGE_LABEL: Readonly<Record<TouchChange, string>> = {
   add: "maintenance を足す",
-  meaning: `value を ×${FACTOR} の整数にする`,
+  meaning: `value を ${FACTOR}倍した整数にする`,
 };
 
 export const BUMP_LABEL = (b: Bump): string =>
@@ -159,11 +159,11 @@ export const ITEM_CAPTION = "ゲートウェイが送る1件（json_v1 の形。
 export function receiverNote(change: TouchChange, bump: Bump): string {
   const version = bumpVersion(TOUCH_FROM, bump);
   const o = receive(1, version, change);
-  const head = `受け手（${TOUCH_FROM} の形に合わせて作ったアプリ）: `;
+  const head = "受け手（1.x を読むアプリ）: ";
   if (o === "held")
     return `${head}schema_version の左の数が ${version.split(".")[0]} なので、読まずに保留の箱へ移しました。グラフにこの1件は出ません。`;
   if (o === "misread")
-    return `${head}value を今までどおり ℃ の値と読み、${misreadValue(TOUCH_VALUE, FACTOR)} ℃ をグラフに描きました。左の数が 1 なので、形が変わったことには気づけません。`;
+    return `${head}value を今までどおり ℃ の値と読み、${misreadValue(TOUCH_VALUE, FACTOR)} ℃ をグラフに描きました。左の数は 1 で、unit も degC のままなので、1件を見ても形が変わったことに気づけません。`;
   return `${head}知らない maintenance は読まずに飛ばし、value の ${TOUCH_VALUE} ℃ を今までどおり描きました。`;
 }
 
@@ -175,28 +175,31 @@ export const SCHEMA_WORDS: readonly [string, string][] = [
   ],
   [
     "受け手",
-    `クラウドで1件を読み、グラフに描くアプリです。${TOUCH_FROM} の形に合わせて作ってあります。知らない項目は読まずに飛ばし、schema_version の左の数が 1 でない1件は、読まずに保留の箱へ移します。`,
+    `クラウドで1件を読み、グラフに描く、schema_version の左の数が 1 の形（1.x）を読むアプリです。知らない項目は読まずに飛ばし、schema_version の左の数が 1 でない1件は、読まずに保留の箱へ移します。`,
   ],
-  ["maintenance", "点検の時間に読んだ1件にだけ付く印（true）です。"],
   [
-    `×${FACTOR} の整数`,
-    `倍率を掛ける前の整数です（1-4）。${TOUCH_VALUE} ℃ なら ${misreadValue(TOUCH_VALUE, FACTOR)} と送ります。`,
+    "maintenance",
+    "点検の時間に読んだ1件にだけ付く印（true）です。ここでは、点検の時間に読んだ1件を例にします。",
+  ],
+  [
+    `${FACTOR}倍した整数`,
+    `1-4 の倍率 ×0.1 を掛ける前の整数です。${TOUCH_VALUE} ℃ なら ${misreadValue(TOUCH_VALUE, FACTOR)} と送り、この形に合わせた受け手が ×0.1 して戻します。`,
   ],
 ];
 
-export const SCHEMA_PREMISE = `問いとは別の点の場面です。ゲートウェイが AHU-1 の還気温度（${TOUCH_VALUE} ℃）を送ります。いまの形は schema_version ${TOUCH_FROM} で、受け手は ${TOUCH_FROM} の形に合わせて作ってあります。上のボタンで、ゲートウェイの更新で変えることと、版の番号を選びます。`;
+export const SCHEMA_PREMISE = `問いとは別の点の場面です。ゲートウェイが AHU-1 の還気温度（${TOUCH_VALUE} ℃）を送ります。いまの形は schema_version ${TOUCH_FROM} で、受け手は schema_version の左の数が 1 の形（1.x）を読むアプリです。上のボタンで、ゲートウェイの更新で変えることと、版の番号を選びます。`;
 
-export const SCHEMA_DONE = `${TASKS.length}つをためしました。左の数が変わった1件を、受け手は読み違えずに保留の箱へ移しました。左の数が同じなら、受け手は今までの形として読みました。`;
+export const SCHEMA_DONE = `${TASKS.length}つをためしました。value の意味を変えたのに左の数が 1 のままだと、受け手は気づかずに ${misreadValue(TOUCH_VALUE, FACTOR)} ℃ と描きました。意味を変えるときは左の数を上げれば、受け手は読み違えずに保留の箱へ移せます。右の数は、受け手が新しい項目を使い始めてよいかを見分けるために上げます。`;
 
 export const SCHEMA_PRODUCT =
-  "製品の例: facility-point-gateway の送る1件には、schema_version が入っています。0.7 で 1.0 を入れ、0.9 で maintenance と tags を足したときに 1.1 にしました（ECHONET Lite の値だけは、source に新しい値を足した 1.2）。項目を足す変更は右の数を上げ、項目の名前を変える・外す・型や意味を変えるなど、受け手が読めなくなる変更は左の数を上げる、と決めています（ADR 0012）。受け手には、知らない項目を無視し、左の数で読み分けるよう求めています。";
+  "製品の例: facility-point-gateway の送る1件には、schema_version が入っています。製品の版 0.7 で schema_version 1.0 を入れ、製品の版 0.9 で maintenance と tags を足したとき、右の数を上げて schema_version 1.1 にしました（ECHONET Lite の値だけは schema_version 1.2 ですが、これは例外として決めた版です）。項目を足す変更は右の数を上げ、項目の名前を変える・外す・型や意味を変えるなど、受け手が読めなくなる変更は左の数を上げる、と決めています（ADR 0012）。受け手には、知らない項目を無視し、左の数で読み分けるよう求めています。非推奨は、今は読めるが、先の版で外す予定の項目に付ける見出しです。";
 
 // ---------------------------------------------------------------- 確認
 
 export const CHECK_LINES: readonly string[] = [
   `いまの形: schema_version ${PREDICT_FROM}。"tag_name": "AHU-1.RA-T" で点を指す`,
   `変えたい形: "tag": "AHU-1.RA-T"（中身はそのまま、項目の名前だけ短くする）`,
-  "受け手: 1.1 の形に合わせて作ったアプリ。tag_name で点を決める。改修は来月",
+  "受け手: schema_version の左の数が 1 の形（1.x）を読むアプリ。tag_name で点を決める。改修は来月",
 ];
 
 // ---------------------------------------------------------------- sheet

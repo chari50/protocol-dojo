@@ -80,7 +80,7 @@ export const THEME656_VECTORS: readonly TestVector[] = [
     calc: "schema_outcome",
     input: { receiver: 1, version: "1.2", change: "meaning" },
     expected: "misread",
-    note: "6-5-h: 左の数が 1 のままなので、×10 の整数を今までの意味で描く",
+    note: "6-5-h: 左の数が 1 のままなので、10倍した整数を今までの意味で描く",
   },
   {
     id: "schema-outcome-rename-keep",
@@ -108,14 +108,14 @@ export const THEME656_VECTORS: readonly TestVector[] = [
     calc: "schema_misread",
     input: { value: 12.5, factor: 10 },
     expected: 125,
-    note: "6-5-h: PM-9 の 12.5 kW を ×10 の整数で送ると、受け手は 125 と描く",
+    note: "6-5-h: PM-9 の 12.5 kW を 10倍した整数で送ると、受け手は 125 と描く",
   },
   {
     id: "schema-misread-ahu1",
     calc: "schema_misread",
     input: { value: 23.5, factor: 10 },
     expected: 235,
-    note: "6-5 触る: AHU-1 の還気温度 23.5 ℃ は、×10 の整数で 235",
+    note: "6-5 触る: AHU-1 の還気温度 23.5 ℃ は、10倍した整数で 235",
   },
   {
     id: "mqtt-sends-https-3",

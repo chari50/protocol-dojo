@@ -76,7 +76,7 @@ test.describe("units 6-5 and 6-6", () => {
     await expect(page.getByTestId("sv-fb")).toContainText("今までどおり描きました");
     await inGroup(page, "版", "1.1 にする").click();
     await expect(page.getByTestId("sv-item")).toContainText('"schema_version": "1.1"');
-    await inGroup(page, "変えること", "value を ×10 の整数にする").click();
+    await inGroup(page, "変えること", "value を 10倍した整数にする").click();
     await expect(page.getByTestId("sv-fb")).toContainText("235 ℃");
     await expect(next(page)).toBeDisabled();
     await inGroup(page, "版", "2.0 にする").click();

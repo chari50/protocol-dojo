@@ -54,7 +54,7 @@ export function mqttVars(v: MqttVariant): Record<string, string> {
   const times = n.readTimes.map((t) => `${t}分`).join("・");
   const tail =
     v.method === "https"
-      ? `ゲートウェイは、読むたびに ${v.apps}つの API へ1回ずつ POST するので、${n.reads}回 × ${v.apps} で ${n.right}回です。`
+      ? `ゲートウェイは、読むたびに ${v.apps}つの API へ1回ずつ POST するので、${n.reads}回 × ${v.apps} で ${n.right}回です。${v.apps}つの API へ送るのは、この問いのための作りです。`
       : `ゲートウェイは、読むたびにトピックへ1回 publish します。何個のアプリが購読していても、配るのは MQTT のサーバーなので、${n.right}回です。`;
   return {
     right: String(n.right),
@@ -68,7 +68,7 @@ export function predictLines(v: MqttVariant): string[] {
   const apps = APP_NAMES.slice(0, v.apps).join("・");
   return [
     `GW-1: AHU-1 の還気温度を、0分ちょうどから${INTERVAL_MIN}分ごとに読み、読むたびにすぐ送る`,
-    `数え方: ゲートウェイが送った回数。${DURATION_MIN}分ちょうどの回は数えない`,
+    `数え方: ゲートウェイが送った回数。${DURATION_MIN}分ちょうどの回は数えない。送り直しは数えない${v.method === "https" ? "（どの POST にも 200 が返った）" : ""}`,
     v.method === "https"
       ? `送り方: HTTPS。${v.apps}つのアプリ（${apps}）が、それぞれ自分の API で値を受け取る。ゲートウェイは API ごとに POST する`
       : `送り方: MQTT。${v.apps}つのアプリ（${apps}）が、MQTT のサーバーで AHU-1 の還気温度のトピックを購読している`,
@@ -148,7 +148,7 @@ export function sentLines(s: Sent): string[] {
     `GW-1 → MQTT のサーバー: トピック ${TOPIC} を付けて publish した（送り先のアプリは指定しない）`,
     "MQTT のサーバー: このトピックを購読しているアプリへ配った",
     `届いたアプリ: ${got.join("・")}${s.sub ? "（ゲートウェイの設定は変えていない）" : ""}`,
-    "ゲートウェイには、どのアプリが受け取ったかは返ってこない",
+    "MQTT のサーバーが受け取ったかは返せます（届け方の段階しだい。6-7 で見ます）。ただし、どのアプリが受け取ったかは、ゲートウェイには返ってきません。",
   ];
 }
 
@@ -158,7 +158,10 @@ export const MQTT_WORDS: readonly [string, string][] = [
     "HTTPS の API",
     "6-1 で見た、クラウドの受け口です。ゲートウェイが送り先の住所を指定して POST し、API が返事を返します。",
   ],
-  ["MQTT", "値を送る決まりの1つです。送る側も受け取る側も、MQTT のサーバーに自分からつなぎに行きます。"],
+  [
+    "MQTT",
+    "値を送る決まりの1つです。送る側も受け取る側も、MQTT のサーバーに自分からつなぎに行きます。MQTT も TLS で暗号化して送れます。",
+  ],
   [
     "トピック",
     `値に付ける宛名です（ここでは ${TOPIC}）。送る側は、アプリではなくトピックを指定して送ります。`,
@@ -167,12 +170,12 @@ export const MQTT_WORDS: readonly [string, string][] = [
   ["購読", "受け取る側が、MQTT のサーバーに「このトピックの値がほしい」と申し込んでおくことです。"],
 ];
 
-export const MQTT_PREMISE = `問いとは別の場面です。GW-1 が AHU-1 の還気温度（${TOUCH_VALUE} ℃）を1回送ります。保存アプリは、HTTPS の API を持ち、MQTT のサーバーでもこのトピックを購読しています。画面アプリは、はじめは何も購読していません。上のボタンで送り方と画面アプリの購読を選び、「1回送る」を押します。`;
+export const MQTT_PREMISE = `問いとは別の場面です。GW-1 が AHU-1 の還気温度（${TOUCH_VALUE} ℃）を1回送ります。保存アプリも画面アプリも HTTPS の API を持っていますが、ゲートウェイの送り先には保存アプリの API だけを設定しています。保存アプリは MQTT のサーバーでもこのトピックを購読しています。画面アプリは、はじめは何も購読していません。上のボタンで送り方と画面アプリの購読を選び、「1回送る」を押します。`;
 
-export const MQTT_DONE = `${TASKS.length}つをためしました。HTTPS では、ゲートウェイが送り先の API を指定し、その API が返事をしました。MQTT では、ゲートウェイはトピックに1回送り、受け取るアプリは購読で決まりました。`;
+export const MQTT_DONE = `${TASKS.length}つをためしました。HTTPS では、ゲートウェイが送り先の API を指定し、その API が返事をしました。MQTT では、ゲートウェイはトピックに1回送り、受け取るアプリは購読で決まりました。MQTT のサーバーが受け取ったかは返せますが、どのアプリが受け取ったかは、ゲートウェイには返ってきません。`;
 
 export const MQTT_PRODUCT =
-  "製品の例: facility-point-gateway は、いまは HTTPS の POST だけで送り、MQTT では送りません。MQTT（と Sparkplug B）で publish する機能は、1.x 以降の予定（ROADMAP）に載っています。HTTPS では、API が 2xx や 409 を返した件だけを outbox から消すので、API が受け取ったかを1件ずつ確かめられます。MQTT で送る作りにするなら、受け取ったアプリが保存できたかをどう確かめるかも、設計で決めておきます。";
+  "製品の例: facility-point-gateway は、いまは HTTPS の POST だけで送り、MQTT では送りません。MQTT（と Sparkplug B）で publish する機能は、1.x 以降の予定（ROADMAP）に載っています。HTTPS では、API が 2xx（受け取った）か、409（同じ件をもう受け取っている）を返した件だけを outbox から消すので、API が受け取ったかを1件ずつ確かめられます。MQTT で送る作りにするなら、受け取ったアプリが保存できたかをどう確かめるかも、設計で決めておきます。たとえば、保存アプリが保存できたことを別の返事で送り返す作りにします。";
 
 // ---------------------------------------------------------------- 確認
 
