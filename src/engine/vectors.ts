@@ -1,5 +1,6 @@
 import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
+import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
@@ -20,6 +21,8 @@ export interface TestVector {
 }
 
 export const TEST_VECTORS: readonly TestVector[] = [
+  // ---- 6-3・7-4: sending again, keeping old values (retry.ts, retain.ts)
+  ...RETRY_RETAIN_VECTORS,
   {
     id: "wordorder-abcd-23.5",
     calc: "wordorder",

@@ -1,4 +1,5 @@
 import {
+  aggregate,
   applyScale,
   clockAt,
   combineWords,
@@ -29,6 +30,7 @@ import {
   readFunctionCode,
   readQuality,
   registersCovered,
+  rejectedPile,
   requestsFor,
   savedMean,
   scaledInt,
@@ -55,6 +57,14 @@ const Q_VALUES = [7.2, 7.3, 7.3, 7.4, 7.5, 7.5, 7.6, 7.6];
  * units the learner has completed are shown, so every mistake is one they have met.
  * Every number comes from src/engine.
  */
+/**
+ * 7-4's statement: the need (count the days over RETAIN_LIMIT, half a year later) is written in
+ * the statement itself, since SAMPLE_QUESTION only asks how to send the value (PR #47 review).
+ * RETAIN_HOUR is an hour with a short peak over the limit whose mean stays under it.
+ */
+export const RETAIN_LIMIT = 28;
+export const RETAIN_HOUR = [26.0, 26.0, 29.0, 29.0, 26.0, 26.0] as const;
+
 export interface SampleStatement {
   id: string;
   /** The unit whose concept the statement is about (null: always shown). */
@@ -296,6 +306,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "送れなかった値は ==上書きせず==、==読んだ回ごとに1件ずつ== outbox に残して、古い順に送り直します。",
   },
   {
+    id: "s-retry",
+    unit: "6-3",
+    text: "API から 422 が返った件も、outbox に残して、通るまで1分ごとに送り直します。",
+    wrong: true,
+    why: `outbox の件は入れたときの JSON のまま送るので、何度送っても 422 のままです。10分ごとに読む点なら、72時間で ${rejectedPile(600, 60).kept}件がたまり、1分に ${rejectedPile(600, 60).perMinute}回の要求になります。`,
+    fix: "422 が返った件は ==送り直さず==、==別の置き場に移して== 中身を確かめ、原因を直してから送ります。",
+  },
+  {
     id: "s-secret",
     unit: "8-2",
     text: "API のトークンは、gateway.yaml に token: abc123 と書いて、チームの共有フォルダに置きます。",
@@ -345,6 +363,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
       ["tag_name", "value"],
     )}本の系列になります。`,
     fix: "値は ==読んだ回ごとに記録する列（フィールド）== に入れ、系列は ==点（tag_name）ごと== に分けます。",
+  },
+  {
+    id: "s-retain",
+    unit: "7-4",
+    text: `還気温度が ${RETAIN_LIMIT}℃ を超えた日を半年後にも数えられるよう、古い値は1時間ごとの平均を残し、最大は捨てます。`,
+    wrong: true,
+    why: `短い山は平均で均されます。${RETAIN_HOUR[0].toFixed(1)}℃ が4回と ${aggregate(RETAIN_HOUR, "max").toFixed(1)}℃ が2回の1時間は、平均 ${aggregate(RETAIN_HOUR, "mean").toFixed(1)}℃ で、${RETAIN_LIMIT}℃ を超えた回が見えません。`,
+    fix: `1時間ごとに ==平均と最大== を残し、${RETAIN_LIMIT}℃ を超えた回があったかは ==最大== で確かめます。`,
   },
   {
     id: "s-compare",

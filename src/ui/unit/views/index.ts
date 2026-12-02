@@ -29,6 +29,8 @@ import "./compare";
 import "./timezone";
 import "./https";
 import "./outbox";
+import "./retry";
+import "./retain";
 import "./secret";
 import "./bulk";
 import "./verify";
