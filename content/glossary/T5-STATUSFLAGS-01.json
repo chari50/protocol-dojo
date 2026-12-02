@@ -7,8 +7,8 @@
     "en": "Status_Flags",
     "spec_id": "BACnet のオブジェクトのプロパティ（ASHRAE 135。節は原文で確かめてから書く）"
   },
-  "definition": "BACnet のオブジェクトが、値と一緒に持つ、警報（IN_ALARM）・故障（FAULT）・上書き（OVERRIDDEN）・切り離し（OUT_OF_SERVICE）の4つのビットを並べたプロパティ。",
-  "field_example": "facility-point-gateway は、BACnet の点を読むたびにこのプロパティも読み（既定で有効）、FAULT を bad、OVERRIDDEN・IN_ALARM・OUT_OF_SERVICE を uncertain にして送る。OPC UA は StatusCode の重さ（Good・Uncertain・Bad）をそのまま使う。",
+  "definition": "BACnet のオブジェクトが、値とは別に持つ、警報（IN_ALARM）・故障（FAULT）・上書き（OVERRIDDEN）・切り離し（OUT_OF_SERVICE）の4つのビットを並べたプロパティ。",
+  "field_example": "facility-point-gateway は、BACnet の点を読むたびにこのプロパティも読み（既定で有効）、FAULT を bad、OVERRIDDEN・IN_ALARM・OUT_OF_SERVICE を uncertain にして送る。OPC UA は StatusCode（Good・Uncertain・Bad）をそのまま使う。",
   "ai_mistake": "Out_Of_Service の点の値を、範囲の中だからと good で送る対応を出す。人が入れた値が、測った値と見分けられなくなる。",
   "ai_rule": "BACnet の点は、値と一緒に Status_Flags を読み、FAULT は bad、OVERRIDDEN・IN_ALARM・OUT_OF_SERVICE は uncertain にして送ること。値の範囲の検査で quality を上げないこと。",
   "source": "facility-point-gateway src/gateway/mapping.py（_quality_for）・README.md、bacpypes3 0.0.110 basetypes.py（StatusFlags）、OPC 10000-4 v1.05.07 §7.38"

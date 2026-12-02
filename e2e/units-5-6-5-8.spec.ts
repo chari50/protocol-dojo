@@ -128,7 +128,7 @@ test.describe("units 5-6 and 5-8", () => {
     await inGroup(page, "AHU-1 のビット", /^IN_ALARM/).click();
     await expect(page.getByTestId("sm-out")).toContainText("quality uncertain");
     await inGroup(page, "AHU-1 のビット", /^FAULT/).click();
-    await expect(page.getByTestId("sm-fb")).toContainText("重いほうの bad");
+    await expect(page.getByTestId("sm-fb")).toContainText("FAULT の bad が先に決まります");
     await inGroup(page, "AHU-1 のビット", /^IN_ALARM/).click();
     await expect(page.getByTestId("sm-out")).toContainText("value 24.3");
     await inGroup(page, "AHU-1 のビット", /^FAULT/).click();
@@ -146,11 +146,11 @@ test.describe("units 5-6 and 5-8", () => {
     await next(page).click();
 
     await expect(page.getByTestId("sm-check")).toContainText("Out_Of_Service");
-    await check(page, "説明", /Uncertain や Bad の回は/, /Out_Of_Service が立っている間も/, "uncertain");
+    await check(page, "説明", /必ず good 以外の quality/, /Out_Of_Service が立っている間も/, "uncertain");
     await term(
       page,
       "BACnet のオブジェクトが、値とは別に持つ、警報・故障・上書き・切り離しの4つのビットを並べたプロパティを、何と呼ぶでしょう？",
-      "Reliability",
+      "Event_Enable",
       "Status_Flags",
     );
     await expect(page.locator(".sf-product")).toContainText("read_status_flags");

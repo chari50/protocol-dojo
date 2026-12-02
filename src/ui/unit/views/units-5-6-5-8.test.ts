@@ -103,6 +103,12 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     expect(checkTermInConcepts(unit, concepts, primers)).toEqual([]);
   });
 
+  it("keeps the term word out of the mentor note, which the 用語 screen opens before the answer (L-257)", () => {
+    const word = findTerm(unit.term_id ?? "")?.word.ja ?? "";
+    expect(word).not.toBe("");
+    expect((unit.mentor_note ?? "").toLowerCase()).not.toContain(word.toLowerCase());
+  });
+
   it("is a required practice unit with its view, sheet texts and one holdout", () => {
     expect(unit.level).toBe("practice");
     expect(unit.required).toBe(true);
