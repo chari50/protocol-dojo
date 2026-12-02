@@ -5,7 +5,9 @@ import { ABSOLUTE_NEGATIVES, unitOrder } from "../../../content/checks";
 import { units } from "../../../content/load";
 import { findTerm, glossary } from "../../../core/glossary";
 import { auditDoc, auditErrors, auditFunctionCode, auditOk, auditSent } from "../../../engine";
+import { reviewQuestion } from "../../review/questions";
 import { getUnitView } from "../registry";
+import { AUDIT_REVIEW_FACTS } from "./audit-review";
 import {
   AUDIT_DONE,
   AUDIT_VARIANTS,
@@ -53,17 +55,18 @@ const ABSOLUTE = [
 ];
 const REASONS = ["ので、", "よう、", "ように、", "ため、"];
 /**
- * The six things the curriculum's C table lists, and the earlier unit of each. The 3-3 card is
- * named by what is done (資料の番号の直し方), not by its word (要求のアドレス), so the card's label
- * does not give the word away before it is opened.
+ * The six things the curriculum's C table lists, as review cards with the earlier unit of each.
+ * Each card is named by what is done (読む表の指定), not by its word (機能コード), so its label
+ * does not give the word away before it is opened (L-394・L-401; drill/review.test.tsx checks
+ * every piece of each word).
  */
 const CHECKLIST: readonly [string, string][] = [
-  ["表と機能コード", "3-2"],
+  ["読む表の指定", "3-2"],
   ["資料の番号の直し方", "3-3"],
-  ["倍率", "4-2"],
-  ["時刻", "5-2"],
-  ["書き込み", "8-3"],
-  ["秘密情報", "8-2"],
+  ["読んだ数の直し方", "4-2"],
+  ["値に付ける時刻", "5-2"],
+  ["機器を変える要求の見分け", "8-3"],
+  ["秘密情報の置き場所", "8-2"],
 ];
 /** The earlier units of 触る's errors: the C table's things but 倍率 (asked in 予想 and 確認), and 6-1's certificate check. */
 const TOUCH_ERROR_UNITS = ["3-2", "3-3", "5-2", "8-3", "8-2", "6-1"];
@@ -155,6 +158,11 @@ describe("unit 8-7 audit", () => {
     expect(touch).toContain("押すまで、段の誤りの数は出ない");
     expect(touch).not.toContain("印の数による");
     expect(auditOk({ kind: "tls", verify: false })).toBe(false);
+    // The 7th thing checked (6-1's certificate check) is named where the unit sums up (L-405).
+    expect(AUDIT_DONE).toContain("証明書の確認");
+    expect(c.check.explain).toContain("証明書の確認");
+    // A wrong table reads the holding registers at the same address; no register number is claimed.
+    expect(touch).toContain("機能コード 03 で保持レジスタを読み、");
   });
 
   it("marks, checks and moves part by part, and is done after all three", () => {
@@ -210,7 +218,11 @@ describe("unit 8-7 audit", () => {
     expect(touch).not.toContain("discrete_input");
     expect(touch).not.toContain("0.01");
     expect(touch).not.toContain("100 に");
-    for (const v of AUDIT_VARIANTS) expect(auditVars(v).answer).not.toContain("0.01");
+    for (const v of AUDIT_VARIANTS) {
+      expect(auditVars(v).answer).not.toContain("0.01");
+      // No 予想 version reverses the multiplier as the 確認's answer does (×0.1 → 10).
+      expect(v.scale === v.factor || v.scale === 1, v.id).toBe(true);
+    }
     // The rule that decides it is in the question (L-313).
     expect(c.check.asked).toContain("scale 列は読んだ数に掛ける数");
     expect(CHECK_FACTS.join()).toContain("×0.01");
@@ -283,5 +295,33 @@ describe("unit 8-7 audit", () => {
     expect(c.term.tomorrow).not.toContain("セキュリティ");
     expect(c.term.tomorrow).toContain("暗号の方式と守り方");
     expect(c.term.tomorrow).not.toMatch(/\d/);
+  });
+});
+
+describe("8-7 in spaced review and the 30-second review", () => {
+  // checkQuestion copies only the 確認 text; PM-4's document comes back as facts (L-402).
+  it("asks its 確認 again with PM-4's document as facts", () => {
+    expect(AUDIT_REVIEW_FACTS.join()).toContain("力率: 入力レジスタ 30105・×0.01");
+    for (const q of unit.review_q)
+      for (const v of unit.variants ?? []) {
+        const shown = reviewQuestion(
+          {
+            unit_id: "8-7",
+            item_unit: "8-7",
+            q,
+            variant_id: v.id,
+            axis: unit.axis ?? "",
+            protocol: unit.protocol ?? null,
+            holdout: Boolean(v.holdout),
+            due: true,
+            attempt: 1,
+          },
+          (x) => (x === "8-7" ? unit : undefined),
+        )?.question;
+        expect(shown?.facts, `${q} ${v.id}`).toEqual([...AUDIT_REVIEW_FACTS]);
+        expect(shown?.facts).toEqual(expect.arrayContaining([...CHECK_FACTS]));
+        expect(shown?.asked).toBe(c.check.asked);
+        expect(shown?.choices.filter((ch) => ch.correct)).toHaveLength(1);
+      }
   });
 });

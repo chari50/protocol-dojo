@@ -73,7 +73,7 @@ export const AUDIT_VARIANTS: readonly AuditVariant[] = [
     unit: "℃",
     fc: 4,
     address: 40018,
-    scale: 10,
+    scale: 1,
   },
 ];
 
@@ -183,7 +183,7 @@ export const PARTS: readonly AuditPart[] = [
         text: `給気温度（${SUPPLY}）は、register_kind 列を holding_register にする。`,
         items: [{ kind: "table", doc: SUPPLY, table: "holding_register" }],
         ref: { unit: "3-2", concept: "ADDR-MBTABLE" },
-        after: `${SUPPLY} は${TABLE_JA[auditDoc(SUPPLY).table]}です。register_kind は input_register にし、機能コード ${fc2(auditFunctionCode(SUPPLY))} で読みます。holding_register にすると、機能コード ${fc2(auditFunctionCode(SETPOINT))} で保持レジスタの ${auditDoc(SUPPLY).number} 番目を読み、${TABLE_JA[auditDoc(SUPPLY).table]}の給気温度とは別の値になります（その番号がない機器なら、誤りの応答が返ります）。`,
+        after: `${SUPPLY} は${TABLE_JA[auditDoc(SUPPLY).table]}です。register_kind は input_register にし、機能コード ${fc2(auditFunctionCode(SUPPLY))} で読みます。holding_register にすると、機能コード ${fc2(auditFunctionCode(SETPOINT))} で保持レジスタを読み、${TABLE_JA[auditDoc(SUPPLY).table]}の給気温度とは別の値になります（その番号がない機器なら、誤りの応答が返ります）。`,
       },
       {
         text: `給気温度（${SUPPLY}）は、address 列を ${auditDoc(SUPPLY).number} にする。`,
@@ -365,7 +365,7 @@ export const TOUCH_SCENE =
   "問いとは別の機器です。新しく読む空調機 AHU-5（Modbus-TCP）の設計案を、AI が3つの段に分けて出しました。上の資料と、前の単元で学んだ決まりに照らして、1段ずつ点検します。";
 
 export const AUDIT_DONE =
-  "3つの段を、表と機能コード・アドレス・倍率・時刻・書き込み・秘密情報の観点で点検しました。";
+  "3つの段を、表と機能コード・アドレス・倍率・時刻・書き込み・秘密情報・証明書の確認の観点で点検しました。";
 
 // ---------------------------------------------------------------- figures
 
@@ -378,12 +378,16 @@ export const CHECK_FACTS: readonly string[] = [
 
 export function auditSheetStage(v: AuditVariant, step: "predict" | "check"): string {
   if (step === "predict")
-    return ["画面の図（問いの上に出ます）: 資料と AI の案", "", ...predictFacts(v).map((f) => `- ${f}`)].join(
-      "\n",
-    );
-  return [`画面の図（確認の上に出ます）: ${CHECK_CAPTION}`, "", ...CHECK_FACTS.map((f) => `- ${f}`)].join(
-    "\n",
-  );
+    return [
+      "画面の図（問いの上に出ます。見出しは出さず、読み上げでは「資料と AI の案」）:",
+      "",
+      ...predictFacts(v).map((f) => `- ${f}`),
+    ].join("\n");
+  return [
+    `画面の図（確認の上に出ます。見出しは出さず、読み上げでは「${CHECK_CAPTION}」）:`,
+    "",
+    ...CHECK_FACTS.map((f) => `- ${f}`),
+  ].join("\n");
 }
 
 export function auditSheetTouch(): string {

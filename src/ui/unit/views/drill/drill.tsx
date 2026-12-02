@@ -263,7 +263,9 @@ function TermStep<V extends DrillVariant>(
 ) {
   const { unit, s, content, emit, setAdvance, next, After } = p;
   const y = content.term;
-  // A unit that adds no word (content.review, 8-7) is done once every card is opened.
+  // A unit that adds no word (content.review, 8-7) is done once every card is opened. The cards
+  // are read from this attempt's sim_actions, so they start closed again on a new attempt; that
+  // is on purpose (recalling is the step) and nothing more is saved.
   const review = content.review;
   const opened = review ? reviewedIds(s.actions, review) : null;
   const done = review ? opened?.size === review.length : s.termAdded;

@@ -57,7 +57,28 @@ export const SHEET_REVIEW_NOTE =
   "カードをすべて開いたあとに出る文（観点ごとに語を思い出してから読んでください。「できること」「明日の問い」の上に出ます）:";
 
 export const SHEET_USES_NOTE =
-  "画面の入口の「使う言葉」（この単元の前に学んだ語。押すと前提カードが開きます）:";
+  "画面の入口の「使う言葉」の前提カード（語の名前は画面に出ていますが、カードは押したときだけ出ます。押さずに解けるなら読まないでください）:";
+
+/**
+ * One 前提カード as the sheet lists it, in the card's order: 「名前: 短い説明」, then the
+ * picture (its label and lines), the note and the card's own 「この言葉を教える単元」 line, each
+ * indented under it. The unit number is only the one the card shows, so it is not mixed with the
+ * units an explanation points back to.
+ */
+export function primerSheetLine(
+  concept: { name: string; short: string },
+  primer?: { figure?: { label: string; lines: string[] }; note: string },
+  where?: string,
+): string {
+  const more: string[] = [];
+  if (primer?.figure)
+    more.push(
+      `図「${primer.figure.label}」: ${primer.figure.lines.map((l) => l.replace(/\s+/g, " ").trim()).join(" / ")}`,
+    );
+  if (primer?.note) more.push(primer.note.replace(/\n/g, " "));
+  if (where) more.push(where);
+  return [`${concept.name}: ${concept.short}`, ...more.map((m) => `  ${m}`)].join("\n");
+}
 
 const REVIEW_FIELD = /^>\s?見直す語[:：]/m;
 

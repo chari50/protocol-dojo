@@ -144,5 +144,15 @@
 }
 .au-review .au-open {
   margin-top: 6px;
-  min-height: 44px;
+  min-height: 48px;
+}
+/* The summary's live region is mounted empty before a part is checked; it takes no room then. */
+.au-part .au-fb:empty {
+  min-height: 0;
+  margin: 0;
+}
+.au-h:focus-visible,
+.au-review .au-word:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }

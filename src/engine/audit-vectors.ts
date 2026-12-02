@@ -41,11 +41,11 @@ export const AUDIT_VECTORS: readonly TestVector[] = [
       settings: [
         ["fc", "40018", 4],
         ["address", "40018", 40018],
-        ["scale", 0.1, 10],
+        ["scale", 0.1, 1],
       ],
     },
     expected: 3,
-    note: "40018 は保持レジスタ（03）・アドレス 17・×0.1。04・40018・×10 はどれも誤り",
+    note: "40018 は保持レジスタ（03）・アドレス 17・×0.1。04・40018・掛けずに送るのはどれも誤り",
   },
   // ---- 触る: the three parts of AHU-5's design (2, 1 and 3 errors: a part's count says
   // nothing about the next one)

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "preact/hooks";
 import { Icon } from "../../parts/Icon";
 import {
   AUDIT_DONE,
@@ -27,6 +28,7 @@ import "./pointrow.css";
 import "./theme4.css";
 import "./safety.css";
 import "./units-8-7.css";
+import "./audit-review";
 
 /**
  * Unit 8-7: the learner marks the settings of one part of an AI design (sim_action `mark`),
@@ -35,10 +37,25 @@ import "./units-8-7.css";
 
 type P = DrillProps<AuditVariant>;
 
-function Facts({ caption, facts, testId }: { caption: string; facts: readonly string[]; testId: string }) {
+/**
+ * A figure of rows. With `label` instead of a visible caption (both figures: the 予想 rows start
+ * with 資料:・案:, and the 確認 question names PM-4), the figure is one line shorter, so it keeps 24px above the
+ * drawer at 320px even where CI's fonts wrap differently (L-403).
+ */
+function Facts({
+  caption,
+  label,
+  facts,
+  testId,
+}: {
+  caption?: string;
+  label?: string;
+  facts: readonly string[];
+  testId: string;
+}) {
   return (
-    <figure class="sl-line au-fig" data-testid={testId}>
-      <figcaption class="cap">{caption}</figcaption>
+    <figure class="sl-line au-fig" data-testid={testId} aria-label={caption ? undefined : label}>
+      {caption && <figcaption class="cap">{caption}</figcaption>}
       <ul class="t4-rows bk-facts">
         {facts.map((f) => (
           <li key={f}>{f}</li>
@@ -54,9 +71,9 @@ function Stage(p: P) {
   return (
     <div class="wo-scene dr-pad sl-scene">
       {step === 1 ? (
-        <Facts caption="資料と AI の案" facts={predictFacts(s.variant)} testId="au-predict" />
+        <Facts label="資料と AI の案" facts={predictFacts(s.variant)} testId="au-predict" />
       ) : (
-        <Facts caption={CHECK_CAPTION} facts={CHECK_FACTS} testId={step === 3 ? "au-check" : "au-term"} />
+        <Facts label={CHECK_CAPTION} facts={CHECK_FACTS} testId={step === 3 ? "au-check" : "au-term"} />
       )}
     </div>
   );
@@ -68,8 +85,21 @@ function TouchStage({ s, emit }: P) {
     emit({ type: "sim_action", variant_id: s.variant.id, payload });
   const k = sim.view;
   const part = PARTS[k];
-  if (!part) return null;
   const checked = sim.checked[k] ?? false;
+  // 「この段を確かめる」「次の段へ」「前の段を見る」 disappear when pressed; the focus goes to the
+  // part's heading instead of falling to the page (only after a press, not on the first show).
+  const moved = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    heading.current?.focus();
+  }, [k, checked]);
+  const go = (payload: Record<string, unknown>) => {
+    moved.current = true;
+    act(payload);
+  };
+  if (!part) return null;
   return (
     <div class="wo-scene dr-pad sl-scene">
       <figure class="sl-line au-fig" data-testid="au-ref">
@@ -81,7 +111,7 @@ function TouchStage({ s, emit }: P) {
         </ul>
       </figure>
       <section class="au-part" aria-labelledby="au-part-h" data-testid="au-part">
-        <h3 id="au-part-h" class="au-h">
+        <h3 id="au-part-h" class="au-h" tabIndex={-1} ref={heading}>
           段{k + 1} / {PARTS.length}: {part.title}
         </h3>
         {checked ? (
@@ -129,24 +159,23 @@ function TouchStage({ s, emit }: P) {
             })}
           </fieldset>
         )}
-        {checked && (
-          <p class="pr-fb" aria-live="polite" data-testid="au-fb">
-            {partSummary(sim, k)}
-          </p>
-        )}
+        {/* Mounted empty before the check, so the live region announces the summary (L-404). */}
+        <p class="pr-fb au-fb" aria-live="polite" data-testid="au-fb">
+          {checked ? partSummary(sim, k) : ""}
+        </p>
         <div class="au-actions">
           {!checked && (
-            <button type="button" class="btn solid" onClick={() => act({ action: "check", part: k })}>
+            <button type="button" class="btn solid" onClick={() => go({ action: "check", part: k })}>
               この段を確かめる
             </button>
           )}
           {checked && k < PARTS.length - 1 && (
-            <button type="button" class="btn solid" onClick={() => act({ action: "view", part: k + 1 })}>
+            <button type="button" class="btn solid" onClick={() => go({ action: "view", part: k + 1 })}>
               次の段へ
             </button>
           )}
           {checked && k > 0 && (
-            <button type="button" class="btn" onClick={() => act({ action: "view", part: k - 1 })}>
+            <button type="button" class="btn" onClick={() => go({ action: "view", part: k - 1 })}>
               前の段を見る
             </button>
           )}

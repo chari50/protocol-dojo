@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "preact/hooks";
 import { findUnit } from "../../../../content/load";
 import { findTerm } from "../../../../core/glossary";
 import { Icon } from "../../../parts/Icon";
@@ -7,7 +8,12 @@ import type { ReviewItem } from "./content";
 /**
  * The 用語 step of a unit that adds no word (8-7): one card per 観点, each naming the earlier
  * unit whose word it looks back on. The learner recalls the word, then opens the card to see it
- * with its glossary definition (sim_action `review` with that unit's id). Nothing is added to
+ * with its glossary definition (sim_action `review` with that unit's id). A closed card shows the
+ * unit's number only: the label names what is done (読む表の指定), and the unit's title and the word
+ * appear once it is opened, so nothing on a closed card gives the word away (L-394・L-401).
+ * Opening a card moves the focus to its word, since the button that had it is gone. The cards
+ * start closed on every attempt: only the `review` actions of this attempt count, and nothing
+ * more is saved (a unit attempt's sim_actions, as every drill step). Nothing is added to
  * the glossary.
  */
 
@@ -34,6 +40,13 @@ export function TermReview({
   emit: UnitViewProps["emit"];
   variantId: string;
 }) {
+  const justOpened = useRef<string | null>(null);
+  useEffect(() => {
+    const id = justOpened.current;
+    if (!id || !opened.has(id)) return;
+    justOpened.current = null;
+    document.querySelector<HTMLElement>(`[data-review="${id}"] .au-word`)?.focus();
+  }, [opened]);
   return (
     <>
       <div class="wo-tried-h">
@@ -56,11 +69,11 @@ export function TermReview({
                 <b>{it.label}</b>
                 <span class="tx">
                   {it.unitId}
-                  {from ? `「${from.title}」` : ""}で覚えた語
+                  {open && from ? `「${from.title}」` : ""}で覚えた語
                 </span>
                 {open ? (
                   entry && (
-                    <span class="tx au-word">
+                    <span class="tx au-word" tabIndex={-1}>
                       <b>{entry.word.ja}</b>: {entry.definition}
                     </span>
                   )
@@ -68,13 +81,14 @@ export function TermReview({
                   <button
                     type="button"
                     class="btn au-open"
-                    onClick={() =>
+                    onClick={() => {
+                      justOpened.current = it.unitId;
                       emit({
                         type: "sim_action",
                         variant_id: variantId,
                         payload: { action: "review", unit: it.unitId },
-                      })
-                    }
+                      });
+                    }}
                   >
                     思い出してから開く
                     <span class="vh">（{it.label}）</span>
