@@ -51,12 +51,14 @@ import {
   valuesInWindow,
   whoIs,
 } from "../../engine";
+import { shareOf } from "../../engine/aggkind";
 import {
   giveUpAt as informGiveUpAt,
   lastSendAt as informLastSendAt,
   maxSends as informMaxSends,
 } from "../../engine/inform";
 import { worstSilence } from "../../engine/resub";
+import { seriesAfter } from "../../engine/serieskeys";
 import { DEVICE_MAP as VERIFY_MAP } from "../unit/views/verify-variants";
 import { DEVICES as WHOIS_DEVICES, SUBNET as WHOIS_SUBNET } from "../unit/views/whois-variants";
 
@@ -591,6 +593,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: "public は多くの機器の工場出荷の値で、同じネットのだれでも当てて読めます。v2c では、変えた合言葉も途中で写せば読めます。",
     fix: "合言葉は ==推測されにくい、読み取りだけを許す値に変え==、機器が対応していれば ==v3（authPriv）で読みます==。",
+  },
+  {
+    id: "s-agg-kind",
+    unit: "7-5",
+    text: "電力量計の1日の使用量は、1時間ごとの使用量（前の回との差）を24個平均して出します。",
+    wrong: true,
+    why: `24個を足した値が1日の使用量で、平均はその24分の1です。足して 960 kWh の日は、平均では ${shareOf(960, 24)} kWh になります。`,
+    fix: "1日の使用量は、1時間ごとの差を ==足して== 出します。",
+  },
+  {
+    id: "s-series-count",
+    unit: "7-6",
+    text: "日ごとの値を取り出しやすいよう、timestamp を日付に丸めて、系列を分ける列にも入れます。",
+    wrong: true,
+    why: `日が変わるたびに新しい系列ができます。300点なら1年で ${seriesAfter(300, 10, 365, [{ kinds: 1, perDay: true }])}本まで増え続け、点ごとに1本のグラフになりません。`,
+    fix: "timestamp は ==時刻の列== に入れ、系列を分ける列には ==日がたっても値の種類が増えない項目== を入れます。",
   },
   {
     id: "s-readonly",

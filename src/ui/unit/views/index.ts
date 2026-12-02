@@ -58,3 +58,5 @@ import "./schema";
 import "./mqtt";
 import "./mqttcut";
 import "./snmpwire";
+import "./aggkind";
+import "./serieskeys";
