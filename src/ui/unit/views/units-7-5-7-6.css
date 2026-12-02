@@ -5,6 +5,8 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .fx-orders.ag-three .btn {
+  /* A pressed (solid) button counts as a main action: 48px (e2e/a11y/checks.ts). */
+  min-height: 48px;
   font-family: var(--f-body);
   font-size: 13px;
   line-height: 1.25;
