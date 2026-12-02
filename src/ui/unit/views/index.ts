@@ -54,5 +54,7 @@ import "./stale";
 import "./plausible";
 import "./clock";
 import "./statusmap";
+import "./schema";
+import "./mqtt";
 import "./guards";
 import "./segment";

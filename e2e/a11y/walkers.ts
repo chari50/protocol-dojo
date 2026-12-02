@@ -701,6 +701,34 @@ WALKERS.statusmap = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 6-5 schema (add + 1.1, ×10 + 1.1, ×10 + 2.0), 6-6 mqtt (HTTPS, MQTT, MQTT with the screen app subscribed)
+WALKERS.schema = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const change = () => page.getByRole("group", { name: "変えること" }).locator(".rg-form");
+    const ver = () => page.getByRole("group", { name: "版" }).locator(".rg-form");
+    await ver().nth(1).click();
+    await change().nth(1).click();
+    await ver().nth(2).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.mqtt = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const send = () => page.getByRole("button", { name: "1回送る", exact: true }).click();
+    await send();
+    await page.getByRole("group", { name: "送り方" }).locator(".rg-form").nth(1).click();
+    await send();
+    await page.getByRole("group", { name: "画面アプリ" }).locator(".rg-form").nth(1).click();
+    await send();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 // ---- 8-4 guards (each guard taken off once), 8-5 segment (rule lines added, one inbound tried and taken off)
 WALKERS.guards = {
   1: (page) => predictFirst(page),
