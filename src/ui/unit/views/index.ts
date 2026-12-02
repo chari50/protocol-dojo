@@ -46,3 +46,5 @@ import "./uanames";
 import "./oidtree";
 import "./stale";
 import "./plausible";
+import "./clock";
+import "./statusmap";
