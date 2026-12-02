@@ -494,9 +494,9 @@ WALKERS.uanames = {
   1: (page) => predictFirst(page),
   2: async (page) => {
     const items = page.getByRole("list", { name: "サーバーの木" }).getByRole("button");
-    const langs = page.getByRole("group", { name: "表示の言語" }).locator(".rg-form");
-    await items.nth(2).click();
+    const langs = page.getByRole("group", { name: "頼む言語" }).locator(".rg-form");
     await items.nth(5).click();
+    await items.nth(2).click();
     await langs.nth(1).click();
     await expect(page.locator(".pr-done")).toBeVisible();
   },
@@ -511,8 +511,8 @@ WALKERS.oidtree = {
     const suffixes = page.getByRole("group", { name: "番号の後ろに付けるもの" }).locator(".rg-form");
     for (const [item, suffix] of [
       [2, 1],
-      [5, 3],
-      [5, 1],
+      [7, 3],
+      [7, 1],
       [0, 0],
     ] as const) {
       await items.nth(item).click();

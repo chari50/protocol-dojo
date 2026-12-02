@@ -154,6 +154,9 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     }
     const check = unit.sections.確認 ?? "";
     expect(check.split(c.term.word).length - 1).toBe(1);
+    // L-187: the 確認's question is read before the 用語 pick, so the word is only in the 解説.
+    expect(c.check.asked).not.toContain(c.term.word);
+    expect(c.check.explain).toContain(c.term.word);
     expect(check).not.toMatch(new RegExp(`${c.term.word}[）)]`));
     expect(check).not.toMatch(new RegExp(`[（(]${c.term.word}`));
     // The stages never show the word either (the 確認's figure is above the question).
@@ -221,9 +224,17 @@ describe("3-7 uanames", () => {
   it("marks a task done only in the state it asks for", () => {
     expect(uaSim([]).done).toEqual([]);
     expect(uaSim([{ action: "locale", locale: "en" }]).done).toEqual([]);
+    // The language task asks for AHU-1's point kept open (its name changes with the language).
+    expect(
+      uaSim([
+        { action: "open", node: AHU4_RA.nodeId },
+        { action: "locale", locale: "en" },
+      ]).done,
+    ).toEqual(["ahu4"]);
     const all = [
       { action: "open", node: AHU1_RA.nodeId },
       { action: "open", node: AHU4_RA.nodeId },
+      { action: "open", node: AHU1_RA.nodeId },
       { action: "locale", locale: "en" },
     ];
     expect(uaSim(all).done).toEqual([...UA_TASKS]);
@@ -243,6 +254,11 @@ describe("3-7 uanames", () => {
     expect(productAcceptsNodeId("nsu=urn:dojo:bldg-a;s=AHU-1.RA-T")).toBe(false);
     expect(c.check.asked).toContain(AHU1_RA.nodeId);
     expect(FIELD.id).not.toMatch(/Id|ID/);
+    // The term question's example is not the one the 確認 shows (L-187).
+    expect(c.term.question).not.toContain(AHU1_RA.nodeId);
+    expect(c.term.question).toContain(AHU4_RA.nodeId);
+    // P2 (L-301): no option rests on the product's format, which the unit never shows.
+    for (const s of c.check.statements) expect(s.text).not.toContain("nsu=");
   });
 
   it("keeps the words before the notes on the touch sheet", () => {
@@ -292,6 +308,13 @@ describe("3-8 oidtree", () => {
     expect(wrong).toContain(UPTIME_OID);
     expect(oidSheetTouch()).not.toContain("sysUpTime");
     expect(oidSheetTouch()).not.toContain("upsOutputNumLines");
+    // Every OID in an option is built from a number the question gives (L-301).
+    for (const s of c.check.statements)
+      for (const oid of s.text.match(/1(?:\.\d+){5,}/g) ?? [])
+        expect(c.check.asked, oid).toContain(oid.replace(/\.\d+$/, ""));
+    expect(getWord(UPS1_AGENT, parseOid("1.3.6.1.2.1.33.1.4.4.1.4.1"))).toBe("3100");
+    expect(getWord(UPS1_AGENT, parseOid("1.3.6.1.2.1.33.1.4.4"))).toBe("noSuchObject");
+    expect(getWord(UPS1_AGENT, parseOid("1.3.6.1.2.1.33.1.4.4.1"))).toBe("noSuchObject");
     expect(getWord(UPS1_AGENT, parseOid(UPTIME_OID))).toBe("noSuchInstance");
     expect(getWord(UPS1_AGENT, parseOid(`${UPTIME_OID}.0`))).toBe("8640000");
     expect(c.check.explain).toContain("noSuchInstance");

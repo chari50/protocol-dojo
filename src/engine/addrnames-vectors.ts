@@ -164,7 +164,7 @@ export const ADDRNAMES_VECTORS: readonly TestVector[] = [
     calc: "snmp_get",
     input: { oid: "1.3.6.1.2.1.33.1.4.3.0" },
     expected: "3",
-    note: "upsOutputNumLines.0 は出力の線の数",
+    note: "upsOutputNumLines.0 は出力の相の数",
   },
   {
     id: "snmp-suffix-scalar",

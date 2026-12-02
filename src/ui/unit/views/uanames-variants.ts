@@ -70,7 +70,7 @@ export function uaVars(v: UaVariant): Record<string, string> {
     right: `ns=${n}`,
     w1: `ns=${BLDG_INDEX}`,
     w2: `ns=${n + 1}`,
-    answer: `ns=${n} です。ns= の番号は、サーバーの名前空間の一覧の中での位置で、先頭を 0 と数えます。更新後の一覧では、AHU-1 の名前空間 ${UA_BLDG_URI} の前に名前空間が増えたので、位置は ${BLDG_INDEX} から ${n} に動きました。URI と、識別子の s=AHU-1.RA-T は変わりません。先頭から1つずつ数えた ${n + 1} は、位置ではなく順番です。次の画面で、サーバーの木をたどってみましょう。`,
+    answer: `ns=${n} です。ns= の番号は、サーバーの名前空間の一覧の中での位置で、先頭を 0 と数えます。更新後の一覧では、AHU-1 の名前空間 ${UA_BLDG_URI} の前に名前空間が増えたので、位置は ${BLDG_INDEX} から ${n} に動きました。番号は、つなぎ直したあとのセッションで変わることがあります。ns=${BLDG_INDEX} のまま読むと、ゲートウェイは ${v.after[BLDG_INDEX]} の中を探してしまい、AHU-1 の還気温度は見つかりません。URI と、識別子の s=AHU-1.RA-T は変わりません。先頭から1つずつ数えた ${n + 1} は、位置ではなく順番です。次の画面で、サーバーの木をたどってみましょう。`,
   };
 }
 
@@ -100,6 +100,9 @@ export function uriOf(nodeId: string): { ns: number; uri: string } {
 export const LOCALES: readonly UaLocale[] = ["ja", "en"];
 export const LOCALE_LABEL: Readonly<Record<UaLocale, string>> = { ja: "日本語", en: "English" };
 
+/** The label of the language buttons: the client asks, the server answers (OPC 10000-4 §5.7.3). */
+export const LOCALE_GROUP = "頼む言語";
+
 export const START = { open: UA_TREE.nodeId, locale: "ja" as UaLocale };
 
 export const TASKS = ["ahu1", "ahu4", "english"] as const;
@@ -111,13 +114,12 @@ export interface UaSim {
   done: Task[];
 }
 
-const isRaT = (id: string) => [AHU1_RA.nodeId, AHU4_RA.nodeId].includes(id);
 const reached = (k: Task, open: string, locale: UaLocale): boolean =>
   k === "ahu1"
     ? open === AHU1_RA.nodeId
     : k === "ahu4"
       ? open === AHU4_RA.nodeId
-      : locale === "en" && isRaT(open);
+      : locale === "en" && open === AHU1_RA.nodeId;
 
 /** The scene from `open` and `locale` actions (read defensively). */
 export function uaSim(actions: readonly Record<string, unknown>[]): UaSim {
@@ -156,8 +158,8 @@ export function taskText(k: Task): { title: string; done: string } {
       done: `BrowseName（${AHU4_RA.browseName}）と DisplayName（「${AHU4_RA.displayName.ja}」）は、AHU-1 の還気温度と同じです。${FIELD.id}は ${AHU4_RA.nodeId} で、識別子が文字ではなく数字です。`,
     };
   return {
-    title: `表示の言語を ${LOCALE_LABEL.en} にして、還気温度を開く`,
-    done: `DisplayName が「${AHU1_RA.displayName.en}」に変わりました。BrowseName と${FIELD.id}は、言語を変えても同じです。`,
+    title: `AHU-1 の「${RA_JA}」を開いたまま、${LOCALE_GROUP}を ${LOCALE_LABEL.en} にする`,
+    done: `つないだまま${LOCALE_GROUP}を変えると、DisplayName が「${AHU1_RA.displayName.en}」に変わりました。BrowseName と${FIELD.id}は、言語を変えても同じです。`,
   };
 }
 
@@ -169,11 +171,17 @@ export const UA_WORDS: readonly [string, string][] = [
     "名前空間",
     `名前を分ける範囲です。URI（${UA_BLDG_URI} など）で表します。ns= の番号は、サーバーの名前空間の一覧の中の位置です（先頭が 0）。`,
   ],
-  ["BrowseName", "木をたどるときに使う名前です。名前空間の番号と名前を「2:RA-T」のように組で書きます。"],
-  ["DisplayName", "画面に出す名前です。サーバーは言語ごとに用意でき、つなぐときに決めた言語で返します。"],
+  [
+    "BrowseName",
+    "木をたどるときに使う名前です。名前空間の番号と名前を「2:RA-T」のように組で書きます。この 2 も ns= と同じ一覧の位置なので、サーバーの更新で番号が変わることがあります。",
+  ],
+  [
+    "DisplayName",
+    "画面に出す名前です。サーバーは言語ごとに用意でき、つなぐ側が頼んだ言語で返します。頼んだ言語がなければ、サーバーが決めた言語で返します。",
+  ],
   [
     FIELD.id,
-    "ゲートウェイが値を読むときに、サーバーへ渡す指定です。ns= の番号と識別子（s= の文字か i= の数字）の組で書きます。",
+    "ゲートウェイが値を読むときに、サーバーへ渡す指定です。ns= の番号と識別子（s= の文字か i= の数字）の組で書きます。識別子の種類は、サーバーの作り手が決めます。",
   ],
 ];
 
@@ -228,7 +236,7 @@ export function uaSheetTouch(): string {
     "",
     `場面: ${PREMISE}`,
     "",
-    `画面の上: サーバーの木（${TREE_NODES.map(shown).join("・").replace(/　/g, "")}）。項目を押すと、その項目の${FIELD.id}・名前空間・BrowseName・DisplayName が出ます。表示の言語（${LOCALES.map((l) => LOCALE_LABEL[l]).join("／")}）を選ぶボタンがあります。最初は Objects を開いた状態で、言語は${LOCALE_LABEL.ja}です。最初の状態は、どのためすことにも当たりません。`,
+    `画面の上: サーバーの木（${TREE_NODES.map(shown).join("・").replace(/　/g, "")}）。項目を押すと、その項目の${FIELD.id}・名前空間・BrowseName・DisplayName が出ます。${LOCALE_GROUP}（${LOCALES.map((l) => LOCALE_LABEL[l]).join("／")}）を選ぶボタンがあります。最初は Objects を開いた状態で、言語は${LOCALE_LABEL.ja}です。最初の状態は、どのためすことにも当たりません。`,
     "",
     "ためすこと（順はどれからでもかまいません）:",
     "",

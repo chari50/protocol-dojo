@@ -22,7 +22,7 @@ import {
 export interface OidVariant {
   id: string;
   holdout?: boolean;
-  /** Which output line (the row index of the output table). */
+  /** Which output phase (the row index of the output table, RFC 1628's output line). */
   line: number;
   /** The column read. */
   column: "upsOutputVoltage" | "upsOutputPower";
@@ -53,7 +53,7 @@ export function oidVars(v: OidVariant): Record<string, string> {
     right,
     w1: scalar,
     w2: `.${offByOne(v.line)}`,
-    answer: `${right} です。出力の表は、出力の線1本が1行です。${COLUMN_JA[v.column]}の列の番号の末尾に、行の番号（線の番号 ${v.line}）を足して、どの行の値かを指します。${scalar} は、1台に1つしか値のないものに付ける印です。行の番号は 1 から始まるので、${v.line}本目は .${v.line - 1} ではありません。次の画面で、UPS-1 の木をたどって Get してみましょう。`,
+    answer: `${right} です。出力の表は、出力の相1つが1行です。${COLUMN_JA[v.column]}の列の番号の末尾に、行の番号（相の番号 ${v.line}）を足して、どの行の値かを指します。${scalar} は、1台に1つしか値のないものに付ける印です。行の番号は 1 から始まるので、${v.line}相目は .${v.line - 1} ではありません。次の画面で、UPS-1 の木をたどって Get してみましょう。`,
   };
 }
 
@@ -70,19 +70,25 @@ export interface TreeItem {
   depth: number;
 }
 
-const obj = (name: string, label: string, unit?: string): TreeItem => {
+const obj = (name: string, label: string, depth: number, unit?: string): TreeItem => {
   const o = upsObject(name);
-  return { key: name, oid: o.oid, label, kind: o.kind, ...(unit ? { unit } : {}), depth: 1 };
+  return { key: name, oid: o.oid, label, kind: o.kind, ...(unit ? { unit } : {}), depth };
 };
+
+/** RFC 1628: upsOutputTable is upsOutput 4, its row upsOutputEntry is 4.1 (no values of their own). */
+const OUTPUT_TABLE = [...UPS_OUTPUT_BRANCH, 4];
+const OUTPUT_ENTRY = [...OUTPUT_TABLE, 1];
 
 export const TREE: readonly TreeItem[] = [
   { key: "upsBattery", oid: UPS_BATTERY_BRANCH, label: "電池の値をまとめる枝", kind: "branch", depth: 0 },
-  obj("upsBatteryStatus", "電池の状態（2 は正常）"),
-  obj("upsBatteryTemperature", "電池温度", "℃"),
+  obj("upsBatteryStatus", "電池の状態（2 は正常）", 1),
+  obj("upsBatteryTemperature", "電池温度", 1, "℃"),
   { key: "upsOutput", oid: UPS_OUTPUT_BRANCH, label: "出力の値をまとめる枝", kind: "branch", depth: 0 },
-  obj("upsOutputSource", "出力の電源（3 は通常）"),
-  obj("upsOutputVoltage", "出力の電圧（線ごとの表の列）", "V"),
-  obj("upsOutputPower", "出力の電力（線ごとの表の列）", "W"),
+  obj("upsOutputSource", "出力の電源（3 は通常）", 1),
+  { key: "upsOutputTable", oid: OUTPUT_TABLE, label: "出力の表", kind: "branch", depth: 1 },
+  { key: "upsOutputEntry", oid: OUTPUT_ENTRY, label: "表の1行の形", kind: "branch", depth: 2 },
+  obj("upsOutputVoltage", "出力の電圧（相ごとの表の列）", 3, "V"),
+  obj("upsOutputPower", "出力の電力（相ごとの表の列）", 3, "W"),
 ];
 
 export const SUFFIXES = ["", "0", "1", "2", "3"] as const;
@@ -158,7 +164,7 @@ export function taskText(k: Task): { title: string; done: string } {
       ? `${it.label.replace(/（.*）$/, "")}（${it.key}）を、そのまま Get する`
       : `${it.label.replace(/（.*）$/, "")}（${it.key}）に ${suffixLabel(g.suffix)} を付けて Get する`;
   if (k === "scalar") return { title, done: `${got} が返りました。電池温度の値は ${oid} にあります。` };
-  if (k === "row") return { title, done: `${got} が返りました。出力の表の2行目（出力の2本目）の電圧です。` };
+  if (k === "row") return { title, done: `${got} が返りました。出力の表の2行目（出力の2相目）の電圧です。` };
   if (k === "row0")
     return { title, done: `${got} が返りました。出力の電圧の列はありますが、行の番号 0 の行はありません。` };
   return {
@@ -168,12 +174,15 @@ export function taskText(k: Task): { title: string; done: string } {
 }
 
 export const OID_DONE =
-  "4つをためしました。noSuchObject も noSuchInstance も、Get の応答の中で、値の欄に入って返りました。";
+  "4つをためしました。noSuchObject も noSuchInstance も、エラーとしてではなく、Get の応答の値の欄に、値の代わりとして入って返りました。応答が来ても、値が読めたとは限りません。";
 
 /** 「ことば」 of 触る: [word, what it is]. */
 export const OID_WORDS: readonly [string, string][] = [
   ["OID", "数字を点でつないだ番号です。木の根から枝をたどった道すじを、左から順に表します。"],
-  ["表の列", "行ごとに値のある種類です。UPS-1 の出力の表は、出力の線1本が1行で、行の番号は 1〜3 です。"],
+  [
+    "表の列",
+    "表の縦の1列です。行（出力の相1つ）ごとに1つずつ値があります。UPS-1 の出力の表は3行で、行の番号は 1〜3 です。",
+  ],
   ["Get", "OID を1つ指定して、その値を読む要求です。"],
 ];
 
@@ -187,19 +196,30 @@ export const NUM_LINES_OID = `${oidText(upsObject("upsOutputNumLines").oid)}${in
 // ---------------------------------------------------------------- sheet
 
 export const OUTPUT_VOLTAGE = upsObject("upsOutputVoltage");
+export const OUTPUT_POWER = upsObject("upsOutputPower");
+export const NUM_LINES = upsObject("upsOutputNumLines");
+
+/** The 確認's figure: the values of the question, as [name, number]. */
+export const CHECK_VALUES: readonly [string, string][] = [
+  ["sysUpTime", UPTIME_OID],
+  ["upsBatteryTemperature", oidText(upsObject("upsBatteryTemperature").oid)],
+  ["upsOutputNumLines", oidText(NUM_LINES.oid)],
+  ["upsOutputVoltage", oidText(OUTPUT_VOLTAGE.oid)],
+  ["upsOutputPower", oidText(OUTPUT_POWER.oid)],
+];
 
 export function oidSheetStage(v: OidVariant, step: "predict" | "check"): string {
   if (step === "predict")
     return [
       "画面の図（問いの上に出ます）:",
       "",
-      `- UPS-1（${UPS_IP}）の出力の表（RFC 1628）: 出力の線1本が1行。行の番号（upsOutputLineIndex）は ${LINES.join("・")}`,
+      `- UPS-1（${UPS_IP}）の出力の表（RFC 1628）: 出力の相1つが1行。行の番号（upsOutputLineIndex）は ${LINES.join("・")}`,
       `- 出力の${COLUMN_JA[v.column]}の列（${v.column}）の番号: ${oidText(upsObject(v.column).oid)}`,
     ].join("\n");
   return [
     "画面の図（確認の上に出ます）:",
     "",
-    `- UPS-1（${UPS_IP}、SNMP v2c）の3つの値: sysUpTime ${UPTIME_OID} ／ upsBatteryTemperature ${oidText(upsObject("upsBatteryTemperature").oid)} ／ upsOutputVoltage ${oidText(OUTPUT_VOLTAGE.oid)}`,
+    `- UPS-1（${UPS_IP}、SNMP v2c）の値: ${CHECK_VALUES.map(([k, o]) => `${k} ${o}`).join(" ／ ")}`,
   ].join("\n");
 }
 

@@ -85,8 +85,12 @@ test.describe("units 3-7 and 3-8", () => {
     await expect(names).toContainText("ns=2;i=5101");
     await expect(names).toContainText("2:RA-T");
     await expect(next(page)).toBeDisabled();
-    await pick(page, "表示の言語", "English");
+    // The language is switched on AHU-4's point first: the task asks for AHU-1's kept open.
+    await pick(page, "頼む言語", "English");
     await expect(names).toContainText("Return air temperature");
+    await expect(page.getByTestId("task-count")).toContainText("2 / 3");
+    await treeItem(page, "サーバーの木", 2).click();
+    await expect(names).toContainText("ns=2;s=AHU-1.RA-T");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     await expect(page.locator(".pr-done")).toContainText("3つをためしました");
     await expect(page.locator(".pr-done")).not.toContainText("NodeId");
@@ -102,7 +106,7 @@ test.describe("units 3-7 and 3-8", () => {
     );
     await term(
       page,
-      "OPC UA のサーバーの中で、名前空間の番号と識別子を組にして、読む点を1つに決めるもの（ns=2;s=AHU-1.RA-T など）を、何と呼ぶでしょう？",
+      "OPC UA で、名前空間の番号と識別子を組にして、サーバーの中の項目を1つに決めるもの（ns=2;i=5101 など）を、何と呼ぶでしょう？",
       "エンドポイント",
       "NodeId",
       "node_id 列に NodeId を",
@@ -112,7 +116,7 @@ test.describe("units 3-7 and 3-8", () => {
 
   test("3-8: the row index predicted, Get tried four ways, then the sysUpTime mistake", async ({ page }) => {
     await page.goto("./#/u/3-8");
-    await expect(page.getByText("UPS-1 の出力3本目の電圧。Get する OID の末尾は？")).toBeVisible();
+    await expect(page.getByText("UPS-1 の出力の3相目の電圧。Get する OID の末尾は？")).toBeVisible();
     await expect(page.getByTestId("oid-predict")).toContainText("1.3.6.1.2.1.33.1.4.4.1.2");
     await predict(page, ".0", ".3 です。");
 
@@ -124,7 +128,7 @@ test.describe("units 3-7 and 3-8", () => {
     await expect(page.getByTestId("oid-to-send")).toContainText("1.3.6.1.2.1.33.1.2.7.0");
     await get();
     await expect(answer).toContainText("値 24 ℃");
-    await treeItem(page, "UPS-1 の木", 5).click();
+    await treeItem(page, "UPS-1 の木", 7).click();
     await get();
     await expect(answer).toContainText("noSuchInstance");
     await pick(page, "番号の後ろに付けるもの", ".2");
@@ -143,13 +147,13 @@ test.describe("units 3-7 and 3-8", () => {
     await expect(page.getByTestId("oid-check")).toContainText("sysUpTime 1.3.6.1.2.1.1.3");
     await check(
       page,
-      /upsOutputNumLines の 1.3.6.1.2.1.33.1.4.3.0 を Get して/,
+      /出力の相の数は1台に1つだけの値なので/,
       /sysUpTime は、末尾の .0 を付けずに/,
       "1.3.6.1.2.1.1.3.0",
     );
     await term(
       page,
-      "SNMP の機器が持つ値ごとに、OID の番号・名前・型・単位・意味を決めた定義（RFC 1628 の UPS の定義など）を、何と呼ぶでしょう？",
+      "SNMP の機器が持つ値ごとに、OID の番号・名前・型・意味など（単位を書くこともあります）を決めた定義（RFC 1628 の UPS の定義など）を、何と呼ぶでしょう？",
       "データシート",
       "MIB",
       "MIB の名前では書けません",
@@ -160,7 +164,7 @@ test.describe("units 3-7 and 3-8", () => {
   test("3-8: a reload keeps the picks and the last Get", async ({ page }) => {
     await page.goto("./#/u/3-8");
     await predict(page, "わからない", ".3 です。");
-    await treeItem(page, "UPS-1 の木", 5).click();
+    await treeItem(page, "UPS-1 の木", 7).click();
     await pick(page, "番号の後ろに付けるもの", ".2");
     await page.getByRole("button", { name: "Get する", exact: true }).click();
     await page.reload();

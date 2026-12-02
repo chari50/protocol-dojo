@@ -123,6 +123,7 @@ export function checkUnit(file: UnitFile, ctx: UnitContext): CheckResult {
 
   // 5. The 用語 step must not show the answer above its chips.
   result.failures.push(...checkTermSection(unit.sections.用語));
+  result.warnings.push(...checkTermInAsked(unit.sections.用語, unit.sections.確認));
 
   // 6. Warnings: shape of a 5-minute unit.
   checkShape(unit, ctx.seenAbbreviations, result.warnings);
@@ -442,6 +443,27 @@ export function checkTermSection(src: string): string[] {
   if (!lines.some((l) => /^>\s?名前[:：]\s*\S/.test(l)))
     out.push(`用語に「> 名前:」がありません。「これを${word}と呼びます。」のように書いてください。`);
   return out;
+}
+
+/**
+ * L-187: the 確認's question (「> 質問:」, read before the 用語 step) must not contain the
+ * term's word, or the learner copies it into the 用語 pick. Use the word in the 解説 instead.
+ */
+export function checkTermInAsked(term: string, check: string): string[] {
+  const word = term
+    .split(/\r?\n/)
+    .map((l) => /^- \[x\] (.+)$/.exec(l.trim())?.[1]?.trim())
+    .find(Boolean);
+  if (!word) return [];
+  const asked = check
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^>\s?質問[:：]/.test(l));
+  return asked.some((l) => l.includes(word))
+    ? [
+        `確認の質問に用語の答え「${word}」が入っています。質問から外し、解説の終わりで1回だけ使ってください（L-187）。`,
+      ]
+    : [];
 }
 
 // ---------------------------------------------------------------- helpers

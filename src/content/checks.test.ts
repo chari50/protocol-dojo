@@ -4,6 +4,7 @@ import type { CalcFn } from "../engine/index";
 import {
   abbreviationsIn,
   checkAnswerCues,
+  checkTermInAsked,
   checkTermSection,
   checkUnit,
   checkUnits,
@@ -253,5 +254,16 @@ describe("content checks: answer cues", () => {
     expect(commonRun("機器ごとに違う", "並べ方が機器ごとに違いがある")).toBe("機器ごとに違");
     expect(commonRun("{right} です", "{right} です")).toBe(" です");
     expect(commonRun("abc", "xyz")).toBe("");
+  });
+});
+
+describe("checkTermInAsked (L-187)", () => {
+  const term = "2つのレジスタの並べ方を、何と呼ぶでしょう？\n\n- [x] ワード順\n- バイト列\n";
+  it("fails when the 確認's question contains the term's word", () => {
+    expect(checkTermInAsked(term, "> 質問: ワード順が逆のとき、どう直す？").join()).toMatch(/L-187/);
+  });
+  it("passes when the word is only in the 解説, or there are no chips", () => {
+    expect(checkTermInAsked(term, "> 質問: 値が大きすぎる。\n\n> 解説: ワード順が逆です。")).toEqual([]);
+    expect(checkTermInAsked("説明だけ", "> 質問: ワード順")).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { drillState } from "./drill/state";
 import {
   CHECK_PATHS,
   depthOf,
+  LOCALE_GROUP,
   LOCALE_LABEL,
   LOCALES,
   namesOf,
@@ -99,7 +100,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           <span>{UA_ENDPOINT}</span>
           <span class="proto">OPC UA</span>
         </div>
-        <fieldset class="rg-forms t7-stores" aria-label="表示の言語">
+        <fieldset class="rg-forms t7-stores" aria-label={LOCALE_GROUP}>
           {LOCALES.map((l) => (
             <button
               key={l}

@@ -4,13 +4,13 @@ import { useLog } from "../../shell/log-context";
 import { type DrillProps, defineDrill } from "./drill/drill";
 import { drillState } from "./drill/state";
 import {
+  CHECK_VALUES,
   COLUMN_JA,
   LINES,
   OID_DONE,
   OID_VARIANTS,
   OID_WORDS,
   type OidVariant,
-  OUTPUT_VOLTAGE,
   oidSheetStage,
   oidSheetTouch,
   oidSim,
@@ -47,7 +47,7 @@ function Stage(p: P) {
     return (
       <div class="wo-scene dr-pad hs-scene">
         <figure class="an-table" data-testid="oid-predict">
-          <figcaption class="cap">UPS-1（{UPS_IP}）の出力の表（RFC 1628）: 出力の線1本が1行</figcaption>
+          <figcaption class="cap">UPS-1（{UPS_IP}）の出力の表（RFC 1628）: 出力の相1つが1行</figcaption>
           <ul class="an-uris">
             <li>行の番号（upsOutputLineIndex）: {LINES.join("・")}</li>
             <li>
@@ -61,11 +61,13 @@ function Stage(p: P) {
   return (
     <div class="wo-scene dr-pad hs-scene">
       <figure class="an-table" data-testid="oid-check">
-        <figcaption class="cap">UPS-1（{UPS_IP}、SNMP v2c）の3つの値</figcaption>
+        <figcaption class="cap">UPS-1（{UPS_IP}、SNMP v2c）の値</figcaption>
         <ul class="an-uris">
-          <li>sysUpTime {UPTIME_OID}</li>
-          <li>upsBatteryTemperature {oidText(upsObject("upsBatteryTemperature").oid)}</li>
-          <li>upsOutputVoltage {oidText(OUTPUT_VOLTAGE.oid)}</li>
+          {CHECK_VALUES.map(([k, o]) => (
+            <li key={k}>
+              {k} {o}
+            </li>
+          ))}
         </ul>
       </figure>
     </div>
