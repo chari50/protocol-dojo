@@ -1,0 +1,289 @@
+import {
+  GUARDS,
+  type Guard,
+  type GuardOutcome,
+  type GuardSet,
+  stopAt,
+  type WriteAttempt,
+} from "../../../engine";
+
+/**
+ * Unit 8-4 「書き込みを止める3つの守り」: the gateway's own code, the network rule and the
+ * device's user permissions each stop writes from a different way in. Every outcome comes from
+ * src/engine/guards.ts `stopAt`.
+ *
+ * 予想: UPS-1 (SNMP, 192.0.2.40 — 4-8's assignment) and a SET. 触る: the OPC UA server of 1-7・
+ * 3-7 (192.0.2.30:4840) and five exchanges about AHU-1. 確認: R-1 (OPC UA, 5-1・5-8). The scenes
+ * differ on purpose (L-175・L-317).
+ */
+
+// ---------------------------------------------------------------- 触る
+
+export interface TouchAttempt extends WriteAttempt {
+  id: string;
+  label: string;
+}
+
+export const TOUCH_ATTEMPTS: readonly TouchAttempt[] = [
+  {
+    id: "read",
+    label: "GW-1 のゲートウェイが、GW-1 のユーザーで、AHU-1 の給気温度を読む",
+    from: "gw-program",
+    user: "gateway",
+    op: "read",
+  },
+  {
+    id: "bad-build",
+    label: "書き込みの処理が紛れ込んだゲートウェイの版が、GW-1 のユーザーで、AHU-1 の設定値を書く",
+    from: "gw-program",
+    user: "gateway",
+    op: "write",
+  },
+  {
+    id: "tool",
+    label: "保守の人が、GW-1 の機械で試験の道具を動かし、GW-1 のユーザーで設定値を書く",
+    from: "gw-machine",
+    user: "gateway",
+    op: "write",
+  },
+  {
+    id: "copied",
+    label: "事務のパソコンが、漏れた GW-1 のユーザーとパスワードで、設定値を書く",
+    from: "other-machine",
+    user: "gateway",
+    op: "write",
+  },
+  {
+    id: "admin",
+    label: "事務のパソコンが、管理者のユーザーで、設定値を書く",
+    from: "other-machine",
+    user: "admin",
+    op: "write",
+  },
+];
+
+export const GUARD_LABEL: Record<Guard, string> = {
+  gateway: "ゲートウェイ",
+  network: "ネットワーク",
+  device: "サーバー",
+};
+
+export const OUTCOME_TEXT: Record<GuardOutcome, string> = {
+  read: "読める",
+  gateway: "ゲートウェイで止まる",
+  network: "ネットワークで止まる",
+  device: "サーバーが断る",
+  written: "書き換わる",
+};
+
+export const ALL_ON: GuardSet = { gateway: true, network: true, device: true };
+
+export interface GuardsTouch {
+  guards: GuardSet;
+  /** Guards the learner has taken off at least once. */
+  done: Guard[];
+  all: boolean;
+}
+
+export function guardsTouch(actions: readonly Record<string, unknown>[]): GuardsTouch {
+  const g: Record<Guard, boolean> = { ...ALL_ON };
+  const done: Guard[] = [];
+  for (const a of actions) {
+    if (
+      a.action !== "guard" ||
+      !(GUARDS as readonly unknown[]).includes(a.guard) ||
+      typeof a.on !== "boolean"
+    )
+      continue;
+    const k = a.guard as Guard;
+    g[k] = a.on;
+    if (!a.on && !done.includes(k)) done.push(k);
+  }
+  return { guards: g, done, all: done.length === GUARDS.length };
+}
+
+export const outcomeOf = (a: WriteAttempt, g: GuardSet) => stopAt(a, g);
+
+/** The sentence under the table (engine outcomes only). */
+export function guardsNote(g: GuardSet): string {
+  const off = GUARDS.filter((k) => !g[k]);
+  const writes = TOUCH_ATTEMPTS.filter((a) => a.op === "write");
+  const through = writes.filter((a) => stopAt(a, g) === "written");
+  if (off.length === 0)
+    return `3つの守りがそろっています。読むやりとりは通り、${writes.length}つの書き込みは、3つの守りのどれかで止まりました。`;
+  const head = `外した守り: ${off.map((k) => GUARD_LABEL[k]).join("・")}。`;
+  const changed = writes
+    .filter((a) => stopAt(a, g) !== stopAt(a, ALL_ON))
+    .map(
+      (a) =>
+        `「${short(a)}」は、「${OUTCOME_TEXT[stopAt(a, ALL_ON)]}」から「${OUTCOME_TEXT[stopAt(a, g)]}」に変わりました。`,
+    )
+    .join("");
+  const tail =
+    through.length === 0
+      ? "書き換わるやりとりは、まだありません。読むやりとりは、どの守りを外しても読めます。"
+      : `書き換わるやりとりが${through.length}つあります。読むやりとりは、どの守りを外しても読めます。`;
+  return `${head}${changed || "止まる場所が変わったやりとりはありません。"}${tail}`;
+}
+
+const SHORT: Record<string, string> = {
+  "bad-build": "紛れ込んだ版",
+  tool: "GW-1 の機械の試験の道具",
+  copied: "漏れたパスワードの事務のパソコン",
+  admin: "管理者のユーザーの事務のパソコン",
+};
+const short = (a: WriteAttempt & { id?: string }) => SHORT[a.id ?? ""] ?? "";
+
+export const TASKS = [
+  { id: "gateway", title: "ゲートウェイの守りを外す" },
+  { id: "network", title: "ネットワークの守りを外す" },
+  { id: "device", title: "サーバー（相手側）の守りを外す" },
+] as const;
+
+/** 「ことば」 of 触る. */
+export const GUARD_WORDS: readonly [string, string][] = [
+  ["ゲートウェイの守り", "GW-1 のプログラムに、書き込みを送る処理を置かない守りです（8-3）。"],
+  ["ネットワークの守り", "サーバーの 4840 番に、GW-1 の機械からだけ届くようにする守りです。"],
+  [
+    "サーバー（相手側）の守り",
+    "サーバーに作った GW-1 のユーザーに、読むことだけを許す守りです。管理者のユーザーは、別にあります。",
+  ],
+  ["試験の道具", "保守の人が、値を見たり書き換えたりするのに使う道具です。GW-1 の機械でも動かせます。"],
+];
+
+export const GUARD_PREMISE =
+  "問いとは別の機器です。GW-1 は、OPC UA のサーバー（192.0.2.30 の 4840 番）から、AHU-1 の値を読んでいます。表の5つのやりとりが、3つの守りのどこで止まるかを見ます。守りは、やりとりが通る順（ゲートウェイ → ネットワーク → サーバー）に並んでいます。";
+
+export const GUARD_DONE =
+  "3つの守りを1つずつ外しました。ネットワークかサーバーの守りを外すと、書き換わるやりとりが出ました。ゲートウェイの守りを外したときは、サーバーの守りが代わりに止めました。";
+
+export const GUARD_PRODUCT =
+  "facility-point-gateway には、どのプロトコルでも、書き込み・SET・メソッド呼び出しの処理がありません。書き込みの関数の名前が入ると、scripts/check_no_bacnet_writes.sh と scripts/check_readonly_ast.py が CI を止めます。字面の検査は事故を止めるためのもので、わざと隠した書き込みは、構文を読む2つ目の検査とコードの見直しが受け持つ、と製品の説明に書かれています。OPC UA のサーバーにはユーザー名とパスワード（パスワードは環境変数）で、SNMP v3 では利用者の名前と鍵（鍵は環境変数）でつなげます。そのユーザーに何を許すかは、相手の機器の側で決めます。";
+
+// ---------------------------------------------------------------- 予想
+
+export interface GuardsVariant {
+  id: string;
+  holdout?: boolean;
+  /** Who sends the SET. */
+  from: "gw-machine" | "other-machine";
+  /** Whether UPS-1 refuses a SET with GW-1's community. */
+  readOnly: boolean;
+}
+
+export const GUARDS_VARIANTS: readonly GuardsVariant[] = [
+  { id: "8-4-a", from: "gw-machine", readOnly: true },
+  { id: "8-4-b", from: "other-machine", readOnly: false },
+  { id: "8-4-h", holdout: true, from: "gw-machine", readOnly: false },
+];
+
+export const PREDICT_CHOICE: Record<GuardOutcome, string> = {
+  read: "読める",
+  gateway: "ゲートウェイの守りで止まる",
+  network: "ネットワークの守りで止まる",
+  device: "UPS-1 の守りで止まる",
+  written: "止まらずに書き換わる",
+};
+
+const predictAttempt = (v: GuardsVariant): WriteAttempt => ({ from: v.from, user: "gateway", op: "write" });
+const predictGuards = (v: GuardsVariant): GuardSet => ({ gateway: true, network: true, device: v.readOnly });
+
+export const predictOutcome = (v: GuardsVariant) => stopAt(predictAttempt(v), predictGuards(v));
+
+/** The two plausible misreadings shown beside the answer. */
+const NEAR: Record<GuardOutcome, [GuardOutcome, GuardOutcome]> = {
+  device: ["gateway", "network"],
+  network: ["device", "written"],
+  written: ["gateway", "network"],
+  gateway: ["device", "network"],
+  read: ["gateway", "written"],
+};
+
+const WHO: Record<GuardsVariant["from"], string> = {
+  "gw-machine": "保守の人が GW-1 の機械の試験の道具から、GW-1 の community で SET を送った",
+  "other-machine": "事務のパソコンから、漏れた GW-1 の community で SET を送った",
+};
+
+const WHY: Record<GuardOutcome, (v: GuardsVariant) => string> = {
+  device: () =>
+    "試験の道具は GW-1 のプログラムではないので、ゲートウェイの守りは通ります。GW-1 の機械から出るので、ネットワークの守りも通ります。UPS-1 は、GW-1 の community で来た SET を断ります。",
+  network: () =>
+    "事務のパソコンから出た SET は、GW-1 のプログラムを通らず、UPS-1 の 161 番に向かう途中で、ネットワークの守りに止められます。UPS-1 はこの community の SET を受け付けますが、SET はその手前で止まります。",
+  written: () =>
+    "試験の道具は GW-1 のプログラムではなく、GW-1 の機械から出るので、ゲートウェイの守りもネットワークの守りも通ります。UPS-1 はこの community の SET を受け付けるので、値が書き換わります。",
+  gateway: () => "",
+  read: () => "",
+};
+
+export function guardsVars(v: GuardsVariant): Record<string, string> {
+  const o = predictOutcome(v);
+  const [w1, w2] = NEAR[o];
+  const right = PREDICT_CHOICE[o];
+  return {
+    who: WHO[v.from],
+    community: v.readOnly ? "断る" : "受け付ける",
+    right,
+    w1: PREDICT_CHOICE[w1],
+    w2: PREDICT_CHOICE[w2],
+    answer: `答えは「${right}」です。${WHY[o](v)}次の画面で、守りを1つずつ外して、どこで止まるかを見ましょう。`,
+  };
+}
+
+export function predictLines(v: GuardsVariant): string[] {
+  const x = guardsVars(v);
+  return [
+    "設備のネット: GW-1・UPS-1（161番）／事務のネット: 事務のパソコン",
+    "ゲートウェイの守り: GW-1 のプログラムからは SET が出ない",
+    "ネットワークの守り: GW-1 の機械以外から UPS-1 の 161番への通信を止める",
+    `UPS-1 の守り: GW-1 の community の SET を${x.community}`,
+    `いま: ${x.who}`,
+  ];
+}
+
+// ---------------------------------------------------------------- 確認
+
+export const CHECK_LINES: readonly string[] = [
+  "GW-1 ─ R-1（OPC UA、4840 番。GW-1 の機械からだけ届く）",
+  "R-1 のユーザー: 管理者　／　読むことだけを許したユーザー",
+  "GW-1 の機械: 保守の会社が、試験の道具を動かすことがある",
+];
+
+// ---------------------------------------------------------------- sheet
+
+export function guardsSheetStage(v: GuardsVariant, step: "predict" | "check"): string {
+  const lines = step === "predict" ? predictLines(v) : CHECK_LINES;
+  return [
+    `画面の図（${step === "predict" ? "問い" : "確認"}の上に出ます）:`,
+    "",
+    ...lines.map((l) => `- ${l}`),
+  ].join("\n");
+}
+
+const rowsText = (g: GuardSet) =>
+  TOUCH_ATTEMPTS.map((a) => `${a.label} → ${OUTCOME_TEXT[stopAt(a, g)]}`).join(" / ");
+
+export function guardsSheetTouch(): string {
+  const offOne = (k: Guard): GuardSet => ({ ...ALL_ON, [k]: false });
+  return [
+    "画面の文（触るで学習者が読むもの）:",
+    "",
+    ...GUARD_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
+    "",
+    `場面: ${GUARD_PREMISE}`,
+    "",
+    `ボタン: 守り ${GUARDS.map((k) => `「${GUARD_LABEL[k]}」`).join("・")}（押すたびに、守りを外す・戻すが切り替わる）。押すと、表の「どこで止まるか」と、下の文が変わります。`,
+    "",
+    `守りが3つともあるときの表: ${rowsText(ALL_ON)}`,
+    `その下の文: 「${guardsNote(ALL_ON)}」`,
+    "",
+    "ためすこと:",
+    ...TASKS.map((t, i) => `${i + 1}. ${t.title}`),
+    "",
+    "選んだあとに出る文（ボタンを押すまでは出ません。上から順に解き、先に読まないでください）:",
+    "",
+    ...GUARDS.map(
+      (k) => `- 「${GUARD_LABEL[k]}」だけを外すと: ${rowsText(offOne(k))}。下に「${guardsNote(offOne(k))}」`,
+    ),
+    `- 3つためすと: 「${GUARD_DONE}」`,
+  ].join("\n");
+}

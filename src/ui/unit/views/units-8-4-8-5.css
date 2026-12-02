@@ -1,0 +1,45 @@
+/* Units 8-4 (guards) and 8-5 (segment). Builds on intro.css (pr-*, rg-*), send.css (ob-*) and
+   units-5-4-5-7.css (st-*). Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+/* 8-5 触る: four rule lines, two per row (44px each fits 320px) */
+.ob-ctl.g8-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ob-ctl.g8-two .rg-form {
+  font-size: 12px;
+  padding: 4px 4px;
+}
+
+/* 8-4・8-5 触る: each exchange with where it stops / whether it gets through */
+.g8-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.g8-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+}
+.g8-list li b {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.g8-list li[data-outcome="written"] b {
+  color: var(--danger);
+}
+.g8-list li[data-outcome="denied"] b,
+.g8-list li[data-outcome="gateway"] b,
+.g8-list li[data-outcome="network"] b,
+.g8-list li[data-outcome="device"] b {
+  color: var(--ink-2);
+}
+.g8-list li[data-outcome="read"] b,
+.g8-list li[data-outcome="reach"] b {
+  color: var(--accent);
+}

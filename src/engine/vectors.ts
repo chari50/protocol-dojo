@@ -3,6 +3,7 @@ import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { NOTIFY_VECTORS } from "./notify-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
+import { THEME8_VECTORS } from "./theme8-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
 import { THEME57_VECTORS } from "./theme57-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
@@ -1372,4 +1373,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME57_VECTORS,
   // ---- 5-6・5-8: the gateway's clock, a device's state marks (clock.ts, statusmap.ts)
   ...THEME568_VECTORS,
+  // ---- 8-4・8-5: three guards against a write, networks split at a firewall (guards.ts, segment.ts)
+  ...THEME8_VECTORS,
 ];

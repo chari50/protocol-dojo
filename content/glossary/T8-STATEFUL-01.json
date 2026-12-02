@@ -1,0 +1,15 @@
+{
+  "id": "T8-STATEFUL-01",
+  "version": 1,
+  "theme": 8,
+  "word": {
+    "ja": "ステートフルインスペクション",
+    "en": "stateful inspection",
+    "spec_id": "NIST SP 800-41 Rev. 1 §2.1.2"
+  },
+  "definition": "ファイアウォールが、内側から始めた通信を覚えておき、その通信への返事を、規則に書かなくても通す働き。",
+  "field_example": "ゲートウェイがクラウドの API の 443 番へ送る1行だけを書けば、API の返事はゲートウェイに戻る。インターネットからゲートウェイへ入る行は要らない。facility-point-gateway は、自分から API へ HTTPS でつないで送る。",
+  "ai_mistake": "「API の返事を受けるため、インターネットからゲートウェイへの行を足す」「保守のため、インターネットから現場の機器の番号を通す」と書く。",
+  "ai_rule": "設備のネットのファイアウォールの規則は、ゲートウェイから外へ向かう行を先に書き、外から設備のネットへ入る行は、だれのための行かと、ほかの方法がないかを書いてから提案すること。",
+  "source": "NIST SP 800-41 Rev. 1 §2.1.2・§4、NIST SP 800-82r3 Executive Summary、facility-point-gateway SECURITY.md"
+}
