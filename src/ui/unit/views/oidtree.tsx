@@ -214,7 +214,7 @@ function AfterTerm() {
 defineDrill<OidVariant>({
   sim: "oidtree",
   variants: OID_VARIANTS,
-  nextPreviewUnit: "4-1",
+  nextPreviewUnit: "3-9",
   vars: oidVars,
   Stage,
   Touch,

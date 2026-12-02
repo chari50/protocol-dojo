@@ -525,6 +525,35 @@ WALKERS.oidtree = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 2-9 opcsub (queue and sampling knobs), 3-9 bipnet (relays, Who-Is, the direct read)
+WALKERS.opcsub = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const knob = (name: string) => page.getByRole("button", { name, exact: true }).click();
+    for (let i = 0; i < 3; i++) await knob("キューの大きさを小さくする");
+    for (let i = 0; i < 2; i++) await knob("頼むサンプリング間隔を小さくする");
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.bipnet = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const relays = page.getByRole("group", { name: "中継の機器を置く" }).locator(".rg-form");
+    const send = () => page.locator(".sl-ctl .btn").nth(0).click();
+    await page.locator(".sl-ctl .btn").nth(1).click();
+    await send();
+    await relays.nth(0).click();
+    await send();
+    await relays.nth(1).click();
+    await send();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 // ---- 4-7 engunits (point and unit buttons), 4-8 counter (meter, 1時間進める, restart)
 WALKERS.engunits = {
   1: (page) => predictFirst(page),
