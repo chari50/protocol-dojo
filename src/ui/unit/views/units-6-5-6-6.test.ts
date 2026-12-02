@@ -265,7 +265,7 @@ describe("6-5 schema", () => {
     for (const v of SCHEMA_VARIANTS) {
       const x = schemaVars(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
-      expect(x.answer?.startsWith(`${x.right}です。`)).toBe(true);
+      expect(x.answer?.startsWith(`「${x.right}」です。`)).toBe(true);
       // The rule that decides it is on the figure (L-165・L-359), with the version it was set to.
       const fig = schemaSheetStage(v, "predict");
       expect(fig).toContain(RECEIVER_RULE);

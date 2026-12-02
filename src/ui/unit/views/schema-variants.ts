@@ -74,7 +74,7 @@ export function schemaVars(v: SchemaVariant): Record<string, string> {
     right: OUTCOME_TEXT[right],
     w1: OUTCOME_TEXT[w1],
     w2: OUTCOME_TEXT[w2],
-    answer: `${OUTCOME_TEXT[right]}です。${why}次の画面で、変えることと版の番号を組み合わせて、受け手の動きを見ましょう。`,
+    answer: `「${OUTCOME_TEXT[right]}」です。${why}次の画面で、変えることと版の番号を組み合わせて、受け手の動きを見ましょう。`,
   };
 }
 

@@ -172,7 +172,7 @@ export const MQTT_PREMISE = `問いとは別の場面です。GW-1 が AHU-1 の
 export const MQTT_DONE = `${TASKS.length}つをためしました。HTTPS では、ゲートウェイが送り先の API を指定し、その API が返事をしました。MQTT では、ゲートウェイはトピックに1回送り、受け取るアプリは購読で決まりました。`;
 
 export const MQTT_PRODUCT =
-  "製品の例: facility-point-gateway は、いまは HTTPS の POST だけで送り、MQTT では送りません。MQTT（と Sparkplug B）で publish する機能は、1.x 以降の予定（ROADMAP）に載っています。HTTPS では、API が 2xx や 409 を返した件だけを outbox から消すので、1件ずつ受け手に届いたかを確かめられます。MQTT で送る作りでは、この返事の役をだれが持つかを、設計で決めておく必要があります（届け方の段階は 6-7 で見ます）。";
+  "製品の例: facility-point-gateway は、いまは HTTPS の POST だけで送り、MQTT では送りません。MQTT（と Sparkplug B）で publish する機能は、1.x 以降の予定（ROADMAP）に載っています。HTTPS では、API が 2xx や 409 を返した件だけを outbox から消すので、API が受け取ったかを1件ずつ確かめられます。MQTT で送る作りにするなら、受け取ったアプリが保存できたかをどう確かめるかも、設計で決めておきます。";
 
 // ---------------------------------------------------------------- 確認
 
