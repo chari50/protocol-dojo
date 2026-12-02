@@ -1,0 +1,15 @@
+{
+  "id": "T4-ENGUNITS-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "工学単位",
+    "en": "engineering units",
+    "spec_id": "BACnet の点が値と別に持つ単位（facility-point-gateway の pointgen.py は BACnetEngineeringUnits の番号として読む）"
+  },
+  "definition": "点の値と別に持たせる、その数が何の量をどの大きさで数えたものかを示す単位（℃・℉・kW・kWh など）。値が同じでも、単位が違えば別の量になる。",
+  "field_example": "空調機の還気温度 23 を unit degF で送ると、℃ のグラフでは −5℃ になる。1分ごとの有効電力（kW）を60回足した数は、その1時間の kWh の60倍になる。facility-point-gateway は points.csv の unit の文字をそのまま送り、値を直さない。",
+  "ai_mistake": "1分ごとの kW の値を1日分足して、その日の kWh とする。温度の点の unit を、機器の資料を見ずに degF と書く。",
+  "ai_rule": "点の単位は機器の資料（BACnet の点の一覧・レジスタ表）で確かめて書くこと。kW から kWh を出すときは、時間（1分なら 1/60 時間）を掛けること。分からなければ推測せず質問すること。",
+  "source": "facility-point-gateway の config/models.py（PointConfig.unit）・output/json_v1.py・pointgen.py・lint_points.py・glossary.py、BIPM SI 文書 第9版 概要（Table 1・2・4）"
+}
