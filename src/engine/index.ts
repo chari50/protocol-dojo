@@ -176,6 +176,17 @@ export {
   swappedReading,
   TINY_POWER,
 } from "./float32";
+// ---- 8-4 three guards against a write
+export {
+  GUARDS,
+  type Guard,
+  type GuardOutcome,
+  type GuardSet,
+  type Origin,
+  stopAt,
+  stoppedBy,
+  type WriteAttempt,
+} from "./guards";
 export { busyShare, busyWari, requestsPerSecond } from "./incident";
 // ---- 2-7 notifications with an answer, 2-8 subscriptions lost on a restart
 export {
@@ -366,6 +377,29 @@ export {
   type Version,
 } from "./schema";
 export { exposesSecret, REDACTED, redact } from "./secret";
+// ---- 8-5 networks split at a boundary device
+export {
+  type Flow,
+  type FlowResult,
+  flowResult,
+  type Host,
+  matchingRule,
+  type PassRule,
+  reachCount,
+  reaches,
+  ZONES,
+  type Zone,
+} from "./segment";
+export {
+  HOSTS,
+  type LabeledFlow,
+  type LabeledRule,
+  PREDICT_FLOWS,
+  PREDICT_RULES,
+  type PredictRuleId,
+  TOUCH_FLOWS,
+  TOUCH_RULES,
+} from "./segment-scenes";
 export {
   AUTH_RETRY_S,
   type Backlog,
