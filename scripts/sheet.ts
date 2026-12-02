@@ -2,13 +2,16 @@
 // Writes an answer-free question sheet (Markdown) of the given units (src/content/sheet.ts).
 // {placeholders} get the first version's values, read from the unit's view through Vite,
 // so the numbers are the ones the app shows. A view with `sheetTouch` adds what its 触る
-// screen says (L-107). Without -o, the sheet goes to stdout.
+// screen says (L-107); one with `sheetAfterTerm` adds the card shown after the term.
+// Without -o, the sheet goes to stdout.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { createServer } from "vite";
 import { parseUnit } from "../src/content/parse";
 import { questionSheet } from "../src/content/sheet";
 import type { getUnitView as GetUnitView } from "../src/ui/unit/registry";
+import type { renderedLines as RenderedLines } from "../src/ui/unit/views/drill/vnode-text";
 
 const root = new URL("..", import.meta.url).pathname;
 const args = process.argv.slice(2);
@@ -46,15 +49,34 @@ try {
   const { getUnitView } = (await vite.ssrLoadModule("/src/ui/unit/registry.ts")) as {
     getUnitView: typeof GetUnitView;
   };
+  // The AfterTerm card is rendered into a jsdom document and read as text.
+  // jsdom has no type declarations here; only its window is used.
+  const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+    JSDOM: new (html: string) => { window: Window & typeof globalThis };
+  };
+  const dom = new JSDOM("<!doctype html><body></body>");
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document });
+  const { renderedLines } = (await vite.ssrLoadModule("/src/ui/unit/views/drill/vnode-text.ts")) as {
+    renderedLines: typeof RenderedLines;
+  };
   const sheets = ids.map((id) => {
     const unit = units.find((u) => u.id === id);
     if (!unit) throw new Error(id);
     const view = getUnitView(unit.sim);
     const vars = view?.vars?.(unit, []) ?? {};
-    return questionSheet(unit, vars, view?.sheetTouch?.(unit, []) ?? "", {
-      predict: view?.sheetStage?.(unit, [], "predict") ?? "",
-      check: view?.sheetStage?.(unit, [], "check") ?? "",
-    });
+    return questionSheet(
+      unit,
+      vars,
+      view?.sheetTouch?.(unit, []) ?? "",
+      {
+        predict: view?.sheetStage?.(unit, [], "predict") ?? "",
+        check: view?.sheetStage?.(unit, [], "check") ?? "",
+      },
+      (() => {
+        const card = view?.sheetAfterTerm?.(unit, []);
+        return card ? renderedLines(card, dom.window.document) : [];
+      })(),
+    );
   });
   const text = sheets.join("\n---\n\n");
   if (out) {
