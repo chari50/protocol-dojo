@@ -37,9 +37,9 @@ export const THEME568_VECTORS: readonly TestVector[] = [
   {
     id: "clock-gap-ahead6",
     calc: "clock_gap",
-    input: { a_real: P1 + 3, a_offset: 0, b_real: P1, b_offset: 6 },
-    expected: 3,
-    note: "5-6-h: 6分進み、給気温度は 13:03。13:06 と 13:03 で3分あと",
+    input: { a_real: P1 + 2, a_offset: 0, b_real: P1, b_offset: 6 },
+    expected: 4,
+    note: "5-6-h: 6分進むと 13:06 で入り、13:02 の給気温度の4分あと",
   },
   {
     id: "clock-gap-true",

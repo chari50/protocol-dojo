@@ -121,7 +121,10 @@ export function clockNote(off: number): string {
 /** 「ことば」 of 触る. */
 export const CLOCK_WORDS: readonly [string, string][] = [
   ["gateway_ts", "ゲートウェイが読んだ時刻です（5-2）。ゲートウェイが、自分の時計で付けます。"],
-  ["received_ts", "クラウドが受けた時刻です。クラウドの時計で付けます。この画面では、読んだ値はすぐ届きます。"],
+  [
+    "received_ts",
+    "クラウドが受けた時刻です。クラウドの時計で付けます。この画面では、読んだ値はすぐ届きます。",
+  ],
   [
     "時計のずれ",
     "機械の時計は、正しい時刻から少しずつ進んだり遅れたりします。電池で時計を保てない小さな機械は、電源を入れ直すと、ずっと前の日付から動き出すことがあります。",
@@ -150,7 +153,7 @@ export interface ClockVariant {
 export const CLOCK_VARIANTS: readonly ClockVariant[] = [
   { id: "5-6-a", off: 4, rise: 2 },
   { id: "5-6-b", off: -4, rise: 2 },
-  { id: "5-6-h", holdout: true, off: 6, rise: 3 },
+  { id: "5-6-h", holdout: true, off: 6, rise: 2 },
 ];
 
 const T13 = 13 * 60;

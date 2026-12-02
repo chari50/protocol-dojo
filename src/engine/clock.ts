@@ -34,7 +34,9 @@ export function apparentGapMin(a: ClockedRead, b: ClockedRead): number {
 export function dbOrder<T extends ClockedRead>(rows: readonly T[]): T[] {
   return rows
     .map((r, i) => ({ r, i }))
-    .sort((x, y) => stampedMin(x.r.realMin, x.r.offsetMin) - stampedMin(y.r.realMin, y.r.offsetMin) || x.i - y.i)
+    .sort(
+      (x, y) => stampedMin(x.r.realMin, x.r.offsetMin) - stampedMin(y.r.realMin, y.r.offsetMin) || x.i - y.i,
+    )
     .map((x) => x.r);
 }
 

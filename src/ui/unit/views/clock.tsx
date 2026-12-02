@@ -1,5 +1,4 @@
 import { Icon } from "../../parts/Icon";
-import { type DrillProps, defineDrill } from "./drill/drill";
 import {
   CHECK_LINES,
   CLEARED,
@@ -21,6 +20,7 @@ import {
   rowsFor,
   TASKS,
 } from "./clock-variants";
+import { type DrillProps, defineDrill } from "./drill/drill";
 import "./intro.css";
 import "./safety.css";
 import "./send.css";
@@ -102,7 +102,9 @@ function TouchStage({ s, emit }: { s: P["s"]; emit: P["emit"] }) {
             <tr
               key={`${r.gw}-${r.realMin}`}
               data-gw={r.gw}
-              class={[CLEARED, FALLS].some((k) => k.gw === r.gw && k.realMin === r.realMin) ? "ck-key" : undefined}
+              class={
+                [CLEARED, FALLS].some((k) => k.gw === r.gw && k.realMin === r.realMin) ? "ck-key" : undefined
+              }
             >
               <td>{r.stamp}</td>
               <td>{r.point}</td>

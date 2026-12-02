@@ -4,8 +4,8 @@ import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
 import { THEME57_VECTORS } from "./theme57-vectors";
-import { THEME568_VECTORS } from "./theme568-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
+import { THEME568_VECTORS } from "./theme568-vectors";
 
 /**
  * Fixed test vectors checked against real protocol libraries by hand

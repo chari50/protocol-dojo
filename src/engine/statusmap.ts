@@ -47,7 +47,12 @@ export function uaValue(value: number, cls: UaClass | null): number | null {
 }
 
 /** After points.csv's range check: a value outside [validMin, validMax] lowers good to uncertain. */
-export function withRangeCheck(q: MappedQuality, value: number | null, validMin: number, validMax: number): MappedQuality {
+export function withRangeCheck(
+  q: MappedQuality,
+  value: number | null,
+  validMin: number,
+  validMax: number,
+): MappedQuality {
   if (q !== "good" || value === null) return q;
   return value < validMin || value > validMax ? "uncertain" : q;
 }

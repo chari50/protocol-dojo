@@ -38,7 +38,7 @@ export const BIT_MEANING: Readonly<Record<BacnetBit, string>> = {
   fault: "センサーや配線の故障などで、値を信用できないと機器が判断している",
   overridden: "現場の手元の操作などで、値や出力が上書きされている",
   out_of_service:
-    "保守などのために、オブジェクトが Out_Of_Service（切り離し）にされている。値は機器が測ったものではなく、人が入れたもの",
+    "保守などでオブジェクトが Out_Of_Service（切り離し）にされ、値が機器の測ったものではなく、人が入れたものになっている",
 };
 
 export type Device = "bac" | "ua";
@@ -47,7 +47,11 @@ export const DEVICE_LABEL: Readonly<Record<Device, string>> = {
   ua: "R-1（OPC UA）",
 };
 
-export const UA_LABEL: Readonly<Record<UaClass, string>> = { good: "Good", uncertain: "Uncertain", bad: "Bad" };
+export const UA_LABEL: Readonly<Record<UaClass, string>> = {
+  good: "Good",
+  uncertain: "Uncertain",
+  bad: "Bad",
+};
 
 /** Rows of the state → quality table. `seed` rows are filled from the start. */
 export const ROWS = [
@@ -86,9 +90,17 @@ export function statusTouch(actions: readonly Record<string, unknown>[]): Status
   const seen: RowId[] = [];
   for (const a of actions) {
     if (a.action === "device" && (a.device === "bac" || a.device === "ua")) device = a.device;
-    else if (a.action === "bit" && (TOUCH_BITS as readonly unknown[]).includes(a.bit) && typeof a.on === "boolean") {
+    else if (
+      a.action === "bit" &&
+      (TOUCH_BITS as readonly unknown[]).includes(a.bit) &&
+      typeof a.on === "boolean"
+    ) {
       const b = a.bit as TouchBit;
-      bits = a.on ? (bits.includes(b) ? bits : TOUCH_BITS.filter((x) => x === b || bits.includes(x))) : bits.filter((x) => x !== b);
+      bits = a.on
+        ? bits.includes(b)
+          ? bits
+          : TOUCH_BITS.filter((x) => x === b || bits.includes(x))
+        : bits.filter((x) => x !== b);
       device = "bac";
     } else if (a.action === "ua" && (a.cls === "good" || a.cls === "uncertain" || a.cls === "bad")) {
       ua = a.cls;
@@ -101,7 +113,11 @@ export function statusTouch(actions: readonly Record<string, unknown>[]): Status
 }
 
 /** The item sent now: value and quality (engine). */
-export function sentNow(device: Device, bits: readonly TouchBit[], ua: UaClass): { value: number | null; quality: MappedQuality } {
+export function sentNow(
+  device: Device,
+  bits: readonly TouchBit[],
+  ua: UaClass,
+): { value: number | null; quality: MappedQuality } {
   if (device === "ua") return { value: uaValue(UA_VALUE, ua), quality: uaQuality(ua) };
   return { value: bacnetValue(AHU_VALUE), quality: bacnetQuality(bits) };
 }
@@ -132,12 +148,14 @@ const v = (x: number | null, digits = 1) => (x === null ? "null" : x.toFixed(dig
 export function statusNote(device: Device, bits: readonly TouchBit[], ua: UaClass): string {
   const out = sentNow(device, bits, ua);
   if (device === "ua") {
-    if (ua === "good") return `StatusCode は Good です。value ${v(out.value)}、quality ${out.quality} で送ります。`;
+    if (ua === "good")
+      return `StatusCode は Good です。value ${v(out.value)}、quality ${out.quality} で送ります。`;
     if (ua === "uncertain")
       return `Uncertain です。value ${v(out.value)} と一緒に、quality ${out.quality} で送ります。`;
     return `Bad です。サーバーが使えないと知らせた回なので、value は ${v(out.value)}、quality は ${out.quality} で送ります。AHU-1 の FAULT の回と違い、値は入りません。`;
   }
-  if (bits.length === 0) return `印は立っていません。value ${v(out.value)}、quality ${out.quality} で送ります。`;
+  if (bits.length === 0)
+    return `印は立っていません。value ${v(out.value)}、quality ${out.quality} で送ります。`;
   if (bits.length === 1) {
     const b = bits[0] as TouchBit;
     if (b === "fault")

@@ -34,7 +34,8 @@ function bits(input: CalcInput): BacnetBit[] {
 function ua(input: CalcInput): UaClass | null {
   const v = input.status;
   if (v === null || v === "none") return null;
-  if (!(UA_CLASSES as readonly unknown[]).includes(v)) throw new TypeError(`status は ${UA_CLASSES.join("・")}・none`);
+  if (!(UA_CLASSES as readonly unknown[]).includes(v))
+    throw new TypeError(`status は ${UA_CLASSES.join("・")}・none`);
   return v as UaClass;
 }
 
