@@ -28,7 +28,7 @@ async function check(page: Page, noun: string, right: RegExp, wrong: RegExp, fix
   await expect(page.getByText(`誤っている${noun}はどれでしょう？`)).toBeVisible();
   await expect(next(page)).toBeDisabled();
   await page.getByRole("button", { name: "この情報では決められない" }).click();
-  await expect(page.locator(".wo-fb")).toContainText("実は、この情報で決められます。質問に");
+  await expect(page.locator(".wo-fb")).toContainText("実は、この情報で決められます。");
   await page.getByRole("button", { name: right }).click();
   await expect(page.getByText(`その${noun}は合っています。`, { exact: false })).toBeVisible();
   await page.getByRole("button", { name: wrong }).click();
@@ -51,7 +51,7 @@ async function term(page: Page, questionHas: string, wrongWord: string, word: st
   expect(await noHorizontalScroll(page)).toBe(true);
 }
 
-async function finish(page: Page, unit: string, termId: string, nextUnit: string) {
+async function finish(page: Page, unit: string, termId: string, nextUnit: string | undefined) {
   await page.getByRole("button", { name: "今日はここまで" }).click();
   await expect(page).toHaveURL(/#\/$/);
   const log = await events(page);
@@ -99,7 +99,7 @@ test.describe("units 7-7 and 8-8", () => {
     await check(
       page,
       "説明",
-      /名前は建物ごとに作り手が決めるので/,
+      /A館の AHU-1\.RA-T は、A館の点の一覧で還気温度なので/,
       /D館の 空調3\.RA-T には、名前が A館の AHU-1\.RA-T と同じ形なので/,
       "D館の点の一覧で室温",
     );
@@ -108,7 +108,7 @@ test.describe("units 7-7 and 8-8", () => {
     await finish(page, "7-7", "T7-SEMANTIC-01", "8-1");
   });
 
-  test("8-8: readable pairs counted, four reads tried, then the recreated certificate", async ({ page }) => {
+  test("8-8: readable pairs counted, five reads tried, then the recreated certificate", async ({ page }) => {
     await page.goto("./#/u/8-8");
     await expect(page.getByText("示された組のうち、途中で写した人に値が読める組はいくつ？")).toBeVisible();
     await expect(page.getByTestId("oc-predict")).toContainText("方式の名前は覚えなくてよい");
@@ -151,7 +151,7 @@ test.describe("units 7-7 and 8-8", () => {
     );
     await term(page, "これを何と呼ぶでしょう？", "セキュリティモード", "セキュリティポリシー", "ADR 0008");
     await expect(page.locator(".oc-map")).toContainText("「守り方」がセキュリティモード");
-    await finish(page, "8-8", "T8-SECPOLICY-01", "8-7");
+    await finish(page, "8-8", "T8-SECPOLICY-01", undefined);
   });
 
   for (const width of [320, 390]) {

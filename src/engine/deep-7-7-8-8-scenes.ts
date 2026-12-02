@@ -5,9 +5,9 @@ import type { TaggedPoint } from "./semtags";
  * The made-up scenes of units 7-7 and 8-8, shared by the views and by CALCS so `computed:` and
  * the test vectors use the same data.
  *
- * - 7-7: points of three buildings in one cloud DB. AHU-1's points keep their assignments
+ * - 7-7: points of two buildings in one cloud DB (予想), plus D館 in the 確認. AHU-1's points keep their assignments
  *   (AHU-1.RA-T 還気温度, AHU-1.SA-T 給気温度, AHU-1.RA-RH 還気湿度); A館 is AHU-1's building in
- *   this unit. B館・C館・D館 and their machines are this unit's own. Markers are Project
+ *   this unit. AHU-2 (A館), B館・D館 and their machines are this unit's own. Markers are Project
  *   Haystack words (phIoT return・discharge, phScience humidity, Points: air temp sensor).
  * - 8-8: the pairs (policy ／ mode) an OPC UA server offers. Policy names are those of
  *   facility-point-gateway's config (OPC UA 1.04+ policies and Basic256Sha256).
@@ -21,14 +21,18 @@ const p = (site: string, name: string, markers: string): TaggedPoint => ({
   markers: markers.split(" "),
 });
 
-/** 予想: six points of three buildings, each with the markers written for it. */
+/**
+ * 予想: six points of two buildings, each with the markers written for it. A館 has two return-air
+ * temperatures, and AHU-2.TE-1's name does not say which air it measures, so reading the names
+ * (2 return-air temperatures) and counting the buildings (2) both miss the marker count (3).
+ */
 export const SEM_PREDICT_POINTS: readonly TaggedPoint[] = [
   p("A館", "AHU-1.RA-T", "return air temp sensor"),
   p("A館", "AHU-1.SA-T", "discharge air temp sensor"),
   p("A館", "AHU-1.RA-RH", "return air humidity sensor"),
+  p("A館", "AHU-2.TE-1", "return air temp sensor"),
   p("B館", "北空調機 還気温度", "return air temp sensor"),
   p("B館", "北空調機 給気温度", "discharge air temp sensor"),
-  p("C館", "AC-E.RAT", "return air temp sensor"),
 ];
 
 /** 触る: three points without markers yet; `about` is the description in the building's list. */

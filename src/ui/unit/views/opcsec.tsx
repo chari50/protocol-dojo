@@ -55,7 +55,7 @@ function Lines({ lines, testId }: { lines: readonly string[]; testId: string }) 
 /** 予想: the offered pairs as one compact table, so the whole figure fits above the drawer at 390px. */
 function PredictFigure({ v }: { v: OpcVariant }) {
   return (
-    <div class="t7-recs smt-recs" data-testid="oc-predict">
+    <div class="t7-recs oc-recs" data-testid="oc-predict">
       <table>
         <caption>{PREDICT_HEAD}</caption>
         <tbody>
@@ -70,7 +70,7 @@ function PredictFigure({ v }: { v: OpcVariant }) {
           })}
         </tbody>
       </table>
-      <p class="smt-rule oc-words">{PREDICT_WORDS}</p>
+      <p class="oc-words">{PREDICT_WORDS}</p>
     </div>
   );
 }
@@ -234,7 +234,8 @@ function AfterTerm() {
 defineDrill<OpcVariant>({
   sim: "opcsec",
   variants: OPC_VARIANTS,
-  nextPreviewUnit: "8-7",
+  // The last unit of the course (8-7 comes before it): no preview; the home then offers the review.
+  nextPreviewUnit: "",
   vars: opcVars,
   Stage,
   Touch,

@@ -5,8 +5,8 @@ import type { TestVector } from "./vectors";
  * hand from the scenes in deep-7-7-8-8-scenes.ts.
  *
  * 7-7 予想 (six points): 1 AHU-1.RA-T return air temp sensor・2 AHU-1.SA-T discharge air temp
- * sensor・3 AHU-1.RA-RH return air humidity sensor・4 北空調機 還気温度 return air temp sensor・
- * 5 北空調機 給気温度 discharge air temp sensor・6 AC-E.RAT return air temp sensor. A marker search
+ * sensor・3 AHU-1.RA-RH return air humidity sensor・4 AHU-2.TE-1 return air temp sensor・
+ * 5 北空調機 還気温度 return air temp sensor・6 北空調機 給気温度 discharge air temp sensor. A marker search
  * picks a point only when it carries every marker asked for; a name search reads the letters.
  *
  * 8-8 (OPC 10000-2 §4.8): Sign leaves the content readable, SignAndEncrypt does not, None does
@@ -19,7 +19,7 @@ export const DEEP_7_7_8_8_VECTORS: readonly TestVector[] = [
     calc: "sem_by_markers",
     input: { set: "predict", query: "return air temp sensor" },
     expected: 3,
-    note: "7-7-a: 1・4・6。3 は temp を持たない",
+    note: "7-7-a: 1・4・5。3 は temp を持たない",
   },
   {
     id: "sem-a-loose",
@@ -33,7 +33,7 @@ export const DEEP_7_7_8_8_VECTORS: readonly TestVector[] = [
     calc: "sem_by_name",
     input: { set: "predict", text: "RA-T" },
     expected: 1,
-    note: "7-7-a の読み違い: 名前の RA-T で探すと 1 だけ（AHU-1.RA-RH は RA-R、AC-E.RAT は .RAT）",
+    note: "7-7-a の読み違い: 名前の RA-T で探すと 1 だけ（AHU-1.RA-RH は RA-R、AHU-2.TE-1 は名前に RA がない）",
   },
   {
     id: "sem-b-right",
@@ -54,14 +54,14 @@ export const DEEP_7_7_8_8_VECTORS: readonly TestVector[] = [
     calc: "sem_by_name",
     input: { set: "predict", text: "温度" },
     expected: 2,
-    note: "7-7-b の読み違い: 名前の「温度」で探すと B館の 4・5 だけ",
+    note: "7-7-b の読み違い: 名前の「温度」で探すと B館の 5・6 だけ",
   },
   {
     id: "sem-h-right",
     calc: "sem_by_markers",
     input: { set: "predict", query: "return air sensor" },
     expected: 4,
-    note: "7-7-h: 還気の温度と湿度 1・3・4・6",
+    note: "7-7-h: 還気の温度と湿度 1・3・4・5",
   },
   {
     id: "sem-h-name",
@@ -75,7 +75,7 @@ export const DEEP_7_7_8_8_VECTORS: readonly TestVector[] = [
     calc: "sem_by_markers",
     input: { set: "predict", query: "discharge air temp sensor" },
     expected: 2,
-    note: "給気温度は 2・5",
+    note: "給気温度は 2・6",
   },
   {
     id: "sem-touch-untagged",

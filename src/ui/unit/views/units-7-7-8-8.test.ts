@@ -284,14 +284,23 @@ describe("7-7 semtags", () => {
     expect(findByMarkers(SEM_PREDICT_POINTS, []).length).toBe(0);
     expect(findByMarkers(SEM_PREDICT_POINTS, parseMarkers(RETURN_SET)).map((p) => p.name)).toEqual([
       "AHU-1.RA-T",
+      "AHU-2.TE-1",
       "北空調機 還気温度",
-      "AC-E.RAT",
     ]);
     expect(findByName(SEM_PREDICT_POINTS, "RA-T").map((p) => p.name)).toEqual(["AHU-1.RA-T"]);
   });
 
   it("takes every 予想 number from the engine, with the rule on the figure (L-165・L-359)", () => {
     expect(SEM_VARIANTS.map((v) => semVars(v).right)).toEqual(["3", "5", "4"]);
+    // Neither the number of buildings on the figure nor its rows' count is an answer (L-268・L-371).
+    const answers = SEM_VARIANTS.map((v) => semVars(v).right);
+    const buildings = new Set(SEM_PREDICT_POINTS.map((p) => p.site)).size;
+    expect(answers).not.toContain(String(buildings));
+    expect(answers).not.toContain(String(SEM_PREDICT_POINTS.length));
+    // Reading the names alone (RA-T・還気温度 for return air temp) gives a different count from the markers.
+    expect(
+      findByName(SEM_PREDICT_POINTS, "RA-T").length + findByName(SEM_PREDICT_POINTS, "還気温度").length,
+    ).not.toBe(Number(answers[0]));
     for (const v of SEM_VARIANTS) {
       const x = semVars(v);
       const n = semCounts(v);

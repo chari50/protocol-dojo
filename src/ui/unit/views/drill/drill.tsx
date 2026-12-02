@@ -34,7 +34,7 @@ export interface DrillSpec<V extends DrillVariant> {
   variants: readonly V[];
   /** Values for {placeholders} in the unit's text; every number comes from src/engine. */
   vars: (v: V) => Record<string, string>;
-  /** Unit previewed as tomorrow's question (read by the home). */
+  /** Unit previewed as tomorrow's question (read by the home); "" for the last unit, which previews none. */
   nextPreviewUnit: string;
   Stage: ComponentType<DrillProps<V>>;
   /** The 触る drawer body, below the instruction. */
@@ -255,7 +255,7 @@ function TermStep<V extends DrillVariant>(
   const y = content.term;
   useAdvance(setAdvance, s.termAdded, s.termAdded ? "" : "説明に合う語を選ぶと完了できます");
   const finish = (more: boolean) => {
-    emit({ type: "unit_completed", payload: { next_preview_unit: next } });
+    emit({ type: "unit_completed", payload: next ? { next_preview_unit: next } : {} });
     location.hash = more && findUnit(next) ? href.unit(next) : href.home();
   };
   return (
@@ -267,7 +267,7 @@ function TermStep<V extends DrillVariant>(
         choices={y.choices}
         name={y.name}
         onAdded={() =>
-          emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
+          next && emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
         }
       />
       {s.termAdded && (
