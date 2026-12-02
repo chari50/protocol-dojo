@@ -84,7 +84,13 @@ function Graph({ items }: { items: readonly Arrived[] }) {
           ),
         )}
         {[0, 3, 6, 9].map((i) => (
-          <text key={`t${i}`} class="pl-t" x={x(i, n)} y={H - 2} text-anchor="middle">
+          <text
+            key={`t${i}`}
+            class="pl-t"
+            x={i === 0 ? 2 : i === n - 1 ? W - 2 : x(i, n)}
+            y={H - 2}
+            text-anchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
+          >
             13:0{i}
           </text>
         ))}
