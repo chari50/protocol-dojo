@@ -172,14 +172,16 @@ test.describe("units 5-1 and 5-2", () => {
     ]);
     expect(log.filter((e) => e.type === "check_answer" && e.payload.fixed === true)).toHaveLength(2);
 
-    // The map shows theme 5 with only its built units (5-6 and 5-8 are not built yet).
+    // The map shows theme 5 with all its units.
     await expect(page.locator(".map-units[aria-label^='テーマ5'] .u-no")).toHaveText([
       "5-1",
       "5-2",
       "5-3",
       "5-4",
       "5-5",
+      "5-6",
       "5-7",
+      "5-8",
     ]);
   });
 

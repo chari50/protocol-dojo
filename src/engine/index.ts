@@ -53,6 +53,15 @@ export {
 } from "./bulk";
 export { CALCS, type CalcFn, type CalcInput } from "./calcs";
 export {
+  apparentGapMin,
+  type ClockedRead,
+  dbOrder,
+  stampedMin,
+  stampMinusReceivedMin,
+  type WindowReads,
+  windowReads,
+} from "./clock";
+export {
   type CutScene,
   nextAsk,
   noticesCut,
@@ -344,6 +353,18 @@ export {
   snmpGet,
 } from "./snmpget";
 export { bitAsBool, type StateTable, stateCount, stateNumbers, stateText } from "./states";
+export {
+  BACNET_BITS,
+  type BacnetBit,
+  bacnetQuality,
+  bacnetValue,
+  type MappedQuality,
+  UA_CLASSES,
+  type UaClass,
+  uaQuality,
+  uaValue,
+  withRangeCheck,
+} from "./statusmap";
 export {
   formatGap,
   type ThreeTimes,
