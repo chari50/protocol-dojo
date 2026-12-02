@@ -211,8 +211,6 @@ export {
   readFunctionCode,
   tableOfFunctionCode,
 } from "./modbus-table";
-// ---- 2-9 OPC UA notifications
-export * from "./opcsub";
 export {
   forwardedTo,
   readsIn,
@@ -221,6 +219,8 @@ export {
   type Subscriber,
   sendsFor,
 } from "./mqtt";
+// ---- 2-9 OPC UA notifications
+export * from "./opcsub";
 export {
   isoWithOffset,
   localClock,
