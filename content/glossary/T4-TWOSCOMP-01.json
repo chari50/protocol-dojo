@@ -1,0 +1,15 @@
+{
+  "id": "T4-TWOSCOMP-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "2の補数",
+    "en": "two's complement",
+    "spec_id": "符号付き整数（int16・int32）の表し方（計算はこの道場のエンジン src/engine/signed.ts）"
+  },
+  "definition": "マイナスの数 −n を、16ビットなら 65536 − n として入れる表し方。最上位のビットが 1 ならマイナスで、−1 は 65535、−15 は 65521 になる。",
+  "field_example": "外気温 −1.5℃ を ×10 の int16 で入れたレジスタは 65521。uint16 で読むと ×0.1 で 6552.1℃ になる。",
+  "ai_mistake": "温度はプラスだと決めて、レジスタ表の int16 を uint16 で読む設定を出す。data_type を空のままにして、製品の既定（uint16）で読ませる。",
+  "ai_rule": "整数の点は、レジスタ表の型（int16・uint16・int32 など）をそのまま points.csv の data_type に書くこと。型が分からなければ、0 を下回る値が出る点か確かめ、推測で決めずに質問すること。",
+  "source": "facility-point-gateway src/gateway/modbus/decode.py・src/gateway/config/models.py、Modbus Application Protocol Specification V1.1b3 §4.3"
+}
