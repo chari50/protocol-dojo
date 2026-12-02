@@ -4,13 +4,21 @@ import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { findUnit, units } from "../../content/load";
 import { createLogStore, type KeyValueStorage, type LogStore } from "../../core/log";
-import { combineWords, encodeWords, formatReading, polling } from "../../engine";
+import { aggregate, combineWords, encodeWords, formatReading, polling } from "../../engine";
 import { LogProvider } from "../shell/log-context";
 import "../unit/views"; // registers the views (and their 問い)
 import { AiCheck } from "./AiCheck";
 import { FORECASTS } from "./forecast";
 import { unitQuestion } from "./recap";
-import { SAMPLE_POLL, SAMPLE_POLL_SEEN, SAMPLE_STATEMENTS, sampleFor } from "./sample-output";
+import {
+  RETAIN_HOUR,
+  RETAIN_LIMIT,
+  SAMPLE_POLL,
+  SAMPLE_POLL_SEEN,
+  SAMPLE_QUESTION,
+  SAMPLE_STATEMENTS,
+  sampleFor,
+} from "./sample-output";
 import { WelcomeBack } from "./WelcomeBack";
 
 const DAY = 86_400_000;
@@ -55,6 +63,21 @@ describe("用意した長めのAIの回答", () => {
     expect(wo?.why).toContain(`${formatReading(combineWords(regs, "CDAB"))}℃`);
     expect(SAMPLE_STATEMENTS.find((s) => s.id === "s-address")?.text).toContain("アドレス 100");
     expect(SAMPLE_POLL_SEEN).toBe(false);
+  });
+
+  it("writes 7-4's need in its own statement, so it is wrong from what is shown (PR #47)", () => {
+    // SAMPLE_QUESTION only asks how to send the value: the need to find the days over the limit
+    // must be in the statement, or dropping the maximum could not be judged wrong.
+    expect(SAMPLE_QUESTION).not.toContain("超え");
+    const s = SAMPLE_STATEMENTS.find((x) => x.id === "s-retain");
+    expect(s?.wrong).toBe(true);
+    expect(s?.text).toContain(`${RETAIN_LIMIT}℃ を超えた日`);
+    expect(s?.text).toContain("数えられるよう");
+    expect(s?.text).toContain("最大は捨て");
+    // The example hour is over the limit at its maximum but not on its mean.
+    expect(aggregate(RETAIN_HOUR, "max")).toBeGreaterThan(RETAIN_LIMIT);
+    expect(aggregate(RETAIN_HOUR, "mean")).toBeLessThan(RETAIN_LIMIT);
+    expect(s?.why).toContain(`平均 ${aggregate(RETAIN_HOUR, "mean").toFixed(1)}℃`);
   });
 });
 

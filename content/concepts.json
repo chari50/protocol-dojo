@@ -577,7 +577,8 @@
       "en": "sampling",
       "site": [],
       "it": "サンプリング"
-    }
+    },
+    "primer": "concept-primers/READ-SAMPLE.md"
   },
   {
     "id": "READ-LOAD",
@@ -1213,7 +1214,8 @@
       ],
       "it": "指数バックオフ"
     },
-    "primer": "concept-primers/SEND-RETRY.md"
+    "primer": "concept-primers/SEND-RETRY.md",
+    "term_id": "T6-BACKOFF-01"
   },
   {
     "id": "SEND-IDEMP",
@@ -1333,7 +1335,8 @@
       "en": "retention / downsampling",
       "site": [],
       "it": "保持期間とダウンサンプリング"
-    }
+    },
+    "term_id": "T7-DOWNSAMPLE-01"
   },
   {
     "id": "DB-AGG",

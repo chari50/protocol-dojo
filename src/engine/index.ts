@@ -218,6 +218,40 @@ export {
   requestsSent,
   sentValue,
 } from "./readfail";
+export {
+  type AggFn,
+  aggregate,
+  downsample,
+  highest,
+  hourSeenHighest,
+  rowsPerYear,
+  seenAt,
+  type Tier,
+  type TimedValue,
+  TOUCH_INTERVAL_MIN,
+  TOUCH_PEAK,
+  TOUCH_PLAN,
+  tierAt,
+  touchDay,
+} from "./retain";
+export {
+  BUSY_FOR_S,
+  backoffSendsToDelivery,
+  backoffTimes,
+  FIXED_EVERY_S,
+  fixedTimes,
+  LONGEST_WAIT_S,
+  productHow,
+  RETRY_HOWS,
+  RETRY_SCENES,
+  type RetryHow,
+  type RetryRun,
+  type RetryScene,
+  RUN_WINDOW_S,
+  rejectedPile,
+  retryRun,
+  sceneStatus,
+} from "./retry";
 export { mulberry32 } from "./rng";
 export {
   applyScale,

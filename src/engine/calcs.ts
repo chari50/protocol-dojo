@@ -49,6 +49,7 @@ import {
   sentText,
 } from "./quality";
 import { READING_CALCS } from "./reading-calcs";
+import { RETRY_RETAIN_CALCS } from "./retry-retain-calcs";
 import { applyScale, float32Registers, rawForScale, registerRange } from "./scale";
 import { exposesSecret, redact } from "./secret";
 import { outboxBacklog, retryAfterWait, retryDelaySeconds, sendOutcome } from "./send";
@@ -100,6 +101,7 @@ function form(input: CalcInput): DocForm {
 
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
+  ...RETRY_RETAIN_CALCS,
   ...THEME4_CALCS,
   ...THEME7_CALCS,
   ...THEME25_CALCS,
