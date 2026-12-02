@@ -1,6 +1,7 @@
 import {
   aggregate,
   applyScale,
+  BIP_SUBNETS,
   COUNTER32_MAX,
   clockAt,
   combineWords,
@@ -42,10 +43,12 @@ import {
   stateText,
   steadyEnergy,
   swappedReading,
+  targetedWhoIsReaches,
   tsGapSeconds,
   UA_TREE,
   UPS1_AGENT,
   valueAt,
+  valuesInWindow,
   whoIs,
 } from "../../engine";
 import { shareOf } from "../../engine/aggkind";
@@ -494,6 +497,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `1台に1つの値は .0 を付けた OID にあります。.0 がないと、値の代わりに ${getWord(UPS1_AGENT, [1, 3, 6, 1, 2, 1, 1, 3])} が返ります。`,
     fix: "==1.3.6.1.2.1.1.3.0== で Get します。",
+  },
+  {
+    id: "s-opcsub",
+    unit: "2-9",
+    text: "OPC UA の Sampling Interval は 1000ms のまま、Publishing Interval を 100ms にすれば、100ms ごとの値を取れます。",
+    wrong: true,
+    why: `サーバーが値を見るのは 1000ms に1回のままです。100ms ごとに通知の機会があっても、1秒に届く値は ${valuesInWindow({ samplingMs: 1000, queueSize: 1, publishingMs: 100, changeEveryMs: 100 }, 1000)}つです。`,
+    fix: "==Sampling Interval を 100ms== にし、1回の通知に入りきるよう ==QueueSize を 10 より大きく（たとえば 15）== にします。",
+  },
+  {
+    id: "s-bipnet",
+    unit: "3-9",
+    text: "IP ルーターで分かれた別のサブネットの BACnet/IP 機器にも、範囲を1台にした Who-Is なら届きます。",
+    wrong: true,
+    why: `範囲を付けても Who-Is は放送で、IP ルーターを越えません。例の建物でも、放送を運ぶ機器のない 198.51.100.0/24 の 6101 には${targetedWhoIsReaches(BIP_SUBNETS, ["A", "C"], "A", 6101) ? "着きます" : "着きません"}。`,
+    fix: "放送を運ぶ機器がなければ、==機器の IP アドレスを決めて直接読みます==。",
   },
   {
     id: "s-engunits",

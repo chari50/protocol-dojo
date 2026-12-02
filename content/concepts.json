@@ -706,19 +706,20 @@
   },
   {
     "id": "READ-OPCSUB",
-    "name": "OPC UA の Subscription",
+    "name": "OPC UA の通知のまとめ方",
     "short": "クライアントが先に出しておいた Publish 要求に、サーバーが通知をまとめて返す仕組みです。サンプリング間隔・キューの大きさ・通知の間隔が別にあります。",
     "needs": [
       "READ-PUSH",
-      "ADDR-NODEID"
+      "READ-SAMPLE"
     ],
     "aliases": {
-      "en": "OPC UA Subscription",
+      "en": "OPC UA data change notifications",
       "site": [
-        "Subscription"
+        "Publishing Interval"
       ],
       "it": "ロングポーリングに近い通知の受け取り方"
-    }
+    },
+    "term_id": "T2-OPCSUB-01"
   },
   {
     "id": "READ-ERR",
@@ -924,25 +925,27 @@
       ],
       "it": "ブロードキャストによる機器の発見"
     },
+    "primer": "concept-primers/ADDR-WHOIS.md",
     "match": [
       "Who-Is"
     ]
   },
   {
     "id": "ADDR-BBMD",
-    "name": "BBMD とネットワーク番号",
+    "name": "サブネットの外へ運ぶ放送",
     "short": "IP のサブネットの向こうへ、BACnet の放送を運ぶ仕組みです。",
     "needs": [
       "ADDR-WHOIS",
       "NET-SUBNET"
     ],
     "aliases": {
-      "en": "BBMD",
+      "en": "BACnet/IP across IP subnets",
       "site": [
-        "BBMD"
+        "Foreign Device 登録"
       ],
       "it": "ブロードキャストの中継"
-    }
+    },
+    "term_id": "T3-BBMD-01"
   },
   {
     "id": "ADDR-NODEID",

@@ -137,7 +137,7 @@ test.describe("units 2-7 and 2-8", () => {
       "期限の 1800秒より短い間隔",
     );
     await term(page, "Update_Interval", "Lifetime", "COV の購読をしません");
-    await finish(page, "2-8", "T2-LIFETIME-01", "3-1");
+    await finish(page, "2-8", "T2-LIFETIME-01", "2-9");
   });
 
   test("2-8: a reload keeps the choices", async ({ page }) => {

@@ -44,6 +44,8 @@ import "./dedup";
 import "./late";
 import "./uanames";
 import "./oidtree";
+import "./opcsub";
+import "./bipnet";
 import "./engunits";
 import "./counter";
 import "./inform";
