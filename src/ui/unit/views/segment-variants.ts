@@ -71,10 +71,11 @@ const flowLine = (fs: readonly LabeledFlow[]) => fs.map((f) => `${f.id} ${f.labe
 export function predictLines(v: SegmentVariant): string[] {
   return [
     "設備のネット: GW-1・UPS-1／事務のネット: 事務のパソコン／インターネット: クラウドの API・外のだれか",
-    `境目の規則: ${rulesOf(v)
+    `ネットとネットの境目の規則: ${rulesOf(v)
       .map((r) => r.short)
-      .join("／")} を通す。ほかは止める`,
-    "内側から始めた通信への返事は、規則に書かなくても通す。同じネットの中は境目を通らない",
+      .join(
+        "／",
+      )} を通す。ほかは止める。内側から始めた通信への返事は、規則に書かなくても通す。同じネットの中は境目を通らない`,
     flowLine(PREDICT_FLOWS.slice(0, 3)),
     flowLine(PREDICT_FLOWS.slice(3)),
   ];
@@ -94,7 +95,10 @@ const INBOUND = ["net22", "office502"];
 export const TASKS = [
   { id: "send", title: "GW-1 がクラウドの API へ送れるようにする" },
   { id: "maint", title: "事務のパソコンから GW-1 を保守できるようにする" },
-  { id: "inbound", title: "外から設備のネットへ入る行を、1つ足してみる" },
+  {
+    id: "inbound",
+    title: "保守の行のほかに、設備のネットの外（インターネットか事務のネット）から入る行を、1つ足してみる",
+  },
   { id: "tidy", title: "送ることと保守に要る行だけに戻す" },
 ] as const;
 export type TaskId = (typeof TASKS)[number]["id"];
@@ -125,12 +129,7 @@ export function segmentTouch(actions: readonly Record<string, unknown>[]): Segme
     if (reaches(touchResult("t1", on))) mark("send");
     if (reaches(touchResult("t4", on))) mark("maint");
     if (on.some((r) => INBOUND.includes(r))) mark("inbound");
-    const tidy =
-      done.includes("inbound") &&
-      reaches(touchResult("t1", on)) &&
-      reaches(touchResult("t4", on)) &&
-      ["t5", "t6", "t7"].every((id) => !reaches(touchResult(id, on)));
-    if (tidy) mark("tidy");
+    if (done.includes("inbound") && isTidy(on)) mark("tidy");
   }
   return { on, done, all: done.length === TASKS.length };
 }
@@ -138,12 +137,24 @@ export function segmentTouch(actions: readonly Record<string, unknown>[]): Segme
 const RULE_NOTE: Record<string, string> = {
   out443:
     "GW-1 → API の 443番の行で、GW-1 は値を送れます。API の返事は、GW-1 から始めた通信への返事なので、行を足さなくても GW-1 に届きます。",
-  pc22: "事務のパソコンから、GW-1 の 22番に入れます。PM-9 には、この行では届きません。",
+  pc22: "送り元を、保守に使う事務のパソコン1台に絞った行です。事務のパソコンから、GW-1 の 22番に入れます。PM-9 には、この行では届きません。",
   net22:
     "インターネットのだれでも、GW-1 の 22番に届きます。GW-1 に入られると、そこから設備のネットの機器へ要求を送れます。",
   office502:
-    "事務のネットのどのパソコンからも、PM-9 の 502番に要求が届きます。行は送り元と番号を見るだけなので、読む要求も書き込みの要求も同じように通ります。",
+    "事務のネットのどのパソコンからも、PM-9 の 502番に要求が届きます。行は送り元・宛先・番号を見るだけなので、読む要求も書き込みの要求も同じように通ります。",
 };
+
+export const TIDY_NOTE =
+  "送ることと保守に要る2行だけです。ほかに外から設備のネットへ入る通信は、どれも止まります。";
+
+const TIDY_IDS = ["out443", "pc22"];
+const TIDY_RULES = rulesOn(TIDY_IDS);
+
+/** Only the send and maintenance connections cross the boundary inward/outward. */
+export const isTidy = (on: readonly string[]) =>
+  reaches(touchResult("t1", on)) &&
+  reaches(touchResult("t4", on)) &&
+  ["t5", "t6", "t7"].every((id) => !reaches(touchResult(id, on)));
 
 /** The sentence under the list for the rules `on` (engine results only). */
 export function segmentNote(on: readonly string[]): string {
@@ -152,30 +163,34 @@ export function segmentNote(on: readonly string[]): string {
   const parts = TOUCH_RULES.filter((r) => on.includes(r.id)).map((r) => RULE_NOTE[r.id]);
   if (!reaches(touchResult("t1", on)))
     parts.push("GW-1 は API へ送れず、読んだ値は GW-1 の中の outbox にたまります。");
+  if (isTidy(on)) parts.push(TIDY_NOTE);
   return parts.join("");
 }
 
 /** 「ことば」 of 触る. */
 export const SEGMENT_WORDS: readonly [string, string][] = [
-  ["設備のネット", "192.0.2.0/24。GW-1（.10）・PM-9（.39）があります。"],
+  ["設備のネット", "192.0.2.0/24。GW-1（.10）・PM-9（.39。電力計。Modbus-TCP の 502番）があります。"],
   ["事務のネット", "198.51.100.0/25。事務のパソコン（198.51.100.20）があります。"],
-  ["ファイアウォール", "3つのネットの境目の機器です（5-5）。規則の行に当たる通信を通し、ほかは止めます。"],
+  [
+    "ファイアウォール",
+    "3つのネットの境目の機器です（5-5）。規則の行に当たる通信を通し、ほかは止めます。この単元では、アドレスの付け替え（NAT）は考えません。",
+  ],
   ["22番", "機械に入って保守するときの受け口（SSH）です。"],
 ];
 
 export const SEGMENT_PREMISE =
-  "問いとは別の場面です。GW-1 は、設備のネットの PM-9 を読み、インターネットのクラウドの API（203.0.113.10 の 443番）へ送ります。上のボタンで規則の行を足したり外したりして、下の7つの通信が届くかを見ましょう。行が1つもないときは、境目をまたぐ通信をすべて止めます。";
+  "問いとは別の場面です。GW-1 は、設備のネットの PM-9 を読み、インターネットのクラウドの API（203.0.113.10 の 443番）へ送ります。上のボタンで規則の行を足したり外したりして、下の7つの通信が届くかを見ましょう。行が1つもないときは、境目をまたぐ通信をすべて止めます。外へ向かう通信も、行がなければ止めます。";
 
 export const SEGMENT_DONE =
   "4つをためしました。行を足すたびに届く通信が増え、返事は行を足さなくても届きました。";
 
 export const SEGMENT_PRODUCT =
-  "facility-point-gateway は、値をクラウドへ送るとき、自分から API へ HTTPS でつなぎます。状態の画面（gateway dashboard）と設定を作る画面（gateway config-builder）は、既定では 127.0.0.1 にだけ開くので、ほかの機械からは開けません。製品の手引きは、ゲートウェイの機械の通信を、使うプロトコルの番号（BACnet/IP の UDP 47808、Modbus-TCP の 502、SNMP の UDP 161、OPC UA の 4840）と、API への 443番に絞るよう勧めています。";
+  "facility-point-gateway は、値をクラウドへ送るとき、自分から API へ HTTPS でつなぎます。状態の画面（gateway dashboard）と設定を作る画面（gateway config-builder）は、既定では 127.0.0.1（その機械の中だけで使うアドレス）にだけ開くので、既定のままなら、ほかの機械からは開けません。この製品の手引きは、運用する人に、設備のネットへ向かう通信を使うプロトコルの番号（BACnet/IP の UDP 47808、Modbus-TCP の TCP 502、SNMP の UDP 161、OPC UA の TCP 4840）に、API へは HTTPS の 443番に絞るよう勧めています。時刻合わせ（NTP）は動かしておくようにも書いています。";
 
 // ---------------------------------------------------------------- 確認
 
 export const CHECK_LINES: readonly string[] = [
-  "設備のネット: GW-1・AHU-1（BACnet/IP、UDP 47808）",
+  "設備のネット: GW-1・AHU-1（BACnet/IP、UDP 47808）／事務のネット: 事務のパソコン",
   "インターネット: クラウドの API（443番）・保守の会社",
   "ファイアウォール: 規則にない通信は止める。内側から始めた通信への返事は通す",
 ];
@@ -215,6 +230,7 @@ export function segmentSheetTouch(): string {
     ...TOUCH_RULES.map(
       (r) => `- 「${r.short}」の行だけを足すと: ${listText([r.id])}。下に「${segmentNote([r.id])}」`,
     ),
+    `- ${TIDY_RULES.map((r) => `「${r.short}」`).join("と")}の2行にすると: ${listText(TIDY_IDS)}。下に「${segmentNote(TIDY_IDS)}」`,
     `- 4つためすと: 「${SEGMENT_DONE}」`,
   ].join("\n");
 }

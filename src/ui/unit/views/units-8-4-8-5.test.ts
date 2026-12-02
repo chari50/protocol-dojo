@@ -30,6 +30,7 @@ import {
   segmentSheetTouch,
   segmentTouch,
   segmentVars,
+  TIDY_NOTE,
   touchResult,
 } from "./segment-variants";
 import { fill } from "./wordorder-content";
@@ -240,9 +241,9 @@ describe("8-4 guards", () => {
       expect(x.answer?.startsWith(`答えは「${x.right}」です。`)).toBe(true);
       // The rule that decides it is on the figure (L-165・L-359): what each guard stops.
       const fig = guardsSheetStage(v, "predict");
-      expect(fig).toContain("GW-1 のプログラムからは SET が出ない");
-      expect(fig).toContain("GW-1 の機械以外から UPS-1 の 161番への通信を止める");
-      expect(fig).toContain(`community の SET を${x.community}`);
+      expect(fig).toContain("GW-1 のプログラムは SET を送らない");
+      expect(fig).toContain("UPS-1 は GW-1 の機械からだけ受け付ける");
+      expect(fig).toContain(`合言葉に${x.perm}`);
     }
   });
 
@@ -278,7 +279,7 @@ describe("8-4 guards", () => {
     const through = (k: (typeof GUARDS)[number]) =>
       writes.filter((a) => stopAt(a, { ...ALL_ON, [k]: false }) === "written").length;
     expect(GUARDS.map(through)).toEqual([0, 1, 1]);
-    expect(GUARD_DONE).toContain("ネットワークかサーバーの守りを外すと");
+    expect(GUARD_DONE).toContain("ネットワークか相手の機器の守りを外すと");
   });
 
   it("asks the 確認 on another device than the 予想 and the 触る (L-317)", () => {
@@ -366,5 +367,14 @@ describe("8-5 segment", () => {
     expect(cut).toBeGreaterThan(0);
     expect(sheet.indexOf(segmentNote(["net22"]))).toBeGreaterThan(cut);
     for (const [w] of SEGMENT_WORDS) expect(sheet.indexOf(w)).toBeLessThan(cut);
+  });
+});
+
+describe("8-5 tidy state (judge item 7)", () => {
+  it("says so under the list only when just the send and maintenance lines are on", () => {
+    expect(segmentNote(["out443", "pc22"])).toContain(TIDY_NOTE);
+    expect(segmentNote(["out443", "pc22", "net22"])).not.toContain(TIDY_NOTE);
+    expect(segmentNote(["out443"])).not.toContain(TIDY_NOTE);
+    expect(segmentSheetTouch()).toContain(TIDY_NOTE);
   });
 });

@@ -71,17 +71,17 @@ test.describe("units 8-4 and 8-5", () => {
   }) => {
     await page.goto("./#/u/8-4");
     await expect(page.getByText("UPS-1 に向けたこの SET は、どこで止まる？")).toBeVisible();
-    await expect(page.getByTestId("gd-predict")).toContainText("GW-1 のプログラムからは SET が出ない");
-    await predict(page, "ゲートウェイの守りで止まる", "答えは「UPS-1 の守りで止まる」です。");
+    await expect(page.getByTestId("gd-predict")).toContainText("GW-1 のプログラムは SET を送らない");
+    await predict(page, "ゲートウェイの守りで止まる", "答えは「相手の機器（UPS-1）の守りで止まる」です。");
 
     const guards = "守り（押すと外す・戻す）";
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     await expect(page.getByTestId("gd-fb")).toContainText("3つの守りがそろっています");
     await expect(page.getByTestId("gd-list").locator("li").nth(2)).toContainText("サーバーが断る");
-    await inGroup(page, guards, /^サーバー/).click();
+    await inGroup(page, guards, /^相手の機器/).click();
     await expect(page.getByTestId("gd-list").locator("li").nth(2)).toContainText("書き換わる");
     await expect(page.getByTestId("gd-fb")).toContainText("書き換わるやりとりが1つあります");
-    await inGroup(page, guards, /^サーバー/).click();
+    await inGroup(page, guards, /^相手の機器/).click();
     await inGroup(page, guards, /^ネットワーク/).click();
     await expect(page.getByTestId("gd-list").locator("li").nth(4)).toContainText("書き換わる");
     await inGroup(page, guards, /^ネットワーク/).click();
@@ -97,7 +97,7 @@ test.describe("units 8-4 and 8-5", () => {
     await check(page, "設計", /読む間隔や点数は/, /管理者のままにします/, "読むことだけを許したユーザー");
     await term(
       page,
-      "ゲートウェイのような利用者に、その仕事に要ることだけを許し、ほかは許さないようにする考え方を、何と呼ぶでしょう？",
+      "1つの利用者に許すことを、その仕事に要る範囲までに絞る考え方を、何と呼ぶでしょう？",
       "権限分離",
       "最小権限",
     );
@@ -107,15 +107,15 @@ test.describe("units 8-4 and 8-5", () => {
 
   test("8-4: a reload keeps the guards", async ({ page }) => {
     await page.goto("./#/u/8-4");
-    await predict(page, "わからない", "答えは「UPS-1 の守りで止まる」です。");
+    await predict(page, "わからない", "答えは「相手の機器（UPS-1）の守りで止まる」です。");
     await page
       .getByRole("group", { name: "守り（押すと外す・戻す）" })
-      .getByRole("button", { name: /^サーバー/ })
+      .getByRole("button", { name: /^相手の機器/ })
       .click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
-    await expect(page.getByTestId("gd-fb")).toContainText("外した守り: サーバー");
+    await expect(page.getByTestId("gd-fb")).toContainText("外した守り: 相手の機器（サーバー）");
   });
 
   test("8-5: the count predicted, rule lines added, one inbound tried and taken off, then AHU-1", async ({

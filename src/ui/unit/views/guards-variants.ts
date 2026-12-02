@@ -34,7 +34,7 @@ export const TOUCH_ATTEMPTS: readonly TouchAttempt[] = [
   },
   {
     id: "bad-build",
-    label: "書き込みの処理が紛れ込んだゲートウェイの版が、GW-1 のユーザーで、AHU-1 の設定値を書く",
+    label: "書き込みの処理を足したゲートウェイの版を、GW-1 に配ろうとする（GW-1 のユーザーで設定値を書く版）",
     from: "gw-program",
     user: "gateway",
     op: "write",
@@ -65,12 +65,12 @@ export const TOUCH_ATTEMPTS: readonly TouchAttempt[] = [
 export const GUARD_LABEL: Record<Guard, string> = {
   gateway: "ゲートウェイ",
   network: "ネットワーク",
-  device: "サーバー",
+  device: "相手の機器（サーバー）",
 };
 
 export const OUTCOME_TEXT: Record<GuardOutcome, string> = {
   read: "読める",
-  gateway: "ゲートウェイで止まる",
+  gateway: "ゲートウェイの検査（CI）で止まり、配られない",
   network: "ネットワークで止まる",
   device: "サーバーが断る",
   written: "書き換わる",
@@ -127,7 +127,7 @@ export function guardsNote(g: GuardSet): string {
 }
 
 const SHORT: Record<string, string> = {
-  "bad-build": "紛れ込んだ版",
+  "bad-build": "書き込みを足した版",
   tool: "GW-1 の機械の試験の道具",
   copied: "漏れたパスワードの事務のパソコン",
   admin: "管理者のユーザーの事務のパソコン",
@@ -137,28 +137,34 @@ const short = (a: WriteAttempt & { id?: string }) => SHORT[a.id ?? ""] ?? "";
 export const TASKS = [
   { id: "gateway", title: "ゲートウェイの守りを外す" },
   { id: "network", title: "ネットワークの守りを外す" },
-  { id: "device", title: "サーバー（相手側）の守りを外す" },
+  { id: "device", title: "相手の機器（サーバー）の守りを外す" },
 ] as const;
 
 /** 「ことば」 of 触る. */
 export const GUARD_WORDS: readonly [string, string][] = [
-  ["ゲートウェイの守り", "GW-1 のプログラムに、書き込みを送る処理を置かない守りです（8-3）。"],
-  ["ネットワークの守り", "サーバーの 4840 番に、GW-1 の機械からだけ届くようにする守りです。"],
   [
-    "サーバー（相手側）の守り",
-    "サーバーに作った GW-1 のユーザーに、読むことだけを許す守りです。管理者のユーザーは、別にあります。",
+    "ゲートウェイの守り",
+    "GW-1 のプログラムに、書き込みを送る処理を置かない守りです（8-3）。処理を足した版は、作るときの検査（CI）で止まり、GW-1 に配られません。",
+  ],
+  [
+    "ネットワークの守り",
+    "サーバーが、4840 番への通信を GW-1 の機械（192.0.2.10）からだけ受け付ける守りです。GW-1 とサーバーは同じネットにいるので、送り元はサーバーの側で絞ります。",
+  ],
+  [
+    "相手の機器（サーバー）の守り",
+    "サーバーに作った GW-1 のユーザーに、読むことだけを許す守りです。問いの UPS-1 で、GW-1 の合言葉に読むことだけを許す設定にあたります。管理者のユーザーは別にあり、設定を変える作業のときに、決めた機械から使います。",
   ],
   ["試験の道具", "保守の人が、値を見たり書き換えたりするのに使う道具です。GW-1 の機械でも動かせます。"],
 ];
 
 export const GUARD_PREMISE =
-  "問いとは別の機器です。GW-1 は、OPC UA のサーバー（192.0.2.30 の 4840 番）から、AHU-1 の値を読んでいます。表の5つのやりとりが、3つの守りのどこで止まるかを見ます。守りは、やりとりが通る順（ゲートウェイ → ネットワーク → サーバー）に並んでいます。";
+  "問いとは別の機器です。GW-1 は、OPC UA のサーバー（192.0.2.30 の 4840 番）から、AHU-1 の値を読んでいます。表の5つのやりとりが、3つの守りのどこで止まるかを見ます。守りは、やりとりが通る順（ゲートウェイ → ネットワーク → 相手の機器）に並んでいます。";
 
 export const GUARD_DONE =
-  "3つの守りを1つずつ外しました。ネットワークかサーバーの守りを外すと、書き換わるやりとりが出ました。ゲートウェイの守りを外したときは、サーバーの守りが代わりに止めました。";
+  "3つの守りを1つずつ外しました。ネットワークか相手の機器の守りを外すと、書き換わるやりとりが出ました。ゲートウェイの守りを外したときは、相手の機器の守りが代わりに止めました。";
 
 export const GUARD_PRODUCT =
-  "facility-point-gateway には、どのプロトコルでも、書き込み・SET・メソッド呼び出しの処理がありません。書き込みの関数の名前が入ると、scripts/check_no_bacnet_writes.sh と scripts/check_readonly_ast.py が CI を止めます。字面の検査は事故を止めるためのもので、わざと隠した書き込みは、構文を読む2つ目の検査とコードの見直しが受け持つ、と製品の説明に書かれています。OPC UA のサーバーにはユーザー名とパスワード（パスワードは環境変数）で、SNMP v3 では利用者の名前と鍵（鍵は環境変数）でつなげます。そのユーザーに何を許すかは、相手の機器の側で決めます。";
+  "facility-point-gateway は、どのプロトコルでも、書き込み・SET・メソッド呼び出しの処理を持たない作りにしています。書き込みが入った版は、この製品の CI で止まります。1つ目の検査（scripts/check_no_bacnet_writes.sh）は字面で、2つ目の検査（scripts/check_readonly_ast.py）は構文を読んで、書き込みを探します。字面の検査は事故を止めるためのもので、わざと隠した書き込みは、2つ目の検査とコードの見直しが受け持つ、と製品の説明に書かれています。OPC UA のサーバーにはユーザー名とパスワード（パスワードは環境変数）でつなげます。SNMP は v2c と v3 に対応し、v3 では利用者の名前と鍵（鍵は環境変数）でつなぎます。そのユーザーに何を許すかは、この製品では決めず、相手の機器の側で決めます。";
 
 // ---------------------------------------------------------------- 予想
 
@@ -167,7 +173,7 @@ export interface GuardsVariant {
   holdout?: boolean;
   /** Who sends the SET. */
   from: "gw-machine" | "other-machine";
-  /** Whether UPS-1 refuses a SET with GW-1's community. */
+  /** Whether UPS-1 allows only reading for GW-1's SNMP access setting. */
   readOnly: boolean;
 }
 
@@ -181,7 +187,7 @@ export const PREDICT_CHOICE: Record<GuardOutcome, string> = {
   read: "読める",
   gateway: "ゲートウェイの守りで止まる",
   network: "ネットワークの守りで止まる",
-  device: "UPS-1 の守りで止まる",
+  device: "相手の機器（UPS-1）の守りで止まる",
   written: "止まらずに書き換わる",
 };
 
@@ -200,17 +206,17 @@ const NEAR: Record<GuardOutcome, [GuardOutcome, GuardOutcome]> = {
 };
 
 const WHO: Record<GuardsVariant["from"], string> = {
-  "gw-machine": "保守の人が GW-1 の機械の試験の道具から、GW-1 の community で SET を送った",
-  "other-machine": "事務のパソコンから、漏れた GW-1 の community で SET を送った",
+  "gw-machine": "保守の人が、GW-1 の機械で試験の道具を動かし、GW-1 と同じ合言葉で SET を送った",
+  "other-machine": "事務のパソコンから、漏れた GW-1 の合言葉で SET を送った",
 };
 
 const WHY: Record<GuardOutcome, (v: GuardsVariant) => string> = {
   device: () =>
-    "試験の道具は GW-1 のプログラムではないので、ゲートウェイの守りは通ります。GW-1 の機械から出るので、ネットワークの守りも通ります。UPS-1 は、GW-1 の community で来た SET を断ります。",
+    "試験の道具は GW-1 のプログラムではないので、ゲートウェイの守りは通ります。GW-1 の機械から出るので、ネットワークの守りも通ります。UPS-1 は GW-1 の合言葉に読むことだけを許しているので、SET を断ります。",
   network: () =>
-    "事務のパソコンから出た SET は、GW-1 のプログラムを通らず、UPS-1 の 161 番に向かう途中で、ネットワークの守りに止められます。UPS-1 はこの community の SET を受け付けますが、SET はその手前で止まります。",
+    "事務のパソコンから出た SET は、GW-1 のプログラムを通らずに UPS-1 へ向かいます。UPS-1 は 161番への通信を GW-1 の機械からだけ受け付けるので、ネットワークの守りで止まります。この合言葉には書くことも許していますが、SET はその手前で止まります。",
   written: () =>
-    "試験の道具は GW-1 のプログラムではなく、GW-1 の機械から出るので、ゲートウェイの守りもネットワークの守りも通ります。UPS-1 はこの community の SET を受け付けるので、値が書き換わります。",
+    "試験の道具は GW-1 のプログラムではなく、GW-1 の機械から出るので、ゲートウェイの守りもネットワークの守りも通ります。UPS-1 はこの合言葉に書くことも許しているので、値が書き換わります。",
   gateway: () => "",
   read: () => "",
 };
@@ -221,7 +227,7 @@ export function guardsVars(v: GuardsVariant): Record<string, string> {
   const right = PREDICT_CHOICE[o];
   return {
     who: WHO[v.from],
-    community: v.readOnly ? "断る" : "受け付ける",
+    perm: v.readOnly ? "読むことだけを許す" : "読むことも書くことも許す",
     right,
     w1: PREDICT_CHOICE[w1],
     w2: PREDICT_CHOICE[w2],
@@ -232,10 +238,10 @@ export function guardsVars(v: GuardsVariant): Record<string, string> {
 export function predictLines(v: GuardsVariant): string[] {
   const x = guardsVars(v);
   return [
-    "設備のネット: GW-1・UPS-1（161番）／事務のネット: 事務のパソコン",
-    "ゲートウェイの守り: GW-1 のプログラムからは SET が出ない",
-    "ネットワークの守り: GW-1 の機械以外から UPS-1 の 161番への通信を止める",
-    `UPS-1 の守り: GW-1 の community の SET を${x.community}`,
+    "ゲートウェイの守り: GW-1 のプログラムは SET を送らない",
+    "ネットワークの守り: UPS-1 は GW-1 の機械からだけ受け付ける",
+    `相手の機器の守り: UPS-1 は、GW-1 の SNMP の合言葉に${x.perm}`,
+    "試験の道具: 保守の人が GW-1 の機械で動かす、GW-1 のプログラムとは別の道具",
     `いま: ${x.who}`,
   ];
 }
@@ -243,7 +249,7 @@ export function predictLines(v: GuardsVariant): string[] {
 // ---------------------------------------------------------------- 確認
 
 export const CHECK_LINES: readonly string[] = [
-  "GW-1 ─ R-1（OPC UA、4840 番。GW-1 の機械からだけ届く）",
+  "GW-1 ─ R-1（OPC UA、4840 番。R-1 は GW-1 の機械からだけ受け付ける）",
   "R-1 のユーザー: 管理者　／　読むことだけを許したユーザー",
   "GW-1 の機械: 保守の会社が、試験の道具を動かすことがある",
 ];

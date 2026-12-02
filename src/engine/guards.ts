@@ -6,11 +6,14 @@
  *
  * - gateway: the gateway's own program has no write service (facility-point-gateway: read-only
  *   by construction, scripts/check_no_bacnet_writes.sh and scripts/check_readonly_ast.py fail
- *   CI if one is added). It stops only writes the gateway program would send — not another
+ *   CI if one is added, so such a build is stopped before it is deployed, not at run time).
+ *   It stops only writes the gateway program would send — not another
  *   tool run on the same machine, not another machine.
- * - network: only the gateway's machine reaches the device's port (a rule on the boundary
- *   device). It stops what comes from another machine, whatever it sends.
- * - device: the user (OPC UA) or community (SNMP) the gateway uses is allowed to read only, on
+ * - network: the device accepts connections to its port only from the gateway machine's
+ *   address. The gateway and the device sit on one network, so a rule on the boundary between
+ *   networks would not see this traffic (unit 8-5); the source check is made at the device. It
+ *   stops what comes from another machine, whatever it sends.
+ * - device: the user (OPC UA) or the SNMP access setting the gateway uses is allowed to read only, on
  *   the device's side (OPC 10000-3 §5.6.2 UserAccessLevel; RFC 3415 §3.2 / §4 write view). It
  *   stops a write made with that user, from wherever it comes; not one made with another
  *   (an administrator's) user.
@@ -26,7 +29,7 @@ export type Origin = "gw-program" | "gw-machine" | "other-machine";
 
 export interface WriteAttempt {
   from: Origin;
-  /** Whose user (community) it uses on the device. */
+  /** Whose user (or SNMP access setting) it uses on the device. */
   user: "gateway" | "admin";
   op: "read" | "write";
 }
