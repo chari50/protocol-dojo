@@ -160,8 +160,8 @@ describe.each(UNITS)("unit $id", ({ id, sim, level, required, variants, vars, do
       const fig = getUnitView(sim)?.sheetStage?.(unit, [], "predict") ?? "";
       const n = vars(v).right ?? "";
       const figV = id === "6-7" ? qcPredictLines(v as never) : swPredictLines(v as never);
-      const shown = [...`${figV.join(" ")} ${c.predict.question}`.matchAll(/\d+/g)].map((m) => m[0]);
-      expect(shown, v.id).not.toContain(n);
+      const shown = [...`${figV.join(" ")} ${c.predict.question}`.matchAll(/\d+/g)].map((m) => Number(m[0]));
+      expect(shown, v.id).not.toContain(Number(n));
       expect(fig).toMatch(/^画面の図/);
     }
   });
@@ -273,13 +273,17 @@ describe("6-7 mqttcut", () => {
       const x = mqttCutVars(v);
       const n = qcCounts(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
-      expect(x.w2).toBe(String(READS));
+      // Review item 8: 12 is gone; w2 is the off-by-one at the edge of the outage.
+      expect(x.w2).not.toBe(String(READS));
+      expect(Math.abs(Number(x.w2) - Number(x.right))).toBe(1);
       expect(x.answer?.startsWith(`${x.right}個です。`)).toBe(true);
       expect(x.answer).toContain(`${n.down.length}個は`);
       // The rule that decides it is on the figure (L-165・L-359).
       const fig = mqttCutSheetStage(v, "predict");
       expect(fig).toContain(LEVEL_RULE);
       expect(fig).toContain(OUTBOX_RULE);
+      // Review item 2: the figure does not give the 確認's reason (levels ≠ outbox) away.
+      expect(OUTBOX_RULE).not.toMatch(/段階|返事待ち/);
       expect(fig).toContain("切れたことにすぐ気づいた");
       expect(fig).toContain("返事待ちの値を送り直せる指定");
       expect(fig).toContain(`段階 ${v.level}`);
@@ -299,6 +303,9 @@ describe("6-7 mqttcut", () => {
     expect(sheet).not.toContain("2時間");
     // Judge items 1・3: the subscription level is stated, and the Will timing and the online re-publish are shown.
     expect(sheet).toContain("段階 2 で購読");
+    // Review items 6・12: the Will is retained and sent without delay; the sheet's button names are the screen's.
+    expect(sheet).toContain("待たずに配る指定で、retain を付けた遺言");
+    expect(sheet).toContain("切れる所「publish が着く前」「サーバーに着いたあと（返事が戻る前）」");
     expect(runLines({ level: 0, cut: "before" }).join()).toContain("online を publish し直した");
     const t = mqttCutTouch([
       { action: "run" },
@@ -352,6 +359,9 @@ describe("8-6 snmpwire", () => {
     expect(v3).toContain("利用者 gw-reader");
     // Judge 6-7・8-6 item 4: more than the user name travels in clear (engine ID, HMAC, salt).
     expect(v3).not.toContain("名前だけ");
+    // Review item 7: the v3 exchange needed before a Get is already done (no engine ID word).
+    expect(snmpWireSheetTouch()).toContain("v3 のときは、確かめに要るやりとりは前の読み取りで済ませています");
+    expect(snmpWireSheetTouch()).not.toContain("エンジン");
     expect(SNMP_WIRE_DONE).not.toContain("名前のほかは読めません");
     const t = snmpWireTouch([
       { action: "copy" },

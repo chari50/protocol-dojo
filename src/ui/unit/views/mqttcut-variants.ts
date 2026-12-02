@@ -1,4 +1,5 @@
 import {
+  CUT_POINTS,
   type CutPoint,
   copiesDelivered,
   type DeliveryLevel,
@@ -56,8 +57,12 @@ export function predictCounts(v: MqttCutVariant) {
     right: valuesDelivered(READS, v.level, o),
     /** Read the lost publish the other way (sent again at level 0, or not at levels 1・2). */
     otherWay: valuesDelivered(READS, otherReading(v.level), o),
-    /** As if the level kept every value (nothing lost). */
-    all: READS,
+    /**
+     * Off by one at the edge of the outage (review item 8): at levels 1・2, the last read before the
+     * line is back (13:07 in 6-7-a) is not counted as lost; at level 0, the lost publish is counted
+     * again among the reads while down. Never equal to right or otherWay.
+     */
+    edge: resends(v.level) ? valuesDelivered(READS, v.level, o) + 1 : valuesDelivered(READS, v.level, o) - 1,
   };
 }
 
@@ -72,7 +77,7 @@ export function mqttCutVars(v: MqttCutVariant): Record<string, string> {
   return {
     right: String(n.right),
     w1: String(n.otherWay),
-    w2: String(n.all),
+    w2: String(n.edge),
     answer: `${n.right}個です。読んだのは 13:00〜${hm(READS - 1)} の${READS}個です。${hm(first)}〜${hm(last)} に読んだ${n.down.length}個は、つながっていない間に読んだ値で、この GW-1 は outbox を持たず、メモリにもためないので、送らずに捨てました。${tail}次の画面で、切れる所と段階を変えて確かめましょう。`,
   };
 }
@@ -83,7 +88,7 @@ export const LEVEL_RULE =
 
 /** What GW-1 does with values read while the line is down (the second premise, A-2). */
 export const OUTBOX_RULE =
-  "GW-1 は outbox を持たず、メモリにもためないので、つながっていない間に読んだ値は送らずに捨てる（返事待ちの値を持つのは段階の決まりで、outbox とは別）";
+  "GW-1 は outbox を持たず、メモリにもためないので、つながっていない間に読んだ値は送らずに捨てる";
 
 export function predictLines(v: MqttCutVariant): string[] {
   return [
@@ -180,7 +185,7 @@ export const MQTT_CUT_WORDS: readonly [string, string][] = [
   ],
   [
     "前のつながりの続き",
-    "つなぎ直すとき、サーバーに前のつながりの状態を続けてもらう指定です。この指定がないと、返事待ちの値は送り直されません。",
+    "つなぎ直すとき、サーバーに前のつながりの状態を続けてもらう指定です（サーバーがつながりの状態を残しておく時間も付けます）。この指定がないと、返事待ちの値は送り直されません。",
   ],
   [
     "遺言",
@@ -192,7 +197,7 @@ export const MQTT_CUT_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const MQTT_CUT_PREMISE = `問いとは別の場面です。GW-1 が 13:20 に、AHU-1 の還気温度（${TOUCH_VALUE} ℃）を ${TOPIC} へ1回 publish します。保存アプリは、このトピックを段階 2 で購読しています。サーバーと保存アプリの間の回線は切れません。publish のすぐあとに回線が切れ、30秒後に、前のつながりの続きとしてつなぎ直します。GW-1 は、つなぐときに遺言を預けています。上のボタンで段階と切れる所を選び、「切って、つなぎ直す」を押します。`;
+export const MQTT_CUT_PREMISE = `問いとは別の場面です。GW-1 が 13:20 に、AHU-1 の還気温度（${TOUCH_VALUE} ℃）を ${TOPIC} へ1回 publish します。保存アプリは、このトピックを段階 2 で購読しています。サーバーと保存アプリの間の回線は切れません。publish のすぐあとに回線が切れ、30秒後に、前のつながりの続きとしてつなぎ直します。GW-1 は、つなぐときに、待たずに配る指定で、retain を付けた遺言を預けています。上のボタンで段階と切れる所を選び、「切って、つなぎ直す」を押します。`;
 
 export const MQTT_CUT_DONE = `${TASKS.length}つをためしました。段階 0 では、着かなかった値は送り直されませんでした。段階 1 では、返事だけが消えると、同じ値が保存アプリに2回届きました。段階 2 では、返事が消えても1回でした。`;
 
@@ -230,7 +235,7 @@ export function mqttCutSheetTouch(): string {
     "",
     `場面: ${MQTT_CUT_PREMISE}`,
     "",
-    "ボタン: 段階「0」「1」「2」、切れる所「publish が着く前」「受け取りの返事が戻る前」、「切って、つなぎ直す」。押すと、下に起きたことが出ます。",
+    `ボタン: 段階「0」「1」「2」、切れる所${CUT_POINTS.map((c) => `「${CUT_LABEL[c]}」`).join("")}、「切って、つなぎ直す」。押すと、下に起きたことが出ます。`,
     "",
     "ためすこと:",
     ...TASKS.map((t, i) => `${i + 1}. ${t.title}`),

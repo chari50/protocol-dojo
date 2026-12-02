@@ -70,7 +70,7 @@ test.describe("units 6-7 and 8-6", () => {
     await page.goto("./#/u/6-7");
     await expect(page.getByText("読んだ12個の値のうち、MQTT のサーバーに届くのはいくつ？")).toBeVisible();
     await expect(page.getByTestId("qc-predict")).toContainText("GW-1 は outbox を持たず、メモリにもためない");
-    await predict(page, "12個", "8個です。");
+    await predict(page, "9個", "8個です。");
 
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     const run = () => page.getByRole("button", { name: "切って、つなぎ直す", exact: true }).click();
@@ -100,7 +100,7 @@ test.describe("units 6-7 and 8-6", () => {
     await term(
       page,
       "MQTT で、publish ごとに選ぶ、サーバーとの受け渡しの決まりの段階（0・1・2）を、何と呼ぶでしょう？",
-      "ToS",
+      "DUP",
       "QoS",
       "HTTPS の POST だけで",
     );
@@ -133,7 +133,7 @@ test.describe("units 6-7 and 8-6", () => {
     await check(
       page,
       "設定",
-      /鍵を入れた環境変数の名前だけを書きます/,
+      /すべて設定ファイルに書かず、環境変数から渡します/,
       /UPS-1 の読み取りの合言葉は public のままにします/,
       "推測されにくい文字に変え",
     );
