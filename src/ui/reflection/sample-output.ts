@@ -477,10 +477,10 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-opcsub",
     unit: "2-9",
-    text: "OPC UA の Sampling Interval は 1000ms のまま、Publishing Interval を 100ms にすれば、100ms ごとの変化を取れます。",
+    text: "OPC UA の Sampling Interval は 1000ms のまま、Publishing Interval を 100ms にすれば、100ms ごとの値を取れます。",
     wrong: true,
     why: `サーバーが値を見るのは 1000ms に1回のままです。100ms ごとに通知の機会があっても、1秒に届く値は ${valuesInWindow({ samplingMs: 1000, queueSize: 1, publishingMs: 100, changeEveryMs: 100 }, 1000)}つです。`,
-    fix: "==Sampling Interval を 100ms== にし、1回の通知に入りきるよう ==QueueSize を 10 以上== にします。",
+    fix: "==Sampling Interval を 100ms== にし、1回の通知に入りきるよう ==QueueSize を 10 より大きく（たとえば 15）== にします。",
   },
   {
     id: "s-bipnet",

@@ -11,6 +11,7 @@ import {
   bipVars,
   CHECK_FACTS,
   DIRECT,
+  devName,
   GW,
   type Last,
   PREMISE,
@@ -46,7 +47,7 @@ function Subnet({ s, relay, last }: { s: BipSubnet; relay: boolean; last: Last |
           const got = last?.got.includes(d.name) ?? false;
           return (
             <li key={d.name} class={got ? "hit" : ""}>
-              <b>{d.name}</b>
+              <b>{devName(d.name)}</b>
               {last && <span>{got ? "着いた" : "着かない"}</span>}
             </li>
           );
@@ -192,7 +193,7 @@ function AfterTerm() {
         製品の例: この道場が手本にしている facility-point-gateway（GitHub
         で公開されている、読み取り専用のゲートウェイ）の gateway.yaml には、BBMD の設定も、Foreign Device
         登録の設定もありません。Who-Is
-        は自分のサブネットに放送するので、サブネットの向こうの機器は、両方のサブネットに BBMD
+        は自分のサブネットに放送するので、サブネットの向こうの機器は、両方のサブネットに、互いを登録した BBMD
         があれば見つかります。なければ device_addresses に IP アドレスを書いて、直接読みます。
       </span>
     </p>

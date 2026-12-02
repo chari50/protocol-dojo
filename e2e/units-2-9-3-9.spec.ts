@@ -69,7 +69,7 @@ test.describe("units 2-9 and 3-9", () => {
     page,
   }) => {
     await page.goto("./#/u/2-9");
-    await expect(page.getByTestId("os-predict")).toContainText("250ms に1回");
+    await expect(page.getByTestId("os-predict")).toContainText("通知の 125ms あとから 250ms ごとに値を見る");
     await predict(page, "5個", "4個です。");
 
     const count = page.getByTestId("task-count");
@@ -101,8 +101,8 @@ test.describe("units 2-9 and 3-9", () => {
     await expect(page.getByTestId("os-check")).toContainText("QueueSize 1");
     await check(
       page,
-      "設定",
-      /QueueSize を 10 以上にすると/,
+      "説明",
+      /たとえば 15 にすると/,
       /Publishing Interval を 100ms にすれば/,
       "Sampling Interval を 100ms",
     );
@@ -160,7 +160,7 @@ test.describe("units 2-9 and 3-9", () => {
       /AHU-61 にも、範囲 6101〜6101 の Who-Is/,
       "device_addresses に 6101 と 198.51.100.61 を書き",
     );
-    await term(page, "放送をほかのサブネットへ運ぶ機器", "BTL", "BBMD", "BBMD の設定も");
+    await term(page, "放送をほかのサブネットへ運ぶ機器", "BACnet ルーター", "BBMD", "BBMD の設定も");
     await finish(page, "3-9", "T3-BBMD-01", "4-1");
   });
 

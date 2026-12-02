@@ -268,7 +268,9 @@ describe("2-9 opcsub", () => {
       expect(firstCycle(setupOf(v)).dropped).toEqual([]);
       // The rule that decides it is in the figure (L-165・L-359).
       const fig = predictLines(v).join("\n");
-      expect(fig).toContain(`${v.samplingMs}ms に1回`);
+      // The offset of the samples is in the figure too, and matches the engine's first sample.
+      expect(fig).toContain(`通知の ${v.samplingMs / 2}ms あとから ${v.samplingMs}ms ごとに値を見る`);
+      expect(firstCycle(setupOf(v)).sampled[0]).toBe(v.samplingMs / 2);
       expect(fig).toContain("数え方");
       expect(opcVars(v).answer).toContain(
         `${v.publishingMs + v.samplingMs / 2}ms に見る値は、次の通知に入ります`,

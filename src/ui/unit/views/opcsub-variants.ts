@@ -21,7 +21,7 @@ import {
  * than the sampling interval: that is the 確認's scene (L-117).
  */
 
-export const POINT = "CHP-2 の吐出圧力";
+export const POINT = "CHP-2（冷水ポンプ）の吐出圧力";
 export const QUEUE = 10;
 const C = OPC_CHANGE_EVERY_MS;
 const MIN = OPC_MIN_SAMPLING_MS;
@@ -151,15 +151,15 @@ export function taskText(k: Task): { title: string; done: string } {
   if (k === "queue1")
     return {
       title: "キューの大きさを 1個 にする",
-      done: "通知に入ったのは、最後に見た値の1つでした。それより前に見た値は捨てられ、クライアントには届きません。キューが 1個 のときは、値が欠けたことを示す印は付きません。",
+      done: "通知に入ったのは、最後に見た値の1つでした。それより前に見た値は捨てられ、クライアントには届きません。キューが 1個 のときは、いつも最新の1つに置き換わる決まりなので、値が欠けたことを示す印（Overflow）は付けません。印は、キューが 2個 以上のときだけ付きます。",
     };
   if (k === "revised")
     return {
       title: `サンプリング間隔に ${ms(SAMPLING_STEPS[0] ?? 0)} を頼む`,
-      done: `${ms(SAMPLING_STEPS[0] ?? 0)} を頼むと、サーバーは ${ms(revisedSampling(SAMPLING_STEPS[0] ?? 0, MIN))} を返しました。この点は ${ms(MIN)} より短い間隔では見ない、とサーバーが決めているからです。クライアントは、返ってきた間隔を確かめます。`,
+      done: `${ms(SAMPLING_STEPS[0] ?? 0)} を頼むと、サーバーは ${ms(revisedSampling(SAMPLING_STEPS[0] ?? 0, MIN))} を返しました。この点は ${ms(MIN)} より短い間隔では見ない、とサーバーが決めているからです。クライアントは返ってきた間隔を確かめ、頼んだ間隔と違えば、キューの大きさや通知の間隔をそれに合わせて決め直します。`,
     };
   return {
-    title: "キューの大きさを 2個 以上にしたまま、キューに入りきらない数の値を見せる",
+    title: `キューの大きさを 2個 か 5個 にして、1回の通知のあいだに値を見る回数をキューより多くする（たとえばキュー 2個・サンプリング ${ms(250)}・通知 ${ms(1000)}）`,
     done: "入りきらない値は、古いほうから捨てられました。残った値のうち、いちばん古い値に、値が欠けたことを示す印（Overflow）が付きました。",
   };
 }
@@ -171,7 +171,7 @@ export const OPC_DONE =
 export const OPC_WORDS: readonly [string, string][] = [
   [
     "Publish 要求",
-    "クライアントが、先に出しておく要求です。サーバーは、通知の間隔が来ると、出ている要求に応える形で通知を送ります。出ている要求がないときは、要求が届くまで待ちます。",
+    "クライアントが、通知を受け取る前に、サーバーへ出しておく「次の通知をください」という要求です。サーバーは、通知の間隔が来ると、出ている要求に応える形で通知を送ります。出ている要求がないときは、送らずに待ちます（長く要求が来ないと、サーバーはこの仕組みごと消します）。",
   ],
   [
     "サンプリング間隔",
@@ -185,13 +185,13 @@ export const OPC_WORDS: readonly [string, string][] = [
 ];
 
 export const premiseOf = (v: OpcVariant) =>
-  `問いと同じ ${POINT}です。値は ${ms(C)} ごとに変わります。サーバーは、この点を ${ms(MIN)} より短い間隔では見ません。最初の設定は、サンプリング間隔 ${ms(v.samplingMs)}・キュー ${pcs(QUEUE)}・通知の間隔 ${ms(START_PUBLISH)} です。下の図は、最初の通知（0〜通知の間隔）に入る値です。`;
+  `問いと同じ ${POINT}です。値は ${ms(C)} ごとに変わります。サーバーは、この点を ${ms(MIN)} より短い間隔では見ません。最初の設定は、サンプリング間隔 ${ms(v.samplingMs)}・キュー ${pcs(QUEUE)}・通知の間隔 ${ms(START_PUBLISH)} です。下の図は、0ms から最初の通知の時刻（${ms(START_PUBLISH)}）までに見て、最初の通知に入る値です。値を見る時刻は、問いと同じく間隔の半分ずらしています。`;
 
 // ---------------------------------------------------------------- 確認
 
 export const CHECK_FACTS: readonly string[] = [
   `サーバー ${UA_ENDPOINT} の CHP-2 の流量`,
-  "取りたいもの: 100ms ごとの変化",
+  "取りたいもの: 100ms ごとの値",
   "サーバーが示すこの点の最小のサンプリング間隔: 100ms",
   "今の設定: Sampling Interval 1000ms・QueueSize 1・Publishing Interval 1000ms",
 ];
@@ -200,7 +200,7 @@ export const CHECK_FACTS: readonly string[] = [
 
 export const predictLines = (v: OpcVariant): string[] => [
   `点: ${UA_ENDPOINT} の ${POINT}。値は ${ms(C)} ごとに変わる（どの2回を見比べても違う値）`,
-  `サンプリング間隔: ${ms(v.samplingMs)}（サーバーは ${ms(v.samplingMs)} に1回、値を見る）`,
+  `サンプリング間隔: ${ms(v.samplingMs)}（サーバーは、通知の ${ms(v.samplingMs / 2)} あとから ${ms(v.samplingMs)} ごとに値を見る）`,
   `キュー: ${pcs(QUEUE)}まで（見た値が前と違えば入れる。いっぱいなら古い値から捨てる）`,
   `通知の間隔: ${ms(v.publishingMs)}（キューの中身を、まとめて1回の通知で送る）`,
   "数え方: ある通知から次の通知までに見た値が、次の通知に入る。値を見る時刻は、通知の時刻とも、値が変わる時刻とも重ならない",

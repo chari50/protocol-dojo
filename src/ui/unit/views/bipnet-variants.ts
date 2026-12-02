@@ -6,6 +6,7 @@ import {
   devicesReached,
   unicastTarget,
 } from "../../../engine";
+import { DEVICES as WHOIS_DEVICES } from "./whois-variants";
 
 /**
  * Unit 3-9 「サブネットの向こうの BACnet 機器」: three IP subnets joined by an IP router.
@@ -28,7 +29,13 @@ export const SUB_C = subnet("C");
 export const SUB_IDS: readonly string[] = BIP_SUBNETS.map((s) => s.id);
 export const ALL_DEVICES = BIP_SUBNETS.reduce((k, s) => k + s.devices.length, 0);
 
-const names = (s: BipSubnet) => s.devices.map((d) => d.name).join("・");
+/** LP-1 carries 3-6's label (照明盤); AHU and VAV are known from earlier units. */
+const LABELED: readonly string[] = ["LP-1"];
+export const devName = (name: string) => {
+  const d = LABELED.includes(name) ? WHOIS_DEVICES.find((x) => x.name === name) : undefined;
+  return d ? `${name}（${d.label}）` : name;
+};
+const names = (s: BipSubnet) => s.devices.map((d) => devName(d.name)).join("・");
 const listIds = (ids: readonly string[]) => ids.join("・");
 
 // ---------------------------------------------------------------- 予想
@@ -70,7 +77,7 @@ export function bipVars(v: BipVariant): Record<string, string> {
     right: n(right),
     w1: n(near),
     w2: n(all),
-    answer: `${head}${body}${GW}と中継の機器は数えません。次の画面で、中継の機器を置く場所を変えて送ってみましょう。`,
+    answer: `${head}${body}${GW}と中継の機器は数えません。機器が返す I-Am も放送なので、同じ中継の機器を通って戻ります。次の画面で、中継の機器を置く場所を変えて送ってみましょう。`,
   };
 }
 
@@ -167,7 +174,7 @@ export const BIP_WORDS: readonly [string, string][] = [
   ],
   [
     "Foreign Device 登録",
-    "中継の機器のないサブネットの機器が、ほかのサブネットの中継の機器に自分を登録して、放送を運んでもらう方法です。登録には期限があり、続けるには登録し直します。この画面では ためしません。",
+    "中継の機器のないサブネットの機器が、ほかのサブネットの中継の機器に自分を登録して、放送を運んでもらう方法です。中継の機器のないサブネットにいるゲートウェイも、この登録をすれば放送を運んでもらえます。登録には期限があり、続けるには登録し直します。この画面では ためしません。",
   ],
 ];
 
@@ -180,6 +187,7 @@ export const CHECK_FACTS: readonly string[] = [
   "AHU-61（機器 6101）: 198.51.100.61（198.51.100.0/24）",
   "VAV-71（機器 7101）: 203.0.113.71（203.0.113.0/24）",
   "中継の機器: 192.0.2.0/24 と 203.0.113.0/24 にあり、互いを登録。198.51.100.0/24 にはない",
+  "IP ルーター: 宛先を1台に決めた通信を通す。BACnet の通信（UDP 47808）も止めていない",
   "ゲートウェイから 198.51.100.61 へ ping は通る",
   "gateway.yaml の device_addresses: どちらもまだ書いていない",
 ];

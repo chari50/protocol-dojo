@@ -182,8 +182,9 @@ function AfterTerm() {
       <span>
         製品の例: この道場が手本にしている facility-point-gateway（GitHub
         で公開されている、読み取り専用のゲートウェイ）は、OPC UA の Subscription を作りません。点ごとの
-        collection_interval_s（既定 60秒）ごとに、値を Read で読みに行きます。CreateSubscription
-        などのサービスの名前は、読み取り専用の検査がソースに入るのを止めています。
+        collection_interval_s（既定 60秒）ごとに、値を Read で読みに行きます。Subscription
+        は書き込みではありませんが、作るとサーバーの中に、送り続けるための状態（数の上限や期限のあるもの）が残ります。この製品は、それを決めきれるまで作らないと決めていて（製品の決定
+        D1）、CreateSubscription などのサービスの名前がソースに入ると、読み取り専用の検査が落ちます。
       </span>
     </p>
   );
