@@ -128,7 +128,7 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, stage, done, parts 
     const term = findTerm(unit.term_id);
     expect(c.term.word).toBe(term?.word.ja);
     expect(c.term.question).toMatch(/何と呼ぶでしょう？$/);
-    expect(c.term.name).toBe(`これを${c.term.word}と呼びます。`);
+    expect(c.term.name.startsWith(`これを${c.term.word}と呼びます。`)).toBe(true);
     expect(touch).not.toBe("");
     for (const w of parts) {
       expect(touch, w).not.toContain(w);

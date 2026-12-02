@@ -67,6 +67,8 @@ export {
   rawDelta,
   restarted,
   type UptimeRead,
+  uptimeTicks,
+  uptimeWrapDays,
   usableDelta,
   wrapDelta,
   wrapDeltaOffByOne,

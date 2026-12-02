@@ -11,6 +11,7 @@ import {
   counterSheetTouch,
   counterSim,
   counterVars,
+  grouped,
   METER_LABEL,
   METERS,
   type MeterKey,
@@ -18,7 +19,7 @@ import {
   PM9_MAX,
   predictFacts,
   rowNote,
-  signed,
+  signedGrouped,
   TASKS,
   UPS1,
 } from "./counter-variants";
@@ -113,11 +114,11 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
             {shown.map((r, i) => (
               <tr key={r.time} class={i === shown.length - 1 && r.diff !== null ? "hot" : ""}>
                 <td>{r.time}</td>
-                <td>{r.value}</td>
+                <td>{grouped(r.value)}</td>
                 <td class={r.diff !== null && r.diff < 0 ? "neg" : ""}>
-                  {r.diff === null ? "—" : signed(r.diff)}
+                  {r.diff === null ? "—" : signedGrouped(r.diff)}
                 </td>
-                {ups && <td>{r.uptime}</td>}
+                {ups && <td>{grouped(r.uptime ?? 0)}</td>}
               </tr>
             ))}
           </tbody>
@@ -201,7 +202,8 @@ function AfterTerm() {
         で公開されている、読み取り専用のゲートウェイ）は、読んだ値に scale を掛けて offset
         を足した数をそのまま送り、前の回との差は出しません。差はクラウドで出します。gateway.yaml の
         health.device_clock_check_s を書くと、SNMP の機器の sysUpTime.0
-        を読み、前の回より小さければ「再起動した」とログと監査の記録に残します。送る値は直しません。
+        を読み、前の回より小さければ「再起動した」とログと監査の記録に残します（sysUpTime
+        自身が一周したときは除きます）。送る値は直しません。
       </span>
     </p>
   );

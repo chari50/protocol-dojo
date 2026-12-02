@@ -58,3 +58,13 @@ export function usableDelta(prev: UptimeRead, cur: UptimeRead, max: number = COU
   if (restarted(prev, cur)) return null;
   return wrapDelta(prev.value, cur.value, max);
 }
+
+/** sysUpTime after `minutes` (hundredths of a second: 6000 a minute). */
+export function uptimeTicks(minutes: number): number {
+  return minutes * 6000;
+}
+
+/** Days until sysUpTime (TimeTicks, 32 bits, 1/100 s) goes back to 0, rounded down. */
+export function uptimeWrapDays(): number {
+  return Math.floor(2 ** 32 / 100 / 86400);
+}

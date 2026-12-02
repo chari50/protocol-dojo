@@ -66,14 +66,14 @@ export function predictNumbers(v: EngUnitsVariant) {
   };
 }
 
-export const PREDICT_TAIL = "℉ は SI 単位ではありませんが、米国製の機器などで使われます。";
+export const PREDICT_TAIL = "℉ は米国製の機器などで使われます。";
 
 export function engUnitsVars(v: EngUnitsVariant): Record<string, string> {
   const n = predictNumbers(v);
   const how =
     v.unit === "degF"
-      ? `unit が degF なので、クラウドは ${v.value} を ℉ の数として読み、(${v.value} − 32) × 5 ÷ 9 = ${fmt(n.right)}℃ にして描きます。機器は ℃ で数えているので、本当の室温は ${fmt(n.real)}℃ です。`
-      : `unit が degC なので、クラウドは ${v.value} をそのまま ℃ として描きます。機器は ℉ で数えているので、本当の室温は (${v.value} − 32) × 5 ÷ 9 = ${fmt(n.real)}℃ です。`;
+      ? `unit が degF なので、クラウドは ${v.value} を ℉ の数として読み、(${v.value} − 32) × 5 ÷ 9 = ${fmt(n.right)}℃ にして描きます。機器は ℃ の値を返すので、本当の室温は ${fmt(n.real)}℃ です。`
+      : `unit が degC なので、クラウドは ${v.value} をそのまま ℃ として描きます。機器は ℉ の値を返すので、本当の室温は (${v.value} − 32) × 5 ÷ 9 = ${fmt(n.real)}℃ です。`;
   return {
     value: String(v.value),
     unit: v.unit,
@@ -86,7 +86,7 @@ export function engUnitsVars(v: EngUnitsVariant): Record<string, string> {
 
 export function predictFacts(v: EngUnitsVariant): string[] {
   return [
-    `読む点: 会議室の室温。機器は ${DEG[v.device]} で数えている`,
+    `読む点: 会議室の室温。機器は ${DEG[v.device]} の値を返す`,
     `points.csv の unit: ${v.unit}（そのまま送られる）`,
     "クラウドのグラフ: 目盛りは ℃。unit が degF の値は (値 − 32) × 5 ÷ 9 で ℃ に直して描き、degC の値はそのまま描く",
   ];
@@ -208,11 +208,11 @@ export const ENGUNITS_WORDS: readonly [string, string][] = [
   ],
   [
     "kW と kWh",
-    `kW は、その時点の電力の大きさです。kWh は使った電力の量で、kW の電力を何時間続けたかを掛けて数えます（10 kW を2時間で ${fmt(steadyEnergy(10, 120))} kWh）。`,
+    `kW は、その時点の電力の大きさです。kWh は使った電力の量で、kW の値に、その電力が続いた時間（h）を掛けた量です（10 kW を2時間で ${fmt(steadyEnergy(10, 120))} kWh）。`,
   ],
   [
     "クラウドの作り",
-    "この場面のクラウドは、℃ の目盛りのグラフを描き、unit が degF の値は ℃ に直します。kW の点は値の平均 × 時間で電力量を出し、kWh の点は届いた値をその間に使った量として足します。",
+    "この場面のクラウドは、℃ の目盛りのグラフを描き、unit が degF の値は ℃ に直します。kW の点は値の平均 × 時間で電力量を出します。kWh の点は「前の回からその回までに使った量」を送る点として扱い、届いた値を足します。電力量計の kWh には、数え始めからの合計を送る点もあり、その扱いは 4-8 で見ます。",
   ],
   [
     "facility-point-gateway",
@@ -227,7 +227,7 @@ export const ENGUNITS_DONE =
 
 export const CHECK_FACTS: readonly string[] = [
   `読む点: ${PM9.name} の有効電力（kW）`,
-  "読む間隔: 1分ごと（1日に1440回）",
+  "読む間隔: 1分ごと（1日に1440回。この日は 1440回すべて読めた）",
   "出したいもの: その日の電力量（kWh）",
 ];
 
@@ -243,7 +243,7 @@ export function engUnitsSheetTouch(): string {
     "",
     ...ENGUNITS_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `画面の図: 見る点を2つから選ぶ。${AHU1.name}（BACnet の機器 ${AHU1.device}、${AHU1.object}）の${AHU1.point}。機器の値（℃）は ${RA_READINGS.map((r) => `${r.time} ${fmt1(r.value)}`).join("・")}。${PM9.name}（${PM9.host}）の${PM9.point}。10:00〜11:00 に1分ごとに読んだ ${KW_READINGS.length}回の値は、前半30回が 40、後半30回が 50（機器は kW で数えている）。`,
+    `画面の図: 見る点を2つから選ぶ。${AHU1.name}（BACnet の機器 ${AHU1.device}、${AHU1.object}）の${AHU1.point}。機器の値（℃）は ${RA_READINGS.map((r) => `${r.time} ${fmt1(r.value)}`).join("・")}。${PM9.name}（${PM9.host}）の${PM9.point}。10:00〜11:00 に1分ごとに読んだ ${KW_READINGS.length}回の値は、前半30回が 40、後半30回が 50（機器は kW の値を返す）。`,
     "",
     "操作: 見る点のボタン（還気温度・有効電力）と、points.csv の unit のボタン（還気温度は degC・degF、有効電力は kW・kWh）。はじめは degC と kW。",
     "",

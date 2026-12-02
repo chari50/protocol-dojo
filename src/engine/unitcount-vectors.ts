@@ -220,4 +220,25 @@ export const UNITCOUNT_VECTORS: readonly TestVector[] = [
     expected: "restart",
     note: "差がプラスでも、sysUpTime が戻れば使わない",
   },
+  {
+    id: "ct-uptime-10min",
+    calc: "uptime_ticks",
+    input: { minutes: 10 },
+    expected: 60000,
+    note: "sysUpTime は 1/100 秒の数なので、10分で 60000",
+  },
+  {
+    id: "ct-uptime-1h",
+    calc: "uptime_ticks",
+    input: { minutes: 60 },
+    expected: 360000,
+    note: "1時間で 360000（3-8 と同じ進み方）",
+  },
+  {
+    id: "ct-uptime-wrap-days",
+    calc: "uptime_wrap_days",
+    input: {},
+    expected: 497,
+    note: "2^32 / 100 秒 = 約 497.1 日で sysUpTime は 0 に戻る（RFC 2578 TimeTicks）",
+  },
 ];

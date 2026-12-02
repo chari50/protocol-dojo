@@ -2,7 +2,7 @@
  * Calculations of units 4-7 (engunits.ts) and 4-8 (counter.ts), registered in CALCS (calcs.ts)
  * so `computed:` and TEST_VECTORS are checked against the same functions the views use.
  */
-import { rawDelta, usableDelta, wrapDelta } from "./counter";
+import { rawDelta, uptimeTicks, uptimeWrapDays, usableDelta, wrapDelta } from "./counter";
 import {
   cloudEnergy,
   cToF,
@@ -70,4 +70,8 @@ export const UNITCOUNT_CALCS: Readonly<Record<string, (input: CalcInput) => numb
   },
   /** 4-8: max + 1 (what a wrap adds back). */
   wrap_add: (input) => num(input, "max") + 1,
+  /** 4-8: sysUpTime after the given minutes. */
+  uptime_ticks: (input) => uptimeTicks(num(input, "minutes")),
+  /** 4-8: days until sysUpTime wraps. */
+  uptime_wrap_days: () => uptimeWrapDays(),
 };

@@ -1,4 +1,12 @@
-import { advance, COUNTER32_MAX, rawDelta, restarted, wrapDelta, wrapDeltaOffByOne } from "../../../engine";
+import {
+  advance,
+  COUNTER32_MAX,
+  rawDelta,
+  restarted,
+  uptimeTicks,
+  wrapDelta,
+  wrapDeltaOffByOne,
+} from "../../../engine";
 
 /**
  * Unit 4-8: two values that count up and go back to 0. The 予想 asks for the energy used in an
@@ -16,6 +24,12 @@ import { advance, COUNTER32_MAX, rawDelta, restarted, wrapDelta, wrapDeltaOffByO
 /** A minus sign that reads as one in Japanese text (U+2212), and a plus on differences. */
 export const fmt = (n: number): string => (n < 0 ? `−${String(-n)}` : String(n));
 export const signed = (n: number): string => (n < 0 ? `−${String(-n)}` : `+${String(n)}`);
+/** Display only: digits in threes (4,294,967,296). Checks against the engine use the plain number. */
+export const grouped = (n: number): string => {
+  const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return n < 0 ? `−${s}` : s;
+};
+export const signedGrouped = (n: number): string => (n < 0 ? grouped(n) : `+${grouped(n)}`);
 
 export const PM9_MAX = 999999;
 export const PM9 = { name: "電力量計 PM-9", host: "192.0.2.39" } as const;
@@ -36,7 +50,7 @@ export const COUNTER_VARIANTS: readonly CounterVariant[] = [
   { id: "4-8-h", holdout: true, prev: 999970, cur: 12 },
 ];
 
-export const PREDICT_TAIL = "PM-9 の資料には、定格値と並んで、数える範囲が書かれています。";
+export const PREDICT_TAIL = "数える範囲は、PM-9 の資料（レジスタ表など）に書かれています。";
 
 export function counterVars(v: CounterVariant): Record<string, string> {
   const right = wrapDelta(v.prev, v.cur, PM9_MAX);
@@ -153,16 +167,16 @@ export function rowNote(meter: MeterKey, rows: readonly Row[]): string {
   if (!cur || !prev || cur.diff === null) return "";
   if (meter === "pm9") {
     if (cur.kind === "wrap")
-      return `${cur.time} の ${cur.value} は前の回の ${prev.value} より小さく、差は ${fmt(cur.diff)} です。PM-9 は ${PM9_MAX} の次に 0 に戻るので、${PM9_MAX + 1} を足した ${wrapDelta(prev.value, cur.value, PM9_MAX)} kWh が、この1時間に使った量です。`;
-    return `${cur.time} の差は ${signed(cur.diff)} kWh です。この1時間に使った量です。`;
+      return `${cur.time} の ${grouped(cur.value)} は前の回の ${grouped(prev.value)} より小さく、差は ${grouped(cur.diff)} です。PM-9 は ${grouped(PM9_MAX)} の次に 0 に戻るので、${grouped(PM9_MAX + 1)} を足した ${wrapDelta(prev.value, cur.value, PM9_MAX)} kWh が、この1時間に使った量です。`;
+    return `${cur.time} の差は ${signedGrouped(cur.diff)} kWh です。この1時間に使った量です。`;
   }
   const up = { value: cur.value, uptime: cur.uptime ?? 0 };
   const before = { value: prev.value, uptime: prev.uptime ?? 0 };
   if (cur.kind === "reboot" && restarted(before, up))
-    return `${cur.time} の ${cur.value} は前の回の ${prev.value} より小さく、差は ${fmt(cur.diff)} です。sysUpTime は ${before.uptime} から ${up.uptime} に戻りました。UPS-1 は ${up.uptime / 6000}分前に起動し直し、0 から数え直しています。起動し直す前に受けた分は分かりません。`;
+    return `${cur.time} の ${grouped(cur.value)} は前の回の ${grouped(prev.value)} より小さく、差は ${grouped(cur.diff)} です。sysUpTime は ${grouped(before.uptime)} から ${grouped(up.uptime)} に戻りました。UPS-1 は ${up.uptime / 6000}分前に起動し直し、0 から数え直しています。起動し直す前に受けた分は分かりません。`;
   if (cur.kind === "wrap")
-    return `${cur.time} の ${cur.value} は前の回の ${prev.value} より小さく、差は ${fmt(cur.diff)} です。sysUpTime は ${UPTIME_PER_HOUR} 進んでいて、UPS-1 は止まっていません。Counter32 は ${COUNTER32_MAX} の次に 0 に戻るので、${COUNTER32_MAX + 1} を足した ${wrapDelta(prev.value, cur.value, COUNTER32_MAX)} バイトが、この1時間に受けた数です。`;
-  return `${cur.time} の差は ${signed(cur.diff)} バイトです。sysUpTime も ${UPTIME_PER_HOUR} 進みました。`;
+    return `${cur.time} の ${grouped(cur.value)} は前の回の ${grouped(prev.value)} より小さく、差は ${grouped(cur.diff)} です。sysUpTime は ${grouped(UPTIME_PER_HOUR)} 進んでいて、UPS-1 は止まっていません。Counter32 は ${grouped(COUNTER32_MAX)} の次に 0 に戻るので、${grouped(COUNTER32_MAX + 1)} を足した ${grouped(wrapDelta(prev.value, cur.value, COUNTER32_MAX))} バイトが、この1時間に受けた数です。`;
+  return `${cur.time} の差は ${signedGrouped(cur.diff)} バイトです。sysUpTime も ${grouped(UPTIME_PER_HOUR)} 進みました。`;
 }
 
 export const TASKS: readonly { key: TaskKey; label: string; doneText: string }[] = [
@@ -190,13 +204,19 @@ export const COUNTER_WORDS: readonly [string, string][] = [
   ],
   [
     "sysUpTime",
-    `SNMP の機器が、管理の機能を起動してからの時間です。1/100 秒で数えるので、1時間で ${UPTIME_PER_HOUR} 増えます。起動し直すと、0 から数え直します。`,
+    `SNMP の機器で、SNMP に答える部分（エージェント）が起動してからの時間です。時刻ではありません。1/100 秒で数えるので、10分で ${uptimeTicks(10)}、1時間で ${uptimeTicks(60)} 増えます。起動し直すと、0 から数え直します。`,
   ],
-  ["UPS-1", "受けたバイト数を Counter32 で数えます。起動すると、この数を 0 から数え始める機器です。"],
-  ["PM-9", `電力量（kWh）を数えます。資料では 0〜${PM9_MAX} kWh で、${PM9_MAX} の次は 0 に戻ります。`],
+  [
+    "UPS-1",
+    "UPS-1 の通信の口（LAN）が受けたデータの量（バイト数）を、Counter32 で数えます。数え始めの値は機器ごとに違いますが、UPS-1 は起動すると 0 から数え始めます（この場面では、数を小さくしてあります）。",
+  ],
+  [
+    "PM-9",
+    `電力量（kWh）を数えます。資料では 0〜${PM9_MAX} kWh で、${PM9_MAX} の次は 0 に戻ります（4-7 とは別の日で、1時間に ${PM9_PER_HOUR} kWh 使います）。`,
+  ],
   [
     "facility-point-gateway",
-    "読んだ値（× scale + offset）をそのまま送り、前の回との差は出しません。gateway.yaml で機器の時計の確かめを有効にすると、SNMP の機器の sysUpTime.0 を読み、前の回より小さければ、再起動としてログに残します。送る値は直しません。",
+    "読んだ値（× scale + offset）をそのまま送り、前の回との差は出しません。gateway.yaml の health.device_clock_check_s を書くと、SNMP の機器の sysUpTime.0 を読みます。前の回より小さければ、再起動としてログに残します（sysUpTime 自身が一周したときは除きます）。送る値は直しません。",
   ],
 ];
 
@@ -219,10 +239,10 @@ export function counterSheetStage(v: CounterVariant, step: "predict" | "check"):
 
 /** One table line of a row, as the screen shows it. */
 export function rowLine(meter: MeterKey, r: Row): string {
-  const diff = r.diff === null ? "—" : signed(r.diff);
+  const diff = r.diff === null ? "—" : signedGrouped(r.diff);
   return meter === "pm9"
-    ? `${r.time} 値 ${r.value}・差 ${diff}`
-    : `${r.time} 値 ${r.value}・差 ${diff}・sysUpTime ${r.uptime}`;
+    ? `${r.time} 値 ${grouped(r.value)}・差 ${diff}`
+    : `${r.time} 値 ${grouped(r.value)}・差 ${diff}・sysUpTime ${grouped(r.uptime ?? 0)}`;
 }
 
 export function counterSheetTouch(): string {
