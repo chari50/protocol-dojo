@@ -38,7 +38,7 @@ export const BIT_MEANING: Readonly<Record<BacnetBit, string>> = {
   fault: "センサーや配線の故障などで、値を信用できないと機器が判断している",
   overridden: "現場の手元の操作などで、値や出力が上書きされている",
   out_of_service:
-    "保守などでオブジェクトが Out_Of_Service（切り離し）にされ、値が機器の測ったものではなく、人が入れたものになっている",
+    "保守などでオブジェクトが Out_Of_Service（切り離し）にされ、値が機器の測ったものから切り離されている（人が入れた値や、切り離したときの値のまま）",
 };
 
 export type Device = "bac" | "ua";
@@ -152,7 +152,7 @@ export function statusNote(device: Device, bits: readonly TouchBit[], ua: UaClas
       return `StatusCode は Good です。value ${v(out.value)}、quality ${out.quality} で送ります。`;
     if (ua === "uncertain")
       return `Uncertain です。value ${v(out.value)} と一緒に、quality ${out.quality} で送ります。`;
-    return `Bad です。サーバーが使えないと知らせた回なので、value は ${v(out.value)}、quality は ${out.quality} で送ります。AHU-1 の FAULT の回と違い、値は入りません。`;
+    return `Bad です。OPC UA では、Bad の回の値は使わない決まりで、サーバーは値を null にして返すので、value は ${v(out.value)}、quality は ${out.quality} で送ります。BACnet の FAULT の回は、値そのものは返ってくるので、読んだ値が入ります。`;
   }
   if (bits.length === 0)
     return `印は立っていません。value ${v(out.value)}、quality ${out.quality} で送ります。`;
@@ -161,7 +161,7 @@ export function statusNote(device: Device, bits: readonly TouchBit[], ua: UaClas
     if (b === "fault")
       return `FAULT が立ちました。quality は ${out.quality} です。value には、読んだ ${v(out.value)} がそのまま入ります。`;
     if (b === "in_alarm")
-      return `IN_ALARM が立ちました。値は読めていますが、この製品は quality を ${out.quality} に下げて送ります。value は ${v(out.value)} のままです。`;
+      return `IN_ALARM が立ちました。BACnet では、警報の状態にあるという印で、値を信用できないという意味ではありません。この製品は、警報中の値を見分けられるよう quality を ${out.quality} に下げて送ります。value は ${v(out.value)} のままです。`;
     return `OVERRIDDEN が立ちました。値が測ったとおりとは限らないので、quality は ${out.quality} です。value は ${v(out.value)} のままです。`;
   }
   if (bits.includes("fault"))
@@ -173,7 +173,7 @@ export function statusNote(device: Device, bits: readonly TouchBit[], ua: UaClas
 export const STATUS_WORDS: readonly [string, string][] = [
   [
     "BACnet の状態のビット",
-    "BACnet のオブジェクトは、値（Present_Value）と一緒に、4つのビットで自分の状態を知らせます。ビットが 1 なら、その印が立っています。",
+    "BACnet のオブジェクトは、値（Present_Value）とは別のプロパティにある4つのビットで、自分の状態を知らせます。ビットが 1 なら、その印が立っています。",
   ],
   ...(["in_alarm", "fault", "overridden", "out_of_service"] as const).map(
     (b) => [BIT_NAME[b], `${BIT_MEANING[b]}印です。`] as [string, string],
@@ -193,7 +193,7 @@ export const STATUS_PREMISE = `ゲートウェイが、AHU-1 の還気温度（�
 export const STATUS_DONE = `表の${TASK_ROWS.length}行を埋めました。機器が知らせる状態ごとに、送る quality が決まりました。`;
 
 export const STATUS_PRODUCT =
-  "facility-point-gateway は、BACnet の点を読むたびに Status_Flags も読み（bacnet.read_status_flags、既定で有効。読む回数は倍になる）、FAULT を bad、OVERRIDDEN・IN_ALARM を uncertain にします。Out_Of_Service の点も uncertain です。OPC UA は StatusCode の重さをそのまま使い、Bad の回は値を送りません。bacnet.read_override_state を有効にすると、手動の指令が残っている点や Out_Of_Service のままの点を、状態の画面とダッシュボードに一覧で出します。";
+  "facility-point-gateway は、BACnet の点を読むたびに Status_Flags も読み（bacnet.read_status_flags、既定で有効。まとめて読めない機器では要求の数が倍になる）、FAULT を bad、OVERRIDDEN・IN_ALARM を uncertain にします。IN_ALARM を uncertain にするのは、警報中の値を見分けるための、この製品の方針です。Out_Of_Service の点も uncertain です。OPC UA には Bad_OutOfService があり、製品によっては bad にします。この製品は、値そのものは読めているので uncertain にします。OPC UA は StatusCode の重さをそのまま使います。Bad の回の値は使わない決まりなので value は null で送り、BACnet の FAULT の回は値そのものが返ってくるので読んだ値を入れます。bacnet.read_override_state を有効にすると、手動の指令が残っている点や Out_Of_Service のままの点を、状態の画面とダッシュボードに一覧で出します。";
 
 // ---------------------------------------------------------------- 予想
 

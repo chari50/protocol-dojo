@@ -146,7 +146,7 @@ test.describe("units 5-6 and 5-8", () => {
     await next(page).click();
 
     await expect(page.getByTestId("sm-check")).toContainText("Out_Of_Service");
-    await check(page, "対応", /StatusCode が Good の回だけ/, /Out_Of_Service が立っている間も/, "uncertain");
+    await check(page, "説明", /Uncertain や Bad の回は/, /Out_Of_Service が立っている間も/, "uncertain");
     await term(
       page,
       "BACnet のオブジェクトが、値と一緒に持つ、警報・故障・上書き・切り離しの4つのビットを並べたプロパティを、何と呼ぶでしょう？",

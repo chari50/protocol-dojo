@@ -33,9 +33,10 @@ export const TOUCH_READS: readonly TouchRead[] = [
   { gw: "GW-2", realMin: T10 + 1, point: "P-1 故障", value: "あり" },
   { gw: "GW-1", realMin: T10 + 2, point: "AHU-1 給気温度", value: fmt(19.6) },
   { gw: "GW-2", realMin: T10 + 3, point: "P-1 故障", value: "なし" },
-  { gw: "GW-1", realMin: T10 + 4, point: "AHU-1 給気温度", value: fmt(19.5) },
+  { gw: "GW-1", realMin: T10 + 4, point: "AHU-1 給気温度", value: fmt(19.6) },
   { gw: "GW-2", realMin: T10 + 5, point: "P-1 故障", value: "なし" },
   { gw: "GW-1", realMin: T10 + 6, point: "AHU-1 給気温度", value: fmt(18.3) },
+  { gw: "GW-2", realMin: T10 + 7, point: "P-1 故障", value: "なし" },
   { gw: "GW-1", realMin: T10 + 8, point: "AHU-1 給気温度", value: fmt(17.2) },
 ];
 
@@ -112,7 +113,7 @@ export function clockNote(off: number): string {
       : `GW-2 は、${real} に読んだ値に、${-off}分遅れた時計で ${c} を付けます。`;
   const order =
     g < 0
-      ? `給気温度が下がり始めた ${fall} より後ろに並び、ポンプが動く前に温度が下がったように見えます。`
+      ? `給気温度が下がり始めた ${fall} より後ろに並び、故障が消える前に温度が下がったように見えます。`
       : `故障が消えてから給気温度が下がるまでが、${g}分に見えます。`;
   const recv = `GW-2 の行は、gateway_ts が received_ts より${Math.abs(off)}分${off > 0 ? "あと" : "前"}です。`;
   return `${lead}${order}${recv}GW-1 の行どうし、GW-2 の行どうしの前後は変わりません。`;
@@ -125,19 +126,16 @@ export const CLOCK_WORDS: readonly [string, string][] = [
     "received_ts",
     "クラウドが受けた時刻です。クラウドの時計で付けます。この画面では、読んだ値はすぐ届きます。",
   ],
-  [
-    "時計のずれ",
-    "機械の時計は、正しい時刻から少しずつ進んだり遅れたりします。電池で時計を保てない小さな機械は、電源を入れ直すと、ずっと前の日付から動き出すことがあります。",
-  ],
-  ["DB の並び", "DB は、値を gateway_ts の順に並べます。"],
+  ["時計のずれ", "機械の時計は、正しい時刻から少しずつ進んだり遅れたりします。"],
+  ["DB の並び", "DB の画面は、値を gateway_ts の順に並べて見せます。"],
 ];
 
-export const CLOCK_PREMISE = `問いとは別の日の場面です。GW-1 が AHU-1 の給気温度を、GW-2 が P-1 のポンプの故障（あり・なし）を、2分ごとに読みます。正しい時刻で ${hhmm(CLEARED.realMin)} に P-1 のポンプが動き出し、${hhmm(FALLS.realMin)} から給気温度が下がり始めました。GW-1 の時計は正しく、上のボタンで GW-2 の時計をずらします。`;
+export const CLOCK_PREMISE = `問いとは別の日の場面です。GW-1 が AHU-1 の給気温度を、GW-2 が P-1 のポンプの故障（あり・なし）を、2分ごとに読みます。正しい時刻で ${hhmm(CLEARED.realMin)} に読んだ回で P-1 の故障が「なし」に戻り、${hhmm(FALLS.realMin)} から給気温度が下がり始めました。GW-1 の時計は正しく、上のボタンで GW-2 の時計をずらします。`;
 
 export const CLOCK_DONE = `${TASKS.length}つをためしました。DB の並びは、それぞれのゲートウェイの時計で決まりました。`;
 
 export const CLOCK_PRODUCT =
-  "facility-point-gateway は、送る1件の時刻（json_v1 の timestamp）を、動いている機械の時計で付けます。OPC UA のサーバーが付けた時刻も、送る時刻には使いません。時計は自分では合わせず、OS の時刻同期（chronyd など）に任せます。起動のときと gateway doctor は、時計がその版の公開日より前を指していると知らせますが、数分のずれは見分けません。設定すれば BACnet 機器の時計を読んでゲートウェイの時計と比べ、ずれを状態の画面に出します。機器の時計を合わせ直すことはしません。";
+  "facility-point-gateway は、送る1件の時刻（json_v1 の timestamp。この単元の gateway_ts）を、動いている機械の時計で付けます。OPC UA のサーバーが値に付けた時刻（SourceTimestamp など）も、送る時刻には使いません。時計は自分では合わせず、OS の時刻同期（chronyd など）に任せます。電池で時計を保てない小さな機械は、電源を入れ直すと、ずっと前の日付から動き出すことがあります。そのため、起動のときと点検のコマンド（gateway doctor）は、時計がそのソフトウェアの版が公開された日より前を指していると知らせますが、数分のずれは見分けません。設定すれば BACnet 機器の時計を読んでゲートウェイの時計と比べ、ずれを状態の画面に出します。機器の時計を合わせ直すことはしません。";
 
 // ---------------------------------------------------------------- 予想
 
@@ -188,7 +186,7 @@ export function predictLines(v: ClockVariant): string[] {
   const x = clockVars(v);
   return [
     "GW-1 ─ AHU-1 の給気温度　／　GW-2 ─ P-1 のポンプの故障（P-1 は AHU-1 に冷水を送る）",
-    "どちらも1分ごとに読み、すぐクラウドへ送る。DB は gateway_ts の順に並べる",
+    "どちらも1分ごとに読み、すぐクラウドへ送る。DB の画面は gateway_ts の順に並べて見せる",
     "gateway_ts は、読んだゲートウェイが自分の時計で付ける",
     `GW-1 の時計は正しい。GW-2 の時計は ${x.off}いる`,
     `正しい時刻で: 13:00 に読んだ回で P-1 の故障が「あり」になり、${x.rise} に読んだ回から給気温度が上がり始めた`,

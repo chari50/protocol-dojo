@@ -245,7 +245,7 @@ describe("5-6 clock", () => {
       expect(x.answer?.startsWith(`${x.right}です。`)).toBe(true);
       // The rule that decides it is on the figure (L-165・L-359).
       expect(clockSheetStage(v, "predict")).toContain("自分の時計で付ける");
-      expect(clockSheetStage(v, "predict")).toContain("DB は gateway_ts の順に並べる");
+      expect(clockSheetStage(v, "predict")).toContain("DB の画面は gateway_ts の順に並べて見せる");
     }
   });
 
