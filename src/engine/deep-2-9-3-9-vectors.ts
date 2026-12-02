@@ -156,6 +156,27 @@ export const DEEP_2_9_3_9_VECTORS: readonly TestVector[] = [
     note: "C には中継があるので着く",
   },
   {
+    id: "bip-targeted-6101-far-only",
+    calc: "bip_targeted",
+    input: { relays: ["B"], instance: 6101 },
+    expected: "no",
+    note: "中継が相手の B にだけあっても、送り手の A に受けて運ぶ機器がないので着かない（3-9 の確認）",
+  },
+  {
+    id: "bip-targeted-7101-far-only",
+    calc: "bip_targeted",
+    input: { relays: ["B"], instance: 7101 },
+    expected: "no",
+    note: "C にも A にも中継がないので着かない（3-9 の確認）",
+  },
+  {
+    id: "bip-reached-far-only",
+    calc: "bip_reached",
+    input: { relays: ["B"] },
+    expected: 7,
+    note: "中継が B にだけなら、範囲なしの Who-Is も A の7台だけ",
+  },
+  {
     id: "bip-unicast-6101",
     calc: "bip_unicast",
     input: { ip: "198.51.100.61" },

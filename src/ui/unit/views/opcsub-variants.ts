@@ -73,7 +73,7 @@ export function opcVars(v: OpcVariant): Record<string, string> {
     right: pcs(right),
     w1: pcs(ends),
     w2: pcs(changes),
-    answer: `${pcs(right)}です。サーバーがこの点の値を見るのは、通知のあとの ${cyc.sampled.map(ms).join("・")} の${right}回です（${ms(next)} に見る値は、次の通知に入ります）。値は ${ms(C)} ごとに変わるので、${right}回とも前に見た値と違い、${right}個ともキューに入ります。キューには ${pcs(QUEUE)}まで入るので、捨てる値はありません。${ms(v.publishingMs)} のあいだに値は ${changesPerCycle(v.publishingMs, C)}回変わりますが、サーバーが見なかった変化はキューに入らず、届きません。通知の時刻（0ms と ${ms(v.publishingMs)}）に値を見ることはないので、${pcs(ends)}にもなりません。次の画面で、間隔とキューの大きさを変えてみましょう。`,
+    answer: `${pcs(right)}です。サーバーがこの点の値を見るのは、0ms から数えて ${cyc.sampled.map(ms).join("・")} の${right}回です（${ms(next)} に見る値は、次の通知に入ります）。値は ${ms(C)} ごとに変わるので、${right}回とも前に見た値と違い、${right}個ともキューに入ります。キューには ${pcs(QUEUE)}まで入るので、捨てる値はありません。${ms(C)}〜${ms(v.publishingMs)} に値は ${changesPerCycle(v.publishingMs, C)}回変わりますが、サーバーが見なかった変化はキューに入らず、届きません。通知の時刻（0ms と ${ms(v.publishingMs)}）に値を見ることはないので、${pcs(ends)}にもなりません。次の画面で、間隔とキューの大きさを変えてみましょう。`,
   };
 }
 
@@ -181,7 +181,10 @@ export const OPC_WORDS: readonly [string, string][] = [
     "キューの大きさ",
     "見た値のうち前と違う値を、次の通知までためておける数です（QueueSize）。この場面では、いっぱいになると古い値から捨てます。",
   ],
-  ["通知の間隔", "たまった値を、まとめて1回の通知で送る間隔です（Publishing Interval）。"],
+  [
+    "通知の間隔",
+    "たまった値を、まとめて1回の通知で送る間隔です（Publishing Interval）。通知の間隔は点ごとではなく、点をまとめて送る単位ごとに1つ決めます。",
+  ],
 ];
 
 export const premiseOf = (v: OpcVariant) =>

@@ -77,7 +77,7 @@ export function bipVars(v: BipVariant): Record<string, string> {
     right: n(right),
     w1: n(near),
     w2: n(all),
-    answer: `${head}${body}${GW}と中継の機器は数えません。機器が返す I-Am も放送なので、同じ中継の機器を通って戻ります。次の画面で、中継の機器を置く場所を変えて送ってみましょう。`,
+    answer: `${head}${body}${GW}と中継の機器は数えません。I-Am を放送で返す機器なら、同じ中継の機器を通って戻ります（送り元へ直接返す機器もあります）。次の画面で、中継の機器を置く場所を変えて送ってみましょう。`,
   };
 }
 
@@ -182,14 +182,24 @@ export const PREMISE = `問いと同じ建物です。${GW}はサブネット A 
 
 // ---------------------------------------------------------------- 確認
 
+/** The 確認's relays: unlike every 予想 version and every 触る task (L-117). */
+export const CHECK_RELAYS: readonly string[] = ["B"];
+/** The relay layouts the 触る tasks send with. */
+export const TASK_RELAYS: readonly (readonly string[])[] = [[], ["A"], ["A", "B"]];
+
 export const CHECK_FACTS: readonly string[] = [
   `${GW}: 192.0.2.0/24 にいる`,
   "AHU-61（機器 6101）: 198.51.100.61（198.51.100.0/24）",
   "VAV-71（機器 7101）: 203.0.113.71（203.0.113.0/24）",
-  "中継の機器: 192.0.2.0/24 と 203.0.113.0/24 にあり、互いを登録。198.51.100.0/24 にはない",
+  `中継の機器: ${BIP_SUBNETS.filter((x) => CHECK_RELAYS.includes(x.id))
+    .map((x) => x.cidr)
+    .join("・")} にだけある。${BIP_SUBNETS.filter((x) => !CHECK_RELAYS.includes(x.id))
+    .map((x) => x.cidr)
+    .join(" と ")} にはない`,
   "IP ルーター: 宛先を1台に決めた通信を通す。BACnet の通信（UDP 47808）も止めていない",
   "ゲートウェイから 198.51.100.61 へ ping は通る",
   "gateway.yaml の device_addresses: どちらもまだ書いていない",
+  "この製品の探し方: device_addresses にない機器は、番号だけを範囲にした Who-Is を、宛先を決めずに放送する",
 ];
 
 // ---------------------------------------------------------------- sheet

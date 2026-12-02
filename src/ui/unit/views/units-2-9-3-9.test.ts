@@ -31,7 +31,9 @@ import {
   bipSim,
   taskText as bipTaskText,
   bipVars,
+  CHECK_RELAYS,
   DIRECT,
+  TASK_RELAYS,
 } from "./bipnet-variants";
 import { parseDrillContent } from "./drill/content";
 import {
@@ -369,12 +371,27 @@ describe("3-9 bipnet", () => {
   it("asks the 確認 about a targeted Who-Is and ping, which 触る never shows (L-117)", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
     expect(wrong).toContain("6101〜6101");
-    expect(targetedWhoIsReaches(BIP_SUBNETS, ["A", "C"], "A", 6101)).toBe(false);
-    expect(targetedWhoIsReaches(BIP_SUBNETS, ["A", "C"], "A", 7101)).toBe(true);
+    expect(targetedWhoIsReaches(BIP_SUBNETS, CHECK_RELAYS, "A", 6101)).toBe(false);
+    expect(targetedWhoIsReaches(BIP_SUBNETS, CHECK_RELAYS, "A", 7101)).toBe(false);
+    // The 確認's layout is none of the 予想's versions and none of the 触る tasks' layouts (L-117).
+    const key = (r: readonly string[]) => [...r].sort().join();
+    for (const v of BIP_VARIANTS) expect(key(CHECK_RELAYS)).not.toBe(key(v.relays));
+    for (const r of TASK_RELAYS) expect(key(CHECK_RELAYS)).not.toBe(key(r));
+    const tasks = ["none", "aonly", "ab"] as const;
+    tasks.forEach((k, i) => {
+      const acts = [
+        ...(TASK_RELAYS[i] ?? []).map((subnet) => ({ action: "relay", subnet })),
+        { action: "whois" },
+      ];
+      expect(bipSim(acts).done).toEqual([k]);
+    });
+    expect(BIP_FACTS.join(" ")).toContain("198.51.100.0/24 にだけある");
+    // The product's way of sending is in the question, not only in the 解説.
+    expect(c.check.asked).toContain("宛先を決めずに放送して探す");
     const sheet = bipSheetTouch();
     expect(sheet).not.toContain("6101〜6101");
     expect(sheet).not.toContain("device_addresses");
     for (const f of BIP_FACTS) expect(f.length).toBeGreaterThan(0);
-    expect(c.check.asked).toContain("192.0.2.0/24 と 203.0.113.0/24");
+    expect(c.check.asked).toContain("198.51.100.0/24 にだけあり");
   });
 });

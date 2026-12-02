@@ -102,11 +102,11 @@ test.describe("units 2-9 and 3-9", () => {
     await check(
       page,
       "説明",
-      /たとえば 15 にすると/,
+      /たとえば 15 を頼み/,
       /Publishing Interval を 100ms にすれば/,
       "Sampling Interval を 100ms",
     );
-    await term(page, "まとめて送らせるもの", "セッション", "Subscription", "Subscription を作りません");
+    await term(page, "まとめて送らせる単位", "Publisher", "Subscription", "Subscription を作りません");
     await finish(page, "2-9", "T2-OPCSUB-01", "3-1");
   });
 
@@ -152,15 +152,15 @@ test.describe("units 2-9 and 3-9", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
-    await expect(page.getByTestId("bn-check")).toContainText("198.51.100.0/24 にはない");
+    await expect(page.getByTestId("bn-check")).toContainText("198.51.100.0/24 にだけある");
     await check(
       page,
       "説明",
-      /203.0.113.0\/24 にも中継の機器があるので/,
-      /AHU-61 にも、範囲 6101〜6101 の Who-Is/,
+      /203.0.113.0\/24 にも 192.0.2.0\/24 にも中継の機器がないので/,
+      /198.51.100.0\/24 に中継の機器があるので/,
       "device_addresses に 6101 と 198.51.100.61 を書き",
     );
-    await term(page, "放送をほかのサブネットへ運ぶ機器", "BACnet ルーター", "BBMD", "BBMD の設定も");
+    await term(page, "放送をほかのサブネットへ運ぶ機器", "IP ヘルパー", "BBMD", "BBMD の設定も");
     await finish(page, "3-9", "T3-BBMD-01", "4-1");
   });
 

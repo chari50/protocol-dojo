@@ -942,7 +942,7 @@
       "NET-SUBNET"
     ],
     "aliases": {
-      "en": "BACnet/IP broadcast distribution",
+      "en": "BACnet/IP across IP subnets",
       "site": [
         "Foreign Device 登録"
       ],
