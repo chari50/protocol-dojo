@@ -636,12 +636,12 @@
   {
     "id": "READ-SUB",
     "name": "購読と期限",
-    "short": "「知らせて」と申し込むことです。期限（Lifetime）を付けて申し込めます。",
+    "short": "「知らせて」と申し込むことです。期限を付けて申し込めます。",
     "needs": [
       "READ-COV"
     ],
     "aliases": {
-      "en": "subscription / lifetime",
+      "en": "subscription",
       "site": [
         "購読"
       ],
@@ -690,22 +690,17 @@
   },
   {
     "id": "READ-ACK",
-    "name": "確認付きの通知",
-    "short": "受け取った側が返事をする通知です（SNMP の Inform など）。",
+    "name": "返事のある通知",
+    "short": "受け取った側が返事をする通知です（SNMP や BACnet の、返事を求める通知など）。",
     "needs": [
       "READ-TRAP",
       "READ-COV"
     ],
     "aliases": {
       "en": "confirmed notification",
-      "site": [
-        "Inform"
-      ],
+      "site": [],
       "it": "ACK を返すイベント通知"
-    },
-    "match": [
-      "Inform"
-    ]
+    }
   },
   {
     "id": "READ-OPCSUB",

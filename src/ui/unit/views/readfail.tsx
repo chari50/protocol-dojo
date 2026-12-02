@@ -212,7 +212,7 @@ function Touch({ s }: P) {
 defineDrill<ReadfailVariant>({
   sim: "readfail",
   variants: READFAIL_VARIANTS,
-  nextPreviewUnit: "3-1",
+  nextPreviewUnit: "2-7",
   vars: readfailVars,
   Stage,
   Touch,

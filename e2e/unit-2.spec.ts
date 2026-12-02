@@ -139,7 +139,7 @@ test.describe("units 2-1〜2-3 (still)", () => {
 
     await check(page, /ゲートウェイで受け取るように設定します/, /5分ごとの状態の読み取りは止めます/, "設計");
     await expect(page.locator(".wo-fix")).toContainText("sysUpTime、RFC 3418");
-    await expect(page.locator(".wo-fix")).toContainText("RFC 3416 §4.2.7");
+    await expect(page.locator(".wo-fix")).toContainText("2-7 で見ます");
     await next(page).click();
     const done = await term(page, "2-3", "T2-TRAP-01", "変化通知", "Trap");
     expect(done?.payload.next_preview_unit).toBe("2-4");

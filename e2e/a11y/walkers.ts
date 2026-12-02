@@ -557,6 +557,39 @@ WALKERS.counter = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 2-7 inform (form × what is lost), 2-8 resub (renewal interval × restart)
+WALKERS.inform = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const form = (n: number) =>
+      page.getByRole("group", { name: "通知の形" }).getByRole("button").nth(n).click();
+    const lose = (n: number) =>
+      page.getByRole("group", { name: "途中で消えるもの" }).getByRole("button").nth(n).click();
+    await form(0);
+    await lose(0);
+    await form(1);
+    await lose(1);
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.resub = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const renew = (n: number) =>
+      page.getByRole("group", { name: "購読し直す間隔" }).getByRole("button").nth(n).click();
+    const restart = (n: number) =>
+      page.getByRole("group", { name: "制御盤の再起動" }).getByRole("button").nth(n).click();
+    await restart(1);
+    await renew(1);
+    await restart(0);
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+
 /** Card-by-card 触る (.pr-pick buttons): try the choices in turn until every card is done. */
 async function tryPicksUntilDone(page: Page, cardTestId: string) {
   for (let guard = 0; guard < 80 && (await page.locator(".pr-done").count()) === 0; guard++) {
