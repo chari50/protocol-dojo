@@ -671,3 +671,29 @@ WALKERS.statusmap = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+
+// ---- 7-5 aggkind (each point × each way), 7-6 serieskeys (unit, quality, measurement_id)
+WALKERS.aggkind = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const points = page.getByRole("group", { name: "見る点" }).getByRole("button");
+    const kinds = page.getByRole("group", { name: "まとめ方" }).getByRole("button");
+    for (let p = 0; p < 3; p++) {
+      await points.nth(p).click();
+      for (let k = 0; k < 3; k++) await kinds.nth(k).click();
+    }
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.serieskeys = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const cols = page.getByRole("group", { name: "系列を分ける列に足す" }).getByRole("button");
+    for (let i = 0; i < 3; i++) await cols.nth(i).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};

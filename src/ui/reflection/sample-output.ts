@@ -48,12 +48,14 @@ import {
   valueAt,
   whoIs,
 } from "../../engine";
+import { shareOf } from "../../engine/aggkind";
 import {
   giveUpAt as informGiveUpAt,
   lastSendAt as informLastSendAt,
   maxSends as informMaxSends,
 } from "../../engine/inform";
 import { worstSilence } from "../../engine/resub";
+import { seriesAfter } from "../../engine/serieskeys";
 import { DEVICE_MAP as VERIFY_MAP } from "../unit/views/verify-variants";
 import { DEVICES as WHOIS_DEVICES, SUBNET as WHOIS_SUBNET } from "../unit/views/whois-variants";
 
@@ -540,6 +542,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: "Out_Of_Service の間の値は人が入れたもので、範囲の検査では測った値と見分けられません。",
     fix: "Out_Of_Service の間は、範囲の中でも ==uncertain== で送ります。",
+  },
+  {
+    id: "s-agg-kind",
+    unit: "7-5",
+    text: "電力量計の1日の使用量は、1時間ごとの使用量（前の回との差）を24個平均して出します。",
+    wrong: true,
+    why: `24個を足した値が1日の使用量で、平均はその24分の1です。足して 960 kWh の日は、平均では ${shareOf(960, 24)} kWh になります。`,
+    fix: "1日の使用量は、1時間ごとの差を ==足して== 出します。",
+  },
+  {
+    id: "s-series-count",
+    unit: "7-6",
+    text: "何時何分の値かを探しやすいよう、timestamp を分の単位に丸めて、系列を分ける列にも入れます。",
+    wrong: true,
+    why: `読むたびに新しい系列ができます。300点を10分ごとに読むと、1日で ${seriesAfter(300, 10, 1, [{ kinds: 1, perRead: true }])}本ずつ増え続けます。`,
+    fix: "timestamp は ==時刻の列== に入れ、系列を分ける列には ==読んだ回ごとに変わらない項目== を入れます。",
   },
   {
     id: "s-readonly",

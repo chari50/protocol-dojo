@@ -373,7 +373,8 @@
     },
     "match": [
       "単位"
-    ]
+    ],
+    "primer": "concept-primers/NUM-UNIT.md"
   },
   {
     "id": "NUM-COUNTER",
@@ -386,7 +387,8 @@
       "en": "counter wrap and reset",
       "site": [],
       "it": "カウンタのオーバーフロー"
-    }
+    },
+    "primer": "concept-primers/NUM-COUNTER.md"
   },
   {
     "id": "NET-IP",
@@ -1301,7 +1303,8 @@
       "site": [],
       "it": "ラベルとメトリクス値"
     },
-    "term_id": "T7-SERIES-01"
+    "term_id": "T7-SERIES-01",
+    "primer": "concept-primers/DB-SERIES.md"
   },
   {
     "id": "DB-LATE",
@@ -1335,7 +1338,7 @@
   {
     "id": "DB-AGG",
     "name": "集計",
-    "short": "平均・最大・積算の違いです。kW と kWh の集計は別です。",
+    "short": "平均・最大・差の使い分けです。kW と kWh のまとめ方は別です。",
     "needs": [
       "DB-TSDB",
       "NUM-UNIT"
@@ -1345,21 +1348,23 @@
       "site": [
         "集計"
       ],
-      "it": "集約関数"
-    }
+      "it": "期間ごとの要約値"
+    },
+    "term_id": "T7-AGGFN-01"
   },
   {
     "id": "DB-CARD",
-    "name": "カーディナリティ",
-    "short": "系列の数です。キーに変わる値を入れると増え続けます。",
+    "name": "系列の数",
+    "short": "系列を分ける列の値の組の数です。読んだ回ごとに変わる値を入れると増え続けます。",
     "needs": [
       "DB-SERIES"
     ],
     "aliases": {
-      "en": "cardinality",
+      "en": "series count",
       "site": [],
       "it": "ユニークな系列数"
-    }
+    },
+    "term_id": "T7-CARD-01"
   },
   {
     "id": "DB-SEMANTIC",
