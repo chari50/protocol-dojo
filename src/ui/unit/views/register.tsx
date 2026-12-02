@@ -21,7 +21,7 @@ import {
 import "./intro.css";
 
 /**
- * Unit 1-4 「レジスタと小数」: one register (16 bits, read as a whole number 0–65535)
+ * Unit 1-4 「16ビットの箱と小数」: one register (16 bits, read as a whole number 0–65535)
  * read at ×1 or ×0.1, and a float32 that takes two registers. Each change records the
  * register and the form (sim_action `register`); every reading comes from src/engine/scale.ts.
  */
@@ -42,7 +42,7 @@ function Box({ label, raw }: { label: string; raw: number | null }) {
 function RegisterList() {
   return (
     <table class="rg-list">
-      <caption>空調機のレジスタ表</caption>
+      <caption>空調機の資料の表</caption>
       <thead>
         <tr>
           <th scope="col">点</th>
@@ -53,12 +53,12 @@ function RegisterList() {
       <tbody>
         <tr>
           <th scope="row">還気温度（部屋から戻る空気）</th>
-          <td>整数（1レジスタ）</td>
+          <td>整数（箱1つ）</td>
           <td>×0.1</td>
         </tr>
         <tr>
           <th scope="row">給気温度（吹き出す空気）</th>
-          <td>float32（2レジスタ）</td>
+          <td>float32（箱2つ）</td>
           <td>―</td>
         </tr>
       </tbody>
@@ -79,7 +79,7 @@ function Stage(p: P) {
   return (
     <div class="wo-scene dr-pad rg-scene">
       <div class="rg-row">
-        <Box label="レジスタ" raw={step === 1 ? null : v.raw} />
+        <Box label="箱" raw={step === 1 ? null : v.raw} />
         <span class="rg-arrow" aria-hidden="true">
           {step === 1 ? "←" : "×0.1 →"}
         </span>
@@ -114,13 +114,13 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
   const isFloat = prog.form === "float";
   const reading = isFloat ? String(v.value) : readText(prog.raw, prog.form as Exclude<Form, "float">);
   const said = isFloat
-    ? `float32 です。レジスタ2つ（${v.words[0]} と ${v.words[1]}）を組み合わせて ${v.value}${v.unit} と読みます。`
-    : `レジスタは ${prog.raw}、倍率 ${FORM_LABEL[prog.form]} で ${reading}${v.unit} と読みます。`;
+    ? `float32 です。箱2つ（${v.words[0]} と ${v.words[1]}）を組み合わせて ${v.value}${v.unit} と読みます。`
+    : `箱は ${prog.raw}、倍率 ${FORM_LABEL[prog.form]} で ${reading}${v.unit} と読みます。`;
   return (
     <div class="wo-scene dr-pad rg-scene">
       <div class="controller">
         <div class="ctl-head">
-          <span>レジスタ</span>
+          <span>箱</span>
           <span class="proto">16ビットの入れ物</span>
         </div>
         <div class="rg-row">
@@ -130,7 +130,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
               <Box label="2つ目" raw={v.words[1]} />
             </>
           ) : (
-            <Box label="レジスタ" raw={prog.raw} />
+            <Box label="箱" raw={prog.raw} />
           )}
         </div>
         <div class="lcd rg-lcd">
@@ -143,9 +143,9 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           </div>
         </div>
         <Knob
-          label="レジスタの整数"
-          prevLabel="レジスタの整数を1減らす"
-          nextLabel="レジスタの整数を1増やす"
+          label="箱の整数"
+          prevLabel="箱の整数を1減らす"
+          nextLabel="箱の整数を1増やす"
           onPrev={() => step(-1)}
           onNext={() => step(1)}
         >

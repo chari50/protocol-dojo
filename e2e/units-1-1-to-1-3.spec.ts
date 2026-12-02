@@ -172,7 +172,7 @@ test.describe("units 1-1 to 1-3", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(page, "説明", /16文字で数を書きます/, /65280 です/, "255");
+    await check(page, "説明", /10進数で 10 です/, /65280 です/, "255");
     await term(
       page,
       "0〜9 と A〜F の16文字で数を書く書き方（1バイトはちょうど2文字）を、何と呼ぶでしょう？",

@@ -44,11 +44,37 @@ export function wordStates(
   return out;
 }
 
+/**
+ * The concepts the units still in progress teach or introduce themselves: a unit with a wrong
+ * 確認 answer and no unit_completed after it. Their card would name the 用語 answer before the
+ * 用語 step (L-238, the same rule as the 戻るカード), so 「見直すとよい言葉」 leaves them out
+ * until that unit is completed.
+ */
+export function ownWordsInProgress(
+  events: readonly LearnerEvent[],
+  units: readonly Pick<Unit, "id" | "teaches" | "introduces">[],
+): Set<string> {
+  const open = new Set<string>();
+  for (const e of events) {
+    if (!e.unit_id) continue;
+    if (e.type === "check_answer" && e.payload.correct === false) open.add(e.unit_id);
+    else if (e.type === "unit_completed") open.delete(e.unit_id);
+  }
+  const out = new Set<string>();
+  for (const u of units)
+    if (open.has(u.id)) for (const c of [...(u.teaches ?? []), ...(u.introduces ?? [])]) out.add(c);
+  return out;
+}
+
 /** The concepts to look at again, in the order they were last missed (most recent first). */
-export function reviewWords(events: readonly LearnerEvent[], units: readonly StateUnit[]): string[] {
+export function reviewWords(
+  events: readonly LearnerEvent[],
+  units: readonly (StateUnit & Partial<Pick<Unit, "teaches" | "introduces">>)[],
+): string[] {
   const states = wordStates(events, units);
+  const hidden = ownWordsInProgress(events, units);
   const order: string[] = [];
-  for (const [id, s] of states) if (s === "review") order.push(id);
+  for (const [id, s] of states) if (s === "review" && !hidden.has(id)) order.push(id);
   // Map keeps first-insertion order; rebuild by the latest wrong answer instead.
   const last = new Map<string, number>();
   const byId = new Map(units.map((u) => [u.id, u]));

@@ -165,20 +165,20 @@ test.describe("戻る after a wrong 確認 answer", () => {
     await expect(band(page)).toHaveCount(0);
   });
 
-  test("a word this unit itself teaches gets the card only; このまま続ける hides the words", async ({
+  test("a word this unit itself teaches is not offered (L-315); このまま続ける hides the words", async ({
     page,
   }) => {
     await seed(page, atStep("1-9", 3));
     await page.goto("./#/u/1-9");
+    // item 0 points at the permit, which 1-9 itself teaches: no 戻るカード
     await item(page, 0).click();
-    await expect(panel(page).locator(".bt-name")).toHaveText(["許可"]);
-    await expect(panel(page).getByRole("link", { name: /へ（約5分）/ })).toHaveCount(0);
-    await expect(panel(page)).not.toContainText("あとで");
-    await panel(page).getByRole("button", { name: "このまま続ける" }).click();
+    await expect(page.locator(".wo-fb")).not.toBeEmpty();
     await expect(panel(page)).toHaveCount(0);
-    // A later wrong answer offers its own word.
+    // A later wrong answer offers its own word, from an earlier unit.
     await item(page, 3).click();
     await expect(panel(page).locator(".bt-name")).toHaveText(["デバイスインスタンス"]);
+    await panel(page).getByRole("button", { name: "このまま続ける" }).click();
+    await expect(panel(page)).toHaveCount(0);
   });
 
   test("3-3: the four tables go back to 3-2", async ({ page }) => {
