@@ -64,6 +64,7 @@ import { THEME25_CALCS } from "./theme25-calcs";
 import { THEME57_CALCS } from "./theme57-calcs";
 import { THEME246_CALCS } from "./theme246-calcs";
 import { THEME568_CALCS } from "./theme568-calcs";
+import { THEME656_CALCS } from "./theme656-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { UNITCOUNT_CALCS } from "./unitcount-calcs";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
@@ -120,6 +121,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...NOTIFY_CALCS,
   ...THEME57_CALCS,
   ...THEME568_CALCS,
+  ...THEME656_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");
     if (!["ok", "refused", "timeout"].includes(connect))

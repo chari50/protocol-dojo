@@ -211,6 +211,14 @@ export {
   readFunctionCode,
   tableOfFunctionCode,
 } from "./modbus-table";
+export {
+  forwardedTo,
+  readsIn,
+  SEND_METHODS,
+  type SendMethod,
+  type Subscriber,
+  sendsFor,
+} from "./mqtt";
 // ---- 2-9 OPC UA notifications
 export * from "./opcsub";
 export {
@@ -333,6 +341,20 @@ export {
   rawForScale,
   registerRange,
 } from "./scale";
+export {
+  BUMPS,
+  type Bump,
+  bumpVersion,
+  misreadValue,
+  neededBump,
+  OUTCOMES,
+  type Outcome,
+  parseVersion,
+  receive,
+  SCHEMA_CHANGES,
+  type SchemaChange,
+  type Version,
+} from "./schema";
 export { exposesSecret, REDACTED, redact } from "./secret";
 export {
   AUTH_RETRY_S,
