@@ -56,6 +56,8 @@ import "./clock";
 import "./statusmap";
 import "./schema";
 import "./mqtt";
+import "./mqttcut";
+import "./snmpwire";
 import "./aggkind";
 import "./serieskeys";
 import "./guards";

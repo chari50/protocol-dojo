@@ -776,3 +776,34 @@ WALKERS.segment = {
   3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
   4: (page) => pickTerm(page),
 };
+// ---- 6-7 mqttcut (level 0 before, level 1 after, level 2 after), 8-6 snmpwire (v2c public, v2c changed, v3)
+WALKERS.mqttcut = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const run = () => page.getByRole("button", { name: "切って、つなぎ直す", exact: true }).click();
+    const level = () => page.getByRole("group", { name: "段階" }).locator(".rg-form");
+    await run();
+    await level().nth(1).click();
+    await page.getByRole("group", { name: "切れる所" }).locator(".rg-form").nth(1).click();
+    await run();
+    await level().nth(2).click();
+    await run();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.snmpwire = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const copy = () => page.getByRole("button", { name: "Get を写す", exact: true }).click();
+    await copy();
+    await page.getByRole("group", { name: "合言葉（v2c のとき）" }).locator(".rg-form").nth(1).click();
+    await copy();
+    await page.getByRole("group", { name: "版" }).locator(".rg-form").nth(1).click();
+    await copy();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};

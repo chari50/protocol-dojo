@@ -67,6 +67,7 @@ import { THEME57_CALCS } from "./theme57-calcs";
 import { THEME246_CALCS } from "./theme246-calcs";
 import { THEME568_CALCS } from "./theme568-calcs";
 import { THEME656_CALCS } from "./theme656-calcs";
+import { THEME6786_CALCS } from "./theme6786-calcs";
 import { formatGap, threeTimes, threeTimesIso, tsGapSeconds } from "./timestamps";
 import { UNITCOUNT_CALCS } from "./unitcount-calcs";
 import { combineWords, type Registers, WORD_ORDERS, type WordOrder } from "./wordorder";
@@ -124,6 +125,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME57_CALCS,
   ...THEME568_CALCS,
   ...THEME656_CALCS,
+  ...THEME6786_CALCS,
   ...THEME7B_CALCS,
   ...THEME8_CALCS,
   diag_stage: (input) => {
