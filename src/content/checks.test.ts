@@ -4,17 +4,12 @@ import type { CalcFn } from "../engine/index";
 import {
   abbreviationsIn,
   checkAnswerCues,
-  checkTermInAsked,
-  checkTermInChoices,
-  checkTermInConcepts,
-  checkTermSection,
   checkUnit,
   checkUnits,
   commonRun,
   findAddresses,
   isAllowedIpv4,
   reasonCue,
-  TERM_IN_CONCEPT_ALLOWED,
   unitOrder,
 } from "./checks";
 import { parseUnit } from "./parse";
@@ -168,31 +163,6 @@ describe("content checks: details", () => {
   });
 });
 
-describe("content checks: 用語 does not give the answer away", () => {
-  const section = (first: string, name = "> 名前: これをワード順と呼びます。") =>
-    `${first}\n\n- バイト順\n- [x] ワード順\n- 番地\n\n${name}\n\n> できること: 指摘できます。\n`;
-
-  it("accepts a question and a 名前 field", () => {
-    expect(checkTermSection(section("2つのレジスタの並べ方を、何と呼ぶでしょう？"))).toEqual([]);
-  });
-
-  it("fails when the first line names the word", () => {
-    expect(checkTermSection(section("これをワード順と呼びます。")).join()).toMatch(
-      /用語の1行目に答えの「ワード順」が入っています/,
-    );
-  });
-
-  it("fails without a 名前 field", () => {
-    expect(checkTermSection(section("2つのレジスタの並べ方を、何と呼ぶでしょう？", "")).join()).toMatch(
-      /「> 名前:」がありません/,
-    );
-  });
-
-  it("leaves sections without chips alone (u0, the sample)", () => {
-    expect(checkTermSection("このアプリでは、この還気温度を運んでいきます。")).toEqual([]);
-  });
-});
-
 describe("content checks: answer cues", () => {
   const unit = (check: string, goal = "値の取り出し方を確かめます。") => ({
     goal,
@@ -257,157 +227,5 @@ describe("content checks: answer cues", () => {
     expect(commonRun("機器ごとに違う", "並べ方が機器ごとに違いがある")).toBe("機器ごとに違");
     expect(commonRun("{right} です", "{right} です")).toBe(" です");
     expect(commonRun("abc", "xyz")).toBe("");
-  });
-});
-
-describe("checkTermInChoices (L-238)", () => {
-  const term = "0〜9 と A〜F の16文字で数を書く書き方を、何と呼ぶでしょう？\n\n- 10進数\n- [x] 16進数\n";
-  it("warns when a 確認 item puts the word next to the 用語 question's definition", () => {
-    const check = "- 16進数は、0〜9 と A〜F の16文字で数を書きます。\n- 誤りはない";
-    expect(checkTermInChoices(term, check).join()).toMatch(/L-238/);
-  });
-  it("passes the word alone, or the definition alone", () => {
-    expect(checkTermInChoices(term, "- 16進数の 0A は、10進数で 10 です。")).toEqual([]);
-    expect(checkTermInChoices(term, "- 0〜9 と A〜F の16文字で数を書きます。")).toEqual([]);
-    expect(checkTermInChoices("説明だけ", "- 16進数")).toEqual([]);
-  });
-  it("finds none in the repository's units", () => {
-    const dir = new URL("../../content/units/", import.meta.url);
-    for (const n of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
-      const u = parseUnit(n, readFileSync(new URL(n, dir), "utf8"));
-      expect(checkTermInChoices(u.sections.用語, u.sections.確認), u.id).toEqual([]);
-    }
-  });
-});
-
-describe("checkTermInAsked (L-187)", () => {
-  const term = "2つのレジスタの並べ方を、何と呼ぶでしょう？\n\n- [x] ワード順\n- バイト列\n";
-  it("reports when the 確認's question contains the term's word (a failure in checkUnit)", () => {
-    expect(checkTermInAsked(term, "> 質問: ワード順が逆のとき、どう直す？").join()).toMatch(/L-187/);
-  });
-  it("passes when the word is only in the 解説, or there are no chips", () => {
-    expect(checkTermInAsked(term, "> 質問: 値が大きすぎる。\n\n> 解説: ワード順が逆です。")).toEqual([]);
-    expect(checkTermInAsked("説明だけ", "> 質問: ワード順")).toEqual([]);
-  });
-});
-
-describe("checkTermInConcepts (L-315)", () => {
-  const sections = { 問い: "", 触る: "", 確認: "", 用語: "何と呼ぶ？\n\n- [x] NodeId\n- セッション\n" };
-  const concept = (aliases: { en?: string; site: string[]; it?: string }, primer?: string) => ({
-    id: "ADDR-X",
-    name: "点の指し方",
-    short: "名前空間と識別子の組です。",
-    needs: [],
-    aliases,
-    ...(primer ? { primer } : {}),
-  });
-  const withCheck = { ...sections, 確認: "> 質問: …\n\n- 誤りの説明A\n- [x] 誤りの説明B\n- 誤りはない\n" };
-  const leaky = (id: string) => ({ ...concept({ en: "NodeId", site: [] }), id });
-  const cc = (choice: number, concepts: string[], step: "check" | "predict" = "check") => ({
-    step,
-    choice,
-    concepts,
-  });
-
-  it("fails when a 戻るカード concept carries the term's word in its aliases or primer", () => {
-    const unit = { sections: withCheck, requires: [], choice_concepts: [cc(0, ["ADDR-X"])] };
-    expect(checkTermInConcepts(unit, [concept({ en: "NodeId", site: [] })], new Map()).join()).toMatch(
-      /ADDR-X の aliases\.en/,
-    );
-    const p = "concept-primers/ADDR-X.md";
-    expect(
-      checkTermInConcepts(unit, [concept({ site: [] }, p)], new Map([[p, "NodeId で指します"]])).join(),
-    ).toMatch(/primer/);
-    expect(checkTermInConcepts(unit, [concept({ en: "point addressing", site: [] })], new Map())).toEqual([]);
-  });
-
-  it("checks requires: the 「使う言葉」 chips open their 前提カード at the entrance", () => {
-    const unit = { sections: withCheck, requires: ["ADDR-X"] };
-    expect(checkTermInConcepts(unit, [leaky("ADDR-X")], new Map()).join()).toMatch(/ADDR-X/);
-  });
-
-  // Each case below is a path on which BacktrackPanel (offeredConcepts) never shows the card.
-  it("skips what the 戻るカード never shows: the answer item, predict choices, past MAX_OFFERED", () => {
-    const list = ["ADDR-X", "ADDR-Y", "ADDR-Z"].map(leaky);
-    // Item 1 is the answer ([x]): picking it is right, so no 戻るカード opens.
-    expect(
-      checkTermInConcepts({ sections: withCheck, choice_concepts: [cc(1, ["ADDR-X"])] }, list, new Map()),
-    ).toEqual([]);
-    // Predict-step choice_concepts feed nothing on screen (backtrackOffer reads check only).
-    expect(
-      checkTermInConcepts(
-        { sections: withCheck, choice_concepts: [cc(0, ["ADDR-X"], "predict")] },
-        list,
-        new Map(),
-      ),
-    ).toEqual([]);
-    // At most MAX_OFFERED (2) words per wrong pick: the third is never shown.
-    const three = checkTermInConcepts(
-      { sections: withCheck, choice_concepts: [cc(0, ["ADDR-X", "ADDR-Y", "ADDR-Z"])] },
-      list,
-      new Map(),
-    ).join();
-    expect(three).toMatch(/ADDR-Y/);
-    expect(three).not.toMatch(/ADDR-Z/);
-  });
-
-  it("skips the unit's own teaches/introduces: the 戻るカード leaves them out (they only feed wordStates)", () => {
-    const unit = {
-      sections: withCheck,
-      teaches: ["ADDR-X"],
-      introduces: ["ADDR-Y"],
-      choice_concepts: [cc(0, ["ADDR-X", "ADDR-Y"])],
-    };
-    expect(checkTermInConcepts(unit, [leaky("ADDR-X"), leaky("ADDR-Y")], new Map())).toEqual([]);
-  });
-
-  it("reads the primer as PrimerCard does: an HTML comment is never shown", () => {
-    const p = "concept-primers/ADDR-X.md";
-    const unit = { sections: withCheck, requires: ["ADDR-X"] };
-    expect(
-      checkTermInConcepts(
-        unit,
-        [concept({ site: [] }, p)],
-        new Map([[p, "<!-- NodeId -->\n\n名前空間で指します"]]),
-      ),
-    ).toEqual([]);
-  });
-
-  it("leaves out only the listed pairs of TERM_IN_CONCEPT_ALLOWED", () => {
-    expect(TERM_IN_CONCEPT_ALLOWED["1-7"]).toEqual(["NET-IP"]);
-    const word = { ...withCheck, 用語: "何と呼ぶ？\n\n- [x] アドレス\n- 表示名\n" };
-    const ip = { ...concept({ en: "IP address", site: ["IPアドレス"] }), id: "NET-IP", name: "IPアドレス" };
-    expect(checkTermInConcepts({ id: "1-7", sections: word, requires: ["NET-IP"] }, [ip], new Map())).toEqual(
-      [],
-    );
-    expect(
-      checkTermInConcepts({ id: "1-8", sections: word, requires: ["NET-IP"] }, [ip], new Map()),
-    ).not.toEqual([]);
-  });
-});
-
-describe("term leaks are failures (L-187・L-315)", () => {
-  it("the repository's units and concepts have none", () => {
-    const root = new URL("../../content/", import.meta.url);
-    const files = readdirSync(new URL("units/", root))
-      .filter((n) => n.endsWith(".md"))
-      .map((n) => ({ path: n, source: readFileSync(new URL(`units/${n}`, root), "utf8") }));
-    const primerNames = readdirSync(new URL("concept-primers/", root)).filter((n) => n.endsWith(".md"));
-    const primers = new Set(primerNames.map((n) => `concept-primers/${n}`));
-    const primerTexts = new Map(
-      [...primers].map((p) => [p, readFileSync(new URL(p, root), "utf8")] as [string, string]),
-    );
-    const concepts: unknown = JSON.parse(readFileSync(new URL("concepts.json", root), "utf8"));
-    const results = checkUnits(files, { concepts, primers, primerTexts });
-    const leaks = results.flatMap((r) => [...r.failures, ...r.warnings]).filter((m) => /L-187|L-315/.test(m));
-    expect(leaks).toEqual([]);
-    // and a leak would block publishing, not only warn
-    const bad = files.map((f) =>
-      f.path === "1-3.md"
-        ? { ...f, source: f.source.replace("> 質問: 機器の資料に、", "> 質問: 16進数の資料に、") }
-        : f,
-    );
-    const r13 = checkUnits(bad, { concepts, primers, primerTexts }).find((r) => r.id === "1-3");
-    expect(r13?.failures.join()).toMatch(/L-187/);
   });
 });

@@ -6,9 +6,7 @@ import type { SectionTitle } from "../../../../content";
  *   - "- item" lists, "- [x] item" marks the right one (in 確認: the wrong claim)
  *   - "> 見出し: 本文" fixed fields
  *   - {name} placeholders are filled per variant; ==word== highlights.
- * The 用語 list holds exactly 3 words for TermPicker; [x] marks the glossary word.
- * 用語 starts with a question that does not contain the word, and names it in a
- * 「> 名前:」 field that the step shows only after the word is picked.
+ * 用語 is 「今日の用語」: the glossary card of the unit's term, できること and 明日の問い.
  */
 export interface Choice {
   text: string;
@@ -44,9 +42,9 @@ export function parseBlock(src: string): Block {
 }
 
 export interface TermContent {
-  /** First line of 用語: a question asking for the word, e.g. 「…を、何と呼ぶでしょう？」. */
+  /** Old quiz format only (no longer shown): the question asking for the word. "" when absent. */
   question: string;
-  /** 「> 名前:」: the sentence that names the word. Shown only after the pick. */
+  /** Old quiz format only: 「> 名前:」. "" when absent. */
   name: string;
   choices: [string, string, string];
   word: string;
@@ -183,22 +181,18 @@ export function oneCorrect(list: Choice[], what: string): Choice[] {
 }
 
 /**
- * The 用語 section: a question, 3 TermPicker words ([x] = the glossary word), 名前 (the
- * sentence naming the word, shown after the pick), できること, 明日の問い. The question
- * must not contain the word, or it would give the answer away.
+ * The 用語 section (「今日の用語」, 2026-12-02): できること and 明日の問い. The term card itself
+ * comes from the glossary (the unit's term_id). Units written before then still have a
+ * question, 3 words and 「> 名前:」 here (the old quiz); they are read but no longer shown.
  */
 export function parseTermSection(src: string): TermContent {
   const y = parseBlock(src);
-  const list = oneCorrect(y.list, "用語");
-  if (list.length !== 3) throw new Error("「用語」の選択肢はちょうど3つにしてください");
-  const [a, b, c] = list.map((l) => l.text) as [string, string, string];
+  const list = y.list;
   const word = list.find((l) => l.correct)?.text ?? "";
-  const question = need(y.paras[0], "用語の問い");
-  if (question.includes(word))
-    throw new Error(`「用語」の問いに答えの「${word}」が入っています。名前は「> 名前:」に書いてください`);
+  const [a = "", b = "", c = ""] = list.map((l) => l.text);
   return {
-    question,
-    name: need(y.fields.名前, "名前"),
+    question: y.paras[0] ?? "",
+    name: y.fields.名前 ?? "",
     choices: [a, b, c],
     word,
     canDo: need(y.fields.できること, "できること"),

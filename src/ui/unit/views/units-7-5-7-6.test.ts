@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
-import { ABSOLUTE_NEGATIVES, checkTermInConcepts } from "../../../content/checks";
+import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
 import { aggOf, lastOf, meanTimesHours, seriesAfter, shareOf } from "../../../engine";
@@ -179,20 +179,6 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, stage, done, words,
     const list = c.check.explain.split("。").find((s) => s.includes(c.term.word)) ?? "";
     for (const d of wrongs) expect(list).toContain(d);
     expect(list.split("・").length).toBe(4);
-    // L-315: the 前提カード・戻るカード of this unit's concepts never show the word.
-    const primers = new Map(
-      concepts.flatMap((x) =>
-        x.primer
-          ? [
-              [
-                x.primer,
-                readFileSync(new URL(`../../../../content/${x.primer}`, import.meta.url), "utf8"),
-              ] as const,
-            ]
-          : [],
-      ),
-    );
-    expect(checkTermInConcepts(unit, concepts, primers)).toEqual([]);
     for (const cid of [...(unit.teaches ?? []), ...(unit.deepens ?? []), ...(unit.requires ?? [])]) {
       const x = concepts.find((k) => k.id === cid);
       for (const w of parts) {

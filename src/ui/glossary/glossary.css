@@ -47,18 +47,15 @@
   font-size: 13px;
   color: var(--muted);
 }
-.gl-mistake,
-.gl-rule {
+.gl-def {
+  font-size: 15px;
+  color: var(--ink);
+}
+.gl-ex {
   padding: 8px 12px;
   border-radius: var(--r-s);
   font-size: 14px;
   color: var(--ink-2);
-}
-.gl-mistake {
-  background: var(--warn-soft);
-  border-left: 3px solid var(--warn-bar);
-}
-.gl-rule {
   background: var(--accent-soft);
   border-left: 3px solid var(--accent-line);
 }
@@ -361,6 +358,18 @@
   text-decoration: none;
 }
 .gl-words-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tp-ex {
+  font-size: 14px;
+  color: var(--ink-2);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.tp-ex small {
+  display: block;
   font-size: 12px;
   color: var(--muted);
 }

@@ -1,9 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "../../../content";
-import { ABSOLUTE_NEGATIVES, checkTermInConcepts } from "../../../content/checks";
+import { ABSOLUTE_NEGATIVES } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
-import { TERM_COMPANY_KNOWN } from "../../../content/term-company";
 import { findTerm, glossary } from "../../../core/glossary";
 import {
   deliver,
@@ -122,7 +121,6 @@ describe.each(UNITS)(
       expect(unit.variants?.map((v) => v.id)).toEqual(variants.map((v) => v.id));
       expect(variants.filter((v) => v.holdout)).toHaveLength(1);
       expect(unit.mentor_note?.length ?? 0).toBeLessThanOrEqual(200);
-      expect(Object.keys(TERM_COMPANY_KNOWN)).not.toContain(id);
     });
 
     it("asks a 予想 whose answer differs between versions, not given away by the title, goal or can_do", () => {
@@ -207,20 +205,6 @@ describe.each(UNITS)(
         expect(others, d).not.toMatch(new RegExp(`${d}(?![a-z])`));
         expect(check.split(d).length - 1, d).toBe(1);
       }
-      // L-315: the 前提カード・戻るカード of this unit's concepts never show the word.
-      const primers = new Map(
-        concepts.flatMap((x) =>
-          x.primer
-            ? [
-                [
-                  x.primer,
-                  readFileSync(new URL(`../../../../content/${x.primer}`, import.meta.url), "utf8"),
-                ] as const,
-              ]
-            : [],
-        ),
-      );
-      expect(checkTermInConcepts(unit, concepts, primers)).toEqual([]);
       for (const cid of [...(unit.teaches ?? []), ...(unit.deepens ?? []), ...(unit.requires ?? [])]) {
         const x = concepts.find((k) => k.id === cid);
         for (const w of parts) {

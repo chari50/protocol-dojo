@@ -13,7 +13,7 @@ export type EventType =
   | "sim_action" // payload: free-form, owned by the unit's sim
   | "check_answer" // payload: { answer: string; correct: boolean; sure?: boolean }
   | "hint_used" // payload: { level: 1|2|3 }
-  | "term_added" // payload: { term_id: string; mode: "chip" | "typed" }
+  | "term_added" // payload: { term_id: string; mode: "chip" | "typed" | "summary" }
   | "unit_completed" // payload: {}
   | "review_answer" // payload: { correct: boolean; sure?: boolean } (more fields below)
   | "quick_done" // payload: {}

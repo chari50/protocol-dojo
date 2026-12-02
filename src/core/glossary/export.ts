@@ -6,7 +6,7 @@ import type { GlossaryEntry } from "./schema";
  * the learner log or a simulator's state), so no fictional simulator value can leak in.
  */
 
-export const EXPORT_TITLE = "設備データの用語と規則（プロトコル道場の用語集から）";
+export const EXPORT_TITLE = "設備データの用語（プロトコル道場の用語集から）";
 
 /** Rules that always come first, whatever the scope. */
 export const HEADER_RULES: readonly string[] = [
@@ -31,10 +31,8 @@ export function cardMarkdown(e: GlossaryEntry): string {
   return [
     `<!-- ${e.id} v${e.version} -->`,
     `### ${e.word.ja} / ${e.word.en} / ${e.word.spec_id}`,
-    `- 定義: ${e.definition}`,
-    `- 設備の例: ${e.field_example}`,
-    `- AIがよく間違える点: ${e.ai_mistake}`,
-    `- 【AIへの規則】${e.ai_rule}`,
+    `- 説明: ${e.definition}`,
+    `- 現場の例: ${e.field_example}`,
     `- 出典: ${e.source}`,
   ].join("\n");
 }
@@ -52,10 +50,10 @@ export function buildAiMarkdown(entries: readonly GlossaryEntry[], themes: Itera
   const out = [
     `# ${EXPORT_TITLE}`,
     "",
-    "## 【AIへの規則】いつも守ること",
+    "## いつも守ること",
     ...HEADER_RULES.map((r) => `- ${r}`),
     "",
-    `## 用語（${cards.length}語）`,
+    `## 用語（${cards.length}個）`,
   ];
   for (const c of cards) out.push("", cardMarkdown(c));
   out.push(

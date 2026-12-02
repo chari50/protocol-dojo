@@ -50,12 +50,12 @@ export function TermReview({
   return (
     <>
       <div class="wo-tried-h">
-        <span>見直す語</span>
+        <span>見直す用語</span>
         <span data-testid="review-count">
           {opened.size} / {items.length}
         </span>
       </div>
-      <ol class="nc-list au-review" aria-label="見直す語">
+      <ol class="nc-list au-review" aria-label="見直す用語">
         {items.map((it) => {
           const from = findUnit(it.unitId);
           const entry = from ? findTerm(from.term_id) : undefined;
@@ -69,7 +69,7 @@ export function TermReview({
                 <b>{it.label}</b>
                 <span class="tx">
                   {it.unitId}
-                  {open && from ? `「${from.title}」` : ""}で覚えた語
+                  {open && from ? `「${from.title}」` : ""}で覚えた用語
                 </span>
                 {open ? (
                   entry && (
@@ -104,7 +104,7 @@ export function TermReview({
 }
 
 /**
- * The review cards with every card open, one line each (「観点（単元「題」で覚えた語）: 語: 定義」),
+ * The review cards with every card open, one line each (「観点（単元「題」で覚えた用語）: 語: 定義」),
  * for `npm run sheet`: what the 用語 step shows once all cards are opened.
  */
 export function ReviewSheet({ items }: { items: readonly ReviewItem[] }) {
@@ -116,7 +116,7 @@ export function ReviewSheet({ items }: { items: readonly ReviewItem[] }) {
         return (
           <li key={it.unitId}>
             {it.label}（{it.unitId}
-            {from ? `「${from.title}」` : ""}で覚えた語）:{" "}
+            {from ? `「${from.title}」` : ""}で覚えた用語）:{" "}
             {entry ? `${entry.word.ja}: ${entry.definition}` : ""}
           </li>
         );

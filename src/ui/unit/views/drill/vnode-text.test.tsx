@@ -59,7 +59,7 @@ describe("renderedLines", () => {
     const card = u && getUnitView(u.sim)?.sheetAfterTerm?.(u, []);
     const lines = card ? renderedLines(card, document) : [];
     expect(lines).toHaveLength(7);
-    expect(lines[0]).toMatch(/^読む表の指定（3-2「.+」で覚えた語）: 機能コード: /);
+    expect(lines[0]).toMatch(/^読む表の指定（3-2「.+」で覚えた用語）: 機能コード: /);
     expect(lines[1]).toContain("資料の番号の直し方（3-3");
     expect(lines[1]).toContain(": 要求のアドレス: ");
     expect(lines[6]).toMatch(/^製品の例: /);

@@ -1,7 +1,10 @@
 import type { ComponentChildren } from "preact";
 import type { GlossaryEntry } from "../../core/glossary";
 
-/** One learned term: the word, the AI's usual mistake and the rule up front; the rest under 「詳しく」. */
+/**
+ * One learned term, kept simple (2026-12-02 kengo): the term, a one-line explanation and a
+ * field example. The formal name and the source are under 「詳しく」.
+ */
 export function TermCard({ entry, mark }: { entry: GlossaryEntry; mark?: ComponentChildren }) {
   const h = `gl-${entry.id}`;
   return (
@@ -11,21 +14,14 @@ export function TermCard({ entry, mark }: { entry: GlossaryEntry; mark?: Compone
         <span lang="en">{entry.word.en}</span>
         {mark}
       </div>
-      <div class="gl-mistake">
-        <p class="gl-label">AIがよく間違える点</p>
-        <p>{entry.ai_mistake}</p>
-      </div>
-      <div class="gl-rule">
-        <p class="gl-label">AIへの規則</p>
-        <p>{entry.ai_rule}</p>
+      <p class="gl-def">{entry.definition}</p>
+      <div class="gl-ex">
+        <p class="gl-label">現場の例</p>
+        <p>{entry.field_example}</p>
       </div>
       <details class="gl-more">
         <summary>詳しく</summary>
         <dl>
-          <dt>定義</dt>
-          <dd>{entry.definition}</dd>
-          <dt>設備の例</dt>
-          <dd>{entry.field_example}</dd>
           <dt>正式な名前</dt>
           <dd>{entry.word.spec_id}</dd>
           <dt>出典</dt>

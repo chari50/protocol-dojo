@@ -119,10 +119,8 @@ describe("「AIに渡す」 export", () => {
       [
         "<!-- T4-WORDORDER-01 v1 -->",
         "### ワード順 / word order / 32bit値の2レジスタの並び(ABCD・CDAB・BADC・DCBA)",
-        "- 定義: 2つの16bitレジスタを1つの32bit値にまとめるときの並べ方。Modbus規格が決めているのはレジスタ1個の中のバイト順だけで、2個の並べ方は機器ごとに違う。",
-        "- 設備の例: 0x41BC 0x0000 は23.5℃。前後を入れ替えて読むと約2.36e-41になる。",
-        "- AIがよく間違える点: 「Modbusはビッグエンディアンなので、そのまま結合すればよい」と断言する。",
-        "- 【AIへの規則】32bit値を読むときは、ワード順を機器の仕様書で確認し、既知の値(銘板のレンジ、盤の表示、携帯温度計)と照合してから採用すること。仕様が不明なら推測せず、確かめ方を示して質問すること。",
+        "- 説明: 2つの16bitレジスタを1つの32bit値にまとめるときの並べ方。Modbus規格が決めているのはレジスタ1個の中のバイト順だけで、2個の並べ方は機器ごとに違う。",
+        "- 現場の例: 0x41BC 0x0000 は23.5℃。前後を入れ替えて読むと約2.36e-41になる。",
         "- 出典: Modbus Application Protocol Specification V1.1b3 §4.2(データのエンコード)",
       ].join("\n"),
     );
@@ -130,10 +128,8 @@ describe("「AIに渡す」 export", () => {
       [
         "<!-- T2-COV-01 v5 -->",
         "### 変化通知 / Change of Value / SubscribeCOV・COV_Increment",
-        "- 定義: 値が決めた幅(COV_Increment)以上変わったときだけ、機器のほうから知らせてくる読み方。",
-        "- 設備の例: AHU-1の還気温度の機器のCOV_Incrementが0.5℃なら、22.0→22.3の変化は届かない。幅は機器の設定で、ゲートウェイからは読んで確かめる。",
-        "- AIがよく間違える点: 「COVなら取りこぼしゼロ」と書く。実際は購読に期限があり、切れると黙って通知が止まる。機器がCOVに対応していないこともある。",
-        "- 【AIへの規則】COVを使うなら、機器が対応しているかと設定されたCOV_Incrementを確かめ、購読の期限と期限前の再購読、取りこぼしに気づくための低頻度ポーリングの併用を明記すること。COV_Incrementを書き換える手順は提案しないこと。対応が不明なら質問すること。",
+        "- 説明: 値が決めた幅(COV_Increment)以上変わったときだけ、機器のほうから知らせてくる読み方。",
+        "- 現場の例: AHU-1の還気温度の機器のCOV_Incrementが0.5℃なら、22.0→22.3の変化は届かない。幅は機器の設定で、ゲートウェイからは読んで確かめる。",
         "- 出典: ANSI/ASHRAE 135 BACnet(SubscribeCOV・COV_Increment。節番号は原文で確かめてから書く)",
       ].join("\n"),
     );
@@ -168,7 +164,7 @@ describe("「AIに渡す」 export", () => {
     const md = buildAiMarkdown(glossary, [4]);
     expect(md).toContain("### ワード順");
     expect(md).not.toContain("### 変化通知");
-    expect(md).toContain(`## 用語（${glossary.filter((e) => e.theme === 4).length}語）`);
+    expect(md).toContain(`## 用語（${glossary.filter((e) => e.theme === 4).length}個）`);
     const md2 = buildAiMarkdown(glossary, [2, 3]);
     expect(md2).toContain("### 変化通知");
     expect(md2).toContain("### ポーリング");

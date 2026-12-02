@@ -9,6 +9,8 @@ interface Props {
   title: string;
   step: Step;
   goal?: string;
+  /** Replaces the step name in the drawer's kicker (e.g. 「前提 1/2」 on a page before the 問い). */
+  kicker?: string;
   stage: ComponentChildren;
   children: ComponentChildren;
   canAdvance: boolean;
@@ -44,7 +46,7 @@ export function UnitFrame(p: Props) {
         <div class="sheet">
           <div class="step-kicker">
             <span class="no">{p.step} / 4</span>
-            {STEP_LONG_NAMES[p.step - 1]}
+            {p.kicker ?? STEP_LONG_NAMES[p.step - 1]}
             <span class="tm">
               <Icon name="schedule" />
               {STEP_MINUTES[p.step - 1]}
@@ -56,7 +58,7 @@ export function UnitFrame(p: Props) {
               <span>{p.goal}</span>
             </div>
           ) : null}
-          {p.step === 1 ? p.entrance : null}
+          {p.step === 1 && p.goal ? p.entrance : null}
           {p.children}
           <p class="saved" aria-live="polite">
             ここまで保存済み
