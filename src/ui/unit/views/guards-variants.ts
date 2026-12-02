@@ -34,7 +34,7 @@ export const TOUCH_ATTEMPTS: readonly TouchAttempt[] = [
   },
   {
     id: "bad-build",
-    label: "書き込みの処理を足したゲートウェイの版を、GW-1 に配ろうとする（GW-1 のユーザーで設定値を書く版）",
+    label: "書き込みの処理を足したゲートウェイの版を、GW-1 に配ろうとする",
     from: "gw-program",
     user: "gateway",
     op: "write",
@@ -70,7 +70,7 @@ export const GUARD_LABEL: Record<Guard, string> = {
 
 export const OUTCOME_TEXT: Record<GuardOutcome, string> = {
   read: "読める",
-  gateway: "ゲートウェイの検査（CI）で止まり、配られない",
+  gateway: "CI で止まり、配られない",
   network: "ネットワークで止まる",
   device: "サーバーが断る",
   written: "書き換わる",

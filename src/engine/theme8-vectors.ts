@@ -38,7 +38,7 @@ export const THEME8_VECTORS: readonly TestVector[] = [
     calc: "guard_stop",
     input: { from: "gw-program", ...W },
     expected: "gateway",
-    note: "8-4 触る: 書き込みを足した版は、ゲートウェイの検査（CI）で止まり、配られない",
+    note: "8-4 触る: 書き込みを足した版は、CI で止まり、配られない",
   },
   {
     id: "guard-bad-build-no-gateway",
