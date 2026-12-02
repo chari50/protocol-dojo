@@ -1,0 +1,15 @@
+{
+  "id": "T2-EXCRESP-01",
+  "version": 1,
+  "theme": 2,
+  "word": {
+    "ja": "例外応答",
+    "en": "exception response",
+    "spec_id": "Modbus Application Protocol Specification V1.1b3 §7（MODBUS Exception Responses）"
+  },
+  "definition": "要求を受け取った機器が、その要求には答えられないことを、例外コードを付けて返す返事。機能コードは 0x80 大きくなる。返事が届くので、通信は通っている。",
+  "field_example": "電力量計にない番地を読むと、例外 02（その機器で使えないアドレス）が返る。facility-point-gateway は 01〜03 を送り直さず、1回で失敗にして監査ログに書く。返事がない（時間切れ）・接続を断られたときは、送り直す。",
+  "ai_mistake": "読めなかった回を、返事がない・断られた・例外が返った、で分けずに扱う。値を 0 に置き換えたり、例外 02 を送り直しで直そうとしたりする。",
+  "ai_rule": "読めなかった回は、監査ログの error で失敗の種類を見分けること。例外 01〜03 は送り直さず設定を見直し、返事がない・接続できないときは機器と道のりを確かめること。読めなかった回の値を 0 などで埋めず、値のない回として品質を付けて残すこと。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §7、facility-point-gateway src/gateway/modbus/client.py・src/gateway/_client_retry.py・src/gateway/mapping.py"
+}

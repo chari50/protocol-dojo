@@ -1,0 +1,15 @@
+{
+  "id": "T4-SUBNORMAL-01",
+  "version": 1,
+  "theme": 4,
+  "word": {
+    "ja": "非正規化数",
+    "en": "subnormal number",
+    "spec_id": "IEEE 754 binary32（float32）で、指数の8ビットがすべて 0 の数（原文は有料のため、計算はこの道場のエンジンで確かめた）"
+  },
+  "definition": "float32 で、指数の8ビットがすべて 0 のときに表す、0 にとても近い数。残りの23ビットの数 × 2の−149乗で、大きさは 1.2e-38 より小さい。",
+  "field_example": "23.5 は 41 BC 00 00。2つのレジスタを逆に読むと 00 00 41 BC で、指数が 0 の非正規化数の約 2.36e-41 になる。",
+  "ai_mistake": "温度や電力が e-41 のような値で出ると、センサーや計器の故障と決めて交換を勧める。",
+  "ai_rule": "float32 の値がとても小さい・とても大きいときは、故障と決める前に、生のレジスタ2つの4バイトを4つの並べ方（ABCD・CDAB・BADC・DCBA）で読み直し、現場の表示や計器と合う並べ方を確かめること。",
+  "source": "Modbus Application Protocol Specification V1.1b3 §4.2・§4.3、facility-point-gateway src/gateway/modbus/decode.py"
+}

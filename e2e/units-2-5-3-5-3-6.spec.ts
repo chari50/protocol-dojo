@@ -85,7 +85,7 @@ test.describe("unit 2-5", () => {
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual(["T2-BULK-01"]);
     expect(
       log.filter((e) => e.type === "unit_completed").map((e) => [e.unit_id, e.payload.next_preview_unit]),
-    ).toEqual([["2-5", "3-1"]]);
+    ).toEqual([["2-5", "2-6"]]);
   });
 });
 

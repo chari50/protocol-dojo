@@ -108,6 +108,22 @@ export {
   sameAsRaw,
   valueCandidates,
 } from "./engvalue";
+// ---- 2-6 failed reads, 4-5 inside a float32, 4-6 signed registers
+export {
+  FLOAT32_BIAS,
+  type Float32Kind,
+  type Float32Parts,
+  float32Parts,
+  orderParts,
+  PRODUCT_ORDER_SETTINGS,
+  powerOfTwo,
+  productOrder,
+  type SizeClass,
+  significand,
+  sizeClass,
+  swappedReading,
+  TINY_POWER,
+} from "./float32";
 export { busyShare, busyWari, requestsPerSecond } from "./incident";
 export {
   arrivalMinute,
@@ -188,6 +204,22 @@ export {
   sendSeries,
   sentText,
 } from "./quality";
+export {
+  attemptsFor,
+  attemptTimeline,
+  FATAL_EXCEPTION_CODES,
+  type FailKind,
+  giveUpSeconds,
+  isRetried,
+  isSent,
+  PRODUCT_RETRIES,
+  PRODUCT_TIMEOUT_S,
+  type ReadAttempt,
+  type ReadCase,
+  readQuality,
+  requestsSent,
+  sentValue,
+} from "./readfail";
 export { mulberry32 } from "./rng";
 export {
   applyScale,
@@ -226,6 +258,17 @@ export {
   type SerialReply,
   serialRead,
 } from "./serial";
+export {
+  asInt16,
+  type IntType,
+  int16Misreads,
+  int16Register,
+  PRODUCT_DEFAULT_INT,
+  REGISTER_SIZE,
+  readInt,
+  scaledInt,
+  topBit,
+} from "./signed";
 export {
   type AgentObject,
   type GetOutcome,

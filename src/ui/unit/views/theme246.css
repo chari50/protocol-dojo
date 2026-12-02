@@ -1,0 +1,53 @@
+/* Units 2-6・4-5・4-6. No colours here: the rest reuses intro.css / val.css / pointrow.css. */
+
+/* 2-6: the audit line and the item sent, with labels of four characters. */
+.fl-lines p {
+  grid-template-columns: 4.6em minmax(0, 1fr);
+}
+.fl-lines p + p {
+  margin-top: 4px;
+}
+
+/* 4-5・4-6: the bits of a value, split into its parts. */
+.fx-bits {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.fx-bits span {
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid var(--muted);
+  overflow-wrap: anywhere;
+}
+.fx-bits span.on {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+/* 4-5: the four orders as one row of buttons (8px apart, as the tap-target check asks). */
+.fx-orders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fx-orders legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fx-orders .btn {
+  min-height: 44px;
+  font-family: var(--f-mono);
+}
+.fx-orders.fx-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
