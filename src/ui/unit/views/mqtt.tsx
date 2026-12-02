@@ -181,7 +181,7 @@ function AfterTerm() {
 defineDrill<MqttVariant>({
   sim: "mqtt",
   variants: MQTT_VARIANTS,
-  nextPreviewUnit: "7-1",
+  nextPreviewUnit: "6-7",
   vars: mqttVars,
   Stage,
   Touch,

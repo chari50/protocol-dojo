@@ -984,7 +984,8 @@
     "term_id": "T3-OID-01",
     "match": [
       "OID"
-    ]
+    ],
+    "primer": "concept-primers/ADDR-OID.md"
   },
   {
     "id": "ADDR-VERIFY",
@@ -1261,18 +1262,17 @@
   },
   {
     "id": "SEND-QOS",
-    "name": "QoS・retain・LWT",
-    "short": "MQTT の届け方の段階と、最後の値を残す設定・切れたときの遺言の設定です。",
+    "name": "届け方の段階・retain・遺言",
+    "short": "MQTT の受け渡しの段階（0・1・2）と、最後の値を残す印・切れたときに配る遺言の設定です。",
     "needs": [
       "SEND-MQTT"
     ],
     "aliases": {
-      "en": "QoS / retain / LWT",
-      "site": [
-        "QoS"
-      ],
+      "en": "MQTT delivery levels, retain and Will",
+      "site": [],
       "it": "配送保証のレベル"
-    }
+    },
+    "term_id": "T6-QOS-01"
   },
   {
     "id": "DB-TSDB",
@@ -1470,19 +1470,18 @@
   },
   {
     "id": "SAFE-COMMUNITY",
-    "name": "SNMP の community",
-    "short": "SNMP v2c の合言葉です。平文で流れます。対策の本命は SNMPv3 の USM（RFC 3414）です。",
+    "name": "SNMP の合言葉",
+    "short": "SNMP v2c の要求・返事・通知に平文で載る合言葉です。対策の本命は SNMPv3 の USM（RFC 3414）です。",
     "needs": [
       "READ-TRAP",
       "ADDR-OID"
     ],
     "aliases": {
-      "en": "SNMP community",
-      "site": [
-        "コミュニティ"
-      ],
+      "en": "SNMP v2c shared secret",
+      "site": [],
       "it": "平文の共有パスワード"
-    }
+    },
+    "term_id": "T8-COMMUNITY-01"
   },
   {
     "id": "SAFE-OPCSEC",

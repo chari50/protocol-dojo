@@ -1,0 +1,15 @@
+{
+  "id": "T8-COMMUNITY-01",
+  "version": 1,
+  "theme": 8,
+  "word": {
+    "ja": "コミュニティ",
+    "en": "community (SNMP community string)",
+    "spec_id": "RFC 1901 §3 のメッセージの community の欄、RFC 3410 §8.2"
+  },
+  "definition": "SNMP v1・v2c で、要求・返事・Trap のメッセージに平文で添える文字列。受けた側は、この文字列で、答えるか・何を許すか（読み取りだけか、書き込みもか）を決める。途中のネットで写せばだれにでも読めるので、守りの本命は SNMPv3 の USM（authPriv）。",
+  "field_example": "UPS-1 は工場出荷のまま、読み取りのコミュニティが public、書き込みのコミュニティが private だった。v2c で読む間は、読み取りだけを許す推測されにくいコミュニティに変え、UPS-1 が対応していれば v3（authPriv）で読む。",
+  "ai_mistake": "「読み取りだけなので、コミュニティは public のままにします」と書く。public は多くの機器の工場出荷の値で、同じネットのだれでも読める。",
+  "ai_rule": "SNMP の設定を出すときは、v2c のコミュニティを工場出荷の値のままにせず、読み取りだけを許す値にすることと、機器が対応していれば v3（authPriv）で鍵を環境変数から渡すことを書くこと。",
+  "source": "RFC 1901 §3・RFC 3410 §8.2・RFC 3414 §1.1 https://www.rfc-editor.org/rfc/rfc3410 、facility-point-gateway の README.md（SNMP rows）と src/gateway/config/models.py"
+}
