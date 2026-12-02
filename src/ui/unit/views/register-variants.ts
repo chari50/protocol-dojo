@@ -1,7 +1,7 @@
 import { applyScale, fitsRegister, float32Registers, rawForScale, registerRange } from "../../../engine";
 
 /**
- * Unit 1-4 「レジスタと小数」. Only inputs are written here: the value the
+ * Unit 1-4 「16ビットの箱と小数」. Only inputs are written here: the value the
  * 予想 asks about and where the register starts in 触る. Every number shown (the whole
  * number to put in, the scaled reading, the float32 registers, the range) comes from
  * src/engine/scale.ts.
@@ -111,10 +111,7 @@ export const readText = (raw: number, form: Exclude<Form, "float">): string =>
 
 /** 「ことば」 of 触る: [word, what it is]. Shown on screen and in the question sheet. */
 export const REGISTER_WORDS: readonly [string, string][] = [
-  [
-    "レジスタ",
-    `Modbus の機器が値を入れておく、16ビットの入れ物です。整数として読むと 0〜${REGISTER_MAX} です。`,
-  ],
+  ["16ビットの箱", `Modbus の機器が値を入れておく入れ物です。整数として読むと 0〜${REGISTER_MAX} です。`],
   ["倍率", `整数を読むときに掛ける数です。×0.1 なら、表せる範囲は 0〜${REGISTER_MAX_SCALED} になります。`],
 ];
 
@@ -123,22 +120,22 @@ export function taskText(t: Task, v: RegisterVariant): { title: string; done: st
   if (t === "make")
     return {
       title: `倍率 ×0.1 で、読む値を ${v.value}${v.unit} にする`,
-      done: `レジスタには整数の ${v.raw} が入っています。${v.value} は入っていません。`,
+      done: `箱には整数の ${v.raw} が入っています。${v.value} は入っていません。`,
     };
   if (t === "x1")
     return {
       title: "そのまま、倍率を ×1 に切り替える",
-      done: `同じ ${v.raw} でも、×1 なら ${readText(v.raw, "x1")}${v.unit} と読めてしまいます。倍率は、レジスタの中ではなく、機器のレジスタ表に書かれています。`,
+      done: `同じ ${v.raw} でも、×1 なら ${readText(v.raw, "x1")}${v.unit} と読めてしまいます。倍率は、箱の中ではなく、機器の資料の表に書かれています。`,
     };
   return {
     title: "float32 に切り替える",
-    done: `小数を 32ビットで表すので、レジスタを2つ使います。1つ目の ${v.words[0]} だけでは ${v.value} になりません。中のビットの決まりは 4-5 で学びます。`,
+    done: `小数を 32ビットで表すので、箱を2つ使います。1つ目の ${v.words[0]} だけでは ${v.value} になりません。中のビットの決まりは 4-5 で学びます。`,
   };
 }
 
 /** What 触る says at the ends of the register. */
 export const EDGE_TEXT = {
-  max: `これ以上は入りません。レジスタ1つの最大は ${REGISTER_MAX} です。`,
+  max: `これ以上は入りません。箱1つの最大は ${REGISTER_MAX} です。`,
   min: "0 より小さい数は、この読み方では入りません。マイナスの値を入れる読み方（符号付き）もあり、4-6 で学びます。",
 } as const;
 
@@ -152,7 +149,7 @@ export function registerSheetTouch(v: RegisterVariant): string {
     "",
     ...REGISTER_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    `制御盤: レジスタの箱（整数）、「読む値」の表示、−／＋（1ずつ）、読み方のボタン（${FORMS.map((f) => FORM_LABEL[f]).join("・")}）。最初はレジスタが ${v.start}、読み方は ×0.1 で、読む値は ${readText(v.start, "x01")}${v.unit} と出ます。float32 を選ぶと箱が2つ（1つ目 ${v.words[0]}・2つ目 ${v.words[1]}）になり、−／＋ は「float32 では使いません」になります。`,
+    `制御盤: 箱（整数）、「読む値」の表示、−／＋（1ずつ）、読み方のボタン（${FORMS.map((f) => FORM_LABEL[f]).join("・")}）。最初は箱が ${v.start}、読み方は ×0.1 で、読む値は ${readText(v.start, "x01")}${v.unit} と出ます。float32 を選ぶと箱が2つ（1つ目 ${v.words[0]}・2つ目 ${v.words[1]}）になり、−／＋ は「float32 では使いません」になります。`,
     "",
     "ためすこと（この順に数えます。できると下の文が出ます）:",
     "",

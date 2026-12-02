@@ -71,11 +71,11 @@ function Stage(p: P) {
         <ul class="hs-flow" aria-label="送った1件と返事">
           <li>
             <Icon name="router" />
-            <span>ゲートウェイ → API（{API_HOST}）: AHU-1 の還気温度の1件を送った</span>
+            <span>ゲートウェイ → クラウド（{API_HOST}）: AHU-1 の還気温度の1件を送った</span>
           </li>
           <li>
             <Icon name="cloud" />
-            <span>{t("API → ゲートウェイ: 状態コード {code}")}</span>
+            <span>{t("クラウド → ゲートウェイ: 状態コード {code}")}</span>
           </li>
         </ul>
       </div>
@@ -84,14 +84,14 @@ function Stage(p: P) {
   if (step === 3)
     return (
       <div class="wo-scene dr-pad hs-scene">
-        <ul class="hs-flow" aria-label="社内の API と証明書">
+        <ul class="hs-flow" aria-label="社内のサーバーと証明書">
           <li>
             <Icon name="router" />
-            <span>ゲートウェイ → 社内の API（HTTPS）</span>
+            <span>ゲートウェイ → 社内のサーバー（HTTPS）</span>
           </li>
           <li>
             <Icon name="lock" />
-            <span>API の証明書: 社内の認証局が発行</span>
+            <span>サーバーの証明書: 社内の認証局が発行</span>
           </li>
           <li>
             <Icon name="verified_user" />

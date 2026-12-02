@@ -153,6 +153,27 @@ export function choiceConcepts(
   return unit.choice_concepts?.find((c) => c.step === step && c.choice === choice)?.concepts ?? [];
 }
 
+/** At most this many words are offered after one wrong 確認 answer. */
+export const MAX_OFFERED = 2;
+
+/**
+ * The concepts the 戻るカード (BacktrackPanel) shows after a wrong 確認 answer of item
+ * `choice` (file index): the item's check `choice_concepts` without repeats, leaving out
+ * what this unit itself teaches or introduces, at most MAX_OFFERED. The unit's own
+ * concepts stay in choice_concepts (wordStates still marks them 「見直すとよい」) but are
+ * never shown here: there is no earlier unit to go back to, and their card would name the
+ * 用語 answer before the 用語 step (L-315). Predict-step choice_concepts are never offered.
+ */
+export function offeredConcepts(
+  unit: Pick<Unit, "choice_concepts" | "teaches" | "introduces">,
+  choice: number,
+): string[] {
+  const own = new Set([...(unit.teaches ?? []), ...(unit.introduces ?? [])]);
+  return [...new Set(choiceConcepts(unit, "check", choice))]
+    .filter((id) => !own.has(id))
+    .slice(0, MAX_OFFERED);
+}
+
 /** The concepts a step's question probes, or []. */
 export function probeConcepts(unit: Pick<Unit, "probes">, step: ProbeStep): readonly string[] {
   return unit.probes?.filter((p) => p.step === step).flatMap((p) => p.concepts) ?? [];

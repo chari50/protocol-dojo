@@ -1,4 +1,4 @@
-import { courseOrder, unitRank } from "../../content/concepts";
+import { courseOrder, MAX_OFFERED, offeredConcepts, unitRank } from "../../content/concepts";
 import type { Unit } from "../../content/schema";
 import type { LearnerEvent } from "../log";
 import type { Step } from "./unit-step";
@@ -55,23 +55,21 @@ export interface BacktrackRow {
   later: string | null;
 }
 
-/** At most this many words are offered after one wrong answer. */
-export const MAX_OFFERED = 2;
+export { MAX_OFFERED };
 
 /**
  * What to offer after a wrong 確認 answer: the chosen item's `choice_concepts` as they
- * are (no guessing from other evidence; diagnose is 段階4), at most MAX_OFFERED, each
- * with its earlier unit. `choice` is the item's place in the 確認 list in the FILE (the
- * screen shuffles the order; events and choice_concepts use the file index).
+ * are (no guessing from other evidence; diagnose is 段階4), without the concepts this unit
+ * teaches or introduces (offeredConcepts, L-315), at most MAX_OFFERED, each with its
+ * earlier unit. `choice` is the item's place in the 確認 list in the FILE (the screen
+ * shuffles the order; events and choice_concepts use the file index).
  */
 export function backtrackOffer(
-  unit: Pick<Unit, "id" | "choice_concepts">,
+  unit: Pick<Unit, "id" | "choice_concepts" | "teaches" | "introduces">,
   choice: number,
   units: readonly TargetUnit[],
 ): BacktrackRow[] {
-  const concepts =
-    unit.choice_concepts?.find((c) => c.step === "check" && c.choice === choice)?.concepts ?? [];
-  return [...new Set(concepts)].slice(0, MAX_OFFERED).map((id) => {
+  return offeredConcepts(unit, choice).map((id) => {
     const to = backtrackTarget(id, unit.id, units);
     return { concept_id: id, to_unit: to, later: to ? null : laterUnit(id, unit.id, units) };
   });

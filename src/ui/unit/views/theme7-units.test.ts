@@ -155,7 +155,8 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars, done, parts }) => {
     expect(c.term.name).toBe(`これを${c.term.word}と呼びます。`);
     expect(touch).not.toBe("");
     for (const w of parts) expect(touch, w).not.toContain(w);
-    expect(`${c.check.asked}\n${c.check.explain}`).toContain(c.term.word);
+    const check = [c.check.asked, c.check.explain, ...c.check.statements.map((s) => s.text)].join("\n");
+    expect(check).toContain(c.term.word);
     expect(unit.title).not.toContain(c.term.word);
     expect(unit.goal).not.toContain(c.term.word);
   });
