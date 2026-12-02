@@ -1,0 +1,15 @@
+{
+  "id": "T3-BBMD-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "BBMD",
+    "en": "BACnet Broadcast Management Device",
+    "spec_id": "ANSI/ASHRAE 135 の BACnet/IP（節番号は原文で確かめてから書く）。運び方は bacpypes3 0.0.110 の ipv4/service.py（BIPBBMD・BIPForeign）で確かめた"
+  },
+  "definition": "BACnet/IP で、IP のサブネットごとに置き、互いを表（BDT）に登録しておいて、自分のサブネットの放送を相手のサブネットへ運ぶ機器（またはその働き）。運んだ先の BBMD が、そのサブネットに放送し直す。BBMD のないサブネットの機器は、ほかのサブネットの BBMD に Foreign Device として期限付きで登録すれば、放送を運んでもらえる。",
+  "field_example": "192.0.2.0/24 と 203.0.113.0/24 に BBMD があり、198.51.100.0/24 にはない建物では、192.0.2.0/24 のゲートウェイの Who-Is は 203.0.113.0/24 の VAV-71 には着くが、198.51.100.0/24 の AHU-61 には着かない。",
+  "ai_mistake": "IP ルーターで分かれた別のサブネットの BACnet/IP 機器にも、BBMD なしで Who-Is の放送が届くと説明する。ping が通ることを、Who-Is が着くことの裏付けにする。",
+  "ai_rule": "サブネットの向こうの BACnet/IP 機器を探す手順では、送り手と相手の両方のサブネットに BBMD があるか（または Foreign Device 登録をするか）を確かめること。どちらもなければ、機器の IP アドレスを決めて直接読む設定を出すこと。",
+  "source": "ANSI/ASHRAE 135（BACnet/IP、節番号なし）、bacpypes3 0.0.110 ipv4/service.py、facility-point-gateway src/gateway/config/models.py（BacnetConfig）・src/gateway/bacnet/client.py"
+}

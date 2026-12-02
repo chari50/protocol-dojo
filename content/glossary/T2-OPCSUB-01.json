@@ -1,0 +1,15 @@
+{
+  "id": "T2-OPCSUB-01",
+  "version": 1,
+  "theme": 2,
+  "word": {
+    "ja": "Subscription",
+    "en": "Subscription",
+    "spec_id": "OPC 10000-4 v1.05.07 §5.14.1.1（動き）・§5.13.1.2（サンプリング間隔）・§5.13.1.5（キュー）"
+  },
+  "definition": "OPC UA で、クライアントがサーバーに作らせ、見張る点（MonitoredItem）の値の変化を、通知の間隔（Publishing Interval）ごとにまとめて送らせるもの。サーバーは、クライアントが先に出しておいた Publish 要求に応える形で送る。値を見る間隔（Sampling Interval）とためる数（QueueSize）は、見張る点ごとに決める。",
+  "field_example": "Sampling Interval 250ms・QueueSize 10・Publishing Interval 1000ms で、40ms ごとに変わる値を見張ると、1回の通知に入る値は4個（サーバーが値を見た4回分）。",
+  "ai_mistake": "Sampling Interval を 1000ms のままにして Publishing Interval だけを 100ms に縮め、100ms ごとの変化が取れると説明する。QueueSize が1のまま、見た値がみな届くと説明する。",
+  "ai_rule": "細かい変化を取る設定では、Sampling Interval・QueueSize・Publishing Interval を分けて書き、サーバーが返した revisedSamplingInterval を確かめる手順を入れること。1回の通知のあいだに見る回数より QueueSize が小さければ、古い値が捨てられると書くこと。",
+  "source": "OPC 10000-4 v1.05.07 §5.13.1.2・§5.13.1.5・§5.14.1.1・§5.14.2.2"
+}

@@ -25,6 +25,7 @@ import {
 import { ADDRNAMES_CALCS } from "./addrnames-calcs";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
+import { DEEP_2_9_3_9_CALCS } from "./deep-2-9-3-9";
 import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, exceptionHex, failingStage } from "./diag";
 import { busyWari } from "./incident";
 import { LATE_DUP_CALCS } from "./late-dup-calcs";
@@ -112,6 +113,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME23_CALCS,
   ...THEME246_CALCS,
   ...ADDRNAMES_CALCS,
+  ...DEEP_2_9_3_9_CALCS,
   ...UNITCOUNT_CALCS,
   ...THEME57_CALCS,
   diag_stage: (input) => {

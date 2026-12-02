@@ -1,4 +1,5 @@
 import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
+import { DEEP_2_9_3_9_VECTORS } from "./deep-2-9-3-9-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
@@ -1362,6 +1363,8 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...LATE_DUP_VECTORS,
   // ---- 3-7・3-8: OPC UA names, SNMP Get (uanames.ts, snmpget.ts)
   ...ADDRNAMES_VECTORS,
+  // ---- 2-9・3-9: OPC UA notifications, BACnet broadcasts across subnets (opcsub.ts, bbmd.ts)
+  ...DEEP_2_9_3_9_VECTORS,
   // ---- 4-7・4-8: units mixed up, counters that wrap or restart (engunits.ts, counter.ts)
   ...UNITCOUNT_VECTORS,
   // ---- 5-4・5-7: where the line drops, values that fail a check (valuecheck.ts)
