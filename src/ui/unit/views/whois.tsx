@@ -184,7 +184,7 @@ function Touch({ s }: P) {
 defineDrill<WhoisVariant>({
   sim: "whois",
   variants: WHOIS_VARIANTS,
-  nextPreviewUnit: "4-1",
+  nextPreviewUnit: "3-7",
   vars: whoisVars,
   Stage,
   Touch,

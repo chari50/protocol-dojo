@@ -1,3 +1,4 @@
+import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
@@ -1358,6 +1359,8 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME7_VECTORS,
   // ---- 6-4・7-3: a send cut on the way, values that arrive late (dedup.ts, late.ts)
   ...LATE_DUP_VECTORS,
+  // ---- 3-7・3-8: OPC UA names, SNMP Get (uanames.ts, snmpget.ts)
+  ...ADDRNAMES_VECTORS,
   // ---- 5-4・5-7: where the line drops, values that fail a check (valuecheck.ts)
   ...THEME57_VECTORS,
 ];

@@ -1,0 +1,15 @@
+{
+  "id": "T3-MIB-01",
+  "version": 1,
+  "theme": 3,
+  "word": {
+    "ja": "MIB",
+    "en": "Management Information Base",
+    "spec_id": "RFC 1628（UPS）・RFC 3418（system の sysUpTime など）"
+  },
+  "definition": "SNMP の機器が持つ値ごとに、OID の番号・名前・型・意味など（単位を書くこともある）を決めた定義。1台に1つの値か、表の列かもここで分かる。",
+  "field_example": "RFC 1628 の UPS の定義では、電池温度 upsBatteryTemperature は 1.3.6.1.2.1.33.1.2.7 で1台に1つの値なので、Get は .0 を付けた 1.3.6.1.2.1.33.1.2.7.0。出力の電圧 upsOutputVoltage は表の列なので、2相目は .2 を付ける。",
+  "ai_mistake": "sysUpTime を .0 を付けずに Get する、表の列を .0 で読む、メーカーの定義にない番号を推測で作る。",
+  "ai_rule": "OID は機器のメーカーや RFC の定義で、1台に1つの値か表の列かを確かめてから、末尾（.0 か行の番号）までそろえて書くこと。定義が手元になければ推測せず、入手方法を質問すること。",
+  "source": "RFC 2578 §4・§7・§7.7、RFC 1628、RFC 3418 §2、RFC 3416 §4.2.1"
+}

@@ -221,6 +221,6 @@ test.describe("unit 3-6", () => {
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual(["T3-IAM-01"]);
     expect(
       log.filter((e) => e.type === "unit_completed").map((e) => [e.unit_id, e.payload.next_preview_unit]),
-    ).toEqual([["3-6", "4-1"]]);
+    ).toEqual([["3-6", "3-7"]]);
   });
 });

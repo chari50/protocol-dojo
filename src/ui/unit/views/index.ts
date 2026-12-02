@@ -42,5 +42,7 @@ import "./float32";
 import "./signed";
 import "./dedup";
 import "./late";
+import "./uanames";
+import "./oidtree";
 import "./stale";
 import "./plausible";

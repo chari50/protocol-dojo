@@ -22,6 +22,7 @@ import {
   formatOid,
   modbusWireAddress,
 } from "./address";
+import { ADDRNAMES_CALCS } from "./addrnames-calcs";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, exceptionHex, failingStage } from "./diag";
@@ -109,6 +110,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...LATE_DUP_CALCS,
   ...THEME23_CALCS,
   ...THEME246_CALCS,
+  ...ADDRNAMES_CALCS,
   ...THEME57_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");
