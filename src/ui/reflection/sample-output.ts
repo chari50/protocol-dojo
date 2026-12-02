@@ -48,7 +48,11 @@ import {
   valueAt,
   whoIs,
 } from "../../engine";
-import { giveUpAt as informGiveUpAt, maxSends as informMaxSends } from "../../engine/inform";
+import {
+  giveUpAt as informGiveUpAt,
+  lastSendAt as informLastSendAt,
+  maxSends as informMaxSends,
+} from "../../engine/inform";
 import { worstSilence } from "../../engine/resub";
 import { DEVICE_MAP as VERIFY_MAP } from "../unit/views/verify-variants";
 import { DEVICES as WHOIS_DEVICES, SUBNET as WHOIS_SUBNET } from "../unit/views/whois-variants";
@@ -446,7 +450,7 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     unit: "2-7",
     text: "返事のある通知にすれば、受け手を30分止めていた間の通知も、受け手が戻ったあとに届きます。",
     wrong: true,
-    why: `返事を15秒待ち、送り直しが3回までなら、機器は ${informMaxSends({ timeoutS: 15, retries: 3 })}回送って、最初に送ってから ${informGiveUpAt(0, { timeoutS: 15, retries: 3 })}秒で送るのをやめます。30分止めていた間の通知は届きません。`,
+    why: `返事を15秒待ち、送り直しが3回までなら、機器は ${informMaxSends({ timeoutS: 15, retries: 3 })}回送り（最後は最初から ${informLastSendAt(0, { timeoutS: 15, retries: 3 })}秒後）、${informGiveUpAt(0, { timeoutS: 15, retries: 3 })}秒で返事を待つのをやめます。戻る直前に出た通知のほかは届きません。`,
     fix: "受け手が戻ったら ==状態を読みに行き==、止めていた間のことを確かめます。",
   },
   {

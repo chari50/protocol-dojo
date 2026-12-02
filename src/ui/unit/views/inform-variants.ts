@@ -27,38 +27,45 @@ export interface InformVariant {
 }
 
 export const INFORM_VARIANTS: readonly InformVariant[] = [
-  { id: "2-7-a", first: 5, setting: { timeoutS: 15, retries: 4 }, downTo: 40 },
-  { id: "2-7-b", first: 2, setting: { timeoutS: 10, retries: 6 }, downTo: 45 },
-  { id: "2-7-h", holdout: true, first: 5, setting: { timeoutS: 20, retries: 5 }, downTo: 70 },
+  // The answer is never the retry limit nor the most sends (L-268): a guess from the setting fails.
+  { id: "2-7-a", first: 5, setting: { timeoutS: 15, retries: 5 }, downTo: 40 },
+  { id: "2-7-b", first: 2, setting: { timeoutS: 10, retries: 8 }, downTo: 45 },
+  { id: "2-7-h", holdout: true, first: 5, setting: { timeoutS: 20, retries: 7 }, downTo: 70 },
 ];
 
 export function predictRun(v: InformVariant): Delivery {
   return deliver("inform", v.first, v.setting, { down: [0, v.downTo] });
 }
 
-export function predictNumbers(v: InformVariant): { right: number; w1: number; w2: number } {
+/** The answer, the count that forgets the send that got through, the retry limit and the most sends. */
+export function predictNumbers(v: InformVariant): { right: number; w1: number; lim: number; max: number } {
   const right = predictRun(v).attempts.length;
-  return { right, w1: right - 1, w2: maxSends(v.setting) };
+  return { right, w1: right - 1, lim: v.setting.retries, max: maxSends(v.setting) };
 }
 
 export function informVars(v: InformVariant): Record<string, string> {
   const run = predictRun(v);
-  const { right, w1, w2 } = predictNumbers(v);
+  const { right, w1, lim, max } = predictNumbers(v);
   const times = run.attempts.map((a) => String(a.t)).join("・");
   const last = run.attempts.at(-1)?.t ?? 0;
   return {
     right: String(right),
     w1: String(w1),
-    w2: String(w2),
-    answer: `${right}回です。UPS-1 は ${times}秒に送りました。受け手は ${v.downTo}秒に戻り、${last}秒に送った${right}回目が届いて、返事が返りました。返事が来たので、UPS-1 はそこで送るのをやめます。送り直しの上限（${v.setting.retries}回）は使いきっていません。次の画面で、返事のある通知と Trap を比べましょう。`,
+    lim: String(lim),
+    max: String(max),
+    downTo: String(v.downTo),
+    answer: `${right}回です。UPS-1 は ${times}秒に送りました。受け手は ${v.downTo}秒に戻り、${last}秒に送った${right}回目が届いて、返事が返りました。返事が来たので、UPS-1 はそこで送るのをやめます。送り直しの上限（${lim}回）は使いきっていません。次の画面で、返事のある通知と Trap を比べましょう。`,
   };
 }
 
 export function predictFacts(v: InformVariant): string[] {
   return [
     "通知の形: 受け手が、受け取ったら返事（Response）を返す形",
-    `UPS-1 の設定: 返事を${v.setting.timeoutS}秒待ち、来なければ同じ通知を送り直す。送り直しは${v.setting.retries}回まで`,
-    `受け手: 0〜${v.downTo}秒は止まっていて、${v.downTo}秒に戻る。UPS-1 が送るのは ${v.first}秒`,
+    `UPS-1 の設定: 返事を${v.setting.timeoutS}秒待ち、来なければ同じ通知を送り直す。送り直しは${v.setting.retries}回まで（最初の1回と合わせて${maxSends(v.setting)}回まで）`,
+    "送り直す間隔は、この UPS-1 では毎回同じ",
+    `受け手: 0〜${v.downTo}秒は止まっていて、${v.downTo}秒に戻る`,
+    `UPS-1 が最初に送るのは ${v.first}秒（電池運転に切り替わったとき）`,
+    "返事は、受け手が受け取ったのと同じ時刻に届く（通信の遅れは考えない）",
     "数え方: 最初の1回も、届いた回も数える",
   ];
 }
@@ -148,10 +155,10 @@ export function runNote(form: NoticeForm, lose: LoseKey): string {
   if (form === "trap")
     return lose === "send"
       ? "UPS-1 は1回送っただけです。通知は途中で消え、受け手には届きませんでした。UPS-1 も受け手も、消えたことを知りません。"
-      : `Trap には受け手の返事がないので、消える返事はありません。通知は1回で受け手に届きました（受け手に届いた数: ${run.received}回）。`;
+      : `（ためすことの外です）Trap には受け手の返事がないので、消える返事はありません。通知は1回で受け手に届きました（受け手に届いた数: ${run.received}回）。`;
   if (lose === "send")
     return `1回目は途中で消えました。返事が来ないので、UPS-1 は${wait}秒後に送り直し、${run.attempts.length}回目で受け手に届きました（受け手に届いた数: ${run.received}回）。`;
-  return `1回目は受け手に届きましたが、返事が途中で消えました。UPS-1 は${wait}秒後に送り直したので、受け手には同じ通知が${run.received}回届きました。`;
+  return `1回目は受け手に届きましたが、返事が途中で消えました。UPS-1 は${wait}秒後に送り直したので、受け手には同じ通知が${run.received}回届きました。2回目は、1回目と同じ番号の付いた同じ通知です。受け手は番号で見分けて、2回目を捨てられます。`;
 }
 
 export const INFORM_WORDS: readonly [string, string][] = [
@@ -166,7 +173,7 @@ export const INFORM_WORDS: readonly [string, string][] = [
   ],
   [
     "受け手",
-    "UPS-1 が通知を送る相手です。この場面では、通知を受けるプログラムが1つ、止まらずに動いています。",
+    "UPS-1 が通知を送る相手です。この場面では、通知を受けるプログラムが1つ、止まらずに動いています。返事は、通知を受け取ったのと同じ時刻に返るとしています（通信の遅れは考えません）。",
   ],
 ];
 
@@ -174,7 +181,7 @@ export const INFORM_DONE =
   "返事のある通知は、返事が来るまで送り直されました。Trap は送り直されませんでした。";
 
 export const INFORM_PRODUCT =
-  "製品の例: この道場が手本にしている facility-point-gateway（GitHub で公開されている、読み取り専用のゲートウェイ）は、Trap も返事のある通知も受けません。UDP の 162 番で通知を待つことは新しい受け口になるので、今は入れていません。SNMP の機器は、点ごとの間隔で Get を送って読みに行きます。読みに行った回ごとに、その時点の状態が分かります。";
+  "製品の例: この道場が手本にしている facility-point-gateway（GitHub で公開されている、読み取り専用のゲートウェイ）は、Trap も返事のある通知も受けません。UDP の 162 番（通知を受ける窓口の番号）で通知を待つと、外から入れる入口が1つ増えるので、今は入れていません。SNMP の機器は、点ごとの間隔で Get を送って読みに行きます。読みに行った回ごとに、その時点の状態が分かります。";
 
 // ---------------------------------------------------------------- figures
 

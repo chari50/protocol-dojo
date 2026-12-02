@@ -5,7 +5,17 @@ import { ABSOLUTE_NEGATIVES, checkTermInConcepts } from "../../../content/checks
 import { concepts } from "../../../content/concepts";
 import { TERM_COMPANY_KNOWN } from "../../../content/term-company";
 import { findTerm, glossary } from "../../../core/glossary";
-import { giveUpAt, INFORM_DEFAULT, maxSends, silenceAfterRestart } from "../../../engine";
+import {
+  expiryGap,
+  giveUpAt,
+  INFORM_DEFAULT,
+  lastSendAt,
+  maxSends,
+  resubRun,
+  silenceAfterRestart,
+  subscribeTimes,
+  worstSilence,
+} from "../../../engine";
 import { getUnitView } from "../registry";
 import { COMPARE_CARDS } from "./compare-variants";
 import { parseDrillContent } from "./drill/content";
@@ -26,6 +36,7 @@ import {
   touchRun,
 } from "./inform-variants";
 import {
+  RENEWS,
   RESUB_DONE,
   RESUB_PRODUCT,
   RESUB_VARIANTS,
@@ -37,6 +48,8 @@ import {
   resubSheetTouch,
   resubSim,
   resubVars,
+  TOUCH_CHANGES,
+  TOUCH_END,
   TOUCH_RESTART,
 } from "./resub-variants";
 import { fill } from "./wordorder-content";
@@ -250,9 +263,10 @@ describe("2-7 inform", () => {
       const n = predictNumbers(v);
       const run = predictRun(v);
       expect(n.w1).toBe(n.right - 1);
-      expect(n.w2).toBe(maxSends(v.setting));
+      expect(n.lim).toBe(v.setting.retries);
+      expect(n.max).toBe(maxSends(v.setting));
       // The receiver answers before the retries run out, so counting every retry is wrong.
-      expect(n.right).toBeLessThan(n.w2);
+      expect(n.right).toBeLessThan(n.lim);
       expect(run.acked).toBe(true);
       expect(run.attempts.at(-1)?.t).toBeGreaterThanOrEqual(v.downTo);
       expect(run.attempts.at(-2)?.t ?? 0).toBeLessThan(v.downTo);
@@ -261,6 +275,15 @@ describe("2-7 inform", () => {
       expect(fig).toContain(`返事を${v.setting.timeoutS}秒待ち`);
       expect(fig).toContain(`送り直しは${v.setting.retries}回まで`);
       expect(fig).toContain("最初の1回も、届いた回も数える");
+      // The answer is neither the retry limit nor the most sends, so copying a number fails (L-268).
+      expect(n.right).not.toBe(n.lim);
+      expect(n.right).not.toBe(n.max);
+      // Every option is a different number, and the limit and the most sends are decoys.
+      const vars = informVars(v);
+      const opts = [1, n.w1, n.right, n.lim, n.max];
+      expect(new Set(opts).size).toBe(opts.length);
+      expect([vars.lim, vars.max]).toEqual([String(n.lim), String(n.max)]);
+      expect(fig).toContain(`最初の1回と合わせて${n.max}回まで`);
       // 2-6's 予想 answers (3・1・3 回) are not reused (L-300).
       expect([1, 3]).not.toContain(n.right);
     }
@@ -273,6 +296,9 @@ describe("2-7 inform", () => {
     expect(touchRun("inform", "reply").received).toBe(2);
     expect(touchRun("trap", "reply").received).toBe(1);
     expect(runNote("inform", "reply")).toContain("2回届きました");
+    // A duplicate can be told apart by its number; nothing says it must be dropped (RFC 3416 §2.2).
+    expect(runNote("inform", "reply")).toContain("番号で見分けて");
+    expect(runNote("inform", "reply")).not.toContain("必ず");
     const sim = informSim([
       { action: "form", to: "trap" },
       { action: "lose", to: "send" },
@@ -286,13 +312,20 @@ describe("2-7 inform", () => {
     expect(sheet).not.toContain("止めて");
   });
 
-  it("asks the 確認 about a 30-minute stop with the SNMP-TARGET-MIB defaults", () => {
+  it("asks the 確認 about the last 3 minutes of a 30-minute stop with the SNMP-TARGET-MIB defaults", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    expect(wrong).toContain("30分");
+    expect(wrong).toContain("最後の3分");
     expect(c.check.asked).toContain("返事を15秒待ち、送り直しは3回まで");
     expect(INFORM_DEFAULT).toEqual({ timeoutS: 15, retries: 3 });
-    expect(c.check.explain).toContain(`${maxSends(INFORM_DEFAULT)}回送り`);
-    expect(c.check.explain).toContain(`${giveUpAt(0, INFORM_DEFAULT)}秒で送るのをやめます`);
+    expect(c.check.explain).toContain(
+      `${maxSends(INFORM_DEFAULT)}回、最後は最初から${lastSendAt(0, INFORM_DEFAULT)}秒後に送り`,
+    );
+    // The give-up time ends the wait for an answer, not the sending (the last send is at 45 s).
+    expect(c.check.explain).toContain(`${giveUpAt(0, INFORM_DEFAULT)}秒で返事を待つのをやめます`);
+    expect(c.check.explain).not.toContain("送るのをやめます");
+    expect(c.check.explain).toContain(`最後の${lastSendAt(0, INFORM_DEFAULT)}秒の間`);
+    // 3 minutes is longer than the 45 s that still get through, so the claim is wrong.
+    expect(lastSendAt(0, INFORM_DEFAULT)).toBeLessThan(3 * 60);
     expect(c.check.statements.some((s) => !s.correct && s.text.includes("戻ったら"))).toBe(true);
   });
 
@@ -320,12 +353,16 @@ describe("2-8 resub", () => {
 
   it("shows silences from the engine on 触る, in a scene the 予想 does not use", () => {
     for (const v of RESUB_VARIANTS) expect(v.restart).not.toBe(TOUCH_RESTART);
-    expect(silenceAfterRestart(50, TOUCH_RESTART)).toBe(25);
-    expect(silenceAfterRestart(20, TOUCH_RESTART)).toBe(15);
-    expect(resubRunOf(50, true).missed).toEqual([30, 40]);
-    expect(resubRunOf(20, true).missed).toEqual([30]);
+    expect(silenceAfterRestart(50, TOUCH_RESTART)).toBe(22);
+    expect(silenceAfterRestart(20, TOUCH_RESTART)).toBe(12);
+    expect(resubRunOf(50, true).missed).toEqual([35, 45]);
+    expect(resubRunOf(20, true).missed).toEqual([35]);
     expect(resubRunOf(20, false).missed).toEqual([]);
-    expect(resubNote(50, true)).toContain("25分");
+    // The silence counts from the restart and names the last notice before it.
+    expect(resubNote(50, true)).toContain(
+      "9:28 の再起動から、購読し直した 9:50 まで 22分、購読が消えていました",
+    );
+    expect(resubNote(50, true)).toContain("最後に届いた通知は 9:25 の変化です");
     const sim = resubSim([
       { action: "restart", to: true },
       { action: "renew", to: 20 },
@@ -335,12 +372,29 @@ describe("2-8 resub", () => {
     expect(resubSim([{ action: "restart", to: true }]).done).toBe(false);
   });
 
-  it("asks the 確認 about never subscribing again, which 触る never shows (L-117)", () => {
+  it("never puts a change on a subscribe or the restart on 触る (L-269)", () => {
+    for (const r of RENEWS) {
+      const subs = subscribeTimes(r, TOUCH_END);
+      for (const t of TOUCH_CHANGES) expect(subs).not.toContain(t);
+      expect(subs).not.toContain(TOUCH_RESTART);
+    }
+    expect(TOUCH_CHANGES).not.toContain(TOUCH_RESTART);
+    expect(() =>
+      resubRun({ renewMin: 20, lifetimeMin: 60, restartAt: 25, changes: [20], endMin: 60 }),
+    ).toThrow();
+  });
+
+  it("asks the 確認 about renewing after the lifetime, which 触る never shows (L-117)", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    expect(wrong).toContain("起動時に1回");
+    expect(wrong).toContain("70分ごと");
     const sheet = resubSheetTouch();
-    expect(sheet).not.toContain("起動時");
+    expect(sheet).not.toContain("70分");
     expect(sheet).not.toContain("1時間以内");
+    expect(c.check.explain).toContain(`毎回${expiryGap(70, 60)}分`);
+    expect(c.check.explain).toContain(`長いと${worstSilence(70)}分`);
     expect(c.check.explain).toContain("長くても50分");
+    // Update_Interval is in hundredths of a second: never call these 秒数の項目.
+    expect(c.check.explain).not.toContain("秒数の項目");
+    expect(c.check.explain).toContain("期限を付けない購読ができる機器もあります");
   });
 });

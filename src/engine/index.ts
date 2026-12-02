@@ -161,6 +161,7 @@ export {
   giveUpAt,
   INFORM_DEFAULT,
   type InformSetting,
+  lastSendAt,
   maxSends,
   type NoticeAttempt,
   type NoticeForm,
@@ -264,6 +265,7 @@ export {
 } from "./readfail";
 export {
   clock9,
+  expiryGap,
   liveAt,
   nextSubscribeAfter,
   type ResubInput,

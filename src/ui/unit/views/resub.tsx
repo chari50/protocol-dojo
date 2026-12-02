@@ -30,7 +30,7 @@ import "./units-2-7-2-8.css";
 
 /**
  * Unit 2-8: the learner picks how often the gateway subscribes again (sim_action `renew`) and
- * whether the controller restarts at 9:25 (`restart`); the timeline comes from
+ * whether the controller restarts at 9:28 (`restart`); the timeline comes from
  * src/engine/resub.ts.
  */
 

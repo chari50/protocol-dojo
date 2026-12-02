@@ -6,11 +6,12 @@ import {
   deliver,
   giveUpAt,
   type InformSetting,
+  lastSendAt,
   maxSends,
   type NoticeForm,
   sendsUntilAnswered,
 } from "./inform";
-import { liveAt, silenceAfterRestart, worstSilence } from "./resub";
+import { expiryGap, liveAt, silenceAfterRestart, worstSilence } from "./resub";
 
 type CalcInput = Record<string, unknown>;
 
@@ -45,6 +46,8 @@ export const NOTIFY_CALCS: Readonly<Record<string, (input: CalcInput) => number 
   inform_max_sends: (input) => maxSends(setting(input)),
   /** 2-7: seconds from the first send until the sender stops waiting for a Response. */
   inform_give_up_s: (input) => giveUpAt(0, setting(input)),
+  /** 2-7: seconds from the first send to the last one, when none is answered. */
+  inform_last_send_s: (input) => lastSendAt(0, setting(input)),
   /** 2-7: how many times the receiver gets the notification (sends or Responses lost on the way). */
   notice_received: (input) =>
     deliver(form(input), 0, setting(input), {
@@ -62,6 +65,8 @@ export const NOTIFY_CALCS: Readonly<Record<string, (input: CalcInput) => number 
       : "届かない",
   /** 2-8: minutes without a subscription after a restart. */
   resub_silence: (input) => silenceAfterRestart(num(input, "renew"), num(input, "restart")),
+  /** 2-8: minutes without a subscription in each renewal longer than the lifetime. */
+  resub_expiry_gap: (input) => expiryGap(num(input, "renew"), num(input, "lifetime")),
   /** 2-8: the longest wait after a restart for a renewal interval. */
   resub_worst_silence: (input) => worstSilence(num(input, "renew")),
 };

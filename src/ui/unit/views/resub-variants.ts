@@ -4,7 +4,7 @@ import { clock9, liveAt, nextSubscribeAfter, type ResubRun, resubRun, subscribeT
  * Unit 2-8: AHU-1's 還気温度 by COV (BACnet device 1201 at 192.0.2.21, analog-input 3, as in
  * 1-7・3-5; COV_Increment 0.5℃ and a 3600 s lifetime as in 2-4's 確認). The 予想 asks whether a
  * change after a restart of the controller is notified; 触る picks how often the gateway
- * subscribes again and whether the controller restarts at 9:25, and draws 9:00〜10:50. Every
+ * subscribes again and whether the controller restarts at 9:28, and draws 9:00〜10:50. Every
  * time comes from src/engine/resub.ts (minutes from 9:00).
  *
  * The scene's controller keeps no subscription across a restart (a premise, said on every figure:
@@ -47,8 +47,8 @@ export function resubVars(v: ResubVariant): Record<string, string> {
   const restart = clock9(v.restart);
   const change = clock9(v.change);
   const answer = ok
-    ? `届きます。${restart} の再起動で購読の記録は消えましたが、ゲートウェイは ${next} に購読し直しています。${change} は、そのあとの変化です。${next} に購読し直した直後にも、いまの値の通知が1回届いています。次の画面で、購読し直す間隔を変えてみましょう。`
-    : `届きません。${restart} の再起動で購読の記録が消え、ゲートウェイが次に購読し直すのは ${next} です。${change} の変化は、その間に起きています。${next} に購読し直すと、直後にいまの値の通知が1回届きます。次の画面で、購読し直す間隔を変えてみましょう。`;
+    ? `届きます。このゲートウェイは再起動に気づきませんが、決めた間隔どおり ${next} に購読し直しています。${restart} の再起動で消えた購読は、そこで戻りました。${change} は、そのあとの変化です。${next} に購読し直した直後にも、いまの値の通知が1回届いています。次の画面で、購読し直す間隔を変えてみましょう。`
+    : `届きません。このゲートウェイは再起動に気づかないので、${restart} の再起動で購読の記録が消えても、次に購読し直すのは決めた間隔どおり ${next} です。${change} の変化は、その間に起きています。${next} に購読し直すと、直後にいまの値の通知が1回届きます。次の画面で、購読し直す間隔を変えてみましょう。`;
   return {
     change,
     right: ok ? "届く" : "届かない",
@@ -59,9 +59,9 @@ export function resubVars(v: ResubVariant): Record<string, string> {
 
 export function predictFacts(v: ResubVariant): string[] {
   return [
-    `${AHU1.name}（BACnet の機器 ${AHU1.device}）の還気温度を COV で購読。幅は ${INCREMENT}、購読の期限は ${LIFETIME_S}秒`,
+    `${AHU1.name}（BACnet の機器 ${AHU1.device}）の還気温度を COV で購読。幅は ${INCREMENT}（この幅より大きく変わったら通知する。制御盤の側の設定）、購読の期限は ${LIFETIME_S}秒`,
     `ゲートウェイは 9:00 に購読し、${v.renew}分ごとに購読し直す（${subscribeTimes(v.renew, PREDICT_END).map(clock9).join("・")}）`,
-    `制御盤は ${clock9(v.restart)} に再起動する。再起動すると、購読の記録を持ち越さない（資料）`,
+    `制御盤は ${clock9(v.restart)} に再起動する。再起動すると、購読の記録を持ち越さない（制御盤の取扱説明書）`,
     `${clock9(v.change)} に、還気温度が幅より大きく変わる`,
   ];
 }
@@ -69,9 +69,10 @@ export function predictFacts(v: ResubVariant): string[] {
 // ---------------------------------------------------------------- 触る
 
 export const TOUCH_END = 120;
-export const TOUCH_RESTART = 25;
-/** The 還気温度 changes by more than the increment every 10 minutes from 9:10 to 10:50. */
-export const TOUCH_CHANGES: readonly number[] = Array.from({ length: 11 }, (_, i) => 10 + i * 10);
+/** Never on a subscribe minute nor a change minute (L-269); resubRun throws if it were. */
+export const TOUCH_RESTART = 28;
+/** The 還気温度 changes by more than the increment every 10 minutes from 9:05 to 10:45. */
+export const TOUCH_CHANGES: readonly number[] = Array.from({ length: 11 }, (_, i) => 5 + i * 10);
 export const RENEWS: readonly number[] = [50, 20];
 
 export type TaskKey = "r50" | "r20" | "n20";
@@ -118,14 +119,17 @@ export function resubNote(renew: number, restart: boolean): string {
   if (!run.silence)
     return `${TOUCH_CHANGES.length}回の変化が、どれも通知で届きました。購読し直した ${subs} の直後にも、いまの値の通知が1回ずつ届いています。`;
   const { from, to } = run.silence;
-  return `${clock9(from)} の再起動から、購読し直した ${clock9(to)} まで ${to - from}分、通知が来ませんでした。届かなかった変化: ${run.missed.map(clock9).join("・")}。${clock9(to)} に購読し直した直後に、いまの値の通知が1回届きました。`;
+  const last = run.notified.filter((t) => t < from).at(-1);
+  const lastText = last === undefined ? "" : `（最後に届いた通知は ${clock9(last)} の変化です）`;
+  return `${clock9(from)} の再起動から、購読し直した ${clock9(to)} まで ${to - from}分、購読が消えていました${lastText}。届かなかった変化: ${run.missed.map(clock9).join("・")}。${clock9(to)} に購読し直した直後に、いまの値の通知が1回届きました。`;
 }
 
 export function taskDone(key: TaskKey): string {
   const t = TASKS.find((x) => x.key === key);
   if (!t) return "";
   const run = touchRun(t.renew, t.restart);
-  if (!run.silence) return "どの変化も届きました。購読し直しても、通知は途切れません。";
+  if (!run.silence)
+    return `どの変化も届きました。購読し直しても、通知は途切れません。${t.renew}分ごとにすると、購読の申し込みは50分ごとの${50 / t.renew}倍になります。`;
   return `${run.missed.map(clock9).join("・")} の変化は届かず、${clock9(run.silence.to)} に購読し直すと戻りました。`;
 }
 
@@ -136,18 +140,22 @@ export const RESUB_WORDS: readonly [string, string][] = [
   ],
   [
     AHU1.name,
-    `BACnet の機器 ${AHU1.device}（${AHU1.host}）です。還気温度（${AHU1.object}）の幅は ${INCREMENT}。この制御盤は、再起動すると購読の記録を持ち越しません（資料に書いてあります）。`,
+    `BACnet の機器 ${AHU1.device}（${AHU1.host}）です。還気温度（${AHU1.object}）の幅は ${INCREMENT}。この制御盤は、再起動すると購読の記録を持ち越しません（制御盤の取扱説明書に書いてあります）。`,
   ],
   [
     "この場面",
-    `問いとは別の日です。購読の期限は ${LIFETIME_S}秒。還気温度は 9:10 から10分ごとに、幅より大きく変わります。再起動は ${clock9(TOUCH_RESTART)} で、すぐに動き出します。`,
+    `問いとは別の日です。購読の期限は ${LIFETIME_S}秒。還気温度は ${clock9(TOUCH_CHANGES[0] ?? 0)} から10分ごとに、幅より大きく変わります。再起動は ${clock9(TOUCH_RESTART)} で、すぐに動き出します。BACnet/IP は UDP で、つながりを保たないので、このゲートウェイは制御盤の再起動に気づきません。機器によっては、制御盤が起動したときに自分から出す知らせを合図に、すぐ購読し直す作りもあります。`,
+  ],
+  [
+    "通知の形",
+    "通知には、2-7 で見た返事のある形と、返事のない形があり、どちらにするかは購読を申し込むときに選びます。どちらの形でも、購読が消えると通知は来ません。",
   ],
 ];
 
 export const RESUB_DONE = "再起動のあとは、次に購読し直すまで、通知が来ませんでした。";
 
 export const RESUB_PRODUCT =
-  "製品の例: この道場が手本にしている facility-point-gateway（GitHub で公開されている、読み取り専用のゲートウェイ）は、COV の購読をしません。SubscribeCOV は制御盤に購読の記録を残すので、読み取り専用の検査で禁じています。点は決まった間隔で ReadProperty で読みに行くので、制御盤が再起動しても、次に読みに行った回から値が届きます。読めなかった回は、既定では quality を comm_error にして送ります。";
+  "製品の例: この道場が手本にしている facility-point-gateway（GitHub で公開されている、読み取り専用のゲートウェイ）は、COV の購読をしません。SubscribeCOV は制御盤に購読の記録を残すので、機器に書き込む操作がないかを調べるプログラムの検査で禁じています。点は決まった間隔で ReadProperty（値を読みに行く要求）で読みに行くので、制御盤が再起動しても、次に読みに行った回から値が届きます。読めなかった回は、既定では値に「通信の失敗で読めなかった」印を付けて送ります。";
 
 // ---------------------------------------------------------------- figures
 

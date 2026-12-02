@@ -68,6 +68,11 @@ export function giveUpAt(firstAt: number, s: InformSetting): number {
   return firstAt + maxSends(s) * s.timeoutS;
 }
 
+/** When the last send of a notification first sent at `firstAt` goes out, if none is answered. */
+export function lastSendAt(firstAt: number, s: InformSetting): number {
+  return firstAt + (maxSends(s) - 1) * s.timeoutS;
+}
+
 const isDown = (t: number, down?: readonly [number, number]) =>
   down !== undefined && t >= down[0] && t < down[1];
 

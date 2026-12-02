@@ -67,12 +67,16 @@ const pick = (page: Page, group: string, name: string) =>
 test.describe("units 2-7 and 2-8", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("2-7: sends to a stopped receiver predicted, losses compared, then a 30-minute stop", async ({
+  test("2-7: sends to a stopped receiver predicted, losses compared, then the last 3 minutes of a 30-minute stop", async ({
     page,
   }) => {
     await page.goto("./#/u/2-7");
-    await expect(page.getByText("止まっている受け手へ、返事のある通知。UPS-1 は何回送る？")).toBeVisible();
-    await expect(page.getByTestId("nt-predict")).toContainText("送り直しは4回まで");
+    await expect(
+      page.getByText("受け手は40秒まで止まる。返事のある通知を、UPS-1 は何回送る？"),
+    ).toBeVisible();
+    await expect(page.getByTestId("nt-predict")).toContainText(
+      "送り直しは5回まで（最初の1回と合わせて6回まで）",
+    );
     await predict(page, "5回", "4回です。");
 
     const fb = page.getByTestId("nt-fb");
@@ -87,24 +91,19 @@ test.describe("units 2-7 and 2-8", () => {
     await expect(next(page)).toBeDisabled();
     await pick(page, "途中で消えるもの", "返事が1つ消える");
     await expect(fb).toContainText("同じ通知が2回届きました");
+    await expect(fb).toContainText("番号で見分けて");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     await expect(page.locator(".pr-done")).not.toContainText("Inform");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
     await expect(page.getByTestId("nt-check")).toContainText("30分止める");
-    await check(
-      page,
-      "説明",
-      /どちらも UPS-1 の側の設定です/,
-      /受け手を止めていた30分の間の通知も/,
-      "15秒ずつ4回",
-    );
+    await check(page, "説明", /どちらも UPS-1 の側の設定です/, /最後の3分の間に出た通知は/, "15秒ずつ4回");
     await term(page, "Report", "Inform", "Trap も返事のある通知も受けません");
     await finish(page, "2-7", "T2-INFORM-01", "2-8");
   });
 
-  test("2-8: a change after a restart predicted, the timeline compared, then subscribing once", async ({
+  test("2-8: a change after a restart predicted, the timeline compared, then renewing every 70 minutes", async ({
     page,
   }) => {
     await page.goto("./#/u/2-8");
@@ -115,11 +114,12 @@ test.describe("units 2-7 and 2-8", () => {
     const fb = page.getByTestId("rs-fb");
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     await expect(fb).toContainText("どれも通知で届きました");
-    await pick(page, "制御盤の再起動", "9:25 に再起動");
-    await expect(fb).toContainText("25分、通知が来ませんでした");
-    await expect(fb).toContainText("9:30・9:40");
+    await pick(page, "制御盤の再起動", "9:28 に再起動");
+    await expect(fb).toContainText("22分、購読が消えていました");
+    await expect(fb).toContainText("最後に届いた通知は 9:25 の変化です");
+    await expect(fb).toContainText("9:35・9:45");
     await pick(page, "購読し直す間隔", "20分ごと");
-    await expect(fb).toContainText("15分、通知が来ませんでした");
+    await expect(fb).toContainText("12分、購読が消えていました");
     await expect(next(page)).toBeDisabled();
     await pick(page, "制御盤の再起動", "再起動なし");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
@@ -128,7 +128,13 @@ test.describe("units 2-7 and 2-8", () => {
     await next(page).click();
 
     await expect(page.getByTestId("rs-check")).toContainText("1時間以内に戻す");
-    await check(page, "手順", /50分ごとに購読し直します/, /起動時に1回申し込み/, "期限の 3600秒より短い間隔");
+    await check(
+      page,
+      "手順",
+      /次に購読し直した時点で通知が戻ります/,
+      /70分ごとにします/,
+      "期限の 3600秒より短い間隔",
+    );
     await term(page, "Update_Interval", "Lifetime", "COV の購読をしません");
     await finish(page, "2-8", "T2-LIFETIME-01", "3-1");
   });
@@ -136,10 +142,10 @@ test.describe("units 2-7 and 2-8", () => {
   test("2-8: a reload keeps the choices", async ({ page }) => {
     await page.goto("./#/u/2-8");
     await predict(page, "わからない", "届きません。");
-    await pick(page, "制御盤の再起動", "9:25 に再起動");
+    await pick(page, "制御盤の再起動", "9:28 に再起動");
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
-    await expect(page.getByTestId("rs-fb")).toContainText("25分、通知が来ませんでした");
+    await expect(page.getByTestId("rs-fb")).toContainText("22分、購読が消えていました");
     await expect(page.getByTestId("task-count")).toContainText("1 / 3");
   });
 });

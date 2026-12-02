@@ -65,6 +65,10 @@ export function silenceAfterRestart(renewMin: number, restartAt: number): number
 export function resubRun(input: ResubInput): ResubRun {
   if (input.restartAt !== null && input.restartAt % input.renewMin === 0)
     throw new RangeError("restartAt は購読し直す時刻と重ねません");
+  const subs = subscribeTimes(input.renewMin, input.endMin);
+  for (const t of input.changes)
+    if (subs.includes(t) || t === input.restartAt)
+      throw new RangeError("変化の時刻は、購読し直す時刻・再起動の時刻と重ねません（L-269）");
   const notified: number[] = [];
   const missed: number[] = [];
   for (const t of input.changes) (liveAt(t, input) ? notified : missed).push(t);
@@ -72,13 +76,19 @@ export function resubRun(input: ResubInput): ResubRun {
     input.restartAt === null
       ? null
       : { from: input.restartAt, to: nextSubscribeAfter(input.restartAt, input.renewMin) };
-  return { subscribes: subscribeTimes(input.renewMin, input.endMin), notified, missed, silence };
+  return { subscribes: subs, notified, missed, silence };
 }
 
 /** "9:35" for 35, "10:05" for 65. */
 export function clock9(min: number): string {
   const h = 9 + Math.floor(min / 60);
   return `${h}:${String(min % 60).padStart(2, "0")}`;
+}
+
+/** Minutes without a subscription in each renewal when renewMin is longer than the lifetime. */
+export function expiryGap(renewMin: number, lifetimeMin: number): number {
+  checkRenew(renewMin);
+  return Math.max(0, renewMin - lifetimeMin);
 }
 
 /** The longest wait after a restart: one just after a subscribe waits almost a whole renewMin. */
