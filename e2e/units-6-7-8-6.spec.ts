@@ -69,7 +69,7 @@ test.describe("units 6-7 and 8-6", () => {
   test("6-7: values counted across the cut, three levels tried, then the outbox kept", async ({ page }) => {
     await page.goto("./#/u/6-7");
     await expect(page.getByText("読んだ12個の値のうち、MQTT のサーバーに届くのはいくつ？")).toBeVisible();
-    await expect(page.getByTestId("qc-predict")).toContainText("GW-1 は outbox を持たない");
+    await expect(page.getByTestId("qc-predict")).toContainText("GW-1 は outbox を持たず、メモリにもためない");
     await predict(page, "12個", "8個です。");
 
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
