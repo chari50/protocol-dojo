@@ -47,7 +47,7 @@ async function term(page: Page, questionHas: string, wrongWord: string, word: st
   await page.getByRole("button", { name: word, exact: true }).click();
   await expect(page.locator(".tp-added")).toBeVisible();
   await expect(page.locator(".tp-name")).toContainText(`これを${word}と呼びます。`);
-  await expect(page.locator(".sf-product")).toContainText(productHas);
+  await expect(page.locator(".sf-product").filter({ hasText: productHas })).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 }
 
@@ -70,49 +70,55 @@ test.describe("units 7-7 and 8-8", () => {
     page,
   }) => {
     await page.goto("./#/u/7-7");
-    await expect(page.getByText("印「return air temp sensor」で探した。拾う点はいくつ？")).toBeVisible();
-    await expect(page.getByTestId("sm-predict")).toContainText("北空調機 還気温度");
+    await expect(page.getByText("印 return・air・temp・sensor の4つを全部持つ点はいくつ？")).toBeVisible();
+    await expect(page.getByTestId("smt-predict")).toContainText("北空調機 還気温度");
     await predict(page, "1点", "3点です。");
 
     const ret = "return air temp sensor";
     const dis = "discharge air temp sensor";
+    const search = "印 return・air・temp・sensor を全部持つ点を探す";
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     await inGroup(page, "探し方", "名前に RA-T を含む点を探す").click();
-    await expect(page.getByTestId("sm-result")).toContainText("AHU-1.RA-T");
-    await expect(page.getByTestId("sm-result")).toContainText("拾わなかった点: B館");
+    await expect(page.getByTestId("smt-result")).toContainText("AHU-1.RA-T");
+    await expect(page.getByTestId("smt-result")).toContainText("拾わなかった点: B館");
     await inGroup(page, "AHU-1.RA-T の印", ret).click();
-    await inGroup(page, "北空調機 還気温度 の印", ret).click();
-    await inGroup(page, "探し方", `印「${ret}」で探す`).click();
-    await expect(page.getByTestId("sm-result")).toContainText("（2点）");
+    await inGroup(page, "AC-2.T1 の印", ret).click();
+    await inGroup(page, "探し方", search).click();
+    await expect(page.getByTestId("smt-result")).toContainText("（2点）");
     await expect(next(page)).toBeDisabled();
     await inGroup(page, "AHU-1.SA-T の印", dis).click();
-    await inGroup(page, "探し方", `印「${ret}」で探す`).click();
-    await expect(page.getByTestId("sm-result")).toContainText(`印は ${dis}`);
+    await inGroup(page, "探し方", search).click();
+    await expect(page.getByTestId("smt-result")).toContainText(`印は ${dis}`);
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     await expect(page.locator(".pr-done")).not.toContainText("意味");
+    await expect(page.locator(".pr-done")).not.toContainText("説明を見て");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
-    await expect(page.getByTestId("sm-check")).toContainText("空調3.RA-T");
+    await expect(page.getByTestId("smt-check")).toContainText("空調3.RA-T");
     await check(
       page,
       "説明",
       /名前は建物ごとに作り手が決めるので/,
-      /D館の 空調3\.RA-T も、名前に RA-T があるので/,
+      /D館の 空調3\.RA-T には、名前が A館の AHU-1\.RA-T と同じ形なので/,
       "D館の点の一覧で室温",
     );
     await term(page, "これを何と呼ぶでしょう？", "命名規則", "意味モデル", "semantic_tags");
+    await expect(page.locator(".smt-map")).toContainText("セマンティックモデル");
     await finish(page, "7-7", "T7-SEMANTIC-01", "8-1");
   });
 
   test("8-8: readable pairs counted, four reads tried, then the recreated certificate", async ({ page }) => {
     await page.goto("./#/u/8-8");
     await expect(page.getByText("示された組のうち、途中で写した人に値が読める組はいくつ？")).toBeVisible();
-    await expect(page.getByTestId("oc-predict")).toContainText("Basic256Sha256 ／ Sign");
+    await expect(page.getByTestId("oc-predict")).toContainText("方式の名前は覚えなくてかまいません");
     await predict(page, "1つ", "3つです。");
 
     const read = () => page.getByRole("button", { name: "1回読む", exact: true }).click();
-    await expect(page.getByTestId("task-count")).toContainText("0 / 4");
+    await expect(page.getByTestId("task-count")).toContainText("0 / 5");
+    await expect(page.getByText("守り方: None（方式が None のときは", { exact: false })).toBeVisible();
+    await expect(inGroup(page, "守り方", "Sign")).toBeDisabled();
+    await expect(inGroup(page, "守り方", "SignAndEncrypt")).toHaveAttribute("aria-pressed", "false");
     await read();
     await expect(page.getByTestId("oc-result")).toContainText("写した人に見える値: 23.5");
     await inGroup(page, "暗号の方式", "Basic256Sha256").click();
@@ -126,7 +132,11 @@ test.describe("units 7-7 and 8-8", () => {
     await inGroup(page, "相手", "なりすました機械").click();
     await read();
     await expect(page.getByTestId("oc-result")).toContainText("つながずに止めた");
-    await expect(page.getByTestId("task-count")).toContainText("4 / 4");
+    await expect(next(page)).toBeDisabled();
+    await inGroup(page, "暗号の方式", "None").click();
+    await read();
+    await expect(page.getByTestId("oc-result")).toContainText("なりすました機械が返した値");
+    await expect(page.getByTestId("task-count")).toContainText("5 / 5");
     await expect(page.locator(".pr-done")).not.toContainText("ポリシー");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
@@ -140,6 +150,28 @@ test.describe("units 7-7 and 8-8", () => {
       "新しい証明書を管理者から受け取り",
     );
     await term(page, "これを何と呼ぶでしょう？", "セキュリティモード", "セキュリティポリシー", "ADR 0008");
+    await expect(page.locator(".oc-map")).toContainText("「守り方」がセキュリティモード");
     await finish(page, "8-8", "T8-SECPOLICY-01", "8-7");
+  });
+
+  test.describe("at 390px", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+    for (const [unit, fig] of [
+      ["7-7", "smt-predict"],
+      ["8-8", "oc-predict"],
+    ] as const) {
+      test(`${unit}: the whole 予想 figure is above the drawer (L-109)`, async ({ page }) => {
+        await page.goto(`./#/u/${unit}`);
+        await expect(kicker(page)).toContainText("1 / 4");
+        const box = await page.getByTestId(fig).boundingBox();
+        const sheet = await page.locator(".sheet").first().boundingBox();
+        const bar = await page.locator(".unitbar").first().boundingBox();
+        expect(box && sheet && bar).toBeTruthy();
+        if (box && sheet && bar) {
+          expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+          expect(box.y + box.height).toBeLessThanOrEqual(sheet.y + 1);
+        }
+      });
+    }
   });
 });

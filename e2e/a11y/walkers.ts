@@ -702,7 +702,7 @@ WALKERS.statusmap = {
 };
 
 // ---- 7-7 semtags (name search, markers on the two return points, then discharge on the supply point),
-// 8-8 opcsec (None, Basic256Sha256・Sign, SignAndEncrypt, then the impostor)
+// 8-8 opcsec (None, Basic256Sha256・Sign, SignAndEncrypt, the impostor, then the impostor with None)
 WALKERS.semtags = {
   1: (page) => predictFirst(page),
   2: async (page) => {
@@ -715,7 +715,7 @@ WALKERS.semtags = {
         .click();
     await search(0);
     await mark("AHU-1.RA-T", 0);
-    await mark("北空調機 還気温度", 0);
+    await mark("AC-2.T1", 0);
     await mark("AHU-1.SA-T", 1);
     await search(1);
     await expect(page.locator(".pr-done")).toBeVisible();
@@ -736,6 +736,8 @@ WALKERS.opcsec = {
     await pick("守り方", 1);
     await read();
     await pick("相手", 1);
+    await read();
+    await pick("暗号の方式", 0);
     await read();
     await expect(page.locator(".pr-done")).toBeVisible();
   },

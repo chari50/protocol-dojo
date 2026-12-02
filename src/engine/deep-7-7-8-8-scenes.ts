@@ -35,7 +35,7 @@ export const SEM_PREDICT_POINTS: readonly TaggedPoint[] = [
 export const SEM_TOUCH_POINTS: readonly (TaggedPoint & { about: string })[] = [
   { site: "A館", name: "AHU-1.RA-T", markers: [], about: "還気温度" },
   { site: "A館", name: "AHU-1.SA-T", markers: [], about: "給気温度" },
-  { site: "B館", name: "北空調機 還気温度", markers: [], about: "還気温度" },
+  { site: "B館", name: "AC-2.T1", markers: [], about: "還気温度" },
 ];
 
 export const SEM_SETS: Readonly<Record<string, readonly TaggedPoint[]>> = {

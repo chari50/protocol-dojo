@@ -16,8 +16,10 @@ import {
 import { getUnitView } from "../registry";
 import { parseDrillContent } from "./drill/content";
 import {
+  MODE_NONE_NOTE,
   OPC_DONE,
   OPC_PRODUCT,
+  OPC_TERM_MAP,
   OPC_VARIANTS,
   OPC_WORDS,
   predictLines as opcPredictLines,
@@ -306,7 +308,7 @@ describe("7-7 semtags", () => {
 
   it("runs the 触る from the engine; its counts are not 予想 answers and it never shows the 確認's building (L-117・L-306・L-317)", () => {
     const answers = SEM_VARIANTS.map((v) => semVars(v).right);
-    const both = { "AHU-1.RA-T": RETURN_SET, "北空調機 還気温度": RETURN_SET } as const;
+    const both = { "AHU-1.RA-T": RETURN_SET, "AC-2.T1": RETURN_SET } as const;
     expect(searchLines("name", {})[0]).toContain("（1点）");
     expect(searchLines("markers", {})[0]).toContain("（0点）");
     expect(searchLines("markers", both)[0]).toContain("（2点）");
@@ -319,7 +321,7 @@ describe("7-7 semtags", () => {
     const t = semTouch([
       { action: "search", how: "name" },
       { action: "tag", point: "AHU-1.RA-T", set: RETURN_SET },
-      { action: "tag", point: "北空調機 還気温度", set: RETURN_SET },
+      { action: "tag", point: "AC-2.T1", set: RETURN_SET },
       { action: "search", how: "markers" },
       { action: "tag", point: "AHU-1.SA-T", set: DISCHARGE_SET },
       { action: "search", how: "markers" },
@@ -340,7 +342,9 @@ describe("7-7 semtags", () => {
 
   it("puts the product's column after the term only, as the unreleased next version", () => {
     expect(SEM_PRODUCT).toContain("semantic_tags");
-    expect(SEM_PRODUCT).toContain("開発中の次の版");
+    expect(SEM_PRODUCT).toContain("次の版（開発中）");
+    // No version number and no internal words of the product (C7).
+    for (const w of ["0.9", "CHANGELOG", "schema_version"]) expect(SEM_PRODUCT).not.toContain(w);
     expect(unit.mentor_note).not.toContain("semantic");
     for (const s of c.check.statements) expect(s.text).not.toContain("facility-point-gateway");
   });
@@ -357,6 +361,7 @@ describe("7-7 semtags", () => {
 describe("8-8 opcsec", () => {
   const unit = read("8-8");
   const c = parseDrillContent(unit.sections);
+  const view = getUnitView("opcsec");
 
   it("follows OPC 10000-2 §4.8・§5.1.10: Sign readable, SignAndEncrypt not; a listed certificate only", () => {
     expect(effectiveMode("None", "SignAndEncrypt")).toBe("None");
@@ -413,8 +418,10 @@ describe("8-8 opcsec", () => {
       { action: "read" },
       { action: "peer", peer: "rogue" },
       { action: "read" },
+      { action: "policy", policy: "None" },
+      { action: "read" },
     ]);
-    expect(t.done).toEqual(["none", "sign", "encrypt", "rogue"]);
+    expect(t.done).toEqual(["none", "sign", "encrypt", "rogue", "noneRogue"]);
     expect(t.all).toBe(true);
     expect(opcTouch([{ action: "policy", policy: "bogus" }, { action: "read" }]).done).toEqual(["none"]);
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
@@ -424,6 +431,16 @@ describe("8-8 opcsec", () => {
   it("states the product's defaults only after the term", () => {
     expect(OPC_PRODUCT).toContain("既定は none");
     expect(OPC_PRODUCT).toContain("ADR 0008");
+    // The product's own behaviour, at every connection (not "the first time"), with the 触る's words (A2).
+    expect(OPC_PRODUCT).toContain("この製品は、つなぐときに");
+    expect(OPC_PRODUCT).not.toContain("最初");
+    expect(OPC_PRODUCT).toContain("途中で写した人に値が読めます");
+    expect(OPC_PRODUCT).not.toContain("セキュリティ");
+    // The term map is on the card after the 用語 step only (A6).
+    expect(OPC_TERM_MAP).toContain("「暗号の方式」がセキュリティポリシー");
+    expect(opcSheetTouch()).not.toContain("セキュリティ");
+    expect(opcSheetTouch()).toContain(MODE_NONE_NOTE);
+    expect(view?.sheetAfterTerm).toBeDefined();
     expect(unit.mentor_note).not.toMatch(/security|server_certificate/i);
     for (const s of c.check.statements) expect(s.text).not.toContain("facility-point-gateway");
   });

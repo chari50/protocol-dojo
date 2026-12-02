@@ -6,15 +6,16 @@ import { drillState } from "./drill/state";
 import {
   CHECK_LINES,
   type How,
+  MARKER_SEARCH,
   MARKER_SETS,
   type MarkerSet,
   NAME_TEXT,
   PREDICT_CAPTION,
-  RETURN_SET,
   SEARCH_RULE,
   SEM_DONE,
   SEM_PREMISE,
   SEM_PRODUCT,
+  SEM_TERM_NOTE,
   SEM_VARIANTS,
   SEM_WORDS,
   type SemVariant,
@@ -52,8 +53,8 @@ function Lines({ lines, testId }: { lines: readonly string[]; testId: string }) 
 
 function PredictFigure() {
   return (
-    <div class="t7-recs sm-recs" data-testid="sm-predict">
-      <p class="sm-rule">{SEARCH_RULE}</p>
+    <div class="t7-recs smt-recs" data-testid="smt-predict">
+      <p class="smt-rule">{SEARCH_RULE}</p>
       <table>
         <caption>{PREDICT_CAPTION}</caption>
         <tbody>
@@ -83,19 +84,19 @@ function Stage(p: P) {
   if (step === 3)
     return (
       <div class="wo-scene dr-pad hs-scene">
-        <Lines lines={CHECK_LINES} testId="sm-check" />
+        <Lines lines={CHECK_LINES} testId="smt-check" />
       </div>
     );
   return (
     <div class="wo-scene dr-pad hs-scene">
-      <Lines lines={TERM_LINES} testId="sm-term" />
+      <Lines lines={TERM_LINES} testId="smt-term" />
     </div>
   );
 }
 
 const SEARCH_LABEL: Readonly<Record<How, string>> = {
   name: `名前に ${NAME_TEXT} を含む点を探す`,
-  markers: `印「${RETURN_SET}」で探す`,
+  markers: MARKER_SEARCH,
 };
 
 function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["emit"] }) {
@@ -109,16 +110,16 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
   const lines = t.last ? searchLines(t.last.how, t.last.tags) : [];
   return (
     <div class="wo-scene dr-pad st-stage">
-      <ul class="sm-points" aria-label="点の一覧">
+      <ul class="smt-points" aria-label="点の一覧">
         {SEM_TOUCH_POINTS.map((p) => (
           <li key={p.name}>
-            <div class="sm-head">
+            <div class="smt-head">
               <b>
                 {p.site} {p.name}
               </b>
               <span>説明: {p.about}</span>
             </div>
-            <fieldset class="ob-ctl sm-two" aria-label={`${p.name} の印`}>
+            <fieldset class="ob-ctl smt-two" aria-label={`${p.name} の印`}>
               {MARKER_SETS.map((m) => (
                 <button
                   key={m}
@@ -134,7 +135,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           </li>
         ))}
       </ul>
-      <fieldset class="ob-ctl sm-search" aria-label="探し方">
+      <fieldset class="ob-ctl smt-search" aria-label="探し方">
         {(["name", "markers"] as const).map((h) => (
           <button key={h} type="button" class="btn" onClick={() => act({ action: "search", how: h })}>
             {SEARCH_LABEL[h]}
@@ -142,7 +143,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
         ))}
       </fieldset>
       {t.last ? (
-        <ul class="t7-rows t7-tight sm-result" data-testid="sm-result" aria-label="探した結果">
+        <ul class="t7-rows t7-tight smt-result" data-testid="smt-result" aria-label="探した結果">
           {lines.map((l) => (
             <li key={l}>{l}</li>
           ))}
@@ -203,10 +204,16 @@ function Touch({ s }: P) {
 
 function AfterTerm() {
   return (
-    <p class="sf-product">
-      <Icon name="verified_user" />
-      <span>{SEM_PRODUCT}</span>
-    </p>
+    <>
+      <p class="sf-product smt-map">
+        <Icon name="menu_book" />
+        <span>{SEM_TERM_NOTE}</span>
+      </p>
+      <p class="sf-product">
+        <Icon name="verified_user" />
+        <span>{SEM_PRODUCT}</span>
+      </p>
+    </>
   );
 }
 

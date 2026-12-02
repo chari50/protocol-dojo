@@ -5,9 +5,11 @@ import { type DrillProps, defineDrill } from "./drill/drill";
 import { drillState } from "./drill/state";
 import {
   CHECK_LINES,
+  MODE_NONE_NOTE,
   OPC_DONE,
   OPC_PREMISE,
   OPC_PRODUCT,
+  OPC_TERM_MAP,
   OPC_VARIANTS,
   OPC_WORDS,
   type OpcVariant,
@@ -16,7 +18,10 @@ import {
   opcTouch,
   opcVars,
   PEER_LABEL,
-  predictLines,
+  PREDICT_HEAD,
+  PREDICT_WORDS,
+  pairCells,
+  predictCounts,
   readLines,
   TASKS,
   TERM_LINES,
@@ -47,12 +52,35 @@ function Lines({ lines, testId }: { lines: readonly string[]; testId: string }) 
   );
 }
 
+/** 予想: the offered pairs as one compact table, so the whole figure fits above the drawer at 390px. */
+function PredictFigure({ v }: { v: OpcVariant }) {
+  return (
+    <div class="t7-recs smt-recs" data-testid="oc-predict">
+      <table>
+        <caption>{PREDICT_HEAD}</caption>
+        <tbody>
+          {predictCounts(v).pairs.map((pair) => {
+            const [a, b] = pairCells(pair);
+            return (
+              <tr key={`${a}/${b}`}>
+                <td>{a}</td>
+                <td>{b}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p class="smt-rule oc-words">{PREDICT_WORDS}</p>
+    </div>
+  );
+}
+
 function Stage(p: P) {
   const { step, s, unit, emit } = p;
   if (step === 1)
     return (
       <div class="wo-scene dr-pad hs-scene">
-        <Lines lines={predictLines(s.variant)} testId="oc-predict" />
+        <PredictFigure v={s.variant} />
       </div>
     );
   if (step === 2) return <TouchStage s={s} unitId={unit.id} emit={emit} />;
@@ -79,6 +107,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
   const setMode = (x: TouchMode) => now().mode !== x && act({ action: "mode", mode: x });
   const setPeer = (x: Peer) => now().peer !== x && act({ action: "peer", peer: x });
   const lines = t.last ? readLines(t.last) : [];
+  const none = t.policy === "None";
   return (
     <div class="wo-scene dr-pad st-stage">
       <fieldset class="ob-ctl oc-policy" aria-label="暗号の方式">
@@ -94,20 +123,21 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
           </button>
         ))}
       </fieldset>
+      {none && <p class="ob-state oc-none">{MODE_NONE_NOTE}</p>}
       <fieldset class="ob-ctl oc-two" aria-label="守り方">
         {TOUCH_MODES.map((x) => (
           <button
             key={x}
             type="button"
             class="rg-form"
-            aria-pressed={t.mode === x}
+            aria-pressed={!none && t.mode === x}
+            disabled={none}
             onClick={() => setMode(x)}
           >
             {x}
           </button>
         ))}
       </fieldset>
-      {t.policy === "None" && <p class="ob-state">方式が None のときは、守り方も None になります。</p>}
       <fieldset class="ob-ctl oc-two" aria-label="相手">
         {(["real", "rogue"] as const).map((x) => (
           <button
@@ -188,10 +218,16 @@ function Touch({ s }: P) {
 
 function AfterTerm() {
   return (
-    <p class="sf-product">
-      <Icon name="verified_user" />
-      <span>{OPC_PRODUCT}</span>
-    </p>
+    <>
+      <p class="sf-product oc-map">
+        <Icon name="menu_book" />
+        <span>{OPC_TERM_MAP}</span>
+      </p>
+      <p class="sf-product">
+        <Icon name="verified_user" />
+        <span>{OPC_PRODUCT}</span>
+      </p>
+    </>
   );
 }
 

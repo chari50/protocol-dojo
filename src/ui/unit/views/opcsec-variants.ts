@@ -44,6 +44,10 @@ export const OPC_VARIANTS: readonly OpcVariant[] = [
 const pairLabel = (p: OfferedPair) =>
   p.mode === "None" ? "None ／ None（署名も暗号もしない）" : `${p.policy} ／ ${p.mode}`;
 
+/** One row of the 予想 table: the policy and the mode, side by side. */
+export const pairCells = (p: OfferedPair): [string, string] =>
+  p.mode === "None" ? ["None", "None（署名も暗号もしない）"] : [p.policy, p.mode];
+
 export function predictCounts(v: OpcVariant) {
   const pairs = OPC_OFFERED[v.offered] ?? [];
   return {
@@ -66,13 +70,14 @@ export function opcVars(v: OpcVariant): Record<string, string> {
   };
 }
 
-export const PREDICT_HEAD = "OPC UA のサーバーが示した、つなぎ方の組（暗号の方式 ／ 守り方）:";
+export const PREDICT_HEAD =
+  "OPC UA のサーバーが示した組（暗号の方式 ／ 守り方。方式の名前は覚えなくてかまいません）";
 export const PREDICT_WORDS =
   "署名: 書き換えられたら、受け取った側が分かる印。暗号: 鍵を持つ相手にしか読めない形にすること";
-export const PREDICT_SCENE = "場面: GW-1 はどの組でもつなげる。途中のネットで、だれかがパケットを写している";
 
+/** The 予想 figure as text: the head, one line per pair, then the two words (for the sheet). */
 export function predictLines(v: OpcVariant): string[] {
-  return [PREDICT_HEAD, ...predictCounts(v).pairs.map(pairLabel), PREDICT_WORDS, PREDICT_SCENE];
+  return [PREDICT_HEAD, ...predictCounts(v).pairs.map(pairLabel), PREDICT_WORDS];
 }
 
 // ---------------------------------------------------------------- 触る
@@ -85,6 +90,7 @@ export const TASKS = [
   { id: "sign", title: "方式を None 以外にし、守り方 Sign で読む" },
   { id: "encrypt", title: "守り方 SignAndEncrypt で読む" },
   { id: "rogue", title: "SignAndEncrypt のまま、相手をなりすました機械にして読む" },
+  { id: "noneRogue", title: "方式を None に戻し、相手はなりすました機械のまま読む" },
 ] as const;
 export type TaskId = (typeof TASKS)[number]["id"];
 
@@ -101,7 +107,7 @@ export interface OpcTouch extends Read {
 }
 
 function taskOf(r: Read): TaskId | null {
-  if (r.policy === "None") return r.peer === "real" ? "none" : null;
+  if (r.policy === "None") return r.peer === "real" ? "none" : "noneRogue";
   if (r.peer === "rogue") return r.mode === "SignAndEncrypt" ? "rogue" : null;
   return r.mode === "Sign" ? "sign" : "encrypt";
 }
@@ -160,6 +166,9 @@ export function readLines(r: Read): string[] {
   ];
 }
 
+/** The line above the mode buttons while the policy is None (the buttons cannot be pressed then). */
+export const MODE_NONE_NOTE = "守り方: None（方式が None のときは、守り方も None になり、選べません）";
+
 export const PEER_LABEL: Readonly<Record<Peer, string>> = {
   real: "本物のサーバー",
   rogue: "なりすました機械",
@@ -175,16 +184,20 @@ export const OPC_WORDS: readonly [string, string][] = [
   ["守り方", "Sign は署名だけ、SignAndEncrypt は署名と暗号です。方式が None のときは、守り方も None です。"],
   [
     "証明書",
-    "サーバーが、自分がだれかを示すために出すものです。暗号に使う鍵の片方（公開鍵）が入っています。GW-1 は、信用する証明書の一覧にあるかを確かめてからつなぎます。",
+    "サーバーが、自分がだれかを示すために出すものです。暗号に使う鍵の片方（公開鍵）が入っています。もう片方の秘密鍵はサーバーだけが持ち、外に出しません。証明書はだれでも写して示せますが、秘密鍵がない機械は、本物として通信を組めません。GW-1 は、示された証明書が信用する証明書の一覧にあるかを確かめてからつなぎます。",
   ],
 ];
 
 export const OPC_PREMISE = `問いとは別の場面です。GW-1 が、OPC UA のサーバー（opc.tcp://192.0.2.30:4840）から、AHU-1 の還気温度（ns=2;s=AHU-1.RA-T、${TOUCH_VALUE} ℃）を読みます。GW-1 の信用する証明書の一覧には、このサーバーの証明書を入れてあります。途中のネットには、パケットを写す人がいます。「なりすました機械」は、サーバーのふりをして、自分の証明書を示す機械です。上のボタンで選び、「1回読む」を押します。`;
 
-export const OPC_DONE = `${TASKS.length}つをためしました。Sign では、写した人にも値が読めましたが、途中の書き換えには GW-1 が気づきました。SignAndEncrypt では、値も読めませんでした。None では、どちらも守れませんでした。一覧にない証明書を示した機械には、GW-1 はつなぎませんでした。`;
+export const OPC_DONE = `${TASKS.length}つをためしました。Sign では、写した人にも値が読めましたが、途中の書き換えには GW-1 が気づきました。SignAndEncrypt では、値も読めませんでした。None では、どちらも守れませんでした。一覧にない証明書を示した機械には、GW-1 はつなぎませんでした。None では、なりすました機械にもつなぎ、返された値を受け取りました。`;
+
+/** First on the card after the 用語 step: which 触る word is which OPC UA name (OPC 10000-4 §7.14). */
+export const OPC_TERM_MAP =
+  "触るの「暗号の方式」がセキュリティポリシー、「守り方」がセキュリティモードです。セキュリティレベルは、サーバーがつなぎ方ごとに示す、守りの強さの目安の数です（大きいほど強い）。";
 
 export const OPC_PRODUCT =
-  "製品の例: facility-point-gateway の gateway.yaml では、OPC UA のサーバーごとに security_policy（none・basic256sha256・aes128_sha256_rsaoaep・aes256_sha256_rsapss。既定は none）と security_mode（sign・sign_and_encrypt。既定は sign_and_encrypt）を書きます。none 以外にするときは、GW-1 自身の証明書と秘密鍵のファイルも要ります。server_certificate にサーバーの証明書のファイルを書くと、その証明書だけを信用します。書かないと、つないだときにサーバーが示した証明書を受け入れます（ADR 0008 は trust-on-first-use と呼び、なりすましがありうるネットでは弱い構えとしています）。README は、サーバーの証明書を、守りたい通信とは別の道で管理者から受け取り、指紋を確かめてから置くよう勧めています。ユーザー名でつなぐときのパスワードは、password_env に環境変数の名前だけを書きます。";
+  "製品の例: facility-point-gateway の gateway.yaml では、OPC UA のサーバーごとに security_policy（触るの「暗号の方式」。none・basic256sha256・aes128_sha256_rsaoaep・aes256_sha256_rsapss）と security_mode（触るの「守り方」。sign・sign_and_encrypt）を書きます。security_policy の既定は none で、触るの None と同じく、途中で写した人に値が読めます。none のときは security_mode は使われません。none 以外にするときは、GW-1 も自分の証明書と秘密鍵のファイルを持ちます。server_certificate にサーバーの証明書のファイルを1つ書くと、この製品はその証明書だけを信用します。書かないと、この製品は、つなぐときにサーバーが示した証明書を受け入れます。確認で誤りとした、照らさずに受け入れる設定と同じ構えなので、server_certificate を書いて使います（ADR 0008 は trust-on-first-use と呼び、なりすましがありうるネットでは弱い構えとしています）。証明書が作り直されたら、管理者から別の道で受け取り、指紋を確かめてから、ファイルを差し替えて再起動します。ユーザー名でつなぐときのパスワードは、password_env に環境変数の名前だけを書きます。";
 
 // ---------------------------------------------------------------- 確認
 
@@ -223,7 +236,7 @@ export function opcSheetTouch(): string {
     "",
     `場面: ${OPC_PREMISE}`,
     "",
-    `ボタン: 暗号の方式「${SEC_POLICIES.join("」「")}」、守り方「${TOUCH_MODES.join("」「")}」、相手「${PEER_LABEL.real}」「${PEER_LABEL.rogue}」、「1回読む」。はじめは None・SignAndEncrypt・本物のサーバー。読むと、下に結果が出ます。`,
+    `ボタン: 暗号の方式「${SEC_POLICIES.join("」「")}」、守り方「${TOUCH_MODES.join("」「")}」、相手「${PEER_LABEL.real}」「${PEER_LABEL.rogue}」、「1回読む」。はじめは None・本物のサーバー。方式が None の間は守り方のボタンが押せず、ボタンの上に「${MODE_NONE_NOTE}」と出ます（None 以外にすると、守り方ははじめ SignAndEncrypt）。読むと、下に結果が出ます。ためすことの外の組でも読めます。`,
     "",
     "ためすこと:",
     ...TASKS.map((t, i) => `${i + 1}. ${t.title}`),
@@ -231,6 +244,7 @@ export function opcSheetTouch(): string {
     "読んだあとに出る文（その組で読むまでは出ません。上から順に解き、先に読まないでください）:",
     "",
     ...cases.map((c) => `- ${name(c)}: ${readLines(c).join(" / ")}`),
+    "- ほかの組（Basic256Sha256・SignAndEncrypt、Sign・なりすました機械など）も、同じ形の文が出ます。",
     `- ${TASKS.length}つためすと: 「${OPC_DONE}」`,
   ].join("\n");
 }

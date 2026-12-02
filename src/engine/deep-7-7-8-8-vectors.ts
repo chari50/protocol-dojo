@@ -89,7 +89,7 @@ export const DEEP_7_7_8_8_VECTORS: readonly TestVector[] = [
     calc: "sem_by_name",
     input: { set: "touch", text: "RA-T" },
     expected: 1,
-    note: "7-7 触る: 名前の RA-T では A館の AHU-1.RA-T だけ。B館の 北空調機 還気温度 は拾わない",
+    note: "7-7 触る: 名前の RA-T では A館の AHU-1.RA-T だけ。B館の AC-2.T1 は拾わない",
   },
   {
     id: "opc-a-readable",
