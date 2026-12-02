@@ -27,6 +27,7 @@ import { AUDIT_CALCS } from "./audit-calcs";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { DEEP_2_9_3_9_CALCS } from "./deep-2-9-3-9";
+import { DEEP_7_7_8_8_CALCS } from "./deep-7-7-8-8-calcs";
 import { type ConnectResult, DIAG_STAGE_LABELS, deviceRow, exceptionHex, failingStage } from "./diag";
 import { busyWari } from "./incident";
 import { LATE_DUP_CALCS } from "./late-dup-calcs";
@@ -123,6 +124,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME246_CALCS,
   ...ADDRNAMES_CALCS,
   ...DEEP_2_9_3_9_CALCS,
+  ...DEEP_7_7_8_8_CALCS,
   ...UNITCOUNT_CALCS,
   ...NOTIFY_CALCS,
   ...THEME57_CALCS,

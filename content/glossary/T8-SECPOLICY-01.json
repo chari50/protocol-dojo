@@ -1,0 +1,15 @@
+{
+  "id": "T8-SECPOLICY-01",
+  "version": 1,
+  "theme": 8,
+  "word": {
+    "ja": "セキュリティポリシー",
+    "en": "SecurityPolicy",
+    "spec_id": "OPC 10000-2 v1.05.06 §4.6"
+  },
+  "definition": "OPC UA で、署名と暗号に使う計算のやり方の組を、1つの名前（Basic256Sha256・Aes256_Sha256_RsaPss など）で決めたもの。サーバーは使える名前を示し、クライアントがその中から選ぶ。None は署名も暗号も使わない。",
+  "field_example": "冷凍機 R-1 の OPC UA のサーバーが Aes256_Sha256_RsaPss を示しているので、ゲートウェイもそれを選び、守り方は SignAndEncrypt にする。R-1 の証明書は、管理者から受け取って、信用する証明書の一覧に入れておく。",
+  "ai_mistake": "つながらないので、サーバーの証明書を確かめずにどれも受け入れる設定にする。署名と暗号を選んでいても、相手が本物かを確かめないので、なりすました機械ともつながる。",
+  "ai_rule": "OPC UA の設定を出すときは、選ぶ組と守り方に加えて、サーバーの証明書をどこから受け取り、どう確かめて一覧に入れるかを書くこと。証明書を確かめない設定は出さないこと。",
+  "source": "OPC 10000-2 v1.05.06（OPC UA Part 2 Security Model）§4.6・§4.8・§4.10・§5.1.10 https://reference.opcfoundation.org/specs/OPC-10000-2/4.6"
+}

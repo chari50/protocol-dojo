@@ -128,7 +128,7 @@ test.describe("units 7-5 and 7-6", () => {
     await expect(page.getByTestId("sk-check")).toContainText("300点");
     await check(page, "設計", /もし曜日（月〜日）を/, /日付に丸めて/, "時刻の列");
     await term(page, "スループット", "カーディナリティ", "gateway_points_failing");
-    await finish(page, "7-6", "T7-CARD-01", "8-1");
+    await finish(page, "7-6", "T7-CARD-01", "7-7");
   });
 
   test("7-6: a reload keeps the columns", async ({ page }) => {

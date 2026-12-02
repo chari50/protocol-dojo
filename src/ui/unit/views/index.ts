@@ -55,6 +55,8 @@ import "./stale";
 import "./plausible";
 import "./clock";
 import "./statusmap";
+import "./semtags";
+import "./opcsec";
 import "./schema";
 import "./mqtt";
 import "./mqttcut";

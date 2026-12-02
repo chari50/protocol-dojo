@@ -367,11 +367,11 @@ describe("7-6 serieskeys", () => {
     expect(seriesSheetTouch()).toContain("unit・quality・measurement_id");
   });
 
-  it("is previewed by 7-5 through its 予想, and previews 8-1's 予想", () => {
+  it("is previewed by 7-5 through its 予想, and previews 7-7's 予想 (6-5 → 6-6 chains the same way)", () => {
     // 7-5 does not name quality, so it does not lead to 7-6-b's ×4 (L-342).
     const t75 = parseDrillContent(read("7-5").sections).term.tomorrow;
     expect(t75).toContain("1つ足す");
     expect(t75).not.toContain("quality");
-    expect(c.term.tomorrow).toContain("何割");
+    expect(c.term.tomorrow).toContain("印で探すと");
   });
 });

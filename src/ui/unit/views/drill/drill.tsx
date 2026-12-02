@@ -35,7 +35,7 @@ export interface DrillSpec<V extends DrillVariant> {
   variants: readonly V[];
   /** Values for {placeholders} in the unit's text; every number comes from src/engine. */
   vars: (v: V) => Record<string, string>;
-  /** Unit previewed as tomorrow's question (read by the home). */
+  /** Unit previewed as tomorrow's question (read by the home); "" for the last unit, which previews none. */
   nextPreviewUnit: string;
   Stage: ComponentType<DrillProps<V>>;
   /** The 触る drawer body, below the instruction. */
@@ -280,7 +280,7 @@ function TermStep<V extends DrillVariant>(
   );
   const lastOpen = review && opened && opened.size === review.length - 1;
   const finish = (more: boolean) => {
-    emit({ type: "unit_completed", payload: { next_preview_unit: next } });
+    emit({ type: "unit_completed", payload: next ? { next_preview_unit: next } : {} });
     location.hash = more && findUnit(next) ? href.unit(next) : href.home();
   };
   return (
@@ -293,7 +293,7 @@ function TermStep<V extends DrillVariant>(
           variantId={s.variant.id}
           emit={(e) => {
             emit(e);
-            if (lastOpen && e.type === "sim_action" && !opened.has(String(e.payload?.unit)))
+            if (next && lastOpen && e.type === "sim_action" && !opened.has(String(e.payload?.unit)))
               emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } });
           }}
         />
@@ -304,7 +304,7 @@ function TermStep<V extends DrillVariant>(
           choices={y.choices}
           name={y.name}
           onAdded={() =>
-            emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
+            next && emit({ type: "sim_action", payload: { action: "next_preview", next_preview_unit: next } })
           }
         />
       )}
