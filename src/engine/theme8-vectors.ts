@@ -17,7 +17,7 @@ export const THEME8_VECTORS: readonly TestVector[] = [
     calc: "guard_stop",
     input: { from: "gw-machine", ...W },
     expected: "device",
-    note: "8-4-a: GW-1 の機械の試験の道具は、ゲートウェイの守りもネットワークの守りも通り、GW-1 の合言葉には読むことだけを許しているので UPS-1 が断る",
+    note: "8-4-a: GW-1 の機械の試験の道具は、ゲートウェイの守りも送り元の守りも通り、GW-1 の合言葉には読むことだけを許しているので UPS-1 が断る",
   },
   {
     id: "guard-office-readwrite",
@@ -31,7 +31,21 @@ export const THEME8_VECTORS: readonly TestVector[] = [
     calc: "guard_stop",
     input: { from: "gw-machine", ...W, device: false },
     expected: "written",
-    note: "8-4-h: 試験の道具が GW-1 の機械から、書き込みも許す合言葉で SET を送ると、どこでも止まらない",
+    note: "8-4 触る（相手の機器の守りを外す）: 試験の道具が GW-1 の機械から、書き込みも許す合言葉で SET を送ると、どこでも止まらない",
+  },
+  {
+    id: "guard-office-no-source-check",
+    calc: "guard_stop",
+    input: { from: "other-machine", ...W, network: false },
+    expected: "device",
+    note: "8-4-h: 送り元の守りがないと、事務のパソコンの SET は UPS-1 まで届き、読むだけの合言葉なので UPS-1 が断る",
+  },
+  {
+    id: "guard-check-subnet-admin",
+    calc: "guard_stop",
+    input: { from: "other-machine", ...W, network: false, device: false },
+    expected: "written",
+    note: "8-4 確認: 192.0.2.0/24 全体を受け付ける R-1 に、同じネットの端末が管理者の GW-1 のユーザーで書くと、書き換わる",
   },
   {
     id: "guard-bad-build",
@@ -52,14 +66,14 @@ export const THEME8_VECTORS: readonly TestVector[] = [
     calc: "guard_stop",
     input: { from: "other-machine", ...W, network: false },
     expected: "device",
-    note: "8-4 触る: ネットワークの守りを外すと、漏れたパスワードの事務のパソコンの書き込みは、サーバーが断る",
+    note: "8-4 触る: 送り元の守りを外すと、漏れたパスワードの事務のパソコンの書き込みは、サーバーが断る",
   },
   {
     id: "guard-admin-no-network",
     calc: "guard_stop",
     input: { from: "other-machine", user: "admin", op: "write", network: false },
     expected: "written",
-    note: "8-4 触る: ネットワークの守りを外すと、管理者のユーザーの書き込みは書き換える",
+    note: "8-4 触る: 送り元の守りを外すと、管理者のユーザーの書き込みは書き換える",
   },
   {
     id: "guard-read",

@@ -4,11 +4,21 @@ import { parseUnit } from "../../../content";
 import { ABSOLUTE_NEGATIVES, checkTermInAsked, checkTermInConcepts } from "../../../content/checks";
 import { concepts } from "../../../content/concepts";
 import { findTerm, glossary } from "../../../core/glossary";
-import { GUARDS, PREDICT_FLOWS, stopAt, stoppedBy, TOUCH_FLOWS } from "../../../engine";
+import {
+  GUARDS,
+  type GuardSet,
+  PREDICT_FLOWS,
+  PREDICT_RULES,
+  stopAt,
+  stoppedBy,
+  TOUCH_FLOWS,
+  TOUCH_RULES,
+} from "../../../engine";
 import { getUnitView } from "../registry";
 import { parseDrillContent } from "./drill/content";
 import {
   ALL_ON,
+  CHECK_SCENE,
   GUARD_DONE,
   GUARD_WORDS,
   GUARDS_VARIANTS,
@@ -17,10 +27,12 @@ import {
   guardsSheetTouch,
   guardsTouch,
   guardsVars,
+  predictGuards,
   predictOutcome,
   TOUCH_ATTEMPTS,
 } from "./guards-variants";
 import {
+  CHECK_RULE,
   predictCount,
   SEGMENT_DONE,
   SEGMENT_VARIANTS,
@@ -233,8 +245,14 @@ describe("8-4 guards", () => {
   const unit = read("8-4");
   const c = parseDrillContent(unit.sections);
 
-  it("takes every 予想 answer from the engine; each version stops somewhere else", () => {
-    expect(GUARDS_VARIANTS.map((v) => predictOutcome(v))).toEqual(["device", "network", "written"]);
+  it("takes every 予想 answer from the engine; the learning versions stop somewhere else", () => {
+    expect(GUARDS_VARIANTS.map((v) => predictOutcome(v))).toEqual(["device", "network", "device"]);
+    // The holdout reaches the same answer from another machine with no 送り元の守り.
+    expect(GUARDS_VARIANTS.map((v) => `${v.from}|${predictGuards(v).network}`)).toEqual([
+      "gw-machine|true",
+      "other-machine|true",
+      "other-machine|false",
+    ]);
     for (const v of GUARDS_VARIANTS) {
       const x = guardsVars(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
@@ -242,7 +260,7 @@ describe("8-4 guards", () => {
       // The rule that decides it is on the figure (L-165・L-359): what each guard stops.
       const fig = guardsSheetStage(v, "predict");
       expect(fig).toContain("GW-1 のプログラムは SET を送らない");
-      expect(fig).toContain("UPS-1 は GW-1 の機械からだけ受け付ける");
+      expect(fig).toContain(`送り元の守り: ${x.src}`);
       expect(fig).toContain(`合言葉に${x.perm}`);
     }
   });
@@ -279,7 +297,7 @@ describe("8-4 guards", () => {
     const through = (k: (typeof GUARDS)[number]) =>
       writes.filter((a) => stopAt(a, { ...ALL_ON, [k]: false }) === "written").length;
     expect(GUARDS.map(through)).toEqual([0, 1, 1]);
-    expect(GUARD_DONE).toContain("ネットワークか相手の機器の守りを外すと");
+    expect(GUARD_DONE).toContain("送り元か相手の機器の守りを外すと");
   });
 
   it("asks the 確認 on another device than the 予想 and the 触る (L-317)", () => {
@@ -314,7 +332,7 @@ describe("8-5 segment", () => {
       const fig = segmentSheetStage(v, "predict");
       // The deciding rules are on the figure (L-165・L-359).
       expect(fig).toContain("ほかは止める");
-      expect(fig).toContain("内側から始めた通信への返事は、規則に書かなくても通す");
+      expect(fig).toContain("通した通信への返事は、規則に書かなくても通す");
       expect(fig).toContain("同じネットの中は境目を通らない");
       // The answer is none of the numbers shown in the question or the figure (2-7/2-8 review).
       const shown = numbersIn(`${fig}\n${fill(c.predict.question, x)}`);
@@ -376,5 +394,28 @@ describe("8-5 tidy state (judge item 7)", () => {
     expect(segmentNote(["out443", "pc22", "net22"])).not.toContain(TIDY_NOTE);
     expect(segmentNote(["out443"])).not.toContain(TIDY_NOTE);
     expect(segmentSheetTouch()).toContain(TIDY_NOTE);
+  });
+});
+
+describe("確認 scenes differ from every 予想 version and 触る row (L-117・L-317)", () => {
+  const key = (from: string, user: string, g: GuardSet) =>
+    `${from}|${user}|${GUARDS.map((k) => (g[k] ? 1 : 0)).join("")}`;
+  const check = key(CHECK_SCENE.attempt.from, CHECK_SCENE.attempt.user, CHECK_SCENE.guards);
+
+  it("8-4: the R-1 scene is no 予想 version", () => {
+    for (const v of GUARDS_VARIANTS) expect(key(v.from, "gateway", predictGuards(v))).not.toBe(check);
+  });
+
+  it("8-4: the R-1 scene is no 触る row with all guards or one guard taken off", () => {
+    const sets: GuardSet[] = [ALL_ON, ...GUARDS.map((k) => ({ ...ALL_ON, [k]: false }))];
+    for (const a of TOUCH_ATTEMPTS.filter((x) => x.op === "write"))
+      for (const g of sets) expect(key(a.from, a.user, g)).not.toBe(check);
+    expect(stopAt(CHECK_SCENE.attempt, CHECK_SCENE.guards)).toBe("written");
+  });
+
+  it("8-5: no 予想 or 触る line goes to the 確認 line's destination and number", () => {
+    const lines = [...Object.values(PREDICT_RULES), ...TOUCH_RULES];
+    for (const r of lines) expect(`${r.to}:${r.port}`).not.toBe(`${CHECK_RULE.to}:${CHECK_RULE.port}`);
+    for (const f of [...PREDICT_FLOWS, ...TOUCH_FLOWS]) expect(f.port).not.toBe(CHECK_RULE.port);
   });
 });

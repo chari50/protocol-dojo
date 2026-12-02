@@ -19,6 +19,7 @@ import {
   outcomeOf,
   predictLines,
   TASKS,
+  TERM_LINES,
   TOUCH_ATTEMPTS,
 } from "./guards-variants";
 import "./intro.css";
@@ -62,7 +63,7 @@ function Stage(p: P) {
     );
   return (
     <div class="wo-scene dr-pad hs-scene">
-      <Lines lines={["ゲートウェイ → ネットワーク → 相手の機器"]} testId="gd-term" />
+      <Lines lines={TERM_LINES} testId="gd-term" />
     </div>
   );
 }

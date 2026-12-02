@@ -82,9 +82,9 @@ test.describe("units 8-4 and 8-5", () => {
     await expect(page.getByTestId("gd-list").locator("li").nth(2)).toContainText("書き換わる");
     await expect(page.getByTestId("gd-fb")).toContainText("書き換わるやりとりが1つあります");
     await inGroup(page, guards, /^相手の機器/).click();
-    await inGroup(page, guards, /^ネットワーク/).click();
+    await inGroup(page, guards, /^送り元/).click();
     await expect(page.getByTestId("gd-list").locator("li").nth(4)).toContainText("書き換わる");
-    await inGroup(page, guards, /^ネットワーク/).click();
+    await inGroup(page, guards, /^送り元/).click();
     await expect(next(page)).toBeDisabled();
     await inGroup(page, guards, /^ゲートウェイ/).click();
     await expect(page.getByTestId("gd-list").locator("li").nth(1)).toContainText("サーバーが断る");
@@ -97,7 +97,7 @@ test.describe("units 8-4 and 8-5", () => {
     await check(page, "設計", /読む間隔や点数は/, /管理者のままにします/, "読むことだけを許したユーザー");
     await term(
       page,
-      "1つの利用者に許すことを、その仕事に要る範囲までに絞る考え方を、何と呼ぶでしょう？",
+      "GW-1 用のユーザーのように、利用者（人やプログラム）ごとに、その仕事に要ることだけを許す考え方を、何と呼ぶでしょう？",
       "権限分離",
       "最小権限",
     );
@@ -122,9 +122,7 @@ test.describe("units 8-4 and 8-5", () => {
     page,
   }) => {
     await page.goto("./#/u/8-5");
-    await expect(
-      page.getByText("この規則のとき、下のア〜オの通信のうち、相手に届くのはいくつ？"),
-    ).toBeVisible();
+    await expect(page.getByText("この規則のとき、ア〜オの通信のうち、相手に届くのはいくつ？")).toBeVisible();
     await expect(page.getByTestId("sg-predict")).toContainText("規則に書かなくても通す");
     await predict(page, "2つ", "3つです。");
 
@@ -155,7 +153,7 @@ test.describe("units 8-4 and 8-5", () => {
     );
     await term(
       page,
-      "ファイアウォールが、内側から始めた通信を覚えておき、その通信への返事を、規則に書かなくても通す働きを、何と呼ぶでしょう？",
+      "ファイアウォールが、通した通信を覚えておき、その通信への返事を、規則に書かなくても通す働きを、何と呼ぶでしょう？",
       "パケットフィルタリング",
       "ステートフルインスペクション",
     );

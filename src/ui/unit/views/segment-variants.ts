@@ -75,7 +75,7 @@ export function predictLines(v: SegmentVariant): string[] {
       .map((r) => r.short)
       .join(
         "／",
-      )} を通す。ほかは止める。内側から始めた通信への返事は、規則に書かなくても通す。同じネットの中は境目を通らない`,
+      )} を通す。ほかは止める。通した通信への返事は、規則に書かなくても通す。同じネットの中は境目を通らない`,
     flowLine(PREDICT_FLOWS.slice(0, 3)),
     flowLine(PREDICT_FLOWS.slice(3)),
   ];
@@ -179,21 +179,27 @@ export const SEGMENT_WORDS: readonly [string, string][] = [
 ];
 
 export const SEGMENT_PREMISE =
-  "問いとは別の場面です。GW-1 は、設備のネットの PM-9 を読み、インターネットのクラウドの API（203.0.113.10 の 443番）へ送ります。上のボタンで規則の行を足したり外したりして、下の7つの通信が届くかを見ましょう。行が1つもないときは、境目をまたぐ通信をすべて止めます。外へ向かう通信も、行がなければ止めます。";
+  "問いとは別の場面です。GW-1 は、設備のネットの PM-9 を読み、インターネットのクラウドの API（203.0.113.10 の 443番）へ送ります。上のボタンで規則の行を足したり外したりして、下の7つの通信が届くかを見ましょう。行が1つもないときは、境目をまたぐ通信をすべて止めます。外へ向かう通信も、行がなければ止めます。名前の引き方（DNS）と時刻合わせ（NTP）の行は、この単元では省きます。";
 
 export const SEGMENT_DONE =
   "4つをためしました。行を足すたびに届く通信が増え、返事は行を足さなくても届きました。";
 
 export const SEGMENT_PRODUCT =
-  "facility-point-gateway は、値をクラウドへ送るとき、自分から API へ HTTPS でつなぎます。状態の画面（gateway dashboard）と設定を作る画面（gateway config-builder）は、既定では 127.0.0.1（その機械の中だけで使うアドレス）にだけ開くので、既定のままなら、ほかの機械からは開けません。この製品の手引きは、運用する人に、設備のネットへ向かう通信を使うプロトコルの番号（BACnet/IP の UDP 47808、Modbus-TCP の TCP 502、SNMP の UDP 161、OPC UA の TCP 4840）に、API へは HTTPS の 443番に絞るよう勧めています。時刻合わせ（NTP）は動かしておくようにも書いています。";
+  "facility-point-gateway は、値をクラウドへ送るとき、自分から API へ HTTPS でつなぎます。状態の画面（gateway dashboard）と設定を作る画面（gateway config-builder）は、既定では 127.0.0.1（その機械の中だけで使うアドレス）にだけ開くので、既定のままなら、ほかの機械からは開けません。この製品の手引きは、運用する人に、ゲートウェイの機械のファイアウォールで、設備のネットへ向かう通信を使うプロトコルの番号（BACnet/IP の UDP 47808、Modbus-TCP の TCP 502、SNMP の UDP 161、OPC UA の TCP 4840）に、API へは HTTPS の 443番に絞るよう勧めています。時刻合わせ（NTP）は動かしておくようにも書いています。";
 
 // ---------------------------------------------------------------- 確認
 
 export const CHECK_LINES: readonly string[] = [
   "設備のネット: GW-1・AHU-1（BACnet/IP、UDP 47808）／事務のネット: 事務のパソコン",
   "インターネット: クラウドの API（443番）・保守の会社",
-  "ファイアウォール: 規則にない通信は止める。内側から始めた通信への返事は通す",
+  "ファイアウォール: 規則にない通信は止める。通した通信への返事は通す",
 ];
+
+/**
+ * The 確認 scene's proposed line: from one internet address (the maintenance company's office)
+ * to AHU-1's 47808. Unit tests check no 予想 or 触る line has this destination and number (L-117).
+ */
+export const CHECK_RULE = { from: "203.0.113.70", to: "AHU-1", port: 47808 } as const;
 
 // ---------------------------------------------------------------- sheet
 
