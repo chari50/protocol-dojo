@@ -35,7 +35,7 @@ import "./theme7.css";
 import "./units-5-4-5-7.css";
 
 /**
- * Unit 5-7 「ありえない値」: two scenes (a value out of range, a real jump) × two handlings (drop,
+ * Unit 5-7 「ありえない値と急な飛び」: two scenes (a value out of range, a real jump) × two handlings (drop,
  * mark and send), sim_action `scene` / `how`. The graph shows what reaches the cloud
  * (src/engine/valuecheck.ts).
  */

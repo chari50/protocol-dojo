@@ -1,4 +1,4 @@
-import type { ComponentType } from "preact";
+import type { ComponentType, VNode } from "preact";
 import type { Unit } from "../../content";
 import type { LearnerEvent, NewEvent } from "../../core/log";
 import type { Step } from "../../core/progress/unit-step";
@@ -43,6 +43,11 @@ export interface UnitView {
    * section's question, so the sheet has the premises the screen shows. Optional.
    */
   sheetStage?: (unit: Unit, events: readonly LearnerEvent[], step: SheetStageStep) => string;
+  /**
+   * What 用語と完了 shows after the term is added (a drill unit's AfterTerm card), for
+   * `npm run sheet`, which renders it to text (views/drill/vnode-text.ts). Optional.
+   */
+  sheetAfterTerm?: (unit: Unit, events: readonly LearnerEvent[]) => VNode | null;
 }
 
 /** The steps whose stage figure the question sheet shows. */

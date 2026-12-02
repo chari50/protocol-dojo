@@ -310,10 +310,11 @@ describe("5-7 plausible", () => {
       const x = plausibleVars(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
       expect(x.answer?.startsWith(`${x.right}件です。`)).toBe(true);
-      // The figure gives the columns and the reads, not the rule's comparison (L-096).
+      // The figure gives the columns, the reads and the rule that decides the answer: max_step
+      // compares with the read just before, flagged or not (L-165・L-359).
       const fig = plausibleSheetStage(v, "predict");
       expect(fig).toContain("max_step 2.0");
-      expect(fig).not.toContain("すぐ前");
+      expect(fig).toContain("すぐ前の値は、印が付いた値でもそのまま比べる");
       // The flags come from the product's order: range first, then the jump from the read before.
       const flags = checkSeries(everyRead(v.values, 60), PREDICT_RULES).filter((f) => f !== null);
       expect(String(flags.length)).toBe(x.right);

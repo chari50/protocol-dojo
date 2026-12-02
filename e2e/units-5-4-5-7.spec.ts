@@ -142,7 +142,13 @@ test.describe("units 5-4 and 5-7", () => {
     await next(page).click();
 
     await expect(page.getByTestId("pl-check")).toContainText("32767");
-    await check(page, "対応", /警報の値ではなく/, /記録を残さずに捨てます/, "記録に残し");
+    await check(
+      page,
+      "対応",
+      /警報を出す値ではなく/,
+      /保存する前に、valid_max を超えた回を取り除きます/,
+      "取り除かずに保存し",
+    );
     await term(
       page,
       "ほかの値から大きく離れていて、測りまちがいや故障を疑う値を、何と呼ぶでしょう？",

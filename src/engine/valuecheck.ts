@@ -1,5 +1,5 @@
 /**
- * Units 5-4 「どこで切れたかと届く値」 and 5-7 「ありえない値」: what facility-point-gateway sends when a
+ * Units 5-4 「どこで切れたかと届く値」 and 5-7 「ありえない値と急な飛び」: what facility-point-gateway sends when a
  * line drops somewhere on the way, and how its value checks mark a sample.
  *
  * - The checks follow src/gateway/valuecheck.py (ValueChecker.check): only a read that returned a

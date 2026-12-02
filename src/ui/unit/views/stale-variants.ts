@@ -99,12 +99,12 @@ export const STALE_WORDS: readonly [string, string][] = [
   ],
   [
     "Modbus の返事",
-    "レジスタの値だけが入り、値の良し悪しの印は入りません。facility-point-gateway は、返事が来て値が読めた回の quality を good にします（points.csv の検査の列が空のとき）。",
+    "レジスタの値だけが入り、値の良し悪しの印は入りません。facility-point-gateway は、返事が来て値が読めた回の quality を good にします（points.csv の検査の列が空のとき）。制御盤が例外の返事（その先の機器が答えない、など）を返す作りなら、読み取りの失敗として comm_error になります。",
   ],
   ["gateway_ts", "ゲートウェイが読んだ（読みに行った）時刻です（5-2）。"],
   [
     "stuck_after_s",
-    "points.csv の列です。まったく同じ値がこの秒数続いたら、quality を good から uncertain に下げて送ります。空なら調べません。ふだん値がまったく同じでいられる長さより長くします。",
+    `points.csv の列です。まったく同じ値がこの秒数以上（ちょうどでも）続いたら、quality を good から uncertain に下げて送ります。空なら調べません。ふだん同じ値が続く最も長い時間より長くします。この画面では ${STUCK_S} 秒にしていますが、0.5℃刻みで返す室温などは20分以上同じ値が続くこともあるので、実際はもっと長くします。`,
   ],
 ];
 
@@ -145,7 +145,7 @@ export function staleVars(v: StaleVariant): Record<string, string> {
     w2: "bad",
     answer:
       v.cut === "behind"
-        ? `${right} です。制御盤は、室内機との線が切れても、手元のレジスタに残った最後の値で答えます。ゲートウェイの読み取りは成功するので、quality は ${right} で、gateway_ts も読んだ時刻で進みます。次の画面で、2か所を切って見比べましょう。`
+        ? `${right} です。この ${PANEL.short} は、室内機との線が切れても、手元のレジスタに残った最後の値で答えます。ゲートウェイの読み取りは成功するので、quality は ${right} で、gateway_ts も読んだ時刻で進みます。次の画面で、2か所を切って見比べましょう。`
         : `${right} です。ゲートウェイは制御盤から返事を受け取れず、value を null、quality を ${right} にして送ります（2-6）。次の画面で、制御盤の先が切れたときと見比べましょう。`,
   };
 }
@@ -154,7 +154,7 @@ export function predictLines(v: StaleVariant): string[] {
   return [
     `${v.floor}の室内機 ─ 通信線 ─ ${PANEL.name} ─ LAN（Modbus-TCP）─ ゲートウェイ ─ クラウド`,
     "制御盤は、室内機の室温を通信線で集めて手元のレジスタに置き、ゲートウェイの要求には、そのレジスタの値で答える",
-    `ゲートウェイは、${v.floor}の室温を5分ごとに読む。points.csv の検査の列は空、設定は既定のまま`,
+    `ゲートウェイは、${v.floor}の室温を5分ごとに読む。points.csv の検査の列（valid_min・valid_max・stuck_after_s など）は空、設定は既定のまま`,
     `切れた所: ${WHERE[v.cut]}`,
   ];
 }

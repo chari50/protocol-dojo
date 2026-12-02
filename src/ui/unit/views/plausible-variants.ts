@@ -12,7 +12,7 @@ import {
 } from "../../../engine";
 
 /**
- * Unit 5-7 「ありえない値」: facility-point-gateway's value checks (valid_min / valid_max /
+ * Unit 5-7 「ありえない値と急な飛び」: facility-point-gateway's value checks (valid_min / valid_max /
  * max_step) mark a sample uncertain and still send it; the AI's design drops it. Every count comes
  * from src/engine/valuecheck.ts (the product's valuecheck.py).
  *
@@ -64,6 +64,7 @@ export function predictLines(v: PlausibleVariant): string[] {
   return [
     "AHU-1 の還気温度を、facility-point-gateway で1分ごとに読む（どの回も返事は来た）",
     "points.csv の検査の列: valid_min 0・valid_max 50・max_step 2.0（stuck_after_s は空）",
+    "max_step: すぐ前に読んだ値との差の上限。すぐ前の値は、印が付いた値でもそのまま比べる。最初の回は比べない",
     `読んだ値（℃）: ${v.values.map((x, i) => `${at(i)} ${fmt(x)}`).join("・")}`,
   ];
 }
@@ -89,7 +90,7 @@ export const SCENE_LABEL: Readonly<Record<Scene, string>> = {
 
 export const SCENE_TEXT: Readonly<Record<Scene, string>> = {
   range: "13:04 に1回だけ、ありえない 85.0℃ を読みます。",
-  jump: "13:04 に冷水の弁が閉じ、給気温度が本当に上がります。",
+  jump: "13:04 に冷水の弁がすばやく閉じ、給気温度が、外気の混ざった空気の温度に近づいて本当に上がります。",
 };
 
 export const HOW_LABEL: Readonly<Record<How, string>> = {
@@ -134,7 +135,7 @@ export function plausibleNote(scene: Scene, how: How): string {
   const c = countsFor(scene, how);
   const list = idx.map((i) => `${at(i)} の ${fmt(values[i] as number)}℃`).join("と、");
   if (scene === "range" && how === "drop")
-    return `${list} が届かず、${c.arrived}件になりました。元に戻った回も、すぐ前の 85.0℃ との差が max_step を超えるので捨てられます。クラウドの線はつながり、何があったかは分かりません。`;
+    return `${list} が届かず、${c.arrived}件になりました。元に戻った回も、製品と同じく、すぐ前に読んだ 85.0℃ と比べるので捨てられます。クラウドの線はつながり、何があったかは分かりません。`;
   if (scene === "range")
     return `${c.arrived}件とも届き、${list} に uncertain の印が付きました。グラフでは、印の回を線から外して描くこともできます。センサーに何かあった時刻が残ります。`;
   if (how === "drop")
@@ -171,13 +172,13 @@ export const picked = (actions: readonly Record<string, unknown>[]) =>
 export const PLAUSIBLE_WORDS: readonly [string, string][] = [
   [
     "valid_min・valid_max",
-    "points.csv の列です。ありうる値の下限と上限を、倍率をかけたあとの単位で書きます。外の値は、quality を good から uncertain に下げて送ります（3-5）。",
+    "points.csv の列です。ありうる値（センサーが測れる範囲や、設備で起こりうる範囲）の下限と上限を、倍率をかけたあとの単位で書きます。外の値は、quality を good から uncertain に下げて送ります（3-5）。",
   ],
   [
     "max_step",
-    "points.csv の列です。すぐ前に読んだ値との差がこれを超えたら、quality を uncertain に下げて送ります。",
+    "points.csv の列です。すぐ前に読んだ値との差がこれを超えたら、quality を uncertain に下げて送ります。すぐ前の値は、印が付いた値でもそのまま比べます。最初の回は比べません。",
   ],
-  ["捨てる（AI の案）", "検査に通らなかった回を、ゲートウェイから送りません。"],
+  ["捨てる（AI の案）", "製品と同じ検査で印が付く回を、ゲートウェイから送りません。"],
   [
     "印を付けて送る（この製品）",
     "検査に通らなかった回も、値はそのままに、quality を uncertain にして送ります。",
@@ -198,7 +199,7 @@ export const CHECK_ERROR_REGISTER = 32767;
 export const CHECK_ERROR_VALUE = scaledInt(CHECK_ERROR_REGISTER, "int16", 0.1);
 export const CHECK_LINES: readonly string[] = [
   "外気温度のレジスタ: int16・×0.1（ふだんは 124 → 12.4℃ など）",
-  `センサーの線が外れたとき: ${CHECK_ERROR_REGISTER}`,
+  `センサーの線が外れたとき: ${CHECK_ERROR_REGISTER}（この機器が決めた異常の印の値。int16 で入る最大の数）`,
 ];
 
 // ---------------------------------------------------------------- sheet

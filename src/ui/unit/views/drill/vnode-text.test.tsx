@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from "vitest";
+import { units } from "../../../../content/load";
+import { Icon } from "../../../parts/Icon";
+import { getUnitView } from "../../registry";
+import { renderedLines } from "./vnode-text";
+import "../index";
+
+describe("renderedLines", () => {
+  it("reads the text of a card, one line per block, without icons", () => {
+    const Card = ({ who }: { who: string }) => (
+      <p class="x">
+        <Icon name="check_circle-fill" />
+        <span>{who} は </span>
+        <b>uncertain</b> で送ります。
+      </p>
+    );
+    expect(
+      renderedLines(
+        <div>
+          <Card who="製品" />
+          <ul>
+            <li>1つ目</li>
+            <li>2つ目</li>
+          </ul>
+        </div>,
+        document,
+      ),
+    ).toEqual(["製品 は uncertain で送ります。", "1つ目", "2つ目"]);
+    expect(document.body.childNodes).toHaveLength(0);
+  });
+
+  it("gives every drill unit with an AfterTerm card its text for the sheet", () => {
+    const withCard = units.filter((u) => getUnitView(u.sim)?.sheetAfterTerm);
+    expect(withCard.length).toBeGreaterThan(10);
+    for (const u of withCard) {
+      const card = getUnitView(u.sim)?.sheetAfterTerm?.(u, []);
+      expect(card, u.id).toBeTruthy();
+      if (card) expect(renderedLines(card, document).length, u.id).toBeGreaterThan(0);
+    }
+  });
+});

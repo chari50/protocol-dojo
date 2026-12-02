@@ -479,10 +479,10 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
   {
     id: "s-outlier",
     unit: "5-7",
-    text: "valid_max を超えた値は、記録を残さずに捨てます。",
+    text: "グラフが崩れないよう、クラウドに保存する前に、valid_max を超えた回を取り除きます。",
     wrong: true,
     why: "捨てると、いつ何回起きたかが残らず、本当に起きた急な変化も消えます。",
-    fix: "値を ==記録に残し==、==quality を uncertain== にして送ります。",
+    fix: "==取り除かずに保存し==、==uncertain の印== を残します。",
   },
   {
     id: "s-readonly",
