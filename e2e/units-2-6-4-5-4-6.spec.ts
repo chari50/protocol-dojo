@@ -84,7 +84,7 @@ test.describe("unit 2-6", () => {
 
     // ---- 用語
     await finishTerm(page, "無応答", "例外応答", "これを例外応答（exception response）");
-    await completed(page, "2-6", "T2-EXCRESP-01", "3-1");
+    await completed(page, "2-6", "T2-EXCRESP-01", "2-7");
   });
 });
 
