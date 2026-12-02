@@ -59,6 +59,7 @@ import { outboxBacklog, retryAfterWait, retryDelaySeconds, sendOutcome } from ".
 import { distinctHosts, holdSeconds, type LineDevice, roundWaits, serialRead } from "./serial";
 import { THEME4_CALCS } from "./theme4-calcs";
 import { THEME7_CALCS } from "./theme7-calcs";
+import { THEME7B_CALCS } from "./theme7b-calcs";
 import { THEME8_CALCS } from "./theme8-calcs";
 import { THEME23_CALCS } from "./theme23-calcs";
 import { THEME25_CALCS } from "./theme25-calcs";
@@ -123,6 +124,7 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...THEME57_CALCS,
   ...THEME568_CALCS,
   ...THEME656_CALCS,
+  ...THEME7B_CALCS,
   ...THEME8_CALCS,
   diag_stage: (input) => {
     const connect = str(input, "connect");

@@ -1,0 +1,40 @@
+/* Units 7-5・7-6. Colours are tokens only; the rest reuses units-4-7-4-8.css (table) and theme246.css (buttons). */
+
+/* Three buttons in a row (8px apart, as the tap-target check asks). */
+.fx-orders.ag-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fx-orders.ag-three .btn {
+  /* A pressed (solid) button counts as a main action: 48px (e2e/a11y/checks.ts). */
+  min-height: 48px;
+  font-family: var(--f-body);
+  font-size: 13px;
+  line-height: 1.25;
+  padding-left: 4px;
+  padding-right: 4px;
+  overflow-wrap: anywhere;
+}
+/* 7-6: the column names are long in the mono face; measurement_id gets the widest cell. */
+.fx-orders.sk-cols {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.5fr);
+}
+.fx-orders.sk-cols .btn {
+  font-family: var(--f-mono);
+  font-size: 12px;
+}
+
+/* 7-5: the table of three points × three ways. */
+.ag-table .cap {
+  display: block;
+  line-height: 1.4;
+}
+.ag-table th[scope="row"] {
+  text-align: left;
+  font-weight: 700;
+}
+.ag-scene {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
