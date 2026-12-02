@@ -149,7 +149,7 @@ test.describe("units 5-6 and 5-8", () => {
     await check(page, "説明", /Uncertain や Bad の回は/, /Out_Of_Service が立っている間も/, "uncertain");
     await term(
       page,
-      "BACnet のオブジェクトが、値と一緒に持つ、警報・故障・上書き・切り離しの4つのビットを並べたプロパティを、何と呼ぶでしょう？",
+      "BACnet のオブジェクトが、値とは別に持つ、警報・故障・上書き・切り離しの4つのビットを並べたプロパティを、何と呼ぶでしょう？",
       "Reliability",
       "Status_Flags",
     );
