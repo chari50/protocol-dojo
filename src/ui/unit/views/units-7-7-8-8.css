@@ -19,13 +19,6 @@
   overflow-wrap: anywhere;
   padding: 1px 4px;
 }
-.smt-rule {
-  margin: 0 0 4px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--ink);
-}
-
 /* 7-7 触る: each point with its two marker buttons, then the two searches */
 .smt-points {
   list-style: none;

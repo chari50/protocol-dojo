@@ -18,7 +18,6 @@ import {
   opcTouch,
   opcVars,
   PEER_LABEL,
-  PREDICT_HEAD,
   PREDICT_WORDS,
   pairCells,
   predictCounts,
@@ -57,7 +56,6 @@ function PredictFigure({ v }: { v: OpcVariant }) {
   return (
     <div class="t7-recs oc-recs" data-testid="oc-predict">
       <table>
-        <caption>{PREDICT_HEAD}</caption>
         <tbody>
           {predictCounts(v).pairs.map((pair) => {
             const [a, b] = pairCells(pair);

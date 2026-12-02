@@ -111,7 +111,7 @@ test.describe("units 7-7 and 8-8", () => {
   test("8-8: readable pairs counted, five reads tried, then the recreated certificate", async ({ page }) => {
     await page.goto("./#/u/8-8");
     await expect(page.getByText("示された組のうち、途中で写した人に値が読める組はいくつ？")).toBeVisible();
-    await expect(page.getByTestId("oc-predict")).toContainText("方式の名前は覚えなくてよい");
+    await expect(page.getByTestId("oc-predict")).toContainText("暗号: 鍵を持つ相手しか読めない形");
     await predict(page, "1つ", "3つです。");
 
     const read = () => page.getByRole("button", { name: "1回読む", exact: true }).click();
@@ -173,6 +173,19 @@ test.describe("units 7-7 and 8-8", () => {
           expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 2);
           expect(box.y + box.height).toBeLessThanOrEqual(sheet.y + 2);
         }
+        // Every row and line of the figure stays on one line (a wrap is what pushed it out on CI).
+        const wrapped = await page
+          .getByTestId(fig)
+          .locator("tr, p")
+          .evaluateAll((els) =>
+            els
+              .filter((el) => {
+                const lh = Number.parseFloat(getComputedStyle(el).lineHeight);
+                return el.getBoundingClientRect().height > lh * 1.6;
+              })
+              .map((el) => el.textContent),
+          );
+        expect(wrapped).toEqual([]);
       });
     }
   }

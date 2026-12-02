@@ -34,7 +34,6 @@ import {
 import {
   DISCHARGE_SET,
   RETURN_SET,
-  SEARCH_RULE,
   CHECK_LINES as SEM_CHECK_LINES,
   SEM_DONE,
   SEM_PRODUCT,
@@ -314,7 +313,8 @@ describe("7-7 semtags", () => {
       for (const p of n.found) expect(x.answer).toContain(p.name);
       expect(n.near).toBeDefined();
       expect(x.answer).toContain(`${n.near?.name} は`);
-      expect(semSheetStage(v, "predict")).toContain(SEARCH_RULE);
+      // Rows only: no caption or rule line, so the figure stays one line per row at 320px (L-376).
+      expect(semSheetStage(v, "predict").split("\n- ").length - 1).toBe(SEM_PREDICT_POINTS.length);
     }
   });
 
@@ -401,8 +401,8 @@ describe("8-8 opcsec", () => {
       const x = opcVars(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
       const fig = opcSheetStage(v, "predict");
-      expect(fig).toContain("署名: 書き換えが分かる印");
-      expect(fig).toContain("暗号: 鍵を持つ相手しか読めない");
+      expect(fig).toContain("暗号: 鍵を持つ相手しか読めない形");
+      expect(fig).toContain("None（署名も暗号もしない）");
       // No address on the figure: its numbers would match an answer (L-332).
       expect(fig).not.toContain("192.0.2");
       expect(fig).not.toContain("Aes128_Sha256_RsaOaep ／ SignAndEncrypt");

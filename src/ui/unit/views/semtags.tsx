@@ -10,7 +10,6 @@ import {
   MARKER_SETS,
   type MarkerSet,
   NAME_TEXT,
-  SEARCH_RULE,
   SEM_DONE,
   SEM_PREMISE,
   SEM_PRODUCT,
@@ -54,7 +53,6 @@ function Lines({ lines, testId }: { lines: readonly string[]; testId: string }) 
 function PredictFigure() {
   return (
     <div class="t7-recs smt-recs" data-testid="smt-predict">
-      <p class="smt-rule">{SEARCH_RULE}</p>
       <table>
         <tbody>
           {SEM_PREDICT_POINTS.map((p) => (

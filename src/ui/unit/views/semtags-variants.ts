@@ -35,8 +35,6 @@ export const SEM_VARIANTS: readonly SemVariant[] = [
   { id: "7-7-h", holdout: true, query: "return air sensor", loose: "air sensor", nameText: "RA-" },
 ];
 
-export const SEARCH_RULE = "左は名前、右は付けた印。探す印を全部持つ点を拾い、名前は見ない";
-
 /** Markers written one by one: 「return・air・temp・sensor」 (a set, not one word; C3). */
 export const dotted = (set: string) => parseMarkers(set).join("・");
 
@@ -77,7 +75,7 @@ export function predictRows(): string[] {
 }
 
 export function predictLines(): string[] {
-  return [SEARCH_RULE, ...predictRows()];
+  return predictRows();
 }
 
 // ---------------------------------------------------------------- 触る

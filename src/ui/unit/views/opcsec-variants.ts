@@ -70,12 +70,12 @@ export function opcVars(v: OpcVariant): Record<string, string> {
   };
 }
 
-export const PREDICT_HEAD = "サーバーが示した組（方式の名前は覚えなくてよい）";
-export const PREDICT_WORDS = "署名: 書き換えが分かる印。暗号: 鍵を持つ相手しか読めない形";
+/** The one line under the pairs (short enough for one line at 320px; 署名 is named in the None row). */
+export const PREDICT_WORDS = "暗号: 鍵を持つ相手しか読めない形にすること";
 
 /** The 予想 figure as text: the head, one line per pair, then the two words (for the sheet). */
 export function predictLines(v: OpcVariant): string[] {
-  return [PREDICT_HEAD, ...predictCounts(v).pairs.map(pairLabel), PREDICT_WORDS];
+  return [...predictCounts(v).pairs.map(pairLabel), PREDICT_WORDS];
 }
 
 // ---------------------------------------------------------------- 触る
