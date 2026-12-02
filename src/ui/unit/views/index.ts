@@ -32,6 +32,7 @@ import "./outbox";
 import "./retry";
 import "./retain";
 import "./secret";
+import "./audit";
 import "./bulk";
 import "./verify";
 import "./whois";

@@ -280,6 +280,14 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "保持レジスタは ==機能コード 03==、入力レジスタは ==機能コード 04== で読みます。",
   },
   {
+    id: "s-audit-scale",
+    unit: "8-7",
+    text: "資料に ×0.01 とある力率は、points.csv の scale 列を 100 にします。",
+    wrong: true,
+    why: `scale 列は読んだ数に掛ける数です。100 にすると、読んだ数 98 を ${applyScale(98, 100)} で送ります。`,
+    fix: `scale 列には、資料の倍率と同じ ==0.01== を書きます（読んだ数 98 は ==${applyScale(98, 0.01)}==）。`,
+  },
+  {
     id: "s-quality",
     unit: "5-1",
     text: "読めなかった回は、グラフが途切れないように前回の値を入れて送ります。",
