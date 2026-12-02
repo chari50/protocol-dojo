@@ -77,6 +77,27 @@ const ABSOLUTE = [
 const REASON = /ので、|よう、|ため、/;
 /** Every glossary word: a term's wrong choice is none of them (L-157). */
 const ANSWERED_BEFORE = glossary.map((e) => e.word.ja);
+/**
+ * Every text a primer card can show (concept name, short, aliases, primer body): a wrong term
+ * choice, without a trailing 数, must not appear there, or the card defines it (L-301).
+ */
+const contentDir = new URL("../../../../content/", import.meta.url);
+const CONCEPTS = JSON.parse(readFileSync(new URL("concepts.json", contentDir), "utf8")) as {
+  name: string;
+  short: string;
+  aliases: { en?: string; site: string[]; it?: string };
+  primer?: string;
+}[];
+const PRIMER_TEXT = CONCEPTS.map((c) =>
+  [
+    c.name,
+    c.short,
+    c.aliases.en ?? "",
+    ...c.aliases.site,
+    c.aliases.it ?? "",
+    c.primer ? readFileSync(new URL(c.primer, contentDir), "utf8") : "",
+  ].join("\n"),
+).join("\n");
 
 describe.each(UNITS)("unit $id", ({ id, sim, variants, vars }) => {
   const unit = read(id);
@@ -142,6 +163,7 @@ describe.each(UNITS)("unit $id", ({ id, sim, variants, vars }) => {
       expect(sheet).not.toContain(`${w}:`);
       expect(sheet).not.toContain(w);
       expect(ANSWERED_BEFORE, w).not.toContain(w);
+      expect(PRIMER_TEXT, w).not.toContain(w.replace(/数$/, ""));
     }
   });
 

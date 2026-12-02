@@ -132,7 +132,7 @@ test.describe("unit 4-5", () => {
     await next(page).click();
 
     // ---- 用語
-    await finishTerm(page, "固定小数点数", "非正規化数", "これを非正規化数（subnormal number）");
+    await finishTerm(page, "最小正規数", "非正規化数", "これを非正規化数（subnormal number）");
     await completed(page, "4-5", "T4-SUBNORMAL-01", "4-6");
   });
 });
