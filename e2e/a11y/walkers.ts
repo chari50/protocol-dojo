@@ -650,8 +650,14 @@ async function tryPicksUntilDone(page: Page, cardTestId: string) {
 
 async function predictFirst(page: Page) {
   // 「前提」 pages come before the 問い in some units (2026-12-02).
-  for (let i = 0; i < 6 && (await page.locator(".step-kicker").textContent())?.includes("前提"); i++)
+  const kicker = page.locator(".step-kicker");
+  for (let i = 0; i < 6; i++) {
+    const before = (await kicker.textContent()) ?? "";
+    if (!before.includes("前提")) break;
     await page.locator(".nextbar .btn").click();
+    // Wait for the page to change before reading the kicker again.
+    await expect(kicker).not.toHaveText(before);
+  }
   await page.locator(".wo-opt").first().click();
   await page.getByRole("button", { name: "確信ありで決定" }).click();
   // The answer is not shown here any more: it comes after 触る (答え合わせ).
