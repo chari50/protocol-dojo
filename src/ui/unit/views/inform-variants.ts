@@ -27,10 +27,10 @@ export interface InformVariant {
 }
 
 export const INFORM_VARIANTS: readonly InformVariant[] = [
-  // The answer is never the retry limit nor the most sends (L-268): a guess from the setting fails.
+  // The answer is no number on the figure (first, wait, limit, most sends, back at; L-268).
   { id: "2-7-a", first: 5, setting: { timeoutS: 15, retries: 5 }, downTo: 40 },
   { id: "2-7-b", first: 2, setting: { timeoutS: 10, retries: 8 }, downTo: 45 },
-  { id: "2-7-h", holdout: true, first: 5, setting: { timeoutS: 20, retries: 7 }, downTo: 70 },
+  { id: "2-7-h", holdout: true, first: 3, setting: { timeoutS: 20, retries: 7 }, downTo: 70 },
 ];
 
 export function predictRun(v: InformVariant): Delivery {
@@ -158,7 +158,7 @@ export function runNote(form: NoticeForm, lose: LoseKey): string {
       : `（ためすことの外です）Trap には受け手の返事がないので、消える返事はありません。通知は1回で受け手に届きました（受け手に届いた数: ${run.received}回）。`;
   if (lose === "send")
     return `1回目は途中で消えました。返事が来ないので、UPS-1 は${wait}秒後に送り直し、${run.attempts.length}回目で受け手に届きました（受け手に届いた数: ${run.received}回）。`;
-  return `1回目は受け手に届きましたが、返事が途中で消えました。UPS-1 は${wait}秒後に送り直したので、受け手には同じ通知が${run.received}回届きました。2回目は、1回目と同じ番号の付いた同じ通知です。受け手は番号で見分けて、2回目を捨てられます。`;
+  return `1回目は受け手に届きましたが、返事が途中で消えました。UPS-1 は${wait}秒後に送り直したので、受け手には同じ通知が${run.received}回届きました。2回目は、1回目と同じ番号の付いた同じ通知です。受け手は番号で見分けられます。`;
 }
 
 export const INFORM_WORDS: readonly [string, string][] = [

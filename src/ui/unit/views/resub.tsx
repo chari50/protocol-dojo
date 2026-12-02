@@ -63,6 +63,13 @@ function Stage(p: P) {
   );
 }
 
+/** The legend under the timeline (visible, not only for screen readers). */
+const LEGEND = [
+  "購読の段 ●: 購読した時刻　×: 再起動",
+  "変化の段 |: 還気温度が変わった時刻",
+  "通知の段 ●: 届いた通知　○: 購読した直後の通知　×: 届かなかった変化",
+] as const;
+
 const X0 = 46;
 const W = 246;
 const x = (min: number) => X0 + (min / TOUCH_END) * W;
@@ -131,14 +138,22 @@ function Timeline({ renew, restart }: { renew: number; restart: boolean }) {
             <line class="rs-miss" x1={x(t) - 3} x2={x(t) + 3} y1={note.y + 3} y2={note.y - 3} />
           </g>
         ))}
-        {[0, 30, 60, 90].map((t) => (
-          <text key={`a${t}`} class="rs-axis" x={x(t)} y={88} text-anchor="middle">
+        {[0, 30, 60, 90, TOUCH_END].map((t) => (
+          <text
+            key={`a${t}`}
+            class="rs-axis"
+            x={t === TOUCH_END ? x(t) + 6 : x(t)}
+            y={88}
+            text-anchor={t === TOUCH_END ? "end" : "middle"}
+          >
             {clock9(t)}
           </text>
         ))}
       </svg>
-      <figcaption class="vh">
-        ●購読した時刻、×再起動、縦線は還気温度が変わった時刻、通知の段の●は届いた通知、○は購読した直後の通知、×は届かなかった変化
+      <figcaption class="rs-legend" data-testid="rs-legend">
+        {LEGEND.map((l) => (
+          <span key={l}>{l}</span>
+        ))}
       </figcaption>
     </figure>
   );

@@ -4,7 +4,7 @@ import { clock9, liveAt, nextSubscribeAfter, type ResubRun, resubRun, subscribeT
  * Unit 2-8: AHU-1's 還気温度 by COV (BACnet device 1201 at 192.0.2.21, analog-input 3, as in
  * 1-7・3-5; COV_Increment 0.5℃ and a 3600 s lifetime as in 2-4's 確認). The 予想 asks whether a
  * change after a restart of the controller is notified; 触る picks how often the gateway
- * subscribes again and whether the controller restarts at 9:28, and draws 9:00〜10:50. Every
+ * subscribes again and whether the controller restarts at 9:28, and draws 9:00〜11:00. Every
  * time comes from src/engine/resub.ts (minutes from 9:00).
  *
  * The scene's controller keeps no subscription across a restart (a premise, said on every figure:
@@ -59,10 +59,10 @@ export function resubVars(v: ResubVariant): Record<string, string> {
 
 export function predictFacts(v: ResubVariant): string[] {
   return [
-    `${AHU1.name}（BACnet の機器 ${AHU1.device}）の還気温度を COV で購読。幅は ${INCREMENT}（この幅より大きく変わったら通知する。制御盤の側の設定）、購読の期限は ${LIFETIME_S}秒`,
+    `${AHU1.name}（BACnet の機器 ${AHU1.device}）の還気温度を COV で購読。幅は ${INCREMENT}（この幅以上変わったら通知する。制御盤の側の設定）、購読の期限は ${LIFETIME_S}秒`,
     `ゲートウェイは 9:00 に購読し、${v.renew}分ごとに購読し直す（${subscribeTimes(v.renew, PREDICT_END).map(clock9).join("・")}）`,
     `制御盤は ${clock9(v.restart)} に再起動する。再起動すると、購読の記録を持ち越さない（制御盤の取扱説明書）`,
-    `${clock9(v.change)} に、還気温度が幅より大きく変わる`,
+    `${clock9(v.change)} に、還気温度が幅以上変わる`,
   ];
 }
 
@@ -144,7 +144,7 @@ export const RESUB_WORDS: readonly [string, string][] = [
   ],
   [
     "この場面",
-    `問いとは別の日です。購読の期限は ${LIFETIME_S}秒。還気温度は ${clock9(TOUCH_CHANGES[0] ?? 0)} から10分ごとに、幅より大きく変わります。再起動は ${clock9(TOUCH_RESTART)} で、すぐに動き出します。BACnet/IP は UDP で、つながりを保たないので、このゲートウェイは制御盤の再起動に気づきません。機器によっては、制御盤が起動したときに自分から出す知らせを合図に、すぐ購読し直す作りもあります。`,
+    `問いとは別の日です。購読の期限は ${LIFETIME_S}秒。還気温度は ${clock9(TOUCH_CHANGES[0] ?? 0)} から10分ごとに、幅以上変わります。再起動は ${clock9(TOUCH_RESTART)} で、すぐに動き出します。BACnet/IP は UDP で、つながりを保たないので、このゲートウェイは制御盤の再起動に気づきません。機器によっては、制御盤が起動したときに自分から出す知らせを合図に、すぐ購読し直す作りもあります。`,
   ],
   [
     "通知の形",
@@ -159,10 +159,12 @@ export const RESUB_PRODUCT =
 
 // ---------------------------------------------------------------- figures
 
+/** The 確認 uses other numbers than 2-4's 確認 (3600 s, every 50 minutes). */
+export const CHECK_LIFETIME_S = 1800;
 export const CHECK_FACTS: readonly string[] = [
-  `${AHU1.name} の還気温度（COV）。購読の期限: ${LIFETIME_S}秒`,
+  `${AHU1.name} の還気温度（COV）。購読の期限: ${CHECK_LIFETIME_S}秒`,
   "制御盤: 停電のあとに再起動することがある。再起動すると、購読の記録を持ち越さない",
-  "求めること: 通知が止まっても、1時間以内に戻す",
+  "求めること: 通知が止まっても、30分以内に戻す",
 ];
 
 export function resubSheetStage(v: ResubVariant, step: "predict" | "check"): string {
@@ -177,7 +179,7 @@ export function resubSheetTouch(): string {
     "",
     ...RESUB_WORDS.map(([dt, dd]) => `- ${dt}: ${dd}`),
     "",
-    "画面の図: 9:00〜10:50 の時間の線。3つの段（購読・変化・通知）に、購読した時刻、再起動、還気温度が変わった時刻、届いた通知を印で描く。通知が来ない間は色を付ける。",
+    "画面の図: 9:00〜11:00 の時間の線。3つの段（購読・変化・通知）に、購読した時刻、再起動、還気温度が変わった時刻、届いた通知を印で描く。通知が来ない間は色を付ける。図の下に、印の意味（凡例）が出る。",
     "",
     `操作: 購読し直す間隔（${RENEWS.map((r) => `${r}分ごと`).join("・")}）と、制御盤の再起動（なし・${clock9(TOUCH_RESTART)} に再起動）を選ぶ。はじめは 50分ごと・再起動なし。`,
     "",

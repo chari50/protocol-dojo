@@ -67,7 +67,7 @@ const pick = (page: Page, group: string, name: string) =>
 test.describe("units 2-7 and 2-8", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("2-7: sends to a stopped receiver predicted, losses compared, then the last 3 minutes of a 30-minute stop", async ({
+  test("2-7: sends to a stopped receiver predicted, losses compared, then a notice 1 minute before the receiver is back", async ({
     page,
   }) => {
     await page.goto("./#/u/2-7");
@@ -91,19 +91,19 @@ test.describe("units 2-7 and 2-8", () => {
     await expect(next(page)).toBeDisabled();
     await pick(page, "途中で消えるもの", "返事が1つ消える");
     await expect(fb).toContainText("同じ通知が2回届きました");
-    await expect(fb).toContainText("番号で見分けて");
+    await expect(fb).toContainText("受け手は番号で見分けられます。");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     await expect(page.locator(".pr-done")).not.toContainText("Inform");
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
     await expect(page.getByTestId("nt-check")).toContainText("30分止める");
-    await check(page, "説明", /どちらも UPS-1 の側の設定です/, /最後の3分の間に出た通知は/, "15秒ずつ4回");
+    await check(page, "説明", /どちらも UPS-1 の側の設定です/, /戻る1分前に出た通知は/, "15秒ずつ4回");
     await term(page, "Report", "Inform", "Trap も返事のある通知も受けません");
     await finish(page, "2-7", "T2-INFORM-01", "2-8");
   });
 
-  test("2-8: a change after a restart predicted, the timeline compared, then renewing every 70 minutes", async ({
+  test("2-8: a change after a restart predicted, the timeline compared, then renewing every 40 minutes", async ({
     page,
   }) => {
     await page.goto("./#/u/2-8");
@@ -115,6 +115,7 @@ test.describe("units 2-7 and 2-8", () => {
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     await expect(fb).toContainText("どれも通知で届きました");
     await pick(page, "制御盤の再起動", "9:28 に再起動");
+    await expect(page.getByTestId("rs-legend")).toContainText("届かなかった変化");
     await expect(fb).toContainText("22分、購読が消えていました");
     await expect(fb).toContainText("最後に届いた通知は 9:25 の変化です");
     await expect(fb).toContainText("9:35・9:45");
@@ -127,13 +128,13 @@ test.describe("units 2-7 and 2-8", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
-    await expect(page.getByTestId("rs-check")).toContainText("1時間以内に戻す");
+    await expect(page.getByTestId("rs-check")).toContainText("30分以内に戻す");
     await check(
       page,
       "手順",
       /次に購読し直した時点で通知が戻ります/,
-      /70分ごとにします/,
-      "期限の 3600秒より短い間隔",
+      /40分ごとにします/,
+      "期限の 1800秒より短い間隔",
     );
     await term(page, "Update_Interval", "Lifetime", "COV の購読をしません");
     await finish(page, "2-8", "T2-LIFETIME-01", "3-1");

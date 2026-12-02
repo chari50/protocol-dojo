@@ -29,9 +29,9 @@ export const NOTIFY_VECTORS: readonly TestVector[] = [
   {
     id: "inform-sends-h",
     calc: "inform_sends",
-    input: { first: 5, timeout: 20, retries: 7, down_from: 0, down_to: 70 },
+    input: { first: 3, timeout: 20, retries: 7, down_from: 0, down_to: 70 },
     expected: 5,
-    note: "5・25・45・65 秒は止まっている間、85 秒で届く → 5回（上限7回・最大8回とは違う数）",
+    note: "3・23・43・63 秒は止まっている間、83 秒で届く → 5回（最初の3秒・上限7回・最大8回とは違う数）",
   },
   {
     id: "inform-sends-back-exactly",
@@ -82,6 +82,20 @@ export const NOTIFY_VECTORS: readonly TestVector[] = [
     input: { timeout: 15, retries: 3 },
     expected: 45,
     note: "最後に送るのは 45 秒。戻る 45 秒前より後に出た通知は、戻ったあとの送り直しで届く",
+  },
+  {
+    id: "inform-default-back-in-60",
+    calc: "inform_acked",
+    input: { first: 0, timeout: 15, retries: 3, down_from: 0, down_to: 60 },
+    expected: "届かない",
+    note: "戻る1分前に出た通知: 0・15・30・45 秒に送り、最後も戻る15秒前",
+  },
+  {
+    id: "inform-default-back-in-45-acked",
+    calc: "inform_acked",
+    input: { first: 0, timeout: 15, retries: 3, down_from: 0, down_to: 45 },
+    expected: "届く",
+    note: "戻る45秒前に出た通知は、45 秒の4回目で届く",
   },
   {
     id: "inform-default-back-at-45",
@@ -205,6 +219,27 @@ export const NOTIFY_VECTORS: readonly TestVector[] = [
     input: { renew: 50, lifetime: 60 },
     expected: 0,
     note: "期限より短い間隔なら切れ目はない",
+  },
+  {
+    id: "resub-gap-40",
+    calc: "resub_expiry_gap",
+    input: { renew: 40, lifetime: 30 },
+    expected: 10,
+    note: "2-8 確認: 期限の 30分が切れてから、40分に購読し直すまで毎回10分",
+  },
+  {
+    id: "resub-worst-40",
+    calc: "resub_worst_silence",
+    input: { renew: 40 },
+    expected: 40,
+    note: "2-8 確認: 40分ごとでは、再起動のあと最長40分（30分を超える）",
+  },
+  {
+    id: "resub-worst-25",
+    calc: "resub_worst_silence",
+    input: { renew: 25 },
+    expected: 25,
+    note: "2-8 確認の正しい指示: 25分ごとなら、再起動のあとも長くても25分",
   },
   {
     id: "resub-worst-70",

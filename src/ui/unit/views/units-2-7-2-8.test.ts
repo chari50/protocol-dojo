@@ -6,6 +6,7 @@ import { concepts } from "../../../content/concepts";
 import { TERM_COMPANY_KNOWN } from "../../../content/term-company";
 import { findTerm, glossary } from "../../../core/glossary";
 import {
+  deliver,
   expiryGap,
   giveUpAt,
   INFORM_DEFAULT,
@@ -36,6 +37,7 @@ import {
   touchRun,
 } from "./inform-variants";
 import {
+  CHECK_LIFETIME_S,
   RENEWS,
   RESUB_DONE,
   RESUB_PRODUCT,
@@ -275,9 +277,11 @@ describe("2-7 inform", () => {
       expect(fig).toContain(`返事を${v.setting.timeoutS}秒待ち`);
       expect(fig).toContain(`送り直しは${v.setting.retries}回まで`);
       expect(fig).toContain("最初の1回も、届いた回も数える");
-      // The answer is neither the retry limit nor the most sends, so copying a number fails (L-268).
-      expect(n.right).not.toBe(n.lim);
-      expect(n.right).not.toBe(n.max);
+      // The answer is no number the figure shows, so copying a number fails (L-268).
+      const shown = [v.first, v.setting.timeoutS, v.setting.retries, n.max, n.lim, v.downTo];
+      expect(shown).not.toContain(n.right);
+      const figNumbers = (fig.match(/\d+/g) ?? []).map(Number);
+      expect(figNumbers).not.toContain(n.right);
       // Every option is a different number, and the limit and the most sends are decoys.
       const vars = informVars(v);
       const opts = [1, n.w1, n.right, n.lim, n.max];
@@ -297,7 +301,8 @@ describe("2-7 inform", () => {
     expect(touchRun("trap", "reply").received).toBe(1);
     expect(runNote("inform", "reply")).toContain("2回届きました");
     // A duplicate can be told apart by its number; nothing says it must be dropped (RFC 3416 §2.2).
-    expect(runNote("inform", "reply")).toContain("番号で見分けて");
+    expect(runNote("inform", "reply")).toContain("受け手は番号で見分けられます。");
+    expect(runNote("inform", "reply")).not.toContain("捨て");
     expect(runNote("inform", "reply")).not.toContain("必ず");
     const sim = informSim([
       { action: "form", to: "trap" },
@@ -312,9 +317,12 @@ describe("2-7 inform", () => {
     expect(sheet).not.toContain("止めて");
   });
 
-  it("asks the 確認 about the last 3 minutes of a 30-minute stop with the SNMP-TARGET-MIB defaults", () => {
+  it("asks the 確認 about a notice 1 minute before the receiver is back, with the SNMP-TARGET-MIB defaults", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    expect(wrong).toContain("最後の3分");
+    expect(wrong).toContain("戻る1分前に出た通知は、戻ったあとに届きます");
+    // Unambiguously false: a notice 60 s before the return is never answered (last send 15 s before).
+    expect(deliver("inform", 0, INFORM_DEFAULT, { down: [0, 60] }).acked).toBe(false);
+    expect(deliver("inform", 0, INFORM_DEFAULT, { down: [0, 45] }).acked).toBe(true);
     expect(c.check.asked).toContain("返事を15秒待ち、送り直しは3回まで");
     expect(INFORM_DEFAULT).toEqual({ timeoutS: 15, retries: 3 });
     expect(c.check.explain).toContain(
@@ -323,9 +331,9 @@ describe("2-7 inform", () => {
     // The give-up time ends the wait for an answer, not the sending (the last send is at 45 s).
     expect(c.check.explain).toContain(`${giveUpAt(0, INFORM_DEFAULT)}秒で返事を待つのをやめます`);
     expect(c.check.explain).not.toContain("送るのをやめます");
-    expect(c.check.explain).toContain(`最後の${lastSendAt(0, INFORM_DEFAULT)}秒の間`);
-    // 3 minutes is longer than the 45 s that still get through, so the claim is wrong.
-    expect(lastSendAt(0, INFORM_DEFAULT)).toBeLessThan(3 * 60);
+    expect(c.check.explain).toContain(`戻る${60 - lastSendAt(0, INFORM_DEFAULT)}秒前なので、届きません`);
+    expect(c.check.explain).toContain(`戻る${lastSendAt(0, INFORM_DEFAULT)}秒前から後`);
+    expect(c.check.fix).toContain(`戻る${lastSendAt(0, INFORM_DEFAULT)}秒前から後`);
     expect(c.check.statements.some((s) => !s.correct && s.text.includes("戻ったら"))).toBe(true);
   });
 
@@ -386,13 +394,17 @@ describe("2-8 resub", () => {
 
   it("asks the 確認 about renewing after the lifetime, which 触る never shows (L-117)", () => {
     const wrong = c.check.statements.find((s) => s.correct)?.text ?? "";
-    expect(wrong).toContain("70分ごと");
+    expect(wrong).toContain("40分ごと");
     const sheet = resubSheetTouch();
-    expect(sheet).not.toContain("70分");
-    expect(sheet).not.toContain("1時間以内");
-    expect(c.check.explain).toContain(`毎回${expiryGap(70, 60)}分`);
-    expect(c.check.explain).toContain(`長いと${worstSilence(70)}分`);
-    expect(c.check.explain).toContain("長くても50分");
+    expect(sheet).not.toContain("40分ごと");
+    expect(sheet).not.toContain("30分以内");
+    // Other numbers than 2-4's 確認 (3600 s, every 50 minutes).
+    expect(c.check.asked).toContain(`期限は ${CHECK_LIFETIME_S}秒`);
+    expect(CHECK_LIFETIME_S).not.toBe(3600);
+    expect(c.check.explain).not.toContain("50分");
+    expect(c.check.explain).toContain(`毎回${expiryGap(40, CHECK_LIFETIME_S / 60)}分`);
+    expect(c.check.explain).toContain(`長いと${worstSilence(40)}分`);
+    expect(c.check.explain).toContain(`長くても${worstSilence(25)}分`);
     // Update_Interval is in hundredths of a second: never call these 秒数の項目.
     expect(c.check.explain).not.toContain("秒数の項目");
     expect(c.check.explain).toContain("期限を付けない購読ができる機器もあります");

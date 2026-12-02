@@ -46,6 +46,13 @@ export const NOTIFY_CALCS: Readonly<Record<string, (input: CalcInput) => number 
   inform_max_sends: (input) => maxSends(setting(input)),
   /** 2-7: seconds from the first send until the sender stops waiting for a Response. */
   inform_give_up_s: (input) => giveUpAt(0, setting(input)),
+  /** 2-7: whether a notification first sent at `first` reaches a receiver stopped [down_from, down_to). */
+  inform_acked: (input) =>
+    deliver("inform", num(input, "first"), setting(input), {
+      down: [num(input, "down_from"), num(input, "down_to")],
+    }).acked
+      ? "届く"
+      : "届かない",
   /** 2-7: seconds from the first send to the last one, when none is answered. */
   inform_last_send_s: (input) => lastSendAt(0, setting(input)),
   /** 2-7: how many times the receiver gets the notification (sends or Responses lost on the way). */

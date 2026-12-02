@@ -691,7 +691,7 @@
   {
     "id": "READ-ACK",
     "name": "返事のある通知",
-    "short": "受け取った側が返事をする通知です（SNMP の一部の通知など）。",
+    "short": "受け取った側が返事をする通知です（SNMP や BACnet の、返事を求める通知など）。",
     "needs": [
       "READ-TRAP",
       "READ-COV"
