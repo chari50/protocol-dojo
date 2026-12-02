@@ -514,3 +514,31 @@ async function pickTerm(page: Page) {
   // The card's 0.2s "fly to the glossary" copy is decoration; check the settled screen.
   await expect(page.locator(".tp-ghost")).toHaveCount(0);
 }
+
+// ---- 5-4 stale (cut the LAN, cut behind, then the stuck check), 5-7 plausible (2 scenes × 2 ways)
+WALKERS.stale = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const cut = page.getByRole("group", { name: "切る所" }).locator(".rg-form");
+    await cut.nth(1).click();
+    await cut.nth(2).click();
+    await page.getByRole("group", { name: "同じ値の検査" }).locator(".rg-form").nth(1).click();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.plausible = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const scenes = page.getByRole("group", { name: "場面" }).locator(".rg-form");
+    const hows = page.getByRole("group", { name: "扱い" }).locator(".rg-form");
+    for (let s = 0; s < 2; s++) {
+      await scenes.nth(s).click();
+      for (let h = 0; h < 2; h++) await hows.nth(h).click();
+    }
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};

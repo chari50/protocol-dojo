@@ -42,3 +42,5 @@ import "./float32";
 import "./signed";
 import "./dedup";
 import "./late";
+import "./stale";
+import "./plausible";

@@ -1,0 +1,15 @@
+{
+  "id": "T5-OUTLIER-01",
+  "version": 1,
+  "theme": 5,
+  "word": {
+    "ja": "外れ値",
+    "en": "outlier",
+    "spec_id": "統計の言葉。facility-point-gateway の検査では out_of_range・sudden_jump"
+  },
+  "definition": "ほかの値から大きく離れていて、測りまちがいや故障を疑う値。本当に起きた変化のこともあるので、見つけたら捨てずに印を付けて残し、あとで確かめる。",
+  "field_example": "給気温度が1回だけ 85.0℃ と届いた。valid_max 50 を書いた点では、facility-point-gateway が quality を uncertain に下げて送る。max_step を書いた点では、元に戻った次の回も、85.0℃ との差が大きいので uncertain になる。",
+  "ai_mistake": "valid_max を超えた値を、記録を残さずに捨てる対応を出す。クラウドでは、センサーに何かあった時刻も回数も分からなくなる。",
+  "ai_rule": "範囲の外の値や急な飛びは、値をそのまま残して quality で印を付けること。グラフでは印の回を線から外して描いてよいが、記録は消さないこと。valid_min・valid_max は、倍率をかけたあとの単位で、センサーの測定範囲から書くこと。",
+  "source": "facility-point-gateway src/gateway/valuecheck.py・src/gateway/config/models.py（PointConfig の valid_min・valid_max・max_step）・src/gateway/glossary.py"
+}

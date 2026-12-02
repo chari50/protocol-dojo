@@ -351,6 +351,27 @@ export {
   seriesCount,
   seriesKey,
 } from "./tsdb";
+export {
+  arrivedCount,
+  baselineMisreadCount,
+  checkSeries,
+  dropFlagged,
+  everyRead,
+  holdLastAsGood,
+  LINE_CUTS,
+  type LineCut,
+  panelReads,
+  qualityAfterCut,
+  qualityCounts,
+  type SentQuality,
+  type SentRead,
+  type Suspect,
+  sendChecked,
+  staleRun,
+  type TimedRead,
+  uncertainCount,
+  type ValueRules,
+} from "./valuecheck";
 export { TEST_VECTORS, type TestVector } from "./vectors";
 export { agreeingNeighbour, agreesAt, inValidRange, readAt, valueAt } from "./verify";
 export {

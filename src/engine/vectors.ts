@@ -2,6 +2,7 @@ import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
+import { THEME57_VECTORS } from "./theme57-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
 
 /**
@@ -1357,4 +1358,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME7_VECTORS,
   // ---- 6-4・7-3: a send cut on the way, values that arrive late (dedup.ts, late.ts)
   ...LATE_DUP_VECTORS,
+  // ---- 5-4・5-7: where the line drops, values that fail a check (valuecheck.ts)
+  ...THEME57_VECTORS,
 ];

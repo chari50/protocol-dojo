@@ -447,6 +447,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "data_type に ==int16== と書きます。",
   },
   {
+    id: "s-stale",
+    unit: "5-4",
+    text: "制御盤から読めない間は、最後に読めた値を入れ、gateway_ts をその回の時刻にして、quality を good で送ります。",
+    wrong: true,
+    why: "その1件は読めた回とまったく同じ形になり、クラウドから読めなかった回を見分けられません。",
+    fix: "読めない間は ==value を null==、==quality を comm_error== にして送ります。",
+  },
+  {
+    id: "s-outlier",
+    unit: "5-7",
+    text: "valid_max を超えた値は、記録を残さずに捨てます。",
+    wrong: true,
+    why: "捨てると、いつ何回起きたかが残らず、本当に起きた急な変化も消えます。",
+    fix: "値を ==記録に残し==、==quality を uncertain== にして送ります。",
+  },
+  {
     id: "s-readonly",
     unit: null,
     text: "ゲートウェイは値を読むだけにして、機器への書き込みは行いません。",
