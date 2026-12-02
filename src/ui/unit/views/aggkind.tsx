@@ -90,7 +90,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
         ))}
       </fieldset>
       <fieldset class="fx-orders ag-three">
-        <legend>まとめ方</legend>
+        <legend>出す数</legend>
         {AGG_KINDS.map((k) => (
           <button
             key={k}
@@ -191,10 +191,10 @@ function AfterTerm() {
         製品の例: この道場が手本にしている facility-point-gateway（GitHub
         で公開されている、読み取り専用のゲートウェイ）は、読んだ値を1件ずつ送り、平均・最大・差は出しません。points.csv
         の deadband
-        列が空（既定）の点は読んだ回ごとに送ります。deadband（送るかを決める動きの幅）を書いた点は、値が
-        deadband 以上動いたときと、max_silence_s
-        のあいだ送っていないときにだけ送ります。そういう点で届いた値をそのまま平均すると、読んだ回の平均と違うことがあり、kWh
-        の差も1時間分ではなくなります。どのまとめ方を使うかは、クラウドで点ごとに決めます。
+        列が空（既定）の点は読んだ回ごとに送ります。deadband（送るかを決める動きの幅）を書いた点は、起動してから最初の1回、値が
+        deadband 以上動いたとき、quality が変わったとき、max_silence_s
+        のあいだ送っていないときなどに送ります。そういう点で届いた値をそのまま平均すると、読んだ回の平均と違うことがあり、kWh
+        の差も1時間分ではなくなります。平均・最大・差のどれを使うかは、クラウドで点ごとに決めます。
       </span>
     </p>
   );

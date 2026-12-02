@@ -177,7 +177,8 @@ export const SERIES_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const SERIES_DONE = "読んだ回ごとに新しい値になる列を入れたときだけ、系列の数は増え続けました。";
+export const SERIES_DONE =
+  "時がたつほど値の種類が増え続ける列（読んだ回ごとに新しい値になる列など）を入れると、系列の数も増え続けました。";
 
 export const TOUCH_SCENE = `問いとは別の場面です。site-a の GW-1 が、AHU-1 などの ${TOUCH_POINTS}点を${TOUCH_INTERVAL_MIN}分ごとに送ります。tag_name は、いつも系列を分ける列に入れます。`;
 

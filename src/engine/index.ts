@@ -21,8 +21,6 @@ export {
 } from "./address";
 // ---- 3-7 OPC UA names, 3-8 SNMP Get
 export * from "./addrnames-scenes";
-// ---- 3-9 BACnet broadcasts across IP subnets
-export * from "./bbmd";
 export {
   AGG_KINDS,
   type AggKind,
@@ -33,6 +31,8 @@ export {
   shareOf,
   sumOf,
 } from "./aggkind";
+// ---- 3-9 BACnet broadcasts across IP subnets
+export * from "./bbmd";
 export {
   allOn,
   bitPatterns,

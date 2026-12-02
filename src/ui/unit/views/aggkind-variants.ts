@@ -59,7 +59,7 @@ export function predictFacts(v: AggVariant): string[] {
   return [
     "読む点: 電力量計 PM-9 の電力量（kWh）。使うほど増えていく数で、この4時間に一周も再起動もない",
     `読んだ値（1時間ごとに5回）: ${v.reads.map((r, i) => `${READ_TIMES[i]} ${r}`).join("・")}`,
-    "集計表の作り: どの点も「読んだ値の合計 ÷ 読んだ回数」（平均）を出す",
+    "日報の表の作り: どの点も「読んだ値の合計 ÷ 読んだ回数」（平均）を出す",
   ];
 }
 
@@ -109,7 +109,7 @@ export function cellNote(p: PointKey, k: AggKind): string {
       span: `最後 − 最初は ${c}。始まりと終わりの温度の違いで、途中で上がって下がったことは入りません。`,
     },
     kw: {
-      mean: `平均 ${c}。読んだときの電力の平均です。時間を掛けると、使った電力量の目安になります（4-7）。この6時間なら約 ${kwh(TOUCH_ESTIMATE_KWH)} で、電力量の差 ${kwh(TOUCH_USED_KWH)} と少しずれます。1時間に1回しか読んでいないので、その間の変化は入らないからです。`,
+      mean: `平均 ${c}。読んだときの電力の平均です。時間を掛けると、使った電力量の目安になります（4-7）。この6時間なら約 ${kwh(TOUCH_ESTIMATE_KWH)} で、電力量の差 ${kwh(TOUCH_USED_KWH)} と少しずれます。両端を含む7回を同じ重さで平均したので、低かった両端（10時と16時）の値が重く入るからです。目安なので、少しのずれは出ます。`,
       max: `最大 ${c}。読んだ回のうち、電力がいちばん高かった回の値です。読んだ回と回の間の山や、30分ごとの平均（デマンド）の最大は入りません。`,
       span: `最後 − 最初は ${c}。始まりと終わりの電力の違いで、使った量ではありません。`,
     },
@@ -158,17 +158,17 @@ export function aggSim(actions: readonly Record<string, unknown>[]): AggSim {
 export const TASKS: readonly { key: PointKey; label: string; doneText: string }[] = [
   {
     key: "ra",
-    label: "還気温度を3つのまとめ方で出す",
+    label: "還気温度の平均・最大・差を出す",
     doneText: "平均と最大は、この6時間の温度を表しました。",
   },
   {
     key: "kw",
-    label: "有効電力を3つのまとめ方で出す",
+    label: "有効電力の平均・最大・差を出す",
     doneText: "最後 − 最初は、使った量ではありませんでした。",
   },
   {
     key: "kwh",
-    label: "電力量を3つのまとめ方で出す",
+    label: "電力量の平均・最大・差を出す",
     doneText: "使った量になったのは、最後 − 最初だけでした。",
   },
 ];
@@ -183,10 +183,10 @@ export const AGG_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const AGG_DONE = "同じ6時間の値でも、点の種類によって、意味のあるまとめ方が違いました。";
+export const AGG_DONE = "同じ6時間の値でも、点の種類によって、意味のある数（平均・最大・差）が違いました。";
 
 export const TOUCH_SCENE =
-  "問いとは別の日の場面です。10:00 から 16:00 まで、1時間ごとに読んだ7回の値（両端を含む）を、点ごとにまとめます。";
+  "問いとは別の日の場面です。10:00 から 16:00 まで、1時間ごとに読んだ7回の値（両端を含む）から、点ごとに平均・最大・差を出します。";
 
 // ---------------------------------------------------------------- figures
 
@@ -216,9 +216,9 @@ export function aggSheetTouch(): string {
     "",
     `画面の図: ${TOUCH_SCENE}`,
     ...POINTS.map((p) => `- ${POINT_NAME[p]}: ${readsLine(p)}`),
-    "表は、行が3つの点、列が3つのまとめ方（平均・最大・最後 − 最初）で、出したところだけ数が入る。",
+    "表は、行が3つの点、列が3つの出す数（平均・最大・最後 − 最初）で、出したところだけ数が入る。",
     "",
-    `操作: 見る点のボタン（${POINTS.map((p) => POINT_LABEL[p]).join("・")}）と、まとめ方のボタン（${AGG_KINDS.map((k) => KIND_LABEL[k]).join("・")}）。`,
+    `操作: 見る点のボタン（${POINTS.map((p) => POINT_LABEL[p]).join("・")}）と、出す数のボタン（${AGG_KINDS.map((k) => KIND_LABEL[k]).join("・")}）。`,
     "",
     `ためすこと（${TASKS.length}つ）:`,
     "",

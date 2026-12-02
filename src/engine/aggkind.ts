@@ -51,8 +51,9 @@ export function lastOf(values: readonly number[]): number {
 
 /**
  * The mean of power readings (kW) × the hours they span, to a whole kWh: the rough energy used
- * (4-7). With readings once an hour the changes between them are missed, so it can differ a
- * little from the meter's last − first.
+ * (4-7). Every reading weighs the same, both ends included, so it can differ a little from the
+ * meter's last − first (the touch day: 245 kWh against 254; the trapezoid of the same reads
+ * gives 255, so the gap is the weighting, not the hourly reads).
  */
 export function meanTimesHours(values: readonly number[], hours: number): number {
   need(values);

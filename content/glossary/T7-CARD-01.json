@@ -7,9 +7,9 @@
     "en": "cardinality",
     "spec_id": "Prometheus 文書「Metric and label naming」（Labels）"
   },
-  "definition": "系列を分ける列に入る値の組み合わせの数。時系列DBでは、系列の数のこと。列を1つ足すと、その列の値の種類の数だけ掛け算で増える。読んだ回ごとに新しい値になる列（時刻・measurement_id）を入れると、読むたびに増え続ける。",
+  "definition": "系列を分ける列に入る値の組み合わせの数。時系列DBでは、系列の数のこと。列を1つ足すと、その列の値の種類の数だけ掛け算で増える。時がたつほど値の種類が増え続ける列（時刻・日付・measurement_id）を入れると、系列も増え続ける。",
   "field_example": "2つの現場の 25点ずつで quality（4種類）も系列を分ける列に入れると、いちばん多くて 2 × 25 × 4 = 200本。timestamp を入れると、300点を10分ごとに読むだけで1日 43200本ずつ増える。",
-  "ai_mistake": "時刻で探しやすいように、timestamp（分に丸めたものも）や measurement_id を、系列を分ける列（タグ・ラベル）に入れる設計を出す。",
-  "ai_rule": "系列を分ける列には、読んだ回ごとに変わらない項目（tag_name・site_id など）を入れること。時刻は時刻の列で範囲を決めて取り出すこと。列を足すときは、値の種類の数を掛けて系列の数を見積もること。",
+  "ai_mistake": "日ごとに取り出しやすいように、timestamp（日付に丸めたものも）や measurement_id を、系列を分ける列（タグ・ラベル）に入れる設計を出す。",
+  "ai_rule": "系列を分ける列には、時がたっても値の種類が増えない項目（tag_name・site_id など）を入れること。時刻は時刻の列で範囲を決めて取り出すこと。列を足すときは、値の種類の数を掛けて系列の数を見積もること。",
   "source": "Prometheus 文書「Metric and label naming」・「Data model」、facility-point-gateway の model.py（idempotency_key）・metrics.py"
 }

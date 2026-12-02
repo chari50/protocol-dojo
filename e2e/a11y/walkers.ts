@@ -706,7 +706,7 @@ WALKERS.aggkind = {
   1: (page) => predictFirst(page),
   2: async (page) => {
     const points = page.getByRole("group", { name: "見る点" }).getByRole("button");
-    const kinds = page.getByRole("group", { name: "まとめ方" }).getByRole("button");
+    const kinds = page.getByRole("group", { name: "出す数" }).getByRole("button");
     for (let p = 0; p < 3; p++) {
       await points.nth(p).click();
       for (let k = 0; k < 3; k++) await kinds.nth(k).click();

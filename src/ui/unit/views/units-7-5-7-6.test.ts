@@ -258,6 +258,19 @@ describe("7-5 aggkind", () => {
     expect(cellNote("kw", "mean")).toContain(`約 ${est} kWh`);
     expect(cellNote("kw", "mean")).toContain(`${aggOf(TOUCH_READS.kwh, "span")} kWh`);
     expect(cellNote("kw", "max")).toContain("デマンド");
+    // The gap is from weighting the 7 reads alike, not from reading once an hour (L-325).
+    expect(cellNote("kw", "mean")).toContain("同じ重さで平均");
+    expect(cellNote("kw", "mean")).not.toContain("その間の変化");
+  });
+
+  it("keeps the term's characters from being the only clue (L-340)", () => {
+    expect(c.term.choices).toEqual(["数値関数", "集約関数", "分析関数"]);
+    for (const t of [unit.title, unit.goal, unit.can_do, c.predict.question, c.touch.instruction])
+      for (const w of ["まとめ", "集計"]) expect(t, w).not.toContain(w);
+    for (const [dt] of AGG_WORDS) expect(dt).not.toContain("まとめ");
+    for (const t of AG_TASKS) expect(t.label).not.toContain("まとめ");
+    const t74 = parseDrillContent(read("7-4").sections).term.tomorrow;
+    expect(t74).not.toContain("集計");
   });
 
   it("says in which row each difference goes, so the day's 24 are 0時台〜23時台 (L-328)", () => {
@@ -338,6 +351,11 @@ describe("7-6 serieskeys", () => {
     expect(c.check.explain).toContain(`${seriesAfter(300, 10, 365, perDay)}本`);
     expect(seriesAfter(300, 10, 365, perDay)).toBe(109500);
     expect(c.check.explain).toContain("索引");
+    // A time-derived column with a bounded number of values is a correct option, so
+    // "anything from timestamp is wrong" does not decide the answer (L-341).
+    const right = c.check.statements.filter((s) => !s.correct).map((s) => s.text);
+    expect(right.some((t) => t.includes("曜日") && t.includes("7本より増えません"))).toBe(true);
+    expect(SERIES_DONE).not.toContain("だけ");
   });
 
   it("says why quality does not multiply a per-read column, and that counts are running totals", () => {
@@ -350,7 +368,10 @@ describe("7-6 serieskeys", () => {
   });
 
   it("is previewed by 7-5 through its 予想, and previews 8-1's 予想", () => {
-    expect(parseDrillContent(read("7-5").sections).term.tomorrow).toContain("quality");
+    // 7-5 does not name quality, so it does not lead to 7-6-b's ×4 (L-342).
+    const t75 = parseDrillContent(read("7-5").sections).term.tomorrow;
+    expect(t75).toContain("1つ足す");
+    expect(t75).not.toContain("quality");
     expect(c.term.tomorrow).toContain("何割");
   });
 });

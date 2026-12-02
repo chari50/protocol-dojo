@@ -71,7 +71,7 @@ test.describe("units 7-5 and 7-6", () => {
     page,
   }) => {
     await page.goto("./#/u/7-5");
-    await expect(page.getByText("集計表はどの点も平均。PM-9 の kWh の欄は何 kWh？")).toBeVisible();
+    await expect(page.getByText("日報の表はどの点も平均。PM-9 の kWh の欄は何 kWh？")).toBeVisible();
     await expect(page.getByTestId("ag-predict")).toContainText("読んだ値の合計 ÷ 読んだ回数");
     await predict(page, "117 kWh", "2400 kWh です。");
 
@@ -80,14 +80,14 @@ test.describe("units 7-5 and 7-6", () => {
     await expect(page.getByTestId("task-count")).toContainText("0 / 3");
     for (const point of ["還気温度", "有効電力", "電力量"]) {
       await pick(page, "見る点", point);
-      for (const way of ["平均", "最大", "最後 − 最初"]) await pick(page, "まとめ方", way);
+      for (const way of ["平均", "最大", "最後 − 最初"]) await pick(page, "出す数", way);
     }
     await expect(table).toContainText("24.7 ℃");
     await expect(table).toContainText("52 kW");
     await expect(table).toContainText("5337.6 kWh");
     await expect(table).toContainText("+254 kWh");
     await expect(fb).toContainText("この6時間に使った電力量です");
-    await pick(page, "まとめ方", "平均");
+    await pick(page, "出す数", "平均");
     await expect(fb).toContainText("使った量ではありません");
     await expect(page.getByTestId("task-count")).toContainText("3 / 3");
     await expect(page.locator(".pr-done")).not.toContainText("集約");
@@ -95,8 +95,8 @@ test.describe("units 7-5 and 7-6", () => {
     await next(page).click();
 
     await expect(page.getByTestId("ag-check")).toContainText("前の回との差");
-    await check(page, "説明", /いちばん使った1時間の量は/, /24個の差（0時台〜23時台）を平均した値/, "足して");
-    await term(page, "スカラー関数", "集約関数", "平均・最大・差は出しません");
+    await check(page, "説明", /いちばん使った1時間の量は/, /24個の差を平均した値/, "足して");
+    await term(page, "数値関数", "集約関数", "平均・最大・差は出しません");
     await finish(page, "7-5", "T7-AGGFN-01", "7-6");
   });
 
@@ -126,7 +126,7 @@ test.describe("units 7-5 and 7-6", () => {
     await next(page).click();
 
     await expect(page.getByTestId("sk-check")).toContainText("300点");
-    await check(page, "設計", /unit は点ごとに1つだけ決まっていて/, /日付に丸めて/, "時刻の列");
+    await check(page, "設計", /もし曜日（月〜日）を/, /日付に丸めて/, "時刻の列");
     await term(page, "スループット", "カーディナリティ", "gateway_points_failing");
     await finish(page, "7-6", "T7-CARD-01", "8-1");
   });

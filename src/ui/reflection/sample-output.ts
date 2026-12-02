@@ -576,7 +576,7 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     text: "日ごとの値を取り出しやすいよう、timestamp を日付に丸めて、系列を分ける列にも入れます。",
     wrong: true,
     why: `日が変わるたびに新しい系列ができます。300点なら1年で ${seriesAfter(300, 10, 365, [{ kinds: 1, perDay: true }])}本まで増え続け、点ごとに1本のグラフになりません。`,
-    fix: "timestamp は ==時刻の列== に入れ、系列を分ける列には ==日がたっても値が増えない項目== を入れます。",
+    fix: "timestamp は ==時刻の列== に入れ、系列を分ける列には ==日がたっても値の種類が増えない項目== を入れます。",
   },
   {
     id: "s-readonly",
