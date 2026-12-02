@@ -24,6 +24,7 @@ import {
   TOUCH_BITS,
   UA_LABEL,
 } from "./statusmap-variants";
+import "./statusmap-review";
 import "./intro.css";
 import "./safety.css";
 import "./send.css";

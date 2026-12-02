@@ -6,6 +6,7 @@ import { findUnit, units } from "../../content/load";
 import { createLogStore, type KeyValueStorage, type LogStore } from "../../core/log";
 import type { ReviewItem } from "../../core/progress/review";
 import { LogProvider } from "../shell/log-context";
+import { getUnitView } from "../unit/registry";
 import { VARIANT_INPUTS } from "../unit/views/wordorder-variants";
 import "../unit/views"; // registers the word-order review question
 import { reviewQuestion } from "./questions";
@@ -34,16 +35,70 @@ describe("review questions from content", () => {
     expect(u?.review_q.length).toBeGreaterThan(0);
   });
 
-  it("every visible unit's review_q can be shown with every version", () => {
+  it("every visible unit's review_q can be shown with every version, holdouts included", () => {
+    // Hidden units (u0, sample) are never scheduled for review (src/core/progress/review.ts).
     for (const u of units.filter((x) => !x.hidden)) {
-      const variants = u.variants?.length ? u.variants.map((v) => v.id) : [null];
+      const variants = u.variants?.length ? u.variants : [null];
       for (const q of u.review_q)
         for (const v of variants) {
-          const shown = reviewQuestion(item({ unit_id: u.id, item_unit: u.id, q, variant_id: v }), findUnit);
-          expect(shown, `${u.id} ${q} ${v}`).not.toBeNull();
-          expect(shown?.question.choices.filter((c) => c.correct)).toHaveLength(1);
+          const at = `${u.id} ${q} ${v?.id ?? "-"}`;
+          const shown = reviewQuestion(
+            item({
+              unit_id: u.id,
+              item_unit: u.id,
+              q,
+              variant_id: v?.id ?? null,
+              holdout: Boolean(v?.holdout),
+            }),
+            findUnit,
+          );
+          expect(shown, at).not.toBeNull();
+          expect(shown?.question.prompt, at).toBeTruthy();
+          expect(
+            shown?.question.choices.filter((c) => c.correct),
+            at,
+          ).toHaveLength(1);
         }
     }
+  });
+
+  // checkQuestion copies only the 確認 text and choices. A unit whose 確認 needs a line that is
+  // only in the figure above it (the Stage) registers a review question that gives the figure
+  // back as facts (L-406). Every other unit on main states the figure's premises in the question.
+  // Add a unit here when its 確認 relies on its figure.
+  const FIGURE_DEPENDENT = ["5-8", "6-7", "7-7", "8-6", "8-7"];
+
+  it("units whose 確認 needs the figure show the figure's lines as facts in review", () => {
+    let checked = 0;
+    for (const id of FIGURE_DEPENDENT) {
+      const u = findUnit(id);
+      expect(u, `${id} is on main`).toBeDefined();
+      if (!u) continue;
+      expect(u.review_q.length, `${id} has review_q`).toBeGreaterThan(0);
+      expect(u.variants?.length, `${id} has versions`).toBeGreaterThan(0);
+      const figure = (getUnitView(u.sim)?.sheetStage?.(u, [], "check") ?? "")
+        .split("\n")
+        .filter((l) => l.startsWith("- "))
+        .map((l) => l.slice(2));
+      expect(figure.length, `${id} has a 確認 figure`).toBeGreaterThan(0);
+      const variants = u.variants?.length ? u.variants : [null];
+      for (const q of u.review_q)
+        for (const v of variants) {
+          const at = `${id} ${q} ${v?.id ?? "-"}`;
+          const shown = reviewQuestion(
+            item({ unit_id: id, item_unit: id, q, variant_id: v?.id ?? null, holdout: Boolean(v?.holdout) }),
+            findUnit,
+          )?.question;
+          expect(shown?.facts?.length, at).toBeGreaterThan(0);
+          for (const line of figure) expect(shown?.facts, at).toContain(line);
+          checked++;
+        }
+    }
+    const expected = FIGURE_DEPENDENT.reduce((n, id) => {
+      const u = findUnit(id);
+      return n + (u ? u.review_q.length * (u.variants?.length ?? 0) : 0);
+    }, 0);
+    expect(checked).toBe(expected);
   });
 
   it("1-1-q1 asks for the order on the holdout registers, with exactly one order matching", () => {
