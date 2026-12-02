@@ -31,6 +31,8 @@ export {
   shareOf,
   sumOf,
 } from "./aggkind";
+// ---- 8-7 checking a long AI design
+export { type AuditItem, auditDoc, auditErrors, auditFunctionCode, auditOk, auditSent } from "./audit";
 // ---- 3-9 BACnet broadcasts across IP subnets
 export * from "./bbmd";
 export {

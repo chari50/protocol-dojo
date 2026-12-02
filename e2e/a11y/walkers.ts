@@ -293,6 +293,25 @@ export const WALKERS: Record<string, Walker> = {
   },
 };
 
+// ---- 8-7 audit (mark one setting per part, check it, next part; 用語 opens every look-back card)
+WALKERS.audit = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    for (let part = 0; part < 3; part++) {
+      await page.locator(".au-line").first().click();
+      await page.getByRole("button", { name: "この段を確かめる", exact: true }).click();
+      const next = page.getByRole("button", { name: "次の段へ", exact: true });
+      if (part < 2) await next.click();
+    }
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: async (page) => {
+    while ((await page.locator(".au-open").count()) > 0) await page.locator(".au-open").first().click();
+    await expect(page.locator(".wo-can")).toBeVisible();
+  },
+};
+
 // ---- theme 4: 4-1 rawvalue, 4-2 scalefind, 4-3 stateval (card by card, .pr-pick buttons)
 WALKERS.rawvalue = {
   1: (page) => predictFirst(page),

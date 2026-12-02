@@ -6,6 +6,8 @@ import {
   SHEET_AFTER_TERM_NOTE,
   SHEET_ORDER_NOTE,
   SHEET_REVEAL_NOTE,
+  SHEET_REVIEW_NOTE,
+  SHEET_USES_NOTE,
   sheetSection,
 } from "./sheet";
 
@@ -93,6 +95,24 @@ describe("question sheet", () => {
         .endsWith(`${SHEET_AFTER_TERM_NOTE}\n\n- 製品`),
     ).toBe(true);
     expect(questionSheet(unit, { value: "23.5" }, "", {}, [])).toBe(sheet);
+  });
+
+  it("names the opened review cards of a unit with no term question, and lists the 使う言葉", () => {
+    const review = {
+      ...unit,
+      sections: {
+        ...unit.sections,
+        用語: "見直しましょう。\n\n> 見直す語: 表（3-2）・倍率（4-2）\n\n> できること: 指摘できます。\n\n> 明日の問い: 次は？",
+      },
+    };
+    const s = questionSheet(review, { value: "23.5" }, "", {}, ["表（3-2）: 機能コード: 番号"]);
+    expect(s).toContain(`${SHEET_REVIEW_NOTE}\n\n- 表（3-2）: 機能コード: 番号\n\n> 明日の問い: 次は？`);
+    expect(s).not.toContain(SHEET_AFTER_TERM_NOTE);
+    const withUses = questionSheet(unit, { value: "23.5" }, "", {}, [], ["倍率（1-4）: 掛ける数"]);
+    expect(withUses).toContain(
+      `${SHEET_ORDER_NOTE}\n\n${SHEET_USES_NOTE}\n\n- 倍率（1-4）: 掛ける数\n\n## 問い`,
+    );
+    expect(questionSheet(unit, { value: "23.5" }, "", {}, [], [])).toBe(sheet);
   });
 
   it("no repository unit leaks an answer field", () => {

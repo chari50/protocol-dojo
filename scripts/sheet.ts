@@ -2,14 +2,17 @@
 // Writes an answer-free question sheet (Markdown) of the given units (src/content/sheet.ts).
 // {placeholders} get the first version's values, read from the unit's view through Vite,
 // so the numbers are the ones the app shows. A view with `sheetTouch` adds what its 触る
-// screen says (L-107); one with `sheetAfterTerm` adds the card shown after the term.
+// screen says (L-107); one with `sheetAfterTerm` adds the card shown after the term. The unit's
+// `requires` are listed as the 「使う言葉」 row at its entrance, each as its 前提カード reads
+// (primerSheetLine: name, short text, picture, note and the card's 「この言葉を教える単元」 line).
 // Without -o, the sheet goes to stdout.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { createServer } from "vite";
+import { findConcept, type Primer, teachingUnit, unitRank } from "../src/content/concepts";
 import { parseUnit } from "../src/content/parse";
-import { questionSheet } from "../src/content/sheet";
+import { primerSheetLine, questionSheet } from "../src/content/sheet";
 import type { getUnitView as GetUnitView } from "../src/ui/unit/registry";
 import type { renderedLines as RenderedLines } from "../src/ui/unit/views/drill/vnode-text";
 
@@ -56,6 +59,9 @@ try {
   };
   const dom = new JSDOM("<!doctype html><body></body>");
   Object.assign(globalThis, { window: dom.window, document: dom.window.document });
+  const { primerOf } = (await vite.ssrLoadModule("/src/content/primers.ts")) as {
+    primerOf: (c: { primer?: string }) => Primer | undefined;
+  };
   const { renderedLines } = (await vite.ssrLoadModule("/src/ui/unit/views/drill/vnode-text.ts")) as {
     renderedLines: typeof RenderedLines;
   };
@@ -76,6 +82,17 @@ try {
         const card = view?.sheetAfterTerm?.(unit, []);
         return card ? renderedLines(card, dom.window.document) : [];
       })(),
+      (unit.requires ?? []).flatMap((cid) => {
+        const c = findConcept(cid);
+        if (!c) return [];
+        // The same where-line as PrimerCard.
+        const t = teachingUnit(cid, units);
+        const where =
+          t && t.id !== unit.id && unitRank(t.id) < unitRank(unit.id)
+            ? `この言葉を教える単元: ${t.id} ${t.title}`
+            : undefined;
+        return [primerSheetLine(c, primerOf(c), where)];
+      }),
     );
   });
   const text = sheets.join("\n---\n\n");

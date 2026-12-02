@@ -1449,7 +1449,8 @@
       "site": [],
       "it": "シークレット管理"
     },
-    "term_id": "T8-ENVVAR-01"
+    "term_id": "T8-ENVVAR-01",
+    "primer": "concept-primers/SAFE-SECRET.md"
   },
   {
     "id": "SAFE-WRITE",

@@ -23,6 +23,7 @@ import {
   modbusWireAddress,
 } from "./address";
 import { ADDRNAMES_CALCS } from "./addrnames-calcs";
+import { AUDIT_CALCS } from "./audit-calcs";
 import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { DEEP_2_9_3_9_CALCS } from "./deep-2-9-3-9";
@@ -111,6 +112,8 @@ function form(input: CalcInput): DocForm {
 
 export const CALCS: Readonly<Record<string, CalcFn>> = {
   ...READING_CALCS,
+  // ---- 8-7 (audit.ts)
+  ...AUDIT_CALCS,
   ...RETRY_RETAIN_CALCS,
   ...THEME4_CALCS,
   ...THEME7_CALCS,

@@ -59,6 +59,48 @@ export interface DrillContent {
   touch: { instruction: string };
   check: CheckContent;
   term: TermContent;
+  /**
+   * A unit that adds no word (8-7, a capstone: the curriculum gives it no 用語) looks back on
+   * words of earlier units instead. Then `term` has the question, できること and 明日の問い only
+   * (no choices, word or 名前), and the 用語 step shows these cards in place of the picker.
+   */
+  review?: ReviewItem[];
+}
+
+/** One card of a look-back 用語 step: the 観点 and the earlier unit whose word it looks back on. */
+export interface ReviewItem {
+  label: string;
+  unitId: string;
+}
+
+const REVIEW_FIELD = /^>\s?見直す語[:：]/m;
+
+/**
+ * The 用語 section of a unit that adds no word: a question, 「> 見直す語: 観点（単元の番号）・…」,
+ * できること and 明日の問い. No word chips, so no 名前 and nothing for TermPicker.
+ */
+export function parseReviewSection(src: string): { term: TermContent; review: ReviewItem[] } {
+  const y = parseBlock(src);
+  if (y.list.length) throw new Error("「用語」で語を見直す単元には、語の選択肢を書きません");
+  const review = [...need(y.fields.見直す語, "見直す語").matchAll(/([^・（]+)（([1-8]-[1-9])）/g)].map(
+    (m) => ({
+      label: (m[1] ?? "").trim(),
+      unitId: m[2] ?? "",
+    }),
+  );
+  if (review.length < 2)
+    throw new Error("「見直す語」は「観点（単元の番号）」を「・」でつないで2つ以上書いてください");
+  return {
+    term: {
+      question: need(y.paras[0], "用語の問い"),
+      name: "",
+      choices: ["", "", ""],
+      word: "",
+      canDo: need(y.fields.できること, "できること"),
+      tomorrow: need(y.fields.明日の問い, "明日の問い"),
+    },
+    review,
+  };
 }
 
 /**
@@ -175,6 +217,8 @@ export function parseDrillContent(sections: Record<SectionTitle, string>): Drill
     },
     touch: { instruction: need(t.paras[0], "触る") },
     check: parseCheck(sections.確認),
-    term: parseTermSection(sections.用語),
+    ...(REVIEW_FIELD.test(sections.用語)
+      ? parseReviewSection(sections.用語)
+      : { term: parseTermSection(sections.用語) }),
   };
 }
