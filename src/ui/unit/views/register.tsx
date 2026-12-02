@@ -42,7 +42,7 @@ function Box({ label, raw }: { label: string; raw: number | null }) {
 function RegisterList() {
   return (
     <table class="rg-list">
-      <caption>空調機の点の表</caption>
+      <caption>空調機の資料の表</caption>
       <thead>
         <tr>
           <th scope="col">点</th>

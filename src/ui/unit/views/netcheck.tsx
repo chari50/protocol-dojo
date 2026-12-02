@@ -95,7 +95,7 @@ function netLabel(v: NetcheckVariant, plugged: boolean, reach: string, readonly:
 
 const CHECK_TEXT: Record<CheckKey, { icon: IconName; title: string; lcd: string }> = {
   permit: { icon: "verified_user", title: "許可", lcd: "PERMIT" },
-  readonly: { icon: "edit_off", title: "読み取り専用", lcd: "WRITE" },
+  readonly: { icon: "edit_off", title: "書き込まない設定", lcd: "WRITE" },
   broadcast: { icon: "sensors", title: "運用中の放送", lcd: "BCAST" },
 };
 
@@ -177,7 +177,7 @@ function Touch({ s }: P) {
   const body: Record<CheckKey, string> = {
     permit: "設備の管理者に、つなぐ日時・つなぐ機器・読む点を伝えて、許可をもらいます。",
     readonly:
-      "読み取り専用の設定にします。BACnet の WriteProperty、Modbus の書き込み、SNMP の SET、OPC UA の Write は使いません。",
+      "書き込まない設定にします。BACnet の WriteProperty、Modbus の書き込み、SNMP の SET、OPC UA の Write は使いません。",
     broadcast: `${v.broadcast} 宛ての Who-Is（BACnet）は、${v.net} の全機器（最大 ${v.hosts} 台）に届きます。範囲の指定で変わるのは、返事をする機器の数です。運用中に出してよいかを確かめます。`,
   };
   return (

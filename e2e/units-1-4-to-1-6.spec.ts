@@ -92,7 +92,7 @@ test.describe("units 1-4 to 1-6", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(page, /×0.1 を掛けて 23.5℃/, /1つ目のレジスタを読めば/, "2つのレジスタを続けて読み");
+    await check(page, /×0.1 を掛けて 23.5℃/, /1つ目の箱を読めば/, "2つの箱を続けて読み");
     await term(
       page,
       "Modbus の機器が、値を 16ビットずつ入れておく入れ物を、何と呼ぶでしょう？",

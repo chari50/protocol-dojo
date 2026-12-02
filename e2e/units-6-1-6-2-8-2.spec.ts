@@ -200,7 +200,7 @@ test.describe("units 6-1, 6-2 and 8-2", () => {
     await check(
       page,
       "設定",
-      /token_env: GATEWAY_API_TOKEN のように/,
+      /token_env: GATEWAY_API_TOKEN の1行だけ/,
       /--token abc123/,
       "コマンドの引数に書かず",
     );
