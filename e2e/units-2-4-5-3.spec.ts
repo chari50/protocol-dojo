@@ -156,8 +156,10 @@ test.describe("units 2-4 and 5-3", () => {
       "ローカル時刻",
       "UTC",
     );
+    // 「もう1つ」 opens 5-4.
     await page.getByRole("button", { name: "もう1つ" }).click();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/u\/5-4$/);
+    await page.goto("./#/");
 
     const log = await events(page);
     expect(log.filter((e) => e.type === "term_added").map((e) => e.payload.term_id)).toEqual([

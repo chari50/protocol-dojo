@@ -1071,7 +1071,8 @@
       ],
       "it": "値の信頼度のフラグ"
     },
-    "term_id": "T5-QUALITY-01"
+    "term_id": "T5-QUALITY-01",
+    "primer": "concept-primers/VAL-QUALITY.md"
   },
   {
     "id": "VAL-STALE",
@@ -1085,7 +1086,8 @@
       "en": "stale value",
       "site": [],
       "it": "更新されないキャッシュ値"
-    }
+    },
+    "term_id": "T5-HOLDLAST-01"
   },
   {
     "id": "VAL-TSKIND",

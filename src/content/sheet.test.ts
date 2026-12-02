@@ -1,7 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "./parse";
-import { questionSheet, SHEET_ORDER_NOTE, SHEET_REVEAL_NOTE, sheetSection } from "./sheet";
+import {
+  questionSheet,
+  SHEET_AFTER_TERM_NOTE,
+  SHEET_ORDER_NOTE,
+  SHEET_REVEAL_NOTE,
+  sheetSection,
+} from "./sheet";
 
 const unit = {
   id: "9-9",
@@ -67,6 +73,26 @@ describe("question sheet", () => {
     const check = s.slice(s.indexOf("## 確認"), s.indexOf("## 用語"));
     expect(check).toContain("## 確認\n\n画面の図: 読む 4枚\n\n誤っている説明");
     expect(questionSheet(unit, { value: "23.5" }, "", {})).toBe(sheet);
+  });
+
+  it("puts the card shown after the term at the end of the 用語 section", () => {
+    const s = questionSheet(unit, { value: "23.5" }, "", {}, ["製品は uncertain で送ります。"]);
+    // As on the screen: the card comes before 明日の問い.
+    expect(s).toContain(
+      `${SHEET_AFTER_TERM_NOTE}\n\n- 製品は uncertain で送ります。\n\n> 明日の問い: 次は？`,
+    );
+    expect(s.indexOf("## 用語")).toBeLessThan(s.indexOf(SHEET_AFTER_TERM_NOTE));
+    // Without 明日の問い, the card goes at the end of the section.
+    const noTomorrow = {
+      ...unit,
+      sections: { ...unit.sections, 用語: unit.sections.用語.replace("\n\n> 明日の問い: 次は？", "") },
+    };
+    expect(
+      questionSheet(noTomorrow, { value: "23.5" }, "", {}, ["製品"])
+        .trimEnd()
+        .endsWith(`${SHEET_AFTER_TERM_NOTE}\n\n- 製品`),
+    ).toBe(true);
+    expect(questionSheet(unit, { value: "23.5" }, "", {}, [])).toBe(sheet);
   });
 
   it("no repository unit leaks an answer field", () => {

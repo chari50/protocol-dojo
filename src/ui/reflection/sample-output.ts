@@ -469,6 +469,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     fix: "==1.3.6.1.2.1.1.3.0== で Get します。",
   },
   {
+    id: "s-stale",
+    unit: "5-4",
+    text: "制御盤から読めない間は、最後に読めた値を入れ、gateway_ts をその回の時刻にして、quality を good で送ります。",
+    wrong: true,
+    why: "その1件は読めた回とまったく同じ形になり、クラウドから読めなかった回を見分けられません。",
+    fix: "読めない間は ==value を null==、==quality を comm_error== にして送ります。",
+  },
+  {
+    id: "s-outlier",
+    unit: "5-7",
+    text: "グラフが崩れないよう、クラウドに保存する前に、valid_max を超えた回を取り除きます。",
+    wrong: true,
+    why: "捨てると、いつ何回起きたかが残らず、本当に起きた急な変化も消えます。",
+    fix: "==取り除かずに保存し==、==uncertain の印== を残します。",
+  },
+  {
     id: "s-readonly",
     unit: null,
     text: "ゲートウェイは値を読むだけにして、機器への書き込みは行いません。",

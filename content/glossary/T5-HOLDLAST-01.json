@@ -1,0 +1,15 @@
+{
+  "id": "T5-HOLDLAST-01",
+  "version": 1,
+  "theme": 5,
+  "word": {
+    "ja": "前回値保持",
+    "en": "hold last value",
+    "spec_id": "規格の語ではなく、制御盤・変換器の設定でよく使う呼び名（facility-point-gateway には、この動きはない）"
+  },
+  "definition": "通信が切れたあとも、新しい値の代わりに、最後に受けた値を出し続ける動き。出し続けた値は古いのに、読んだ側では quality が good、gateway_ts が新しい1件として届き、いま読めた値と見分けられない（stale value）。",
+  "field_example": "制御盤が室内機の室温を通信線で集めてレジスタに置く作りでは、その通信線が切れても、制御盤は最後の 24.1℃ で答え続ける。ゲートウェイの読み取りは成功し、good で届く。facility-point-gateway の stuck_after_s を書けば、同じ値が続いた回を uncertain に下げられる。",
+  "ai_mistake": "ゲートウェイと機器の間が切れたときに、最後に読めた値を、gateway_ts を新しくして good で送る対応を出す。クラウドでは、読めた値とまったく同じ形になる。",
+  "ai_rule": "読めなかった回は value を null、quality を comm_error にして送ること。最後の値で埋めないこと。制御盤がほかの機器から集めた点は、値が長くまったく同じなら、制御盤の通信の状態や stuck_after_s で確かめること。",
+  "source": "facility-point-gateway src/gateway/mapping.py（_quality_for・to_measurement）・src/gateway/valuecheck.py（stuck_after_s）"
+}

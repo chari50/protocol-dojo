@@ -127,6 +127,26 @@ export function defineDrill<V extends DrillVariant>(spec: DrillSpec<V>): void {
             spec.sheetTouch?.(drillState(events, unit.id, spec.variants, unit.term_id).variant) ?? "",
         }
       : {}),
+    ...(spec.AfterTerm
+      ? {
+          sheetAfterTerm: (unit: Unit, events: readonly LearnerEvent[]) => {
+            const After = spec.AfterTerm;
+            if (!After) return null;
+            const s = drillState(events, unit.id, spec.variants, unit.term_id);
+            const vars = spec.vars(s.variant);
+            const p: DrillProps<V> = {
+              unit,
+              step: 4,
+              emit: () => {},
+              setAdvance: () => {},
+              s,
+              content: contentOf(unit),
+              t: (text: string) => fill(text, vars),
+            };
+            return <After {...p} />;
+          },
+        }
+      : {}),
     ...(spec.sheetStage
       ? {
           sheetStage: (unit: Unit, events: readonly LearnerEvent[], step: SheetStageStep) =>
