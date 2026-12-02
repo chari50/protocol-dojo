@@ -4,6 +4,7 @@ import { LATE_DUP_VECTORS } from "./late-dup-vectors";
 import { NOTIFY_VECTORS } from "./notify-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
+import { THEME7B_VECTORS } from "./theme7b-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
 import { THEME57_VECTORS } from "./theme57-vectors";
 import { THEME246_VECTORS } from "./theme246-vectors";
@@ -1378,4 +1379,6 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...THEME568_VECTORS,
   // ---- 6-5・6-6: the shape's version, HTTPS or MQTT (schema.ts, mqtt.ts)
   ...THEME656_VECTORS,
+  // ---- 7-5・7-6: summing a span up, counting series (aggkind.ts, serieskeys.ts)
+  ...THEME7B_VECTORS,
 ];
