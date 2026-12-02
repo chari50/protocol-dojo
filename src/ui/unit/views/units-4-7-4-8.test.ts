@@ -16,6 +16,7 @@ import {
   counterSheetTouch,
   counterSim,
   counterVars,
+  MAX_ROWS,
   PM9_MAX,
   REBOOT_VALUE,
   rowNote,
@@ -309,6 +310,29 @@ describe("4-8 counter", () => {
     expect(usableDelta(r(wrap), r(reboot), COUNTER32_MAX)).toBeNull();
     expect(rowNote("ups", sim.ups)).toContain("戻りました");
     expect(rowNote("ups", sim.ups)).not.toContain("4294967296");
+  });
+
+  it("keeps a restart working after many hours: old rows are dropped, not new steps", () => {
+    const hours = (meter: string, n: number) => Array.from({ length: n }, () => ({ action: "hour", meter }));
+    const sim = counterSim([
+      ...hours("ups", MAX_ROWS + 5),
+      ...hours("pm9", MAX_ROWS + 5),
+      { action: "reboot" },
+    ]);
+    expect(sim.ups).toHaveLength(MAX_ROWS);
+    expect(sim.pm9).toHaveLength(MAX_ROWS);
+    expect(sim.ups.at(-1)?.kind).toBe("reboot");
+    expect(sim.tasks).toEqual({ pmwrap: true, upswrap: true, reboot: true });
+    expect(sim.done).toBe(true);
+    expect(canReboot(sim)).toBe(false);
+    // The clock goes round: 09:00 + 30 hours is 15:00, and every time stays a real hour.
+    expect(sim.ups.at(-1)?.time).toBe("15:00");
+    for (const r of [...sim.ups, ...sim.pm9]) expect(Number(r.time.slice(0, 2))).toBeLessThan(24);
+    // Hours after the cap still advance the meter.
+    const more = counterSim(hours("pm9", MAX_ROWS + 1));
+    const last = more.pm9.at(-1);
+    const prev = more.pm9.at(-2);
+    expect(last && prev ? wrapDelta(prev.value, last.value, PM9_MAX) : 0).toBe(26);
   });
 
   it("asks the 確認 about 5-minute reads with a new true option (差がプラスでも)", () => {

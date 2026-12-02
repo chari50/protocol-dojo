@@ -100,7 +100,8 @@ export interface Row {
   kind: RowKind;
 }
 
-const hh = (n: number) => `${String(9 + n).padStart(2, "0")}:00`;
+/** The time n hours after 09:00 (the clock goes round after 24 hours). */
+const hh = (n: number) => `${String((9 + n) % 24).padStart(2, "0")}:00`;
 
 export interface CounterSim {
   meter: MeterKey;
@@ -117,38 +118,51 @@ export function canReboot(sim: Pick<CounterSim, "ups" | "tasks">): boolean {
   return sim.tasks.upswrap && sim.ups.at(-1)?.kind !== "reboot";
 }
 
-/** Rows are capped so a long session stays small (the table shows the last few). */
+/**
+ * Rows are capped so a long session stays small (the table shows the last few): the oldest
+ * row is dropped, so a step is never ignored (a restart after many hours still counts).
+ */
 export const MAX_ROWS = 24;
+
+function keep(rows: Row[], row: Row): void {
+  rows.push(row);
+  if (rows.length > MAX_ROWS) rows.shift();
+}
 
 export function counterSim(actions: readonly Record<string, unknown>[]): CounterSim {
   let meter: MeterKey = "pm9";
   const pm9: Row[] = [{ time: hh(0), value: PM9_START, diff: null, kind: "start" }];
   const ups: Row[] = [{ time: hh(0), value: UPS_START, uptime: UPTIME_START, diff: null, kind: "start" }];
   const tasks: Record<TaskKey, boolean> = { pmwrap: false, upswrap: false, reboot: false };
+  let pmHours = 0;
+  let upsHours = 0;
   for (const a of actions) {
     if (a.action === "meter" && (a.to === "pm9" || a.to === "ups")) meter = a.to;
-    else if (a.action === "hour" && a.meter === "pm9" && pm9.length < MAX_ROWS) {
+    else if (a.action === "hour" && a.meter === "pm9") {
       const last = pm9.at(-1) as Row;
       const value = advance(last.value, PM9_PER_HOUR, PM9_MAX);
       const kind: RowKind = value < last.value ? "wrap" : "up";
-      pm9.push({ time: hh(pm9.length), value, diff: rawDelta(last.value, value), kind });
+      pmHours += 1;
+      keep(pm9, { time: hh(pmHours), value, diff: rawDelta(last.value, value), kind });
       if (kind === "wrap") tasks.pmwrap = true;
-    } else if (a.action === "hour" && a.meter === "ups" && ups.length < MAX_ROWS) {
+    } else if (a.action === "hour" && a.meter === "ups") {
       const last = ups.at(-1) as Row;
       const value = advance(last.value, UPS_PER_HOUR, COUNTER32_MAX);
       const kind: RowKind = value < last.value ? "wrap" : "up";
-      ups.push({
-        time: hh(ups.length),
+      upsHours += 1;
+      keep(ups, {
+        time: hh(upsHours),
         value,
         uptime: (last.uptime ?? 0) + UPTIME_PER_HOUR,
         diff: rawDelta(last.value, value),
         kind,
       });
       if (kind === "wrap") tasks.upswrap = true;
-    } else if (a.action === "reboot" && ups.length < MAX_ROWS && canReboot({ ups, tasks })) {
+    } else if (a.action === "reboot" && canReboot({ ups, tasks })) {
       const last = ups.at(-1) as Row;
-      ups.push({
-        time: hh(ups.length),
+      upsHours += 1;
+      keep(ups, {
+        time: hh(upsHours),
         value: REBOOT_VALUE,
         uptime: REBOOT_UPTIME,
         diff: rawDelta(last.value, REBOOT_VALUE),

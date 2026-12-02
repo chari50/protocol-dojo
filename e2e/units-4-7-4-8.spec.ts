@@ -148,4 +148,20 @@ test.describe("units 4-7 and 4-8", () => {
     await expect(kicker(page)).toContainText("2 / 4");
     await expect(page.getByTestId("ct-table")).toContainText("999,956");
   });
+  test("4-8: the restart still works after many hours, also after a reload", async ({ page }) => {
+    await page.goto("./#/u/4-8");
+    await predict(page, "わからない", "25 kWh です。");
+    const hour = page.getByRole("button", { name: "1時間進める", exact: true });
+    for (let i = 0; i < 3; i++) await hour.click();
+    await pick(page, "見る値", "UPS-1 の受けたバイト数");
+    for (let i = 0; i < 26; i++) await hour.click();
+    await page.reload();
+    await expect(kicker(page)).toContainText("2 / 4");
+    const reboot = page.getByRole("button", { name: "再起動をはさんで1時間進める", exact: true });
+    await expect(reboot).toBeEnabled();
+    await reboot.click();
+    await expect(page.getByTestId("ct-fb")).toContainText("戻りました");
+    await expect(page.getByTestId("task-count")).toContainText("3 / 3");
+    await expect(next(page)).toBeEnabled();
+  });
 });
