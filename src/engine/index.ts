@@ -19,6 +19,8 @@ export {
   type ModbusWireAddress,
   modbusWireAddress,
 } from "./address";
+// ---- 3-7 OPC UA names, 3-8 SNMP Get
+export * from "./addrnames-scenes";
 export {
   allOn,
   bitPatterns,
@@ -301,6 +303,17 @@ export {
   scaledInt,
   topBit,
 } from "./signed";
+export {
+  type AgentObject,
+  type GetOutcome,
+  getWord,
+  instanceOid,
+  instanceSuffix,
+  type Oid,
+  oidText,
+  parseOid,
+  snmpGet,
+} from "./snmpget";
 export { bitAsBool, type StateTable, stateCount, stateNumbers, stateText } from "./states";
 export {
   formatGap,
@@ -351,6 +364,18 @@ export {
   seriesCount,
   seriesKey,
 } from "./tsdb";
+export {
+  canonicalNodeId,
+  indexAfterChange,
+  namespaceIndex,
+  nodeById,
+  nodesByBrowseName,
+  nodesByDisplayName,
+  productAcceptsNodeId,
+  type UaLocale,
+  type UaNode,
+  walkNodes,
+} from "./uanames";
 export { TEST_VECTORS, type TestVector } from "./vectors";
 export { agreeingNeighbour, agreesAt, inValidRange, readAt, valueAt } from "./verify";
 export {

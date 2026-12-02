@@ -18,6 +18,9 @@ import { SECTION_TITLES, type Unit } from "./schema";
  *   sheet asks about what the learner has actually seen.
  * - `stages` are the figures shown next to the 問い and the 確認 (premises such as
  *   「1回 0.2秒」), as text. Each goes at the top of its section (L-053).
+ * - The texts shown after a pick and before the 用語 question (問い's 答え, 確認's 正しい指示
+ *   and 解説) go at the end of their section under SHEET_REVEAL_NOTE, without the "> " mark,
+ *   so a reader can find the term's word leaking there (L-316).
  */
 export const SHEET_ORDER_NOTE = "> 上の節から順に解き、下の節を先に読まないでください。";
 
@@ -31,6 +34,30 @@ export const SHEET_HIDDEN_FIELDS = [
 ] as const;
 
 const HIDDEN = new RegExp(`^>\\s?(?:${SHEET_HIDDEN_FIELDS.join("|")})[:：]`);
+
+/** Fields shown on screen after a pick, before the 用語 question, by section. */
+export const SHEET_REVEALED: Readonly<Partial<Record<string, readonly string[]>>> = {
+  問い: ["答え"],
+  確認: ["正しい指示", "解説"],
+};
+
+export const SHEET_REVEAL_NOTE =
+  "選んだあとに出る文（この節の答えを決めてから読んでください。用語の問いより前に画面に出ます）:";
+
+/** The revealed fields of one section, as "- 名前: 文" lines (in the section's order). */
+export function revealedLines(
+  src: string,
+  fields: readonly string[],
+  vars: Readonly<Record<string, string>> = {},
+): string[] {
+  const re = new RegExp(`^>\\s?(${fields.join("|")})[:：]\\s*([\\s\\S]*)$`);
+  return src
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .split(/\r?\n\s*\r?\n/)
+    .map((b) => re.exec(b.trim()))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => `- ${m[1]}: ${fillVars((m[2] ?? "").replace(/\r?\n>\s?/g, " ").trim(), vars)}`);
+}
 
 function fillVars(text: string, vars: Readonly<Record<string, string>>): string {
   return text.replace(/\{(\w+)\}/g, (all, k: string) => vars[k] ?? all);
@@ -74,6 +101,9 @@ export function questionSheet(
     if (stage && text !== "") text = `${stage}\n\n${text}`;
     if (title === "触る" && touch.trim() !== "")
       text = text === "" ? touch.trim() : `${text}\n\n${touch.trim()}`;
+    const fields = SHEET_REVEALED[title];
+    const shown = fields && headed ? revealedLines(unit.sections[title], fields, vars) : [];
+    if (shown.length && text !== "") text = `${text}\n\n${SHEET_REVEAL_NOTE}\n\n${shown.join("\n")}`;
     if (text === "") continue;
     parts.push(headed ? `## ${title}\n\n${text}` : text);
   }

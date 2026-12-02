@@ -24,7 +24,8 @@ const primers = new Set(
     .map((n) => `concept-primers/${n}`),
 );
 
-const results = checkUnits(files, { concepts, primers });
+const primerTexts = new Map([...primers].map((p) => [p, readFileSync(join(root, "content", p), "utf8")]));
+const results = checkUnits(files, { concepts, primers, primerTexts });
 let failures = 0;
 let warnings = 0;
 for (const r of results) {

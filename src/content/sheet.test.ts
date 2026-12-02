@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseUnit } from "./parse";
-import { questionSheet, SHEET_ORDER_NOTE, sheetSection } from "./sheet";
+import { questionSheet, SHEET_ORDER_NOTE, SHEET_REVEAL_NOTE, sheetSection } from "./sheet";
 
 const unit = {
   id: "9-9",
@@ -24,6 +24,16 @@ describe("question sheet", () => {
     expect(sheet).toContain("- 機器ごとに違う");
     expect(sheet).toContain("> 質問: 読みたい");
     expect(sheet).toContain("> 明日の問い: 次は？");
+  });
+
+  it("adds the texts shown after a pick, before the 用語 question, at the end of their section (L-316)", () => {
+    const predict = sheet.slice(sheet.indexOf("## 問い"), sheet.indexOf("## 触る"));
+    expect(predict).toContain(`- 機器ごとに違う\n\n${SHEET_REVEAL_NOTE}\n\n- 答え: 機器ごとに違います。`);
+    const check = sheet.slice(sheet.indexOf("## 確認"), sheet.indexOf("## 用語"));
+    expect(check).toContain(`${SHEET_REVEAL_NOTE}\n\n- 正しい指示: ==直す==\n- 解説: 理由です。`);
+    const term = sheet.slice(sheet.indexOf("## 用語"));
+    expect(term).not.toContain(SHEET_REVEAL_NOTE);
+    expect(term).not.toContain("これをワード順と呼びます");
   });
 
   it("fills placeholders with the given values and leaves unknown ones", () => {
