@@ -389,8 +389,8 @@ describe("8-8 opcsec", () => {
       const x = opcVars(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
       const fig = opcSheetStage(v, "predict");
-      expect(fig).toContain("署名: 書き換えられたら");
-      expect(fig).toContain("暗号: 鍵を持つ相手にしか読めない");
+      expect(fig).toContain("署名: 書き換えが分かる印");
+      expect(fig).toContain("暗号: 鍵を持つ相手しか読めない");
       // No address on the figure: its numbers would match an answer (L-332).
       expect(fig).not.toContain("192.0.2");
       expect(fig).not.toContain("Aes128_Sha256_RsaOaep ／ SignAndEncrypt");

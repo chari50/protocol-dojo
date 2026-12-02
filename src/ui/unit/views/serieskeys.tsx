@@ -177,7 +177,7 @@ function AfterTerm() {
 defineDrill<SeriesVariant>({
   sim: "serieskeys",
   variants: SERIES_VARIANTS,
-  nextPreviewUnit: "8-1",
+  nextPreviewUnit: "7-7",
   vars: seriesVars,
   Stage,
   Touch,

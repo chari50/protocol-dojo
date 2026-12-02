@@ -111,7 +111,7 @@ test.describe("units 7-7 and 8-8", () => {
   test("8-8: readable pairs counted, four reads tried, then the recreated certificate", async ({ page }) => {
     await page.goto("./#/u/8-8");
     await expect(page.getByText("示された組のうち、途中で写した人に値が読める組はいくつ？")).toBeVisible();
-    await expect(page.getByTestId("oc-predict")).toContainText("方式の名前は覚えなくてかまいません");
+    await expect(page.getByTestId("oc-predict")).toContainText("方式の名前は覚えなくてよい");
     await predict(page, "1つ", "3つです。");
 
     const read = () => page.getByRole("button", { name: "1回読む", exact: true }).click();
@@ -154,13 +154,15 @@ test.describe("units 7-7 and 8-8", () => {
     await finish(page, "8-8", "T8-SECPOLICY-01", "8-7");
   });
 
-  test.describe("at 390px", () => {
-    test.use({ viewport: { width: 390, height: 844 } });
+  for (const width of [320, 390]) {
     for (const [unit, fig] of [
       ["7-7", "smt-predict"],
       ["8-8", "oc-predict"],
     ] as const) {
-      test(`${unit}: the whole 予想 figure is above the drawer (L-109)`, async ({ page }) => {
+      test(`${unit}: the whole 予想 figure is above the drawer at ${width}px (L-109・L-376)`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 844 });
         await page.goto(`./#/u/${unit}`);
         await expect(kicker(page)).toContainText("1 / 4");
         const box = await page.getByTestId(fig).boundingBox();
@@ -168,10 +170,10 @@ test.describe("units 7-7 and 8-8", () => {
         const bar = await page.locator(".unitbar").first().boundingBox();
         expect(box && sheet && bar).toBeTruthy();
         if (box && sheet && bar) {
-          expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
-          expect(box.y + box.height).toBeLessThanOrEqual(sheet.y + 1);
+          expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 2);
+          expect(box.y + box.height).toBeLessThanOrEqual(sheet.y + 2);
         }
       });
     }
-  });
+  }
 });

@@ -70,10 +70,8 @@ export function opcVars(v: OpcVariant): Record<string, string> {
   };
 }
 
-export const PREDICT_HEAD =
-  "OPC UA のサーバーが示した組（暗号の方式 ／ 守り方。方式の名前は覚えなくてかまいません）";
-export const PREDICT_WORDS =
-  "署名: 書き換えられたら、受け取った側が分かる印。暗号: 鍵を持つ相手にしか読めない形にすること";
+export const PREDICT_HEAD = "サーバーが示した組（方式の名前は覚えなくてよい）";
+export const PREDICT_WORDS = "署名: 書き換えが分かる印。暗号: 鍵を持つ相手しか読めない形";
 
 /** The 予想 figure as text: the head, one line per pair, then the two words (for the sheet). */
 export function predictLines(v: OpcVariant): string[] {

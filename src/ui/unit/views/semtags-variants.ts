@@ -35,8 +35,8 @@ export const SEM_VARIANTS: readonly SemVariant[] = [
   { id: "7-7-h", holdout: true, query: "return air sensor", loose: "air sensor", nameText: "RA-" },
 ];
 
-export const SEARCH_RULE = "探し方: 探す印を全部持つ点を拾う。名前の文字は見ない";
-export const PREDICT_CAPTION = "A館・B館・C館の点（名前 ─ 付けた印）";
+export const SEARCH_RULE =
+  "A館・B館・C館の点。左は名前、右は付けた印。探す印を全部持つ点を拾い、名前は見ない";
 
 /** Markers written one by one: 「return・air・temp・sensor」 (a set, not one word; C3). */
 export const dotted = (set: string) => parseMarkers(set).join("・");
@@ -78,7 +78,7 @@ export function predictRows(): string[] {
 }
 
 export function predictLines(): string[] {
-  return [SEARCH_RULE, PREDICT_CAPTION, ...predictRows()];
+  return [SEARCH_RULE, ...predictRows()];
 }
 
 // ---------------------------------------------------------------- 触る
@@ -179,7 +179,7 @@ export const SEM_DONE = `${TASKS.length}つをためしました。名前で探�
 
 /** First on the card after the 用語 step: the other name, and what the two wrong words are. */
 export const SEM_TERM_NOTE =
-  "意味モデルは、セマンティックモデルとも呼びます。命名規則は名前の付け方の決まり、データ辞書は人が読む点の説明の一覧です。どちらも、プログラムが同じ種類の点を探すための語やつながりは決めません。";
+  "意味モデルは、セマンティックモデルとも呼びます。命名規則は名前の付け方の決まり、データ辞書は人が読む点の説明の一覧です。";
 
 export const SEM_PRODUCT =
   "製品の例: facility-point-gateway の次の版（開発中）では、points.csv の semantic_tags の列に印を空白で区切って書け、送るデータにも tags として入ります。README の例では、給気温度を、Project Haystack の印で discharge air temp sensor、Brick の種類で brick:Supply_Air_Temperature_Sensor と書いています（Brick では給気を Supply と書きます）。ゲートウェイは書き方を確かめるだけで、何の点かは確かめないので、点の一覧で確かめて書くのは、設定する人の仕事です。";

@@ -10,7 +10,6 @@ import {
   MARKER_SETS,
   type MarkerSet,
   NAME_TEXT,
-  PREDICT_CAPTION,
   SEARCH_RULE,
   SEM_DONE,
   SEM_PREMISE,
@@ -56,7 +55,6 @@ function PredictFigure() {
     <div class="t7-recs smt-recs" data-testid="smt-predict">
       <p class="smt-rule">{SEARCH_RULE}</p>
       <table>
-        <caption>{PREDICT_CAPTION}</caption>
         <tbody>
           {SEM_PREDICT_POINTS.map((p) => (
             <tr key={p.name}>
