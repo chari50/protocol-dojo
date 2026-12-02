@@ -87,15 +87,15 @@ describe("after a wrong 確認 answer (BacktrackPanel in CheckPanel)", () => {
     expect(root.querySelectorAll(".wo-stmt").length).toBeGreaterThan(0);
   });
 
-  it("a word the unit itself teaches gets the card only, no unit link", async () => {
+  it("a word the unit itself teaches is not offered: its card would name the 用語 answer early (L-315)", async () => {
     const got = await mountCheck("1-9", "1-4-a");
     await click(stmt(0)); // the permit, taught by 1-9 itself
-    expect(root.querySelector(".bt-name")?.textContent).toBe("許可");
-    expect(root.querySelector(".bt-acts a")).toBeNull();
-    expect(root.querySelector(".bt-later")).toBeNull();
-    expect(got.find((e) => e.type === "backtrack_offered")?.payload).toEqual({
-      from_step: "check",
-      concepts: ["SAFE-PERMIT"],
+    expect(root.querySelector("[data-testid=backtrack]")).toBeNull();
+    expect(got.find((e) => e.type === "backtrack_offered")).toBeUndefined();
+    // the wrong pick is still recorded (choice_concepts feed 「見直すとよい」 from it)
+    expect(got.find((e) => e.type === "check_answer")?.payload).toMatchObject({
+      correct: false,
+      choice_index: 0,
     });
   });
 

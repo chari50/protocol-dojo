@@ -13,6 +13,7 @@ import {
   findAddresses,
   isAllowedIpv4,
   reasonCue,
+  TERM_IN_CONCEPT_ALLOWED,
   unitOrder,
 } from "./checks";
 import { parseUnit } from "./parse";
@@ -260,7 +261,7 @@ describe("content checks: answer cues", () => {
 
 describe("checkTermInAsked (L-187)", () => {
   const term = "2つのレジスタの並べ方を、何と呼ぶでしょう？\n\n- [x] ワード順\n- バイト列\n";
-  it("fails when the 確認's question contains the term's word", () => {
+  it("reports when the 確認's question contains the term's word (a failure in checkUnit)", () => {
     expect(checkTermInAsked(term, "> 質問: ワード順が逆のとき、どう直す？").join()).toMatch(/L-187/);
   });
   it("passes when the word is only in the 解説, or there are no chips", () => {
@@ -279,12 +280,16 @@ describe("checkTermInConcepts (L-315)", () => {
     aliases,
     ...(primer ? { primer } : {}),
   });
-  it("warns when a 戻るカード concept carries the term's word in its aliases or primer", () => {
-    const unit = {
-      sections,
-      requires: [],
-      choice_concepts: [{ step: "check" as const, choice: 0, concepts: ["ADDR-X"] }],
-    };
+  const withCheck = { ...sections, 確認: "> 質問: …\n\n- 誤りの説明A\n- [x] 誤りの説明B\n- 誤りはない\n" };
+  const leaky = (id: string) => ({ ...concept({ en: "NodeId", site: [] }), id });
+  const cc = (choice: number, concepts: string[], step: "check" | "predict" = "check") => ({
+    step,
+    choice,
+    concepts,
+  });
+
+  it("fails when a 戻るカード concept carries the term's word in its aliases or primer", () => {
+    const unit = { sections: withCheck, requires: [], choice_concepts: [cc(0, ["ADDR-X"])] };
     expect(checkTermInConcepts(unit, [concept({ en: "NodeId", site: [] })], new Map()).join()).toMatch(
       /ADDR-X の aliases\.en/,
     );
@@ -293,5 +298,95 @@ describe("checkTermInConcepts (L-315)", () => {
       checkTermInConcepts(unit, [concept({ site: [] }, p)], new Map([[p, "NodeId で指します"]])).join(),
     ).toMatch(/primer/);
     expect(checkTermInConcepts(unit, [concept({ en: "point addressing", site: [] })], new Map())).toEqual([]);
+  });
+
+  it("checks requires: the 「使う言葉」 chips open their 前提カード at the entrance", () => {
+    const unit = { sections: withCheck, requires: ["ADDR-X"] };
+    expect(checkTermInConcepts(unit, [leaky("ADDR-X")], new Map()).join()).toMatch(/ADDR-X/);
+  });
+
+  // Each case below is a path on which BacktrackPanel (offeredConcepts) never shows the card.
+  it("skips what the 戻るカード never shows: the answer item, predict choices, past MAX_OFFERED", () => {
+    const list = ["ADDR-X", "ADDR-Y", "ADDR-Z"].map(leaky);
+    // Item 1 is the answer ([x]): picking it is right, so no 戻るカード opens.
+    expect(
+      checkTermInConcepts({ sections: withCheck, choice_concepts: [cc(1, ["ADDR-X"])] }, list, new Map()),
+    ).toEqual([]);
+    // Predict-step choice_concepts feed nothing on screen (backtrackOffer reads check only).
+    expect(
+      checkTermInConcepts(
+        { sections: withCheck, choice_concepts: [cc(0, ["ADDR-X"], "predict")] },
+        list,
+        new Map(),
+      ),
+    ).toEqual([]);
+    // At most MAX_OFFERED (2) words per wrong pick: the third is never shown.
+    const three = checkTermInConcepts(
+      { sections: withCheck, choice_concepts: [cc(0, ["ADDR-X", "ADDR-Y", "ADDR-Z"])] },
+      list,
+      new Map(),
+    ).join();
+    expect(three).toMatch(/ADDR-Y/);
+    expect(three).not.toMatch(/ADDR-Z/);
+  });
+
+  it("skips the unit's own teaches/introduces: the 戻るカード leaves them out (they only feed wordStates)", () => {
+    const unit = {
+      sections: withCheck,
+      teaches: ["ADDR-X"],
+      introduces: ["ADDR-Y"],
+      choice_concepts: [cc(0, ["ADDR-X", "ADDR-Y"])],
+    };
+    expect(checkTermInConcepts(unit, [leaky("ADDR-X"), leaky("ADDR-Y")], new Map())).toEqual([]);
+  });
+
+  it("reads the primer as PrimerCard does: an HTML comment is never shown", () => {
+    const p = "concept-primers/ADDR-X.md";
+    const unit = { sections: withCheck, requires: ["ADDR-X"] };
+    expect(
+      checkTermInConcepts(
+        unit,
+        [concept({ site: [] }, p)],
+        new Map([[p, "<!-- NodeId -->\n\n名前空間で指します"]]),
+      ),
+    ).toEqual([]);
+  });
+
+  it("leaves out only the listed pairs of TERM_IN_CONCEPT_ALLOWED", () => {
+    expect(TERM_IN_CONCEPT_ALLOWED["1-7"]).toEqual(["NET-IP"]);
+    const word = { ...withCheck, 用語: "何と呼ぶ？\n\n- [x] アドレス\n- 表示名\n" };
+    const ip = { ...concept({ en: "IP address", site: ["IPアドレス"] }), id: "NET-IP", name: "IPアドレス" };
+    expect(checkTermInConcepts({ id: "1-7", sections: word, requires: ["NET-IP"] }, [ip], new Map())).toEqual(
+      [],
+    );
+    expect(
+      checkTermInConcepts({ id: "1-8", sections: word, requires: ["NET-IP"] }, [ip], new Map()),
+    ).not.toEqual([]);
+  });
+});
+
+describe("term leaks are failures (L-187・L-315)", () => {
+  it("the repository's units and concepts have none", () => {
+    const root = new URL("../../content/", import.meta.url);
+    const files = readdirSync(new URL("units/", root))
+      .filter((n) => n.endsWith(".md"))
+      .map((n) => ({ path: n, source: readFileSync(new URL(`units/${n}`, root), "utf8") }));
+    const primerNames = readdirSync(new URL("concept-primers/", root)).filter((n) => n.endsWith(".md"));
+    const primers = new Set(primerNames.map((n) => `concept-primers/${n}`));
+    const primerTexts = new Map(
+      [...primers].map((p) => [p, readFileSync(new URL(p, root), "utf8")] as [string, string]),
+    );
+    const concepts: unknown = JSON.parse(readFileSync(new URL("concepts.json", root), "utf8"));
+    const results = checkUnits(files, { concepts, primers, primerTexts });
+    const leaks = results.flatMap((r) => [...r.failures, ...r.warnings]).filter((m) => /L-187|L-315/.test(m));
+    expect(leaks).toEqual([]);
+    // and a leak would block publishing, not only warn
+    const bad = files.map((f) =>
+      f.path === "1-3.md"
+        ? { ...f, source: f.source.replace("> 質問: 機器の資料に、", "> 質問: 16進数の資料に、") }
+        : f,
+    );
+    const r13 = checkUnits(bad, { concepts, primers, primerTexts }).find((r) => r.id === "1-3");
+    expect(r13?.failures.join()).toMatch(/L-187/);
   });
 });

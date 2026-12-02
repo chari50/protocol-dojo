@@ -58,7 +58,18 @@ export function CheckPanel({
   emit,
   t = (x) => x,
 }: {
-  unit: Pick<Unit, "claim_noun" | "id" | "title" | "content_ver" | "sections" | "claims" | "choice_concepts">;
+  unit: Pick<
+    Unit,
+    | "claim_noun"
+    | "id"
+    | "title"
+    | "content_ver"
+    | "sections"
+    | "claims"
+    | "choice_concepts"
+    | "teaches"
+    | "introduces"
+  >;
   c: CheckContent;
   s: CheckState;
   emit: UnitViewProps["emit"];
