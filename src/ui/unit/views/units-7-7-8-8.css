@@ -1,0 +1,70 @@
+/* Units 7-7 (semtags) and 8-8 (opcsec). Builds on intro.css (pr-*, rg-*), send.css (ob-*, hs-*)
+   and theme7.css (t7-*). Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+/* 7-7 予想: the rule above a compact table of names and markers */
+.sm-recs {
+  margin: 0;
+  padding-bottom: 0;
+}
+.sm-recs table {
+  font-size: 11px;
+}
+.sm-recs td {
+  overflow-wrap: anywhere;
+}
+.sm-rule {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* 7-7 触る: each point with its two marker buttons, then the two searches */
+.sm-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.sm-head span {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ob-ctl.sm-two,
+.ob-ctl.oc-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 4px;
+}
+.ob-ctl.sm-two .rg-form,
+.ob-ctl.oc-policy .rg-form {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.ob-ctl.sm-search {
+  grid-template-columns: 1fr;
+  margin-top: 10px;
+}
+.sm-result {
+  margin-top: 8px;
+}
+
+/* 8-8 触る: three policies, then the mode, the peer and the read button */
+.ob-ctl.oc-policy {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ob-ctl + .ob-ctl.oc-two {
+  margin-top: 6px;
+}
+.oc-read {
+  margin-top: 8px;
+}

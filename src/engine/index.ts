@@ -108,6 +108,8 @@ export {
 } from "./dedup";
 // ---- 2-9・3-9 scenes and calcs
 export * from "./deep-2-9-3-9";
+// ---- 7-7 finding points by markers, 8-8 the OPC UA secure channel
+export * from "./deep-7-7-8-8-scenes";
 export {
   type ConnectResult,
   type DeviceState,
@@ -219,6 +221,7 @@ export {
   type Subscriber,
   sendsFor,
 } from "./mqtt";
+export * from "./opcsec";
 // ---- 2-9 OPC UA notifications
 export * from "./opcsub";
 export {
@@ -356,6 +359,7 @@ export {
   type Version,
 } from "./schema";
 export { exposesSecret, REDACTED, redact } from "./secret";
+export * from "./semtags";
 export {
   AUTH_RETRY_S,
   type Backlog,

@@ -1304,7 +1304,8 @@
       "site": [],
       "it": "ラベルとメトリクス値"
     },
-    "term_id": "T7-SERIES-01"
+    "term_id": "T7-SERIES-01",
+    "primer": "concept-primers/DB-SERIES.md"
   },
   {
     "id": "DB-LATE",
@@ -1366,16 +1367,17 @@
   },
   {
     "id": "DB-SEMANTIC",
-    "name": "意味モデル",
-    "short": "Brick・Haystack で「何の点か」を機械に分かる形にすることです。",
+    "name": "何の点かを表す印",
+    "short": "建物ごとに違う点の名前とは別に、何の点かを決まった語の印で書き、同じ種類の点をプログラムで探せるようにします。",
     "needs": [
       "DB-SERIES"
     ],
     "aliases": {
-      "en": "semantic model",
+      "en": "Brick / Project Haystack tagging",
       "site": [],
-      "it": "オントロジー・タグ付け"
-    }
+      "it": "機械が読める点の説明"
+    },
+    "term_id": "T7-SEMANTIC-01"
   },
   {
     "id": "SAFE-PERMIT",
@@ -1479,15 +1481,16 @@
   },
   {
     "id": "SAFE-OPCSEC",
-    "name": "OPC UA のセキュリティ",
-    "short": "証明書・セキュリティポリシー・ユーザー権限です。",
+    "name": "OPC UA の証明書と暗号",
+    "short": "サーバーの証明書を一覧で確かめてからつなぎ、署名だけか署名と暗号かを選びます。ユーザーの権限も守りの1つです。",
     "needs": [
       "ADDR-NODEID"
     ],
     "aliases": {
-      "en": "OPC UA security",
+      "en": "OPC UA secure channel",
       "site": [],
       "it": "TLS に近い証明書と権限"
-    }
+    },
+    "term_id": "T8-SECPOLICY-01"
   }
 ]

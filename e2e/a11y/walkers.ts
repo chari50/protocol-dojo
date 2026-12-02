@@ -701,6 +701,47 @@ WALKERS.statusmap = {
   4: (page) => pickTerm(page),
 };
 
+// ---- 7-7 semtags (name search, markers on the two return points, then discharge on the supply point),
+// 8-8 opcsec (None, Basic256Sha256・Sign, SignAndEncrypt, then the impostor)
+WALKERS.semtags = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const search = (n: number) => page.getByRole("group", { name: "探し方" }).locator(".btn").nth(n).click();
+    const mark = (point: string, n: number) =>
+      page
+        .getByRole("group", { name: `${point} の印` })
+        .locator(".rg-form")
+        .nth(n)
+        .click();
+    await search(0);
+    await mark("AHU-1.RA-T", 0);
+    await mark("北空調機 還気温度", 0);
+    await mark("AHU-1.SA-T", 1);
+    await search(1);
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
+WALKERS.opcsec = {
+  1: (page) => predictFirst(page),
+  2: async (page) => {
+    const read = () => page.getByRole("button", { name: "1回読む", exact: true }).click();
+    const pick = (group: string, n: number) =>
+      page.getByRole("group", { name: group }).locator(".rg-form").nth(n).click();
+    await read();
+    await pick("暗号の方式", 1);
+    await pick("守り方", 0);
+    await read();
+    await pick("守り方", 1);
+    await read();
+    await pick("相手", 1);
+    await read();
+    await expect(page.locator(".pr-done")).toBeVisible();
+  },
+  3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
+  4: (page) => pickTerm(page),
+};
 // ---- 6-5 schema (add + 1.1, ×10 + 1.1, ×10 + 2.0), 6-6 mqtt (HTTPS, MQTT, MQTT with the screen app subscribed)
 WALKERS.schema = {
   1: (page) => predictFirst(page),
