@@ -196,12 +196,12 @@ export function rowNote(meter: MeterKey, rows: readonly Row[]): string {
 export const TASKS: readonly { key: TaskKey; label: string; doneText: string }[] = [
   {
     key: "pmwrap",
-    label: `PM-9 の値を ${PM9_MAX} の先まで進める`,
-    doneText: `差はマイナスでした。${PM9_MAX + 1} を足すと、使った量になりました。`,
+    label: `PM-9 の値を ${grouped(PM9_MAX)} の先まで進める`,
+    doneText: `差はマイナスでした。${grouped(PM9_MAX + 1)} を足すと、使った量になりました。`,
   },
   {
     key: "upswrap",
-    label: `UPS-1 の数を ${COUNTER32_MAX} の先まで進める`,
+    label: `UPS-1 の数を ${grouped(COUNTER32_MAX)} の先まで進める`,
     doneText: "差はマイナスで、sysUpTime は進んでいました。",
   },
   {
@@ -234,8 +234,7 @@ export const COUNTER_WORDS: readonly [string, string][] = [
   ],
 ];
 
-export const COUNTER_DONE =
-  "一周した回も、起動し直した回も、差はマイナスでした。どちらの回かは、差の数だけでは分かりませんでした。";
+export const COUNTER_DONE = "一周した回も、起動し直した回も、差はマイナスでした。";
 
 // ---------------------------------------------------------------- figures
 
