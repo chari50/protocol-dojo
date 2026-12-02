@@ -1,5 +1,6 @@
 import { ADDRNAMES_VECTORS } from "./addrnames-vectors";
 import { LATE_DUP_VECTORS } from "./late-dup-vectors";
+import { NOTIFY_VECTORS } from "./notify-vectors";
 import { RETRY_RETAIN_VECTORS } from "./retry-retain-vectors";
 import { THEME7_VECTORS } from "./theme7-vectors";
 import { THEME23_VECTORS } from "./theme23-vectors";
@@ -1364,6 +1365,8 @@ export const TEST_VECTORS: readonly TestVector[] = [
   ...ADDRNAMES_VECTORS,
   // ---- 4-7・4-8: units mixed up, counters that wrap or restart (engunits.ts, counter.ts)
   ...UNITCOUNT_VECTORS,
+  // ---- 2-7・2-8: notifications with an answer, subscriptions lost on a restart (inform.ts, resub.ts)
+  ...NOTIFY_VECTORS,
   // ---- 5-4・5-7: where the line drops, values that fail a check (valuecheck.ts)
   ...THEME57_VECTORS,
 ];

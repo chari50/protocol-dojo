@@ -1,0 +1,81 @@
+/* Units 2-7 (inform) and 2-8 (resub). Builds on intro.css (pr-*, rg-*), send.css (ob-*, hs-*)
+   and theme7.css (t7-*). Colours only via tokens; shape borders use --muted or --accent (L-263). */
+
+/* 予想・確認: the scene, one fact per line */
+.nt-facts {
+  margin: 0;
+}
+.nt-facts .cap {
+  font-size: 12px;
+  color: var(--muted);
+}
+.nt-facts .t7-rows {
+  font-family: var(--f-body);
+  font-size: 12.5px;
+}
+
+/* 触る: two buttons side by side */
+.nt-stage {
+  gap: 6px;
+}
+.ob-ctl.nt-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nt-run {
+  font-size: 12px;
+}
+.nt-fb {
+  margin-top: 4px;
+  padding-bottom: 24px;
+}
+
+/* 2-8 触る: the timeline, three lanes */
+.rs-line {
+  margin: 0;
+}
+.rs-line svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--muted);
+  background: var(--surface);
+}
+.rs-lane {
+  font-size: 10.5px;
+  fill: var(--ink-2);
+}
+.rs-axis {
+  font-size: 10px;
+  fill: var(--muted);
+}
+.rs-rule {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.rs-gap {
+  fill: var(--accent-soft);
+}
+.rs-sub {
+  fill: var(--accent);
+}
+.rs-restart {
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+.rs-change {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.rs-note {
+  fill: var(--accent);
+}
+.rs-first {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.rs-miss {
+  stroke: var(--danger);
+  stroke-width: 1.5;
+}

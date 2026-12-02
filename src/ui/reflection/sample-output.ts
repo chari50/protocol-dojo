@@ -48,6 +48,8 @@ import {
   valueAt,
   whoIs,
 } from "../../engine";
+import { giveUpAt as informGiveUpAt, maxSends as informMaxSends } from "../../engine/inform";
+import { worstSilence } from "../../engine/resub";
 import { DEVICE_MAP as VERIFY_MAP } from "../unit/views/verify-variants";
 import { DEVICES as WHOIS_DEVICES, SUBNET as WHOIS_SUBNET } from "../unit/views/whois-variants";
 
@@ -438,6 +440,22 @@ export const SAMPLE_STATEMENTS: readonly SampleStatement[] = [
     wrong: true,
     why: `0 kW は「電気を使っていない」と読めた値です。facility-point-gateway は読めなかった回を value ${String(sentValue({ kind: "silent" }, 0))}・quality ${readQuality({ kind: "silent" })} で送ります。`,
     fix: "読めなかった回は ==0 にせず==、==値のない回として quality を付けて== 残します。",
+  },
+  {
+    id: "s-inform",
+    unit: "2-7",
+    text: "返事のある通知にすれば、受け手を30分止めていた間の通知も、受け手が戻ったあとに届きます。",
+    wrong: true,
+    why: `返事を15秒待ち、送り直しが3回までなら、機器は ${informMaxSends({ timeoutS: 15, retries: 3 })}回送って、最初に送ってから ${informGiveUpAt(0, { timeoutS: 15, retries: 3 })}秒で送るのをやめます。30分止めていた間の通知は届きません。`,
+    fix: "受け手が戻ったら ==状態を読みに行き==、止めていた間のことを確かめます。",
+  },
+  {
+    id: "s-resub",
+    unit: "2-8",
+    text: "COV の購読はゲートウェイの起動時に1回申し込み、あとは制御盤が再起動しても購読し直しません。",
+    wrong: true,
+    why: `期限が来ると通知は止まり、再起動で購読の記録が消える制御盤では、その時点で止まります。50分ごとに購読し直せば、再起動のあとも長くても ${worstSilence(50)}分で戻ります。`,
+    fix: "==期限より短い間隔== で購読し直します。",
   },
   {
     id: "s-float32",

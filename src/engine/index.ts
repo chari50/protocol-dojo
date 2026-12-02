@@ -154,6 +154,19 @@ export {
   TINY_POWER,
 } from "./float32";
 export { busyShare, busyWari, requestsPerSecond } from "./incident";
+// ---- 2-7 notifications with an answer, 2-8 subscriptions lost on a restart
+export {
+  type Delivery,
+  deliver,
+  giveUpAt,
+  INFORM_DEFAULT,
+  type InformSetting,
+  maxSends,
+  type NoticeAttempt,
+  type NoticeForm,
+  type NoticeScene,
+  sendsUntilAnswered,
+} from "./inform";
 export {
   arrivalMinute,
   arrivedBy,
@@ -249,6 +262,17 @@ export {
   requestsSent,
   sentValue,
 } from "./readfail";
+export {
+  clock9,
+  liveAt,
+  nextSubscribeAfter,
+  type ResubInput,
+  type ResubRun,
+  resubRun,
+  silenceAfterRestart,
+  subscribeTimes,
+  worstSilence,
+} from "./resub";
 export {
   type AggFn,
   aggregate,
