@@ -17,16 +17,28 @@ const events = (page: Page) =>
 const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
 const kicker = (page: Page) => page.locator(".step-kicker");
 
-async function predict(page: Page, option: string, answerHas: string) {
+/** 予想, after `intro` 「前提」 pages. The answer is not shown here: it comes after 触る. */
+async function predict(page: Page, option: string, intro = 0, question?: string) {
   await expect(kicker(page)).toContainText("1 / 4");
   await expect(page.getByText("この5分で学ぶこと")).toBeVisible();
+  for (let i = 1; i <= intro; i++) {
+    await expect(kicker(page)).toContainText(`前提 ${i}/${intro}`);
+    await next(page).click();
+  }
+  if (question) await expect(page.getByText(question)).toBeVisible();
   await expect(page.getByRole("button", { name: "わからない", exact: true })).toBeVisible();
   await expect(next(page)).toBeDisabled();
   await page.getByRole("button", { name: option, exact: true }).click();
   await page.getByRole("button", { name: "たぶんで決定" }).click();
-  await expect(page.locator(".wo-reveal")).toContainText(answerHas);
+  await expect(page.locator(".dr-next-touch")).toBeVisible();
   await next(page).click();
   await expect(kicker(page)).toContainText("2 / 4");
+}
+
+/** 答え合わせ on 触る, once its tasks are done. */
+async function answer(page: Page, has: string) {
+  await expect(page.locator(".dr-answer")).toContainText("答え合わせ");
+  await expect(page.locator(".dr-answer")).toContainText(has);
 }
 
 async function check(page: Page, noun: string, right: RegExp, wrong: RegExp, fixHas: string) {
@@ -44,15 +56,11 @@ async function check(page: Page, noun: string, right: RegExp, wrong: RegExp, fix
   await expect(kicker(page)).toContainText("4 / 4");
 }
 
-async function term(page: Page, question: string, name: string, wrongWord: string, word: string) {
-  await expect(page.locator(".wo-name")).toHaveText(question);
-  // The name is not shown before the pick (L-001).
-  await expect(page.locator(".tp-name")).toHaveCount(0);
-  await page.getByRole("button", { name: wrongWord, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: word, exact: true }).click();
+/** 今日の用語: the glossary card, added as soon as it is shown. */
+async function term(page: Page, word: string) {
+  await expect(kicker(page)).toContainText("今日の用語");
   await expect(page.locator(".tp-added")).toBeVisible();
-  await expect(page.locator(".tp-name")).toContainText(name);
+  await expect(page.locator(".tp-word")).toContainText(word);
   await expect(page.locator(".wo-tomorrow")).toBeVisible();
   expect(await noHorizontalScroll(page)).toBe(true);
 }
@@ -65,7 +73,7 @@ test.describe("units 1-1 to 1-3", () => {
 
     // ---- 1-1: the path, 4 points and 3 segments
     await expect(page.locator(".p1-svg")).toHaveAttribute("aria-label", /①センサー・②制御盤・③ゲートウェイ/);
-    await predict(page, "③ゲートウェイ", "③ゲートウェイです。");
+    await predict(page, "③ゲートウェイ");
     await expect(next(page)).toBeDisabled();
     for (const [btn, has] of [
       ["区間A", "電線で制御盤"],
@@ -79,23 +87,17 @@ test.describe("units 1-1 to 1-3", () => {
     }
     await expect(page.locator(".p1-seg.seen")).toHaveCount(3);
     await expect(page.locator(".p1-outbox.seen")).toHaveCount(1);
+    await answer(page, "③ゲートウェイです。");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
     await check(page, "設計", /電線で制御盤へ伝え/, /送れなかった値は捨てて/, "outbox");
-    await term(
-      page,
-      "現場の機器から値を読み、クラウドが受け取れる形に直して送る機器を、何と呼ぶでしょう？",
-      "これをゲートウェイと呼びます。",
-      "制御盤",
-      "ゲートウェイ",
-    );
+    await term(page, "ゲートウェイ");
     await page.getByRole("button", { name: "もう1つ" }).click();
 
     // ---- 1-2: match five device cards to their protocol
     await expect(page).toHaveURL(/#\/u\/1-2$/);
-    await expect(page.getByText("電力量計の値を読むとき、よく使われることばは？")).toBeVisible();
-    await predict(page, "Modbus", "Modbus です。");
+    await predict(page, "Modbus", 2, "電力量計の値を読むとき、よく使われるプロトコルは？");
     await expect(page.getByTestId("pr-card")).toContainText("空調の制御盤");
     await page.getByRole("button", { name: "SNMP", exact: true }).click();
     await expect(page.getByTestId("pr-fb")).toContainText("多くありません");
@@ -113,11 +115,10 @@ test.describe("units 1-1 to 1-3", () => {
     }
     await expect(page.getByTestId("pr-card")).toContainText("メーカー独自の盤");
     await page.getByRole("button", { name: "BACnet", exact: true }).click();
-    await expect(page.getByTestId("pr-fb")).toContainText("ではそのまま読めません");
+    await expect(page.getByTestId("pr-fb")).toContainText("では直接読めません");
     await page.getByRole("button", { name: "どれでもない（変換器が要る）", exact: true }).click();
     await expect(page.locator(".pr-done")).toBeVisible();
-    // The name used by the 用語 step is given here, so the 用語 is recall, not elimination.
-    await expect(page.locator(".pr-done")).toContainText("正式にはプロトコルと言います");
+    await answer(page, "Modbus です。");
     await expect(page.locator('.nc-list li[data-proto="modbus"] .tx')).toContainText(
       "作ったところ: Modicon 社",
     );
@@ -128,26 +129,13 @@ test.describe("units 1-1 to 1-3", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
-    await check(
-      page,
-      "説明",
-      /空調の制御盤は、BACnet/,
-      /中央監視の画面に出ている機器なら/,
-      "機器ごとにことばが違う",
-    );
-    await term(
-      page,
-      "BACnet や Modbus のような、機器どうしが値をやり取りするための決まりごとを、何と呼ぶでしょう？",
-      "プロトコルと呼びます。",
-      "中央監視",
-      "プロトコル",
-    );
+    await check(page, "説明", /空調の制御盤は、BACnet/, /メーカー独自の方式の盤も/, "対応しているプロトコル");
+    await term(page, "プロトコル");
     await page.getByRole("button", { name: "もう1つ" }).click();
 
     // ---- 1-3: bits, bytes and hex
     await expect(page).toHaveURL(/#\/u\/1-3$/);
-    await expect(page.getByText("スイッチ（ビット）8個を全部オンにすると、10進数でいくつ？")).toBeVisible();
-    await predict(page, "255", "255 です。");
+    await predict(page, "255", 2, "スイッチ（ビット）8個を全部オンにすると、10進数でいくつ？");
     await expect(page.getByTestId("dec")).toHaveText("0");
     await expect(page.getByTestId("hex")).toHaveText("00 00");
     // The upper byte shows its weights too (32768 … 256), and both bytes say which is upper.
@@ -169,17 +157,12 @@ test.describe("units 1-1 to 1-3", () => {
     await expect(page.getByTestId("dec")).toHaveText("256");
     await expect(page.getByTestId("hex")).toHaveText("01 00");
     await expect(page.getByTestId("target-count")).toContainText("2 / 2");
+    await answer(page, "255 です。");
     expect(await noHorizontalScroll(page)).toBe(true);
     await expect(next(page)).toBeEnabled();
     await next(page).click();
     await check(page, "説明", /10進数で 10 です/, /65280 です/, "255");
-    await term(
-      page,
-      "0〜9 と A〜F の16文字で数を書く書き方（1バイトはちょうど2文字）を、何と呼ぶでしょう？",
-      "これを16進数と呼びます。",
-      "10進数",
-      "16進数",
-    );
+    await term(page, "16進数");
     await page.getByRole("button", { name: "今日はここまで" }).click();
     await expect(page).toHaveURL(/#\/$/);
 
@@ -200,7 +183,7 @@ test.describe("units 1-1 to 1-3", () => {
 
   test("a reload mid-unit keeps what was looked at and the switches", async ({ page }) => {
     await page.goto("./#/u/1-1");
-    await predict(page, "わからない", "③ゲートウェイです。");
+    await predict(page, "わからない");
     await page.getByRole("button", { name: /^区間B/ }).click();
     await page.reload();
     await expect(kicker(page)).toContainText("2 / 4");
@@ -208,7 +191,7 @@ test.describe("units 1-1 to 1-3", () => {
     await expect(page.getByRole("button", { name: /^区間B/ })).toHaveAttribute("aria-pressed", "true");
 
     await page.goto("./#/u/1-3");
-    await predict(page, "わからない", "255 です。");
+    await predict(page, "わからない", 2);
     await page.getByRole("button", { name: /^後ろのバイトの左から8番目のビット/ }).click();
     await page.getByRole("button", { name: /^前のバイトの左から1番目のビット/ }).click();
     await page.reload();

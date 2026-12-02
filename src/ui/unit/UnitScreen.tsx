@@ -101,7 +101,7 @@ export function UnitScreen({ id }: { id: string }) {
       canAdvance={advance.ok}
       hint={advance.hint}
       nextLabel={step < 4 ? "次へ" : "完了"}
-      onNext={page ? page.onNext : onNext}
+      onNext={page?.onNext ?? onNext}
       band={band ? <ReturnBand target={band} /> : undefined}
       entrance={
         <RequiresChips

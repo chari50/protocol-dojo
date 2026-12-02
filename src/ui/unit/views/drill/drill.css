@@ -529,12 +529,17 @@
   padding: 4px 8px;
   text-align: center;
 }
+.dr-intro-table td:nth-child(4),
+.dr-intro-table th:nth-child(4) {
+  border-left: 1px solid var(--line);
+}
 .dr-intro-table th {
   color: var(--muted);
   font-weight: 600;
   font-size: 12px;
 }
-.dr-intro-table td:nth-child(2) {
+.dr-intro-table td:nth-child(2),
+.dr-intro-table td:nth-child(5) {
   font-family: var(--f-mono);
   letter-spacing: 0.08em;
 }

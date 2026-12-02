@@ -297,7 +297,13 @@ function checkShape(unit: Unit, seen: Set<string>, warnings: string[]): void {
     );
   }
 
-  const text = [unit.title, unit.goal, unit.can_do, ...Object.values(unit.sections)].join("\n");
+  const text = [
+    unit.title,
+    unit.goal,
+    unit.can_do,
+    ...(unit.intro ?? []).map((p) => `${p.title}\n${p.body}`),
+    ...Object.values(unit.sections),
+  ].join("\n");
   const fresh = [...abbreviationsIn(text)].filter((a) => !seen.has(a));
   if (fresh.length > 1) {
     warnings.push(

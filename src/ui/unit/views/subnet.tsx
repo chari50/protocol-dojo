@@ -163,7 +163,7 @@ function Touch({ s }: P) {
   const prog = subnetProgress(s.actions);
   return (
     <>
-      <dl class="p1-points" aria-label="ことば">
+      <dl class="p1-points" aria-label="用語">
         {subnetWords(v).map(([dt, dd]) => (
           <div key={dt}>
             <dt>{dt}</dt>

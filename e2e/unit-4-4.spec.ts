@@ -58,27 +58,15 @@ test.describe("unit 4-4", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     await next(page).click();
 
-    // Term: pick the definition word.
+    // 今日の用語: the term as a summary card, added as soon as it is shown.
     await expect(page.locator(".step-kicker")).toContainText("4 / 4");
-    await expect(page.getByText("クラウドへ送るデータ")).toBeVisible();
-    // A question above the chips; the sentence that names the word waits for the pick.
-    await expect(page.getByText("2つのレジスタの並べ方を、何と呼ぶでしょう？")).toBeVisible();
-    await expect(page.getByText("これをワード順と呼びます。")).toHaveCount(0);
-    // TermPicker: a wrong word records nothing; the glossary word adds the term.
-    await page.getByRole("button", { name: "番地", exact: true }).click();
-    await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-    await expect(page.getByText("これをワード順と呼びます。")).toHaveCount(0);
-    await page.getByRole("button", { name: "ワード順", exact: true }).click();
+    await expect(page.locator(".tp-word")).toContainText("ワード順");
     await expect(page.getByText("用語集に追加")).toBeVisible();
-    await expect(page.locator(".tp-name")).toHaveText("これをワード順と呼びます。");
-    await expect(
-      page.getByText("これで、AIがワード順を確かめずに2つのレジスタをつなげたときに、誤りを指摘できます。"),
-    ).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);
 
     const log = await events(page);
     const term = log.find((e) => e.type === "term_added");
-    expect(term?.payload).toEqual({ term_id: "T4-WORDORDER-01", mode: "chip" });
+    expect(term?.payload).toEqual({ term_id: "T4-WORDORDER-01", mode: "summary" });
     const fixed = log.find((e) => e.type === "check_answer" && e.payload.correct === true);
     expect(fixed?.payload.fixed).toBe(true);
     expect(log.some((e) => e.type === "prediction")).toBe(true);

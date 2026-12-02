@@ -80,7 +80,7 @@ test.describe("前提カード and dotted words", () => {
     // The look-up never blocks the step: the prediction still works.
     await page.getByRole("button", { name: "減らない", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toBeVisible();
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
   });
 
   test("a dotted word in the question opens the small card and records term_peeked", async ({ page }) => {

@@ -18,7 +18,7 @@ import {
 import "./intro.css";
 
 /**
- * Unit 1-2 「現場の4つのことば」: match five device cards to the protocol they are most
+ * Unit 1-2 「現場の4つのプロトコル」: match five device cards to the protocol they are most
  * often read with. The fifth card (メーカー独自の盤) speaks none of the four.
  */
 
@@ -79,7 +79,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
             <b>{card.name}</b>
             <span>{card.what}</span>
           </p>
-          <fieldset class="pr-picks" aria-label={`${card.name}を読むことば`}>
+          <fieldset class="pr-picks" aria-label={`${card.name}を読むプロトコル`}>
             {PROTO_KEYS.map((k) => (
               <button key={k} type="button" class="pr-pick" onClick={() => pick(k)}>
                 {PROTOS[k].name}
@@ -97,10 +97,7 @@ function TouchStage({ s, unitId, emit }: { s: P["s"]; unitId: string; emit: P["e
       ) : (
         <p class="pr-done">
           <Icon name="check_circle-fill" />
-          <span>
-            5つの機器を、すべて組み合わせました。
-            <small>この単元では「ことば」と呼びますが、正式にはプロトコルと言います。</small>
-          </span>
+          <span>5つの機器を、すべて組み合わせました。</span>
         </p>
       )}
       <p class="pr-fb" aria-live="polite" data-testid="pr-fb">
@@ -117,17 +114,13 @@ function Touch({ s }: P) {
   const used = new Set(Object.values(prog.matched));
   return (
     <>
-      <p class="pr-def">
-        <b>中央監視</b>
-        ビルの設備の状態を、1か所の画面でまとめて見る装置です。管理室や防災センターに置かれます。
-      </p>
       <div class="wo-tried-h">
         <span>組み合わせた機器</span>
         <span data-testid="match-count">
           {count} / {CARDS.length}
         </span>
       </div>
-      <ul class="nc-list" aria-label="4つのことばと変換器">
+      <ul class="nc-list" aria-label="4つのプロトコルと変換器">
         {PROTO_ORDER.map((k) => {
           const on = used.has(k) || prog.done;
           return (

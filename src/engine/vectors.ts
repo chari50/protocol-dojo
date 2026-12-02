@@ -426,6 +426,34 @@ export const TEST_VECTORS: readonly TestVector[] = [
     expected: 256,
     note: "8ビットで作れる値は 0〜255 の 256 通り",
   },
+  {
+    id: "dec-to-bin-11",
+    calc: "dec_to_bin",
+    input: { value: 11, bits: 4 },
+    expected: "1011",
+    note: "11 = 8 + 0 + 2 + 1。右から 1・2・4・8 の位（1-3 の前提の例）",
+  },
+  {
+    id: "dec-to-bin-5",
+    calc: "dec_to_bin",
+    input: { value: 5, bits: 4 },
+    expected: "0101",
+    note: "5 = 4 + 1",
+  },
+  {
+    id: "dec-to-hexdigit-10",
+    calc: "dec_to_hexdigit",
+    input: { value: 10 },
+    expected: "A",
+    note: "10〜15 は A〜F の1文字で書く",
+  },
+  {
+    id: "dec-to-hexdigit-15",
+    calc: "dec_to_hexdigit",
+    input: { value: 15 },
+    expected: "F",
+    note: "4ビット全部 1（1111）が F",
+  },
   // ---- 1-4: what one register holds (scale.ts)
   {
     id: "register-max",

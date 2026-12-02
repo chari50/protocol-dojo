@@ -1,4 +1,4 @@
-import { allOn, bitPatterns, toHexBytes } from "../../../engine";
+import { allOn, bitPatterns, toBinary, toHexBytes, toHexDigit } from "../../../engine";
 
 /**
  * Unit 1-3 「ビット・バイト・16進数」. Two bytes of switches (16 bits). Only inputs are
@@ -38,10 +38,22 @@ export const BITS_VARIANTS: readonly BitsVariant[] = BITS_VARIANT_INPUTS.map((v)
   targetHex: v.targets.map((t) => toHexBytes(t, BYTES)),
 }));
 
+/**
+ * The 0–15 table of the 前提 page (decimal, 4-bit binary, one hex digit), as md table lines.
+ * Two halves side by side (0–7 and 8–15) so it fits a phone without scrolling far.
+ */
+export function hexTable(): string {
+  const cell = (n: number) => `${n} | ${toBinary(n, 4)} | ${toHexDigit(n)}`;
+  const head = "| 10進数 | 2進数 | 16進数 | 10進数 | 2進数 | 16進数 |";
+  const rows = Array.from({ length: 8 }, (_, i) => `| ${cell(i)} | ${cell(i + 8)} |`);
+  return [head, "|---|---|---|---|---|---|", ...rows].join("\n");
+}
+
 export const bitsVars = (v: BitsVariant): Record<string, string> => ({
   n: String(v.n),
   all_on: String(v.allOn),
   patterns: String(v.patterns),
+  hex_table: hexTable(),
 });
 
 const isValue = (x: unknown): x is number =>

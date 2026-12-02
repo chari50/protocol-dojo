@@ -213,9 +213,7 @@ export function AnswerCheck<V extends DrillVariant>({
   return (
     <div class="wo-reveal dr-answer" aria-live="polite">
       <small>答え合わせ</small>
-      <b>
-        問い：{t(p.question)} → {t(right?.text ?? "")}
-      </b>
+      <b>答え：{t(right?.text ?? "")}</b>
       {s.prediction && (
         <p class="dr-answer-mine">
           あなたの予想：{t(pick?.text ?? "")}。{verdict}
@@ -234,7 +232,8 @@ function PredictStep<V extends DrillVariant>(p: DrillProps<V>) {
   useEffect(() => {
     if (!setPage) return;
     if (!shown) {
-      setPage(null);
+      // The 問い after 前提 pages: 「この5分で学ぶこと」 was on the first page already.
+      setPage(intro.length ? { kicker: "予想", first: false } : null);
       return;
     }
     setPage({
@@ -247,7 +246,7 @@ function PredictStep<V extends DrillVariant>(p: DrillProps<V>) {
   if (shown)
     return (
       <div class="wo-step">
-        <IntroBody page={shown} />
+        <IntroBody page={{ title: p.t(shown.title), body: p.t(shown.body) }} />
         {page > 0 && (
           <button type="button" class="btn dr-intro-back" onClick={() => setIntroPage(unit.id, page - 1)}>
             <Icon name="first_page" />
@@ -360,7 +359,7 @@ function TermStep<V extends DrillVariant>(
   };
   return (
     <div class="wo-step">
-      {review ? <p class="wo-q wo-name">{y.question}</p> : <p class="wo-q wo-name">今日の用語</p>}
+      {review && <p class="wo-q wo-name">{y.question}</p>}
       {review && opened ? (
         <TermReview
           items={review}

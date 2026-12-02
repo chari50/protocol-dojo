@@ -24,7 +24,7 @@ import {
 } from "./address";
 import { ADDRNAMES_CALCS } from "./addrnames-calcs";
 import { AUDIT_CALCS } from "./audit-calcs";
-import { allOn, bitPatterns, hexBytesToNumber, toHexBytes } from "./bits";
+import { allOn, bitPatterns, hexBytesToNumber, toBinary, toHexBytes, toHexDigit } from "./bits";
 import { ipv4Broadcast, ipv4HostCount, ipv4Network, ipv4Reaches } from "./broadcast";
 import { DEEP_2_9_3_9_CALCS } from "./deep-2-9-3-9";
 import { DEEP_7_7_8_8_CALCS } from "./deep-7-7-8-8-calcs";
@@ -229,6 +229,8 @@ export const CALCS: Readonly<Record<string, CalcFn>> = {
   float32_first: (input) => float32Registers(num(input, "value"))[0],
   iso_ts: (input) => isoWithOffset(num(input, "epoch_ms"), num(input, "offset_min")),
   hex_to_dec: (input) => hexBytesToNumber(str(input, "hex")),
+  dec_to_bin: (input) => toBinary(num(input, "value"), num(input, "bits")),
+  dec_to_hexdigit: (input) => toHexDigit(num(input, "value")),
   dec_to_hex: (input) => toHexBytes(num(input, "value"), num(input, "bytes")),
   all_on: (input) => allOn(num(input, "bits")),
   bit_patterns: (input) => bitPatterns(num(input, "bits")),

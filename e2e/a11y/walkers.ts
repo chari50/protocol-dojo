@@ -32,11 +32,7 @@ export const WALKERS: Record<string, Walker> = {
     },
     // The answer may be a statement or a whole answer (「誤りはない」 and so on).
     3: (page) => tapUntil(page, ".wo-stmt, .wo-whole .btn", ".wo-fix"),
-    4: async (page) => {
-      await tapUntil(page, ".tp-chips button", ".tp-added");
-      // The card's 0.2s "fly to the glossary" copy is decoration; check the settled screen.
-      await expect(page.locator(".tp-ghost")).toHaveCount(0);
-    },
+    4: (page) => pickTerm(page),
   },
   // ---- 入門 units 1-1 to 1-3 (drill steps: 予想・確認・用語 are shared)
   path: {
@@ -93,13 +89,13 @@ export const WALKERS: Record<string, Walker> = {
   register: {
     1: (page) => predictFirst(page),
     2: async (page) => {
-      // ＋ until the first task (the value at ×0.1) is done, then ×1, then float32.
+      // ＋ until the first task (the value at ×0.1) is done, then ×1, then back to ×0.1.
       const count = page.getByTestId("task-count");
       for (let i = 0; i < 40 && !(await count.textContent())?.startsWith("1"); i++)
-        await page.getByRole("button", { name: "箱の整数を1増やす" }).click();
+        await page.getByRole("button", { name: "レジスタの整数を1増やす" }).click();
       await expect(count).toContainText("1 / 3");
       await page.locator(".rg-form").nth(0).click();
-      await page.locator(".rg-form").nth(2).click();
+      await page.locator(".rg-form").nth(1).click();
       await expect(page.locator(".nextbar .btn")).toBeEnabled();
     },
     3: (page) => tapUntil(page, ".wo-stmt", ".wo-stmt.is-wrong"),
@@ -653,15 +649,18 @@ async function tryPicksUntilDone(page: Page, cardTestId: string) {
 }
 
 async function predictFirst(page: Page) {
+  // 「前提」 pages come before the 問い in some units (2026-12-02).
+  for (let i = 0; i < 6 && (await page.locator(".step-kicker").textContent())?.includes("前提"); i++)
+    await page.locator(".nextbar .btn").click();
   await page.locator(".wo-opt").first().click();
   await page.getByRole("button", { name: "確信ありで決定" }).click();
-  await expect(page.locator(".wo-reveal")).toBeVisible();
+  // The answer is not shown here any more: it comes after 触る (答え合わせ).
+  await expect(page.locator(".dr-next-touch")).toBeVisible();
 }
 
 async function pickTerm(page: Page) {
-  await tapUntil(page, ".tp-chips button", ".tp-added");
-  // The card's 0.2s "fly to the glossary" copy is decoration; check the settled screen.
-  await expect(page.locator(".tp-ghost")).toHaveCount(0);
+  // 今日の用語: the card is added as soon as it is shown.
+  await expect(page.locator(".tp-added")).toBeVisible();
 }
 
 // ---- 5-4 stale (cut the LAN, cut behind, then the stuck check), 5-7 plausible (2 scenes × 2 ways)

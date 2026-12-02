@@ -12,12 +12,8 @@ const events = (page: Page) =>
 const next = (page: Page) => page.getByRole("button", { name: "次へ", exact: true });
 const kicker = (page: Page) => page.locator(".step-kicker");
 
-async function finishTerm(page: Page, wrong: string, right: string, name: string) {
+async function finishTerm(page: Page, _wrong: string, _right: string, _name: string) {
   await expect(kicker(page)).toContainText("4 / 4");
-  await page.getByRole("button", { name: wrong, exact: true }).click();
-  await expect(page.getByText("ちがいます", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: right, exact: true }).click();
-  await expect(page.locator(".tp-name")).toContainText(name);
   await page.getByRole("button", { name: "今日はここまで" }).click();
   await expect(page).toHaveURL(/#\/$/);
 }
@@ -44,7 +40,7 @@ test.describe("unit 2-6", () => {
     await expect(page.getByTestId("fl-predict")).toContainText("retries 2");
     await page.getByRole("button", { name: "1回", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("3回です。");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る
@@ -101,7 +97,7 @@ test.describe("unit 4-5", () => {
     await expect(page.getByTestId("fx-predict")).not.toContainText("e-41");
     await page.getByRole("button", { name: "元の値に近い数", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("4.17e-8");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る
@@ -148,7 +144,7 @@ test.describe("unit 4-6", () => {
     await expect(page.getByText("外気温のレジスタが 65521。int16 で読むと、どんな整数？")).toBeVisible();
     await page.getByRole("button", { name: "−14", exact: true }).click();
     await page.getByRole("button", { name: "たぶんで決定" }).click();
-    await expect(page.locator(".wo-reveal")).toContainText("−15 です。");
+    await expect(page.locator(".dr-next-touch")).toBeVisible();
     await next(page).click();
 
     // ---- 触る

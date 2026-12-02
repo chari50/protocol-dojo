@@ -28,7 +28,8 @@ export interface PageControl {
   kicker: string;
   /** 「この5分で学ぶこと」 is shown on the first page only. */
   first: boolean;
-  onNext: () => void;
+  /** What 「次へ」 does; the frame's own step change when absent. */
+  onNext?: () => void;
 }
 
 export interface UnitView {

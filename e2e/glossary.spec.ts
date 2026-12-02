@@ -45,8 +45,8 @@ test("a learned term shows as a card; 「AIに渡す」 copies the Markdown", as
 
   const card = page.getByRole("article", { name: "ワード順" });
   await expect(card).toBeVisible();
-  await expect(card.getByText("AIがよく間違える点")).toBeVisible();
-  await expect(card.getByText("AIへの規則")).toBeVisible();
+  await expect(card.getByText("現場の例")).toBeVisible();
+  await expect(card.getByText("AIがよく間違える点")).toHaveCount(0);
   await expect(card.getByText("Modbus Application Protocol")).toBeHidden();
   await card.getByText("詳しく").click();
   await expect(card.getByText("Modbus Application Protocol")).toBeVisible();
