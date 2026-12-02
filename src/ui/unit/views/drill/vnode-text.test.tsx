@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { units } from "../../../../content/load";
 import { Icon } from "../../../parts/Icon";
 import { getUnitView } from "../../registry";
+import { PLAUSIBLE_PRODUCT } from "../plausible-variants";
+import { STALE_PRODUCT } from "../stale-variants";
 import { renderedLines } from "./vnode-text";
 import "../index";
 
@@ -38,5 +40,17 @@ describe("renderedLines", () => {
       expect(card, u.id).toBeTruthy();
       if (card) expect(renderedLines(card, document).length, u.id).toBeGreaterThan(0);
     }
+  });
+
+  it("reads the product cards of 5-4 and 5-7 whole", () => {
+    const text = (id: string) => {
+      const u = units.find((x) => x.id === id);
+      const card = u && getUnitView(u.sim)?.sheetAfterTerm?.(u, []);
+      return card ? renderedLines(card, document) : [];
+    };
+    expect(text("5-4")).toEqual([STALE_PRODUCT]);
+    expect(text("5-4")[0]).toContain("send_comm_error_quality");
+    expect(text("5-7")).toEqual([PLAUSIBLE_PRODUCT]);
+    expect(text("5-7")[0]).toContain("/metrics");
   });
 });

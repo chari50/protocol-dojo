@@ -39,13 +39,19 @@ export const PLAUSIBLE_VARIANTS: readonly PlausibleVariant[] = [
   { id: "5-7-h", holdout: true, values: [23.8, 23.9, 85.0, 24.0, 24.0] },
 ];
 
-const at = (i: number) => hhmm(13 * 60 + i);
+/** The clock time of read i (one a minute from 13:00). */
+export const at = (i: number) => hhmm(13 * 60 + i);
 
 function why(values: readonly number[], rules: ValueRules, i: number, s: Suspect): string {
   const v = values[i] as number;
-  if (s === "out_of_range") return `${at(i)} の ${fmt(v)}℃ は valid_max ${rules.validMax} の外`;
+  if (s === "out_of_range") {
+    const below = rules.validMin !== undefined && rules.validMin !== null && v < rules.validMin;
+    return below
+      ? `${at(i)} の ${fmt(v)}℃ は valid_min ${rules.validMin} の外です`
+      : `${at(i)} の ${fmt(v)}℃ は valid_max ${rules.validMax} の外です`;
+  }
   const prev = values[i - 1] as number;
-  return `${at(i)} の ${fmt(v)}℃ は、すぐ前の ${fmt(prev)}℃ との差 ${fmt(Math.abs(v - prev))}℃ が max_step を超える`;
+  return `${at(i)} の ${fmt(v)}℃ は、すぐ前の ${fmt(prev)}℃ との差 ${fmt(Math.abs(v - prev))}℃ が max_step を超えます`;
 }
 
 export function plausibleVars(v: PlausibleVariant): Record<string, string> {
@@ -56,7 +62,7 @@ export function plausibleVars(v: PlausibleVariant): Record<string, string> {
     right: String(right),
     w1: String(baselineMisreadCount(v.values, PREDICT_RULES)),
     w2: "0",
-    answer: `${right}件です。${reasons.join("。")}ためです。max_step は、印が付いたかどうかに関係なく、すぐ前に読んだ値と比べます。印の付いた回も、値はそのままで届きます。次の画面で、送らずに捨てる作りと比べましょう。`,
+    answer: `${right}件です。${reasons.join("。")}。max_step は、印が付いたかどうかに関係なく、すぐ前に読んだ値と比べます。印の付いた回も、値はそのままで届きます。次の画面で、送らずに捨てる作りと比べましょう。`,
   };
 }
 

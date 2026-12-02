@@ -3,6 +3,7 @@ import { type DrillProps, defineDrill } from "./drill/drill";
 import {
   type Arrived,
   arrivedFor,
+  at,
   CHECK_LINES,
   countsFor,
   fmtC,
@@ -53,8 +54,8 @@ function graphText(items: readonly Arrived[]): string {
   return `クラウドのグラフ。${items
     .map((it, i) =>
       it.value === null
-        ? `13:0${i} は届いていない`
-        : `13:0${i} は ${fmtC(it.value)}℃${it.marked ? "（uncertain）" : ""}`,
+        ? `${at(i)} は届いていない`
+        : `${at(i)} は ${fmtC(it.value)}℃${it.marked ? "（uncertain）" : ""}`,
     )
     .join("、")}`;
 }
@@ -91,7 +92,7 @@ function Graph({ items }: { items: readonly Arrived[] }) {
             y={H - 2}
             text-anchor={i === 0 ? "start" : i === n - 1 ? "end" : "middle"}
           >
-            13:0{i}
+            {at(i)}
           </text>
         ))}
       </svg>
@@ -126,7 +127,7 @@ function Stage(p: P) {
     );
   return (
     <div class="wo-scene dr-pad hs-scene">
-      <Lines lines={["AHU-1 の給気温度（13:00〜13:09）"]} testId="pl-term" />
+      <Lines lines={[`AHU-1 の給気温度（${at(0)}〜${at(9)}）`]} testId="pl-term" />
     </div>
   );
 }

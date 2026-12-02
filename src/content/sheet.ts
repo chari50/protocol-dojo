@@ -22,8 +22,9 @@ import { SECTION_TITLES, type Unit } from "./schema";
  *   and 解説) go at the end of their section under SHEET_REVEAL_NOTE, without the "> " mark,
  *   so a reader can find the term's word leaking there (L-316).
  * - `afterTerm` is what 用語と完了 shows once the term is added (a drill unit's AfterTerm card,
- *   such as what the product does). It goes at the end of the 用語 section under
- *   SHEET_AFTER_TERM_NOTE, so a reader sees every sentence of the unit.
+ *   such as what the product does). It goes in the 用語 section under SHEET_AFTER_TERM_NOTE,
+ *   before 「> 明日の問い:」 as on the screen (at the end when there is none), so a reader
+ *   sees every sentence of the unit in the screen's order.
  */
 export const SHEET_ORDER_NOTE = "> 上の節から順に解き、下の節を先に読まないでください。";
 
@@ -111,8 +112,11 @@ export function questionSheet(
     const fields = SHEET_REVEALED[title];
     const shown = fields && headed ? revealedLines(unit.sections[title], fields, vars) : [];
     if (shown.length && text !== "") text = `${text}\n\n${SHEET_REVEAL_NOTE}\n\n${shown.join("\n")}`;
-    if (title === "用語" && afterTerm.length && text !== "")
-      text = `${text}\n\n${SHEET_AFTER_TERM_NOTE}\n\n${afterTerm.map((l) => `- ${l}`).join("\n")}`;
+    if (title === "用語" && afterTerm.length && text !== "") {
+      const card = `${SHEET_AFTER_TERM_NOTE}\n\n${afterTerm.map((l) => `- ${l}`).join("\n")}`;
+      const at = text.search(/^> 明日の問い[:：]/m);
+      text = at < 0 ? `${text}\n\n${card}` : `${text.slice(0, at)}${card}\n\n${text.slice(at)}`;
+    }
     if (text === "") continue;
     parts.push(headed ? `## ${title}\n\n${text}` : text);
   }

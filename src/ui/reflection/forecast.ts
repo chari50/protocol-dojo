@@ -47,7 +47,8 @@ export const FORECASTS: readonly ForecastQuestion[] = [
     question: "センサーの線が外れても、最後の値が届き続けることはあるでしょうか？",
     choices: ["ない", "ある", "わからない"],
     answer: 1,
-    explain: "最後に読めた値をそのまま返す機器があります。値と一緒に届く品質の印で見分けます。",
+    explain:
+      "最後に読めた値で答え続ける機器があります。値が新しく測られたかは、時刻や値の動きもあわせて確かめます。",
   },
   {
     id: "f6-outbox",

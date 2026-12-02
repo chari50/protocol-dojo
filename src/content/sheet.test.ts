@@ -77,8 +77,21 @@ describe("question sheet", () => {
 
   it("puts the card shown after the term at the end of the 用語 section", () => {
     const s = questionSheet(unit, { value: "23.5" }, "", {}, ["製品は uncertain で送ります。"]);
-    expect(s.trimEnd().endsWith(`${SHEET_AFTER_TERM_NOTE}\n\n- 製品は uncertain で送ります。`)).toBe(true);
+    // As on the screen: the card comes before 明日の問い.
+    expect(s).toContain(
+      `${SHEET_AFTER_TERM_NOTE}\n\n- 製品は uncertain で送ります。\n\n> 明日の問い: 次は？`,
+    );
     expect(s.indexOf("## 用語")).toBeLessThan(s.indexOf(SHEET_AFTER_TERM_NOTE));
+    // Without 明日の問い, the card goes at the end of the section.
+    const noTomorrow = {
+      ...unit,
+      sections: { ...unit.sections, 用語: unit.sections.用語.replace("\n\n> 明日の問い: 次は？", "") },
+    };
+    expect(
+      questionSheet(noTomorrow, { value: "23.5" }, "", {}, ["製品"])
+        .trimEnd()
+        .endsWith(`${SHEET_AFTER_TERM_NOTE}\n\n- 製品`),
+    ).toBe(true);
     expect(questionSheet(unit, { value: "23.5" }, "", {}, [])).toBe(sheet);
   });
 

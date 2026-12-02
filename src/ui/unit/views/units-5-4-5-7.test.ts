@@ -14,6 +14,7 @@ import {
   PLAUSIBLE_DONE,
   PLAUSIBLE_VARIANTS,
   PLAUSIBLE_WORDS,
+  type PlausibleVariant,
   PREDICT_RULES,
   plausibleNote,
   plausibleSheetStage,
@@ -310,6 +311,9 @@ describe("5-7 plausible", () => {
       const x = plausibleVars(v);
       expect(new Set([x.right, x.w1, x.w2]).size).toBe(3);
       expect(x.answer?.startsWith(`${x.right}件です。`)).toBe(true);
+      // です・ます: every sentence of the answer ends in です or ます (CLAUDE.md の文言のきまり).
+      for (const sentence of (x.answer ?? "").split("。").filter((t) => t !== ""))
+        expect(sentence, v.id).toMatch(/(です|ます|ましょう)$/);
       // The figure gives the columns, the reads and the rule that decides the answer: max_step
       // compares with the read just before, flagged or not (L-165・L-359).
       const fig = plausibleSheetStage(v, "predict");
@@ -319,6 +323,14 @@ describe("5-7 plausible", () => {
       const flags = checkSeries(everyRead(v.values, 60), PREDICT_RULES).filter((f) => f !== null);
       expect(String(flags.length)).toBe(x.right);
     }
+  });
+
+  it("names the limit a value falls outside, low or high", () => {
+    const low = plausibleVars({ id: "t-low", values: [24.1, 24.2, -5.0, 24.3, 24.4] }).answer ?? "";
+    expect(low).toContain("13:02 の -5.0℃ は valid_min 0 の外です");
+    expect(low).not.toContain("valid_max");
+    const high = plausibleVars(PLAUSIBLE_VARIANTS[2] as PlausibleVariant).answer ?? "";
+    expect(high).toContain("13:02 の 85.0℃ は valid_max 50 の外です");
   });
 
   it("shows marked and dropped reads from the engine", () => {

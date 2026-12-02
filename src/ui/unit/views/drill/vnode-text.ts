@@ -7,6 +7,10 @@ import { LogProvider } from "../../../shell/log-context";
  * AfterTerm card of a drill unit). The card is rendered with Preact into `doc` (a jsdom
  * document in the sheet script and the tests) inside an empty learning log, so cards that
  * use hooks work too. Icons (svg) are left out. Not used by the app.
+ *
+ * The text is read right after the first render: useEffect callbacks have not run yet, so a
+ * card that fills itself in an effect (a fetch, a timer, a subscription update) is read in its
+ * first state.
  */
 const BLOCK = new Set([
   "P",
@@ -19,6 +23,8 @@ const BLOCK = new Set([
   "H4",
   "FIGCAPTION",
   "TR",
+  "TD",
+  "TH",
   "PRE",
   "BUTTON",
   "SECTION",
