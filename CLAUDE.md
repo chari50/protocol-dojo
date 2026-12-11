@@ -33,8 +33,8 @@ PR を出す前に `npm run check` と `npm run e2e` を通すこと。
 
 ## 知見を貯める
 
-- 単元を作る・直す前に `docs/lessons.md`（知見ログ）と `docs/unit-checklist.md`（単元チェックリスト）を読む。
-- 失敗・指摘・遠回りに気づいたら、その場で `docs/lessons.md` に1項目足す。2回起きたことはチェックリストか CI の検査に昇格させる。
+- 単元を作る・直すときは `docs/unit-checklist.md` を使う。`docs/lessons.md`（知見ログ）は全部を読まず、背景が要るときに L-番号や単元の番号で grep する。
+- ほかの単元にも効く失敗・指摘に気づいたら `docs/lessons.md` に1項目足す。2回起きたことはチェックリストか CI の検査に昇格させる。
 
 ## Git
 
